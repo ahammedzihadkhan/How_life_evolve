@@ -100,7 +100,9 @@ export function AdminPanelView({
   const [htmlBn, setHtmlBn] = useState('<p></p>');
   const [relatedChapterId, setRelatedChapterId] = useState('evo-ch1');
   const [tagsText, setTagsText] = useState('Evolution, Biology');
+  const [referencesText, setReferencesText] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
+  const [errorNotice, setErrorNotice] = useState('');
 
   // Inline Google Docs insert popovers
   const [insertMode, setInsertMode] = useState<'none' | 'link' | 'image' | 'video'>('none');
@@ -249,6 +251,21 @@ export function AdminPanelView({
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
+    const parsedRefs = referencesText
+      .split('\n')
+      .map((r) => r.trim())
+      .filter(Boolean);
+
+    if (parsedRefs.length === 0) {
+      setErrorNotice(
+        isBn
+          ? 'প্রকাশের আগে কমপক্ষে একটি তথ্যসূত্র (References) যোগ করুন (ইংরেজি/মূল ভাষায়, বাংলা অনুবাদ লাগবে না)।'
+          : 'At least one Reference is required before publishing (keep in English/original form, no Bangla translation needed).'
+      );
+      setTimeout(() => setErrorNotice(''), 5000);
+      return;
+    }
+    setErrorNotice('');
 
     const id = editingId ?? `post-${Date.now()}`;
     const post: BlogPost = {
@@ -273,6 +290,7 @@ export function AdminPanelView({
       authorId: actor.id,
       authorName: actor.name,
       status: actor.role === 'admin' ? 'approved' : 'pending',
+      references: parsedRefs,
       relatedChapterId,
       relatedLabel: `Open ${ch.shortTitle}`,
       relatedLabelBn: `${ch.shortTitle} অধ্যায় খোলো`,
@@ -303,6 +321,8 @@ export function AdminPanelView({
     setExcerptBn(post.excerptBn);
     setRelatedChapterId(post.relatedChapterId);
     setTagsText(post.tags.join(', '));
+    setReferencesText((post.references ?? []).join('\n'));
+    setErrorNotice('');
     const nextEn =
       post.htmlEn ??
       (post.paragraphs.length > 0
@@ -327,6 +347,8 @@ export function AdminPanelView({
     setTitleBn('');
     setExcerptEn('');
     setExcerptBn('');
+    setReferencesText('');
+    setErrorNotice('');
     setHtmlEn('<p></p>');
     setHtmlBn('<p></p>');
     if (editorRef.current) {
@@ -381,6 +403,9 @@ export function AdminPanelView({
               </span>
               {savedNotice && (
                 <span className="font-medium text-[var(--semantic-pos)]">· {savedNotice}</span>
+              )}
+              {errorNotice && (
+                <span className="font-medium text-[var(--semantic-neg)]">· {errorNotice}</span>
               )}
             </div>
           </div>
@@ -791,6 +816,36 @@ export function AdminPanelView({
                   aria-label="Document body editor"
                   className="gdocs-prose min-h-[420px] text-[15px] text-[var(--ink-primary)] outline-none"
                 />
+
+                {/* Required References Section (English / Original only, no Bangla translation needed) */}
+                <div className="pt-4 border-t border-[var(--hairline)] space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="gdocs-references-input"
+                      className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]"
+                    >
+                      References <span className="text-[var(--semantic-neg)]">*</span>
+                    </label>
+                    <span className="text-[11px] text-[var(--ink-muted)]">
+                      {isBn
+                        ? 'আবশ্যক · ইংরেজি/মূল ভাষায় লিখুন (বাংলা অনুবাদের প্রয়োজন নেই)'
+                        : 'Required · Keep citations in original English (no Bangla translation needed)'}
+                    </span>
+                  </div>
+                  <textarea
+                    id="gdocs-references-input"
+                    rows={3}
+                    value={referencesText}
+                    onChange={(e) => {
+                      setReferencesText(e.target.value);
+                      if (errorNotice) setErrorNotice('');
+                    }}
+                    placeholder={
+                      'Darwin, C. (1859). On the Origin of Species. John Murray.\nCook, L. M. et al. (2012). Biology Letters, 8(4), 609-612.'
+                    }
+                    className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2 text-xs leading-relaxed text-[var(--ink-primary)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--ink-muted)]"
+                  />
+                </div>
 
                 <div className="flex items-center justify-between pt-4 border-t border-[var(--hairline)] font-code text-[11px] text-[var(--ink-muted)]">
                   <span>

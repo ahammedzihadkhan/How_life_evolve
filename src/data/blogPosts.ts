@@ -17,6 +17,7 @@ export interface BlogPost {
   authorId?: string;
   authorName?: string;
   status?: 'approved' | 'pending' | 'rejected';
+  references: string[];
   relatedChapterId: string;
   relatedLabel: string;
   relatedLabelBn: string;
@@ -61,6 +62,10 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedLabelBn: 'অধ্যায় ১ · প্রাকৃতিক নির্বাচন খোলো',
     tags: ['Natural Selection', 'Camouflage', 'Cook et al. 2012'],
     tagsBn: ['প্রাকৃতিক নির্বাচন', 'ছদ্মবেশ', 'বিবর্তন পাঠ'],
+    references: [
+      'Cook, L. M., Grant, B. S., Saccheri, I. J., & Mallet, J. (2012). Selective bird predation on the peppered moth: the last experiment of Michael Majerus. Biology Letters, 8(4), 609-612.',
+      'Darwin, C. (1859). On the Origin of Species by Means of Natural Selection. John Murray, London.',
+    ],
   },
   {
     id: 'genetic-drift-luck',
@@ -88,6 +93,10 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedLabelBn: 'অধ্যায় ৩ · জেনেটিক ড্রিফট খোলো',
     tags: ['Genetic Drift', 'Neutral Theory', 'Kimura'],
     tagsBn: ['জেনেটিক ড্রিফট', 'নিরপেক্ষ তত্ত্ব', 'কিমুরা'],
+    references: [
+      'Kimura, M. (1968). Evolutionary rate at the molecular level. Nature, 217(5129), 624-626.',
+      'Wright, S. (1931). Evolution in Mendelian populations. Genetics, 16(2), 97-159.',
+    ],
   },
   {
     id: 'dna-typos-speciation',
@@ -115,6 +124,10 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedLabelBn: 'অধ্যায় ৪ · মিউটেশন ও মেরামত খোলো',
     tags: ['Mutation', 'DNA Repair', 'Mc1r'],
     tagsBn: ['মিউটেশন', 'ডিএনএ মেরামত', 'জেনেটিক্স'],
+    references: [
+      "Nachman, M. W., Hoekstra, H. E., & D'Agostino, S. L. (2003). The genetic basis of adaptive melanism in pocket mice. PNAS, 100(9), 5268-5273.",
+      'Lynch, M. (2010). Evolution of the mutation rate. Trends in Genetics, 26(8), 345-352.',
+    ],
   },
   {
     id: 'bioinformetrics-knowledge-evolution',
@@ -142,6 +155,11 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedLabelBn: 'খণ্ড ৫ · বায়োইনফরমেট্রিক্স আর্কাইভ খোলো',
     tags: ['Bioinformetrics', 'Bradford Law', 'Citation Network'],
     tagsBn: ['বায়োইনফরমেট্রিক্স', 'ব্র্যাডফোর্ড সূত্র', 'সাইটেশন'],
+    references: [
+      'Bradford, S. C. (1934). Sources of information on specific subjects. Engineering, 137, 85-86.',
+      'Lotka, A. J. (1926). The frequency distribution of scientific productivity. Journal of the Washington Academy of Sciences, 16(12), 317-323.',
+      'Kleinberg, J. (2003). Bursty and hierarchical structure in streams. Data Mining and Knowledge Discovery, 7(4), 373-397.',
+    ],
   },
 ];
 

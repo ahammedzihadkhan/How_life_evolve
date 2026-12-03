@@ -350,6 +350,36 @@ export function BlogArchiveView({
               ))}
         </div>
 
+        {/* References (Kept in original English / citation language, not translated to Bangla) */}
+        {activePost.references && activePost.references.length > 0 && (
+          <section
+            aria-label="References"
+            className="pt-4 border-t border-[var(--hairline)] space-y-2 max-w-[68ch]"
+          >
+            <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]">
+              {isBn ? 'References · তথ্যসূত্র' : 'References'}
+            </h3>
+            <ol className="list-decimal pl-5 space-y-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              {activePost.references.map((refItem, idx) => (
+                <li key={idx} className="break-words">
+                  {/^https?:\/\//i.test(refItem.trim()) ? (
+                    <a
+                      href={refItem.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--accent-ink)] underline"
+                    >
+                      {refItem.trim()}
+                    </a>
+                  ) : (
+                    refItem
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--hairline)]">
           <span className="text-xs text-[var(--ink-muted)]">
             {isBn
