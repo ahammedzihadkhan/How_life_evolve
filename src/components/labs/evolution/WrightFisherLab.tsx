@@ -211,12 +211,24 @@ function measureShares(agents: BeetleAgent[]): GenerationSnapshot {
   };
 }
 
-function spawnDiverseBeetles(count: number, seedNum: number): BeetleAgent[] {
+function spawnDiverseBeetles(
+  count: number,
+  favoredTrait: MorphTrait,
+  seedNum: number
+): BeetleAgent[] {
   const rng = mulberry32(seedNum);
+  const exposedTraits = MORPH_ORDER.filter((m) => m !== favoredTrait);
+  // Start with a very rare favored founder count (~7%, minimum 2 individuals)
+  const favoredCount = Math.max(2, Math.min(3, Math.round(count * 0.07)));
+
   return Array.from({ length: count }, (_, i) => {
     const vx = (rng() - 0.5) * 0.13;
     const vy = (rng() - 0.5) * 0.09;
-    const trait = MORPH_ORDER[i % MORPH_ORDER.length];
+    const trait =
+      i < favoredCount
+        ? favoredTrait
+        : exposedTraits[(i - favoredCount) % exposedTraits.length];
+
     return {
       trait,
       x: 0.07 + rng() * 0.86,
@@ -239,14 +251,21 @@ function choosePrey(
 ): BeetleAgent[] {
   const rng = mulberry32(seedNum);
   const favored = ENVIRONMENTS[envId].favoredTrait;
-  const killTarget = Math.max(2, Math.floor(agents.length * 0.36));
+  const exposedAgents = agents.filter((b) => b.trait !== favored);
+  // Predation targets contrasting organisms proportionally to selection strength
+  const baseKill = Math.max(2, Math.floor(agents.length * (0.28 + selStrength * 0.22)));
+  const killTarget =
+    selStrength >= 0.2 && exposedAgents.length > 0
+      ? Math.min(baseKill, Math.max(2, exposedAgents.length))
+      : Math.min(baseKill, Math.max(1, agents.length - 2));
 
   const scored = agents.map((b, idx) => {
     const isCamouflaged = b.trait === favored;
+    // Protect rare camouflaged survivors whenever predation selection is active
     const risk = isCamouflaged
-      ? Math.max(0.02, 0.25 - selStrength * 0.23)
-      : 0.25 + selStrength * 0.72;
-    return { idx, caughtScore: risk + rng() * 0.4 };
+      ? Math.max(0.0, 0.22 - selStrength * 0.24)
+      : 0.35 + selStrength * 0.85;
+    return { idx, caughtScore: risk + rng() * (isCamouflaged && selStrength >= 0.25 ? 0.06 : 0.35) };
   });
 
   scored.sort((a, b) => b.caughtScore - a.caughtScore);
@@ -560,12 +579,14 @@ export function WrightFisherLab() {
   const [envId, setEnvId] = useState<EnvironmentId>('leaf');
   const [activePresetId, setActivePresetId] = useState<string>('cook2012');
   const [popSize, setPopSize] = useState(28);
-  const [predationS, setPredationS] = useState(0.8);
-  const [mutRate, setMutRate] = useState(0.06);
+  const [predationS, setPredationS] = useState(0.85);
+  const [mutRate, setMutRate] = useState(0.0);
   const [arenaPlaying, setArenaPlaying] = useState(true);
   const [arenaGen, setArenaGen] = useState(1);
+
+  const initialSeed = useMemo(() => spawnDiverseBeetles(28, 'green', 101), []);
   const [history, setHistory] = useState<GenerationSnapshot[]>([
-    { green: 0.25, tan: 0.25, slate: 0.25, crimson: 0.25 },
+    measureShares(initialSeed),
   ]);
 
   const arenaCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -576,7 +597,7 @@ export function WrightFisherLab() {
   }>({ canvas: null, envId: null, w: 0 });
 
   const agentsRef = useRef<BeetleAgent[]>(
-    choosePrey(spawnDiverseBeetles(28, 101), 'leaf', 0.8, 202)
+    choosePrey(initialSeed, 'leaf', 0.85, 202)
   );
   const phaseRef = useRef(0.15);
   const genRef = useRef(1);
@@ -586,7 +607,8 @@ export function WrightFisherLab() {
     RESEARCH_PRESETS.find((p) => p.id === activePresetId) ?? RESEARCH_PRESETS[0];
 
   const resetArena = (nextEnv = envId, nextN = popSize, nextSel = predationS) => {
-    const seeded = spawnDiverseBeetles(nextN, nextN * 17 + nextEnv.length * 31);
+    const favored = ENVIRONMENTS[nextEnv].favoredTrait;
+    const seeded = spawnDiverseBeetles(nextN, favored, nextN * 17 + nextEnv.length * 31);
     agentsRef.current = choosePrey(seeded, nextEnv, nextSel, Date.now() % 100000);
     phaseRef.current = 0.08;
     genRef.current = 1;
@@ -596,8 +618,16 @@ export function WrightFisherLab() {
 
   const handleSwitchEnvironment = (nextEnv: EnvironmentId) => {
     setEnvId(nextEnv);
+    const nextFavored = ENVIRONMENTS[nextEnv].favoredTrait;
+    // Keep surviving population; if the new environment's favored trait is extinct, seed 2 rare founder mutants
+    let nextAgents = agentsRef.current.map((b) => ({ ...b, alive: true }));
+    const existingFavoredCount = nextAgents.filter((b) => b.trait === nextFavored).length;
+    if (existingFavoredCount < 2 && nextAgents.length >= 2) {
+      nextAgents[0] = { ...nextAgents[0], trait: nextFavored };
+      nextAgents[1] = { ...nextAgents[1], trait: nextFavored };
+    }
     agentsRef.current = choosePrey(
-      agentsRef.current.map((b) => ({ ...b, alive: true })),
+      nextAgents,
       nextEnv,
       predationS,
       Date.now() % 100000
@@ -621,9 +651,13 @@ export function WrightFisherLab() {
     const nextAgents: BeetleAgent[] = [];
 
     for (let i = 0; i < popSize; i++) {
-      const parent = pool[Math.floor(rng() * pool.length)];
+      // Camouflaged survivors reproduce with higher fecundity in this environment
+      const weightedPool = pool.flatMap((b) =>
+        b.trait === ENVIRONMENTS[envId].favoredTrait ? [b, b] : [b]
+      );
+      const parent = weightedPool[Math.floor(rng() * weightedPool.length)];
       let childTrait = parent.trait;
-      if (rng() < mutRate) {
+      if (mutRate > 0 && rng() < mutRate) {
         const alternatives = MORPH_ORDER.filter((m) => m !== parent.trait);
         childTrait = alternatives[Math.floor(rng() * alternatives.length)];
       }
@@ -1268,15 +1302,15 @@ export function WrightFisherLab() {
           <div className="grid gap-3 md:grid-cols-3 text-xs">
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                1. Four Random Variations
+                1. Rare Survivor in Initial Mix
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                All 4 color morphs (Green, Tan, Slate, Crimson) roam together. Mutations ({Math.round(mutRate * 100)}%) keep regenerating variation even after one color wins.
+                Generation 1 starts as a mixed crowd where the future survivor ({activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.
               </p>
             </div>
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                2. Environment Sets the Filter
+                2. Contrasting Variants Eaten
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {predationS < 0.1
@@ -1286,10 +1320,10 @@ export function WrightFisherLab() {
             </div>
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                3. Different Ground = Different Survivor
+                3. Takeover &amp; Extinction
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                Switch habitats mid-run: today&apos;s <strong className="font-medium text-[var(--ink-primary)]">{activeEnv.survivorName}</strong> winner becomes an easy target the moment the terrain changes.
+                Over a few generations, the rare <strong className="font-medium text-[var(--ink-primary)]">{activeEnv.survivorName}</strong> line multiplies to 100% while unprotected variants go extinct (0%).
               </p>
             </div>
           </div>
@@ -1302,20 +1336,29 @@ export function WrightFisherLab() {
                 {activeEnv.survivorName})
               </span>
               <div className="flex flex-wrap items-center gap-3 font-code tabular-nums">
-                {MORPH_ORDER.map((m) => (
-                  <span
-                    key={m}
-                    className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]"
-                  >
+                {MORPH_ORDER.map((m) => {
+                  const pct = Math.round(latestSnap[m] * 100);
+                  const isExtinct = pct === 0 && arenaGen > 1;
+                  return (
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: MORPHS[m].chartColor }}
-                    />
-                    <span>
-                      {MORPHS[m].label.split(' ')[1]} {Math.round(latestSnap[m] * 100)}%
+                      key={m}
+                      className={`inline-flex items-center gap-1.5 ${
+                        isExtinct ? 'text-[var(--semantic-neg)] opacity-80' : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{
+                          backgroundColor: MORPHS[m].chartColor,
+                          opacity: isExtinct ? 0.35 : 1,
+                        }}
+                      />
+                      <span>
+                        {MORPHS[m].label.split(' ')[1]} {pct}%{isExtinct ? ' (Extinct)' : ''}
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
