@@ -653,19 +653,29 @@ export function WrightFisherLab() {
   const [mode, setMode] = useState<LabMode>('arena');
 
   // === Mode 1: Multi-Environment Natural Selection Simulator ===
-  const [envId, setEnvId] = useState<EnvironmentId>('leaf');
+  // Every page load/refresh initializes strictly from the default research paper preset (Cook et al., 2012)
+  const defaultPreset = RESEARCH_PRESETS[0];
+  const [envId, setEnvId] = useState<EnvironmentId>(defaultPreset.envId);
   const [predatorMode, setPredatorMode] = useState<PredatorMode>('both');
   const [hazardMode, setHazardMode] = useState<HazardMode>('none');
-  const [activePresetId, setActivePresetId] = useState<string>('cook2012');
-  const [popSize, setPopSize] = useState(28);
-  const [predationS, setPredationS] = useState(0.85);
-  const [mutRate, setMutRate] = useState(0.0);
+  const [activePresetId, setActivePresetId] = useState<string>(defaultPreset.id);
+  const [popSize, setPopSize] = useState(defaultPreset.popSize);
+  const [predationS, setPredationS] = useState(defaultPreset.selStrength);
+  const [mutRate, setMutRate] = useState(defaultPreset.mutRate);
   const [arenaPlaying, setArenaPlaying] = useState(true);
   const [arenaGen, setArenaGen] = useState(1);
   const [lastGenMutants, setLastGenMutants] = useState(0);
   const [lastGenDriftLoss, setLastGenDriftLoss] = useState(0);
 
-  const initialSeed = useMemo(() => spawnDiverseBeetles(28, 'green', 101), []);
+  const initialSeed = useMemo(
+    () =>
+      spawnDiverseBeetles(
+        defaultPreset.popSize,
+        ENVIRONMENTS[defaultPreset.envId].favoredTrait,
+        101
+      ),
+    [defaultPreset.envId, defaultPreset.popSize]
+  );
   const [history, setHistory] = useState<GenerationSnapshot[]>([
     measureShares(initialSeed),
   ]);
@@ -679,7 +689,14 @@ export function WrightFisherLab() {
   }>({ canvas: null, envId: null, w: 0, h: 0 });
 
   const agentsRef = useRef<BeetleAgent[]>(
-    choosePrey(initialSeed, 'leaf', 0.85, 202, 'both', 'none')
+    choosePrey(
+      initialSeed,
+      defaultPreset.envId,
+      defaultPreset.selStrength,
+      202,
+      'both',
+      'none'
+    )
   );
   const phaseRef = useRef(0.15);
   const genRef = useRef(1);
