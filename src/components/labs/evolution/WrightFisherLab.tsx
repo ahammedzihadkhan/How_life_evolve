@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  ChevronDown,
   Dna,
   Droplets,
   Flame,
@@ -666,6 +667,7 @@ export function WrightFisherLab() {
   const [arenaGen, setArenaGen] = useState(1);
   const [lastGenMutants, setLastGenMutants] = useState(0);
   const [lastGenDriftLoss, setLastGenDriftLoss] = useState(0);
+  const [envMenuOpen, setEnvMenuOpen] = useState(false);
 
   const initialSeed = useMemo(
     () =>
@@ -1605,65 +1607,6 @@ export function WrightFisherLab() {
 
       {mode === 'arena' ? (
         <div className="space-y-4">
-          {/* 4 Distinct Environment Switcher */}
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {ENV_ORDER.map((id) => {
-              const env = ENVIRONMENTS[id];
-              const favMorph = MORPHS[env.favoredTrait];
-              const active = envId === id;
-              const EnvIcon =
-                id === 'leaf'
-                  ? Leaf
-                  : id === 'sand'
-                    ? Sun
-                    : id === 'rock'
-                      ? Mountain
-                      : Flower2;
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => handleSwitchEnvironment(id)}
-                  className="btn-transition flex items-center justify-between gap-2 rounded-[10px] border px-3 py-2.5 text-left"
-                  style={
-                    active
-                      ? {
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--accent)',
-                        boxShadow: 'inset 3px 0 0 var(--accent)',
-                      }
-                      : {
-                        backgroundColor: 'var(--bg-raised)',
-                        borderColor: 'var(--hairline)',
-                      }
-                  }
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
-                      <EnvIcon
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
-                        strokeWidth={1.7}
-                      />
-                      <span className="truncate">{isBn ? env.labelBn : env.label}</span>
-                    </div>
-                    <div className="mt-0.5 truncate text-xs text-[var(--ink-muted)]">
-                      {isBn ? `টিকে থাকে: ${env.survivorNameBn}` : `Survivor: ${env.survivorName}`}
-                    </div>
-                  </div>
-                  <span
-                    className="h-3.5 w-3.5 shrink-0 rounded-full border"
-                    style={{
-                      backgroundColor: favMorph.fill,
-                      borderColor: favMorph.stroke,
-                    }}
-                    title={`${favMorph.label} survives here`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
           {/* Predators & Environmental Hazards Selector */}
           <div className="surface-tonal grid gap-4 rounded-[12px] p-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -1890,12 +1833,132 @@ export function WrightFisherLab() {
               <canvas
                 ref={arenaCanvasRef}
                 aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
-                className="block h-[260px] w-full rounded-[12px] sm:h-[310px] lg:h-[340px]"
+                className="block h-[260px] w-full rounded-[12px] sm:h-[310px] lg:h-full lg:min-h-[340px]"
               />
             </div>
 
-            {/* Side Panel: Live Trait Shares + Multi-Morph Generation Curves */}
-            <div className="surface-tonal flex flex-col justify-between gap-3 rounded-[12px] p-4 text-xs lg:col-span-4 lg:h-[340px]">
+            {/* Side Panel: Expandable Environment Menu + Live Trait Shares & Curves */}
+            <div className="surface-tonal flex flex-col justify-between gap-3 rounded-[12px] p-4 text-xs lg:col-span-4 lg:min-h-[340px]">
+              {/* Expandable Habitat / Environment Menu */}
+              <div className="rounded-[10px] bg-[var(--bg-card)] hairline-all overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setEnvMenuOpen((o) => !o)}
+                  aria-expanded={envMenuOpen}
+                  className="btn-transition flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-[var(--bg-raised)]"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    {(() => {
+                      const ActiveEnvIcon =
+                        envId === 'leaf'
+                          ? Leaf
+                          : envId === 'sand'
+                            ? Sun
+                            : envId === 'rock'
+                              ? Mountain
+                              : Flower2;
+                      return (
+                        <ActiveEnvIcon
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                          strokeWidth={1.75}
+                        />
+                      );
+                    })()}
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+                        {isBn ? 'পরিবেশ নির্বাচন (মেনু)' : 'Habitat Environment'}
+                      </div>
+                      <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                        {isBn ? activeEnv.labelBn : activeEnv.label}{' '}
+                        <span className="font-normal text-[var(--ink-muted)]">
+                          · {isBn ? `টিকে: ${activeEnv.survivorNameBn}` : activeEnv.survivorName}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className="h-3 w-3 rounded-full border"
+                      style={{
+                        backgroundColor: MORPHS[activeEnv.favoredTrait].fill,
+                        borderColor: MORPHS[activeEnv.favoredTrait].stroke,
+                      }}
+                    />
+                    <ChevronDown
+                      className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-150 ${
+                        envMenuOpen ? 'rotate-180' : ''
+                      }`}
+                      strokeWidth={1.6}
+                    />
+                  </div>
+                </button>
+
+                {envMenuOpen && (
+                  <div className="grid grid-cols-1 gap-1.5 border-t border-[var(--hairline)] p-2 sm:grid-cols-2 lg:grid-cols-1">
+                    {ENV_ORDER.map((id) => {
+                      const env = ENVIRONMENTS[id];
+                      const favMorph = MORPHS[env.favoredTrait];
+                      const active = envId === id;
+                      const EnvIcon =
+                        id === 'leaf'
+                          ? Leaf
+                          : id === 'sand'
+                            ? Sun
+                            : id === 'rock'
+                              ? Mountain
+                              : Flower2;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            handleSwitchEnvironment(id);
+                            setEnvMenuOpen(false);
+                          }}
+                          className="btn-transition flex items-center justify-between gap-2 rounded-[8px] border px-2.5 py-2 text-left"
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: 'var(--bg-raised)',
+                                  borderColor: 'var(--accent)',
+                                  boxShadow: 'inset 3px 0 0 var(--accent)',
+                                }
+                              : {
+                                  backgroundColor: 'transparent',
+                                  borderColor: 'var(--hairline)',
+                                }
+                          }
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <EnvIcon
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                              strokeWidth={1.7}
+                            />
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                                {isBn ? env.labelBn : env.label}
+                              </div>
+                              <div className="truncate text-[11px] text-[var(--ink-muted)]">
+                                {isBn
+                                  ? `টিকে থাকে: ${env.survivorNameBn}`
+                                  : `Survivor: ${env.survivorName}`}
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-full border"
+                            style={{
+                              backgroundColor: favMorph.fill,
+                              borderColor: favMorph.stroke,
+                            }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2.5">
                 <div className="font-medium leading-snug text-[var(--ink-primary)]">
                   {isBn
