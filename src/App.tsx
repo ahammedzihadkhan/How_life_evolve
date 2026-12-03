@@ -211,6 +211,7 @@ export function App() {
             allChapters={localizedChapters}
             tracks={localizedTracks}
             activeTrackMeta={activeTrackMeta}
+            onSelectTrack={handleSelectTrack}
             completedCountTotal={progress.completedChapters.length}
             totalChapterCount={ALL_CHAPTERS.length}
             theme={progress.theme}
@@ -248,6 +249,7 @@ export function App() {
                 activeChapter={activeChapter}
                 completedChapters={progress.completedChapters}
                 onSelectChapter={handleSelectChapter}
+                onSelectTrack={handleSelectTrack}
                 onOpenRoadmap={() => setViewMode('map')}
                 onOpenBlog={(postId) => {
                   setActiveBlogId(postId ?? null);

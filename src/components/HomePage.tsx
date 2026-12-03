@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Compass, Database, Dna, FileText, PlaySquare } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS } from '../data/blogPosts';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
@@ -10,6 +10,7 @@ interface HomePageProps {
   activeChapter: ChapterData;
   completedChapters: string[];
   onSelectChapter: (chapterId: string) => void;
+  onSelectTrack: (trackId: TrackId) => void;
   onOpenRoadmap: () => void;
   onOpenBlog: (postId?: string) => void;
 }
@@ -112,6 +113,7 @@ export function HomePage({
   activeChapter,
   completedChapters,
   onSelectChapter,
+  onSelectTrack,
   onOpenRoadmap,
   onOpenBlog,
 }: HomePageProps) {
@@ -243,260 +245,324 @@ export function HomePage({
             maxWidth: 'clamp(640px, calc(1040px * var(--graphics-scale, 0.85)), 1180px)',
           }}
         >
-      {/* ============================================================
+          {/* ============================================================
           FULL-WIDTH NATURAL SELECTION COVER — Narrative Header + Full Interactive Lab
          ============================================================ */}
-      <section
-        aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-          e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
-          e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
-        }}
-        className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
-        style={{
-          backgroundColor: 'var(--inv-bg)',
-          color: 'var(--inv-ink)',
-          border: '1px solid var(--inv-hairline)',
-        }}
-      >
-        <picture>
-          <img
-            src="/thumb-evolution.jpg"
-            alt=""
-            aria-hidden="true"
-            className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
-          />
-        </picture>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(560px circle at var(--mx, 28%) var(--my, 22%), rgba(84, 185, 134, 0.14), transparent 65%), linear-gradient(180deg, rgba(24, 29, 23, 0.88) 0%, rgba(24, 29, 23, 0.96) 100%)',
-          }}
-        />
-
-        {/* Top Full-Span Cover Intro Row */}
-        <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2.5">
-            <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
-              <span className="block overflow-hidden">
-                <span className="hero-line-reveal">
-                  {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
-                </span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="hero-line-reveal-delay">
-                  {isBn ? 'পরিবেশই ঠিক করে কে টিকবে।' : 'Filtered by the Environment.'}
-                </span>
-              </span>
-            </h1>
-
-            <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
-              {isBn ? (
-                <>
-                  বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না—যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
-                  বেঁচে থাকে। নিচের{' '}
-                  <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
-                  <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
-                  <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
-                  <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
-                  চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে!
-                </>
-              ) : (
-                <>
-                  Evolution has no blueprint—different habitats favor different survivors. Switch
-                  between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
-                  <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
-                  <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
-                  <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
-                  watch who blends in and who gets spotted.
-                </>
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
-            <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
-              {isBn
-                ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
-                : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => onSelectChapter('evo-ch1')}
-                className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
-                style={{
-                  backgroundColor: 'var(--inv-accent)',
-                  color: 'var(--inv-on-accent)',
-                }}
-              >
-                <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
-                <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectChapter(activeChapter.id)}
-                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
-                style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
-              >
-                <span>
-                  {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenRoadmap}
-                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
-              >
-                <Compass className="h-4 w-4" strokeWidth={1.6} />
-                <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
-        <div
-          id="natural-selection-live"
-          className="relative z-10 w-full rounded-[16px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
-          style={{ border: '1px solid var(--hairline-strong)' }}
-        >
-          <WrightFisherLab />
-        </div>
-      </section>
-
-      {/* ============================================================
-          CURRENTLY READING — Only Show the Book You Are Reading
-         ============================================================ */}
-      {(() => {
-        const currentTrack =
-          tracks.find((t) => t.id === activeChapter.trackId) ?? tracks[0];
-        const currentTopic =
-          TOPIC_SHOWCASE.find(
-            (item) =>
-              item.primaryTrack === currentTrack.id ||
-              (currentTrack.id === 'cellbio' && item.primaryTrack === 'molbio')
-          ) ?? TOPIC_SHOWCASE[0];
-        const trackChapters = chapters.filter((c) => c.trackId === currentTrack.id);
-        const trackDone = trackChapters.filter((c) =>
-          completedChapters.includes(c.id)
-        ).length;
-        const trackPct =
-          trackChapters.length > 0
-            ? Math.round((trackDone / trackChapters.length) * 100)
-            : 0;
-
-        return (
           <section
-            data-cinematic=""
-            aria-label={isBn ? 'এখন পড়ছ' : 'Currently reading'}
-            className="space-y-4 pb-4"
+            aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+              const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+              e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+              e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+            }}
+            className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
+            style={{
+              backgroundColor: 'var(--inv-bg)',
+              color: 'var(--inv-ink)',
+              border: '1px solid var(--inv-hairline)',
+            }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 hairline-b">
-              <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
-                <h2 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
-                  {isBn ? 'এখন যে বইটি পড়ছ' : 'Currently Reading'}
-                </h2>
+            <picture>
+              <img
+                src="/thumb-evolution.jpg"
+                alt=""
+                aria-hidden="true"
+                className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
+              />
+            </picture>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(560px circle at var(--mx, 28%) var(--my, 22%), rgba(84, 185, 134, 0.14), transparent 65%), linear-gradient(180deg, rgba(24, 29, 23, 0.88) 0%, rgba(24, 29, 23, 0.96) 100%)',
+              }}
+            />
+
+            {/* Top Full-Span Cover Intro Row */}
+            <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="space-y-2.5">
+                <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
+                  <span className="block overflow-hidden">
+                    <span className="hero-line-reveal">
+                      {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
+                    </span>
+                  </span>
+                  <span className="block overflow-hidden">
+                    <span className="hero-line-reveal-delay">
+                      {isBn ? 'পরিবেশই ঠিক করে কে টিকবে।' : 'Filtered by the Environment.'}
+                    </span>
+                  </span>
+                </h1>
+
+                <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+                  {isBn ? (
+                    <>
+                      বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না—যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                      বেঁচে থাকে। নিচের{' '}
+                      <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
+                      <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
+                      <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
+                      <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
+                      চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে!
+                    </>
+                  ) : (
+                    <>
+                      Evolution has no blueprint—different habitats favor different survivors. Switch
+                      between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
+                      <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
+                      <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
+                      <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
+                      watch who blends in and who gets spotted.
+                    </>
+                  )}
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={onOpenRoadmap}
-                className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-              >
-                <span>
+
+              <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
+                <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
                   {isBn
-                    ? `অন্য বই / সব ${chapters.length}টি অধ্যায়`
-                    : `Switch book / All ${chapters.length} chapters`}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-            </div>
-
-            <article className="group surface-card grid overflow-hidden rounded-[16px] md:grid-cols-12">
-              <button
-                type="button"
-                onClick={() => onSelectChapter(activeChapter.id)}
-                aria-label={
-                  isBn
-                    ? `${currentTrack.title} খোলো`
-                    : `Continue ${currentTrack.englishTitle}`
-                }
-                className="relative aspect-[16/9] w-full overflow-hidden bg-[#181d17] text-left md:col-span-5 md:aspect-auto md:min-h-[210px]"
-              >
-                <img
-                  src={currentTopic.image}
-                  alt={currentTopic.imageAlt}
-                  className="m-zoom-img h-full w-full object-cover"
-                />
-              </button>
-
-              <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:col-span-7">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-code text-[var(--ink-muted)]">
-                    <span className="text-[var(--accent-ink)]">
-                      {currentTrack.volumeLabel} · {currentTrack.englishTitle}
-                    </span>
-                    <span>
-                      {trackDone}/{trackChapters.length}{' '}
-                      {isBn ? 'অধ্যায় সম্পন্ন' : 'done'} ({trackPct}%)
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
-                    {currentTrack.title}
-                  </h3>
-
-                  <p className="prose-reading text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {currentTrack.description}
-                  </p>
-
-                  <div className="pt-1">
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${trackPct}%`,
-                          backgroundColor: 'var(--accent)',
-                          transition: 'width 240ms var(--ease-ui)',
-                        }}
-                      />
-                    </div>
-                  </div>
+                    ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
+                    : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 hairline-t">
-                  <div className="min-w-0 text-xs text-[var(--ink-muted)]">
-                    <span className="font-medium text-[var(--ink-primary)]">
-                      {isBn ? 'চলমান অধ্যায়:' : 'Current chapter:'}
-                    </span>{' '}
-                    <span className="truncate">{activeChapter.shortTitle}</span>
-                  </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onSelectChapter('evo-ch1')}
+                    className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
+                    style={{
+                      backgroundColor: 'var(--inv-accent)',
+                      color: 'var(--inv-on-accent)',
+                    }}
+                  >
+                    <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
+                    <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
+                  </button>
 
                   <button
                     type="button"
                     onClick={() => onSelectChapter(activeChapter.id)}
-                    className="btn-transition inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
-                    style={{
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }}
+                    className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
+                    style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
                   >
-                    <span>{isBn ? 'পড়া চালিয়ে যাও' : 'Continue Reading'}</span>
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>
+                      {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenRoadmap}
+                    className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
+                  >
+                    <Compass className="h-4 w-4" strokeWidth={1.6} />
+                    <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
                   </button>
                 </div>
               </div>
-            </article>
+            </div>
+
+            {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
+            <div
+              id="natural-selection-live"
+              className="relative z-10 w-full rounded-[16px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
+              style={{ border: '1px solid var(--hairline-strong)' }}
+            >
+              <WrightFisherLab />
+            </div>
+          </section>
+
+          {/* ============================================================
+          CURRENTLY READING — Only Show the Book You Are Reading
+         ============================================================ */}
+          {(() => {
+            const currentTrack =
+              tracks.find((t) => t.id === activeChapter.trackId) ?? tracks[0];
+            const currentTopic =
+              TOPIC_SHOWCASE.find(
+                (item) =>
+                  item.primaryTrack === currentTrack.id ||
+                  (currentTrack.id === 'cellbio' && item.primaryTrack === 'molbio')
+              ) ?? TOPIC_SHOWCASE[0];
+            const trackChapters = chapters.filter((c) => c.trackId === currentTrack.id);
+            const trackDone = trackChapters.filter((c) =>
+              completedChapters.includes(c.id)
+            ).length;
+            const trackPct =
+              trackChapters.length > 0
+                ? Math.round((trackDone / trackChapters.length) * 100)
+                : 0;
+
+            return (
+              <section
+                data-cinematic=""
+                aria-label={isBn ? 'এখন পড়ছ' : 'Currently reading'}
+                className="space-y-4 pb-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 hairline-b">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
+                    <h2 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
+                      {isBn ? 'এখন যে বইটি পড়ছ' : 'Currently Reading'}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenRoadmap}
+                    className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>
+                      {isBn
+                        ? `অন্য বই / সব ${chapters.length}টি অধ্যায়`
+                        : `Switch book / All ${chapters.length} chapters`}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  </button>
+                </div>
+
+                <article className="group surface-card grid overflow-hidden rounded-[16px] md:grid-cols-12">
+                  <button
+                    type="button"
+                    onClick={() => onSelectChapter(activeChapter.id)}
+                    aria-label={
+                      isBn
+                        ? `${currentTrack.title} খোলো`
+                        : `Continue ${currentTrack.englishTitle}`
+                    }
+                    className="relative aspect-[16/9] w-full overflow-hidden bg-[#181d17] text-left md:col-span-5 md:aspect-auto md:min-h-[210px]"
+                  >
+                    <img
+                      src={currentTopic.image}
+                      alt={currentTopic.imageAlt}
+                      className="m-zoom-img h-full w-full object-cover"
+                    />
+                  </button>
+
+                  <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:col-span-7">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-code text-[var(--ink-muted)]">
+                        <span className="text-[var(--accent-ink)]">
+                          {currentTrack.volumeLabel} · {currentTrack.englishTitle}
+                        </span>
+                        <span>
+                          {trackDone}/{trackChapters.length}{' '}
+                          {isBn ? 'অধ্যায় সম্পন্ন' : 'done'} ({trackPct}%)
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
+                        {currentTrack.title}
+                      </h3>
+
+                      <p className="prose-reading text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        {currentTrack.description}
+                      </p>
+
+                      <div className="pt-1">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${trackPct}%`,
+                              backgroundColor: 'var(--accent)',
+                              transition: 'width 240ms var(--ease-ui)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 hairline-t">
+                      <div className="min-w-0 text-xs text-[var(--ink-muted)]">
+                        <span className="font-medium text-[var(--ink-primary)]">
+                          {isBn ? 'চলমান অধ্যায়:' : 'Current chapter:'}
+                        </span>{' '}
+                        <span className="truncate">{activeChapter.shortTitle}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectChapter(activeChapter.id)}
+                        className="btn-transition inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
+                        style={{
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--on-accent)',
+                        }}
+                      >
+                        <span>{isBn ? 'পড়া চালিয়ে যাও' : 'Continue Reading'}</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+
+            {/* All 5 Books Shelf (V1–V5) */}
+  <div id="books-shelf" className="space-y-2.5 pt-2">
+    <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
+      <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
+      <span className="font-code">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
+    </div>
+    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      {tracks.map((track, tIdx) => {
+        const isCurrent = track.id === activeChapter.trackId;
+        const list = chapters.filter((c) => c.trackId === track.id);
+        const done = list.filter((c) => completedChapters.includes(c.id)).length;
+        const Icon =
+          track.id === 'bioinformatics'
+            ? Dna
+            : track.id === 'bioinformetrics'
+              ? Network
+              : track.id === 'molbio'
+                ? FlaskConical
+                : track.id === 'evolution'
+                  ? GitBranch
+                  : Atom;
+        return (
+          <button
+            key={track.id}
+            type="button"
+            onClick={() => onSelectTrack(track.id)}
+            className="btn-transition flex items-center gap-2.5 rounded-[10px] border p-3 text-left"
+            style={
+              isCurrent
+                ? {
+                  backgroundColor: 'var(--bg-card)',
+                  borderColor: 'var(--accent)',
+                  boxShadow: 'inset 3px 0 0 var(--accent)',
+                }
+                : {
+                  backgroundColor: 'var(--bg-raised)',
+                  borderColor: 'var(--hairline)',
+                }
+            }
+          >
+            <Icon
+              className="h-4 w-4 shrink-0"
+              strokeWidth={1.65}
+              style={{ color: isCurrent ? 'var(--accent)' : 'var(--ink-muted)' }}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-1 text-xs">
+                <span className="font-code text-[11px] text-[var(--ink-muted)]">
+                  {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
+                </span>
+                <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+                  {done}/{list.length}
+                </span>
+              </div>
+              <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                {isBn ? track.title : track.englishTitle}
+              </div>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  </div>
           </section>
         );
       })()}
@@ -577,8 +643,8 @@ export function HomePage({
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
           </div>
-        </aside>
-      </div>
-    </div>
+        </aside >
+      </div >
+    </div >
   );
 }

@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Atom,
+  BookOpen,
+  ChevronDown,
+  Dna,
   FileText,
+  FlaskConical,
+  GitBranch,
+  Layers,
   Map,
   Menu,
   Minus,
   Moon,
+  Network,
   PanelLeftOpen,
   Plus,
   Search,
@@ -13,13 +21,14 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import type { ChapterData, TrackMeta } from '../types/textbook';
+import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
 
 interface TopBarProps {
   allChapters: ChapterData[];
   tracks: TrackMeta[];
   activeTrackMeta: TrackMeta;
+  onSelectTrack: (trackId: TrackId) => void;
   completedCountTotal: number;
   totalChapterCount: number;
   theme: 'light' | 'dark';
@@ -45,6 +54,7 @@ export function TopBar({
   allChapters,
   tracks,
   activeTrackMeta,
+  onSelectTrack,
   completedCountTotal,
   totalChapterCount,
   theme,
@@ -69,9 +79,13 @@ export function TopBar({
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
+  const [booksMenuOpen, setBooksMenuOpen] = useState(false);
+  const [subjectMenuOpen, setSubjectMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
+  const booksMenuRef = useRef<HTMLDivElement>(null);
+  const subjectMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -107,6 +121,18 @@ export function TopBar({
         !sizeMenuRef.current.contains(e.target as Node)
       ) {
         setSizeMenuOpen(false);
+      }
+      if (
+        booksMenuRef.current &&
+        !booksMenuRef.current.contains(e.target as Node)
+      ) {
+        setBooksMenuOpen(false);
+      }
+      if (
+        subjectMenuRef.current &&
+        !subjectMenuRef.current.contains(e.target as Node)
+      ) {
+        setSubjectMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -319,7 +345,7 @@ export function TopBar({
             </button>
           </div>
 
-          {/* Evolution Blog & Student Archive Toggle */}
+          {/* Evolution Blog Toggle */}
           <button
             type="button"
             onClick={onToggleBlog}
@@ -328,19 +354,166 @@ export function TopBar({
             style={
               showBlog
                 ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--on-accent)',
+                }
                 : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
             }
           >
             <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span className="hidden md:inline">{isBn ? 'ব্লগ' : 'Blog'}</span>
           </button>
+
+          {/* Books Dropdown (V1–V5) */}
+          <div ref={booksMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setBooksMenuOpen((o) => !o);
+                setSubjectMenuOpen(false);
+                setSizeMenuOpen(false);
+              }}
+              aria-expanded={booksMenuOpen}
+              aria-label={isBn ? 'বইসমূহ' : 'Books'}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              style={
+                booksMenuOpen
+                  ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                  : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+              }
+            >
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden md:inline">{isBn ? 'বইসমূহ' : 'Books'}</span>
+              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
+            </button>
+
+            {booksMenuOpen && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-72"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
+              >
+                <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                  {isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}
+                </div>
+                {tracks.map((track, tIdx) => {
+                  const active = track.id === activeTrackMeta.id;
+                  const count = allChapters.filter((c) => c.trackId === track.id).length;
+                  const Icon =
+                    track.id === 'bioinformatics'
+                      ? Dna
+                      : track.id === 'bioinformetrics'
+                        ? Network
+                        : track.id === 'molbio'
+                          ? FlaskConical
+                          : track.id === 'evolution'
+                            ? GitBranch
+                            : Atom;
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectTrack(track.id);
+                        setBooksMenuOpen(false);
+                      }}
+                      className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-raised)]"
+                      style={
+                        active
+                          ? {
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent-ink)',
+                          }
+                          : { color: 'var(--ink-primary)' }
+                      }
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.6} />
+                      <span className="font-code text-[11px] opacity-75">
+                        {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium">
+                        {isBn ? track.title : track.englishTitle}
+                      </span>
+                      <span className="font-code text-[11px] text-[var(--ink-muted)]">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Subject Dropdown */}
+          <div ref={subjectMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setSubjectMenuOpen((o) => !o);
+                setBooksMenuOpen(false);
+                setSizeMenuOpen(false);
+              }}
+              aria-expanded={subjectMenuOpen}
+              aria-label={isBn ? 'বিষয়সমূহ' : 'Subjects'}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              style={
+                subjectMenuOpen
+                  ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                  : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+              }
+            >
+              <Layers className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden md:inline">{isBn ? 'বিষয়' : 'Subject'}</span>
+              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
+            </button>
+
+            {subjectMenuOpen && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-64"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
+              >
+                <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                  {isBn ? 'বিষয় বেছে নাও' : 'Browse by Subject'}
+                </div>
+                {[
+                  { id: 'evolution' as const, en: 'Evolution & Natural Selection', bn: 'বিবর্তন ও প্রাকৃতিক নির্বাচন' },
+                  { id: 'molbio' as const, en: 'Molecular Biology & DNA', bn: 'আণবিক জীববিজ্ঞান ও ডিএনএ' },
+                  { id: 'cellbio' as const, en: 'Cell & Bioenergetics', bn: 'কোষ ও জৈবশক্তি' },
+                  { id: 'bioinformatics' as const, en: 'Bioinformatics Algorithms', bn: 'বায়োইনফরমেটিক্স অ্যালগরিদম' },
+                  { id: 'bioinformetrics' as const, en: 'Bioinformetrics & Citation Metrics', bn: 'বায়োইনফরমেট্রিক্স ও সাইটেশন' },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectTrack(sub.id);
+                      setSubjectMenuOpen(false);
+                    }}
+                    className="btn-transition block w-full rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    {isBn ? sub.bn : sub.en}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Roadmap Toggle */}
           <button
@@ -376,14 +549,14 @@ export function TopBar({
               style={
                 sizeMenuOpen
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
                   : {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline)',
-                    }
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
               }
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -464,14 +637,14 @@ export function TopBar({
                         style={
                           fontSize === p.val
                             ? {
-                                backgroundColor: 'var(--accent-soft)',
-                                borderColor: 'var(--accent)',
-                                color: 'var(--accent-ink)',
-                              }
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-ink)',
+                            }
                             : {
-                                borderColor: 'var(--hairline)',
-                                color: 'var(--ink-muted)',
-                              }
+                              borderColor: 'var(--hairline)',
+                              color: 'var(--ink-muted)',
+                            }
                         }
                       >
                         {p.label}
@@ -533,14 +706,14 @@ export function TopBar({
                         style={
                           Math.abs(graphicsScale - p.val) < 0.01
                             ? {
-                                backgroundColor: 'var(--accent-soft)',
-                                borderColor: 'var(--accent)',
-                                color: 'var(--accent-ink)',
-                              }
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-ink)',
+                            }
                             : {
-                                borderColor: 'var(--hairline)',
-                                color: 'var(--ink-muted)',
-                              }
+                              borderColor: 'var(--hairline)',
+                              color: 'var(--ink-muted)',
+                            }
                         }
                       >
                         {p.label}
