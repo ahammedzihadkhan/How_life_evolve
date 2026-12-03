@@ -20,7 +20,7 @@ export const evoCh04: ChapterData = {
   analogy: {
     title: 'Spotting Fake Hype Streaks vs. Real Gold Inside Millions of Coin Flips',
     story:
-      'Flip a coin 1,000,000 times and hit 10 Heads in a row? Looks spooky—until Erdős-Rényi math whispers that ~20 Heads in a row (log2(n)) happens reliably by pure dumb luck! Now scan a billion DNA comparison cells: getting 15 exact base matches in a row isn’t a biological discovery, it’s just Tuesday.\n\nEven sneakier: if you judge the single BEST alignment hit with a standard Gaussian bell curve, you’ll drown in fake hype matches because maxima don’t obey bell curves—they follow a heavy right-tailed Gumbel Extreme Value Distribution! And if your alignment scoring weights are slightly too generous (E[S] >= 0), the system slams across a phase transition where random noise glues together across whole chromosomes.',
+      'Flip a coin 1,000,000 times and hit 10 Heads in a row? Looks spooky, until Erdős-Rényi math whispers that ~20 Heads in a row (log2(n)) happens reliably by pure dumb luck! Now scan a billion DNA comparison cells: getting 15 exact base matches in a row isn’t a biological discovery, it’s just Tuesday.\n\nEven sneakier: if you judge the single BEST alignment hit with a standard Gaussian bell curve, you’ll drown in fake hype matches because maxima don’t obey bell curves, they follow a heavy right-tailed Gumbel Extreme Value Distribution! And if your alignment scoring weights are slightly too generous (E[S] >= 0), the system slams across a phase transition where random noise glues together across whole chromosomes.',
     keyTakeaway:
       'Never trust Gaussian z-scores on local alignment maxima: real biological gold only separates from lucky noise once you calibrate against Gumbel extreme-value tails inside the negative-expected-score logarithmic regime.',
     sceneItems: [
@@ -38,12 +38,12 @@ export const evoCh04: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Waterman Ch. 11–12 lay down the strict probability guardrails keeping bioinformatics search tools from crying wolf. Using Azuma-Hoeffding martingales and Chen-Stein Poisson approximation, Waterman proves that whenever your scoring matrix loses points on average on random letter pairs (E[S] < 0, the logarithmic regime), the best random local alignment between two length-n sequences stays politely capped at O(log n).\n\nNudge your match rewards slightly too high or mismatch penalties slightly too soft so random score flips positive (E[S] > 0), and boom—you hit an abrupt phase transition to linear growth O(n), merging random noise into giant garbage alignments spanning entire chromosomes.',
+      'Waterman Ch. 11–12 lay down the strict probability guardrails keeping bioinformatics search tools from crying wolf. Using Azuma-Hoeffding martingales and Chen-Stein Poisson approximation, Waterman proves that whenever your scoring matrix loses points on average on random letter pairs (E[S] < 0, the logarithmic regime), the best random local alignment between two length-n sequences stays politely capped at O(log n).\n\nNudge your match rewards slightly too high or mismatch penalties slightly too soft so random score flips positive (E[S] > 0), and boom, you hit an abrupt phase transition to linear growth O(n), merging random noise into giant garbage alignments spanning entire chromosomes.',
     formulas: [
       {
         label: 'Erdős-Rényi Longest Exact Headrun Theorem',
         latex: '\\mathbb{E}[R_n] \\approx \\log_{1/p}\\!\\big(n(1-p)\\big) + O(1)',
-        explanation: 'Whether flipping biased coins or scanning DNA diagonals, your longest streak of pure-luck exact hits grows strictly logarithmically with total tries n—zero conspiracy required.',
+        explanation: 'Whether flipping biased coins or scanning DNA diagonals, your longest streak of pure-luck exact hits grows strictly logarithmically with total tries n, zero conspiracy required.',
       },
       {
         label: 'Gumbel Extreme Value Tail Probability',
@@ -52,9 +52,9 @@ export const evoCh04: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Why Normal p-Values Lie', badge: 'Heavy right tail', detail: 'Averages follow symmetric bell curves, while winner-take-all maxima skew hard right—so a "5-sigma" shuffled sequence match shows up way more often than 10^-6 under Gumbel reality.' },
+      { title: 'Why Normal p-Values Lie', badge: 'Heavy right tail', detail: 'Averages follow symmetric bell curves, while winner-take-all maxima skew hard right, so a "5-sigma" shuffled sequence match shows up way more often than 10^-6 under Gumbel reality.' },
       { title: 'Zero-Mean Critical Boundary', badge: 'Waterman 11.6', detail: 'Waterman 11.6 pins down the exact cliff: cross from E[S] < 0 to E[S] > 0 and random match scores jump abruptly from log(mn) to linear mn.' },
-      { title: 'Li Renewal Formula', badge: 'Overlapping patterns', detail: 'Self-overlapping motifs like "AAA" cheat at independence—once one "AAA" lands, the very next base can trigger another immediately, forming correlated clumps that "ACG" never does (Waterman Ch. 12).' },
+      { title: 'Li Renewal Formula', badge: 'Overlapping patterns', detail: 'Self-overlapping motifs like "AAA" cheat at independence, once one "AAA" lands, the very next base can trigger another immediately, forming correlated clumps that "ACG" never does (Waterman Ch. 12).' },
       { title: '2D Search Multiplier', badge: 'm × n factor', detail: 'Comparing two sequences of length n checks roughly n^2 diagonal windows instead of n, quietly doubling the expected longest lucky streak compared to 1D coin flips.' },
     ],
     workflowSteps: [
@@ -95,7 +95,7 @@ print(f"Expected longest random exact DNA match in 10^9 cells: {erdos_renyi_head
       question: 'Across a 1,000,000,000-cell random DNA dot matrix (p = 0.25), roughly how long is the longest exact contiguous match streak expected purely by chance?',
       options: ['~3 bp', '~15 bp', '~250 bp', '~10,000 bp'],
       correctIndex: 1,
-      explanation: 'Pure background static! Plugging 10^9 cells and p = 0.25 into Erdős-Rényi’s log_4(10^9 * 0.75) spits out ~14.7 bp (Waterman Ch. 11)—so a 15-letter exact DNA match in a billion-cell scan is mathematically expected dumb luck.',
+      explanation: 'Pure background static! Plugging 10^9 cells and p = 0.25 into Erdős-Rényi’s log_4(10^9 * 0.75) spits out ~14.7 bp (Waterman Ch. 11), so a 15-letter exact DNA match in a billion-cell scan is mathematically expected dumb luck.',
     },
     {
       id: 'qe4-2',
@@ -131,7 +131,7 @@ print(f"Expected longest random exact DNA match in 10^9 cells: {erdos_renyi_head
         'Because A pairs with G',
       ],
       correctIndex: 0,
-      explanation: 'Overlap contagion! Once "AAAA" hits, the very next shifted letter only needs one more "A" to score again—so Waterman Ch. 12 uses renewal theory and Chen-Stein coupling to model those correlated hit clumps accurately.',
+      explanation: 'Overlap contagion! Once "AAAA" hits, the very next shifted letter only needs one more "A" to score again, so Waterman Ch. 12 uses renewal theory and Chen-Stein coupling to model those correlated hit clumps accurately.',
     },
   ],
 };

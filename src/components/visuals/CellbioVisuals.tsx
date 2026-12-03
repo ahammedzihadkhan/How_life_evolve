@@ -4,7 +4,7 @@ export function CellbioAnalogySvg({ chapterId }: { chapterId: string }) {
   switch (chapterId) {
     case 'cell-ch1':
       return (
-        <SvgShell caption="Selection optimizer gradient vanishes below 1/(2Ne) quantization floor—creating Lynch’s Drift Barrier">
+        <SvgShell caption="Selection optimizer gradient vanishes below 1/(2Ne) quantization floor, creating Lynch’s Drift Barrier">
           <DiagramBox x={22} y={36} w={175} h={92} title="Strong Initial Fitness" sub="|Delta_s| >> 1/2Ne -> Refines" highlight />
           <line x1={201} y1={82} x2={236} y2={82} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
           <DiagramBox x={240} y={36} w={176} h={92} title="Noise Floor Barrier" sub="|Delta_s| <= 1/(2Ne) blind spot" />
@@ -15,7 +15,7 @@ export function CellbioAnalogySvg({ chapterId }: { chapterId: string }) {
 
     case 'cell-ch2':
       return (
-        <SvgShell caption="Redundant duplicated services lose orthogonal tissue motifs neutrally—forcing irreversible DDC co-dependence">
+        <SvgShell caption="Redundant duplicated services lose orthogonal tissue motifs neutrally, forcing irreversible DDC co-dependence">
           <DiagramBox x={24} y={34} w={162} h={96} title="Ancestral Locus" sub="Covers Brain · Gut · Muscle" />
           <line x1={190} y1={82} x2={228} y2={82} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
           <DiagramBox x={232} y={20} w={174} h={54} title="Copy A [ - · Gut · Mus]" sub="Lost Brain neutrally" />
@@ -82,9 +82,9 @@ export function CellbioMechanismSvg({ chapterId }: { chapterId: string }) {
           <line x1={184} y1={72} x2={252} y2={36} stroke="var(--ink-muted)" strokeWidth={1.5} markerEnd="url(#vis-arrow-muted)" />
           <line x1={184} y1={88} x2={252} y2={88} stroke="var(--accent)" strokeWidth={2} markerEnd="url(#vis-arrow)" />
           <line x1={184} y1={104} x2={252} y2={140} stroke="var(--semantic-warn)" strokeWidth={1.5} markerEnd="url(#vis-arrow-muted)" />
-          <DiagramBox x={260} y={12} w={352} h={44} title="Pseudogene (~50%+) — Coding knockout silences 1 copy" />
-          <DiagramBox x={260} y={64} w={352} h={46} title="DDC Subfunctionalization — Orthogonal enhancer losses lock both" highlight />
-          <DiagramBox x={260} y={118} w={352} h={44} title="Neofunctionalization (Rare) — Gain-of-function active site" />
+          <DiagramBox x={260} y={12} w={352} h={44} title="Pseudogene (~50%+), Coding knockout silences 1 copy" />
+          <DiagramBox x={260} y={64} w={352} h={46} title="DDC Subfunctionalization, Orthogonal enhancer losses lock both" highlight />
+          <DiagramBox x={260} y={118} w={352} h={44} title="Neofunctionalization (Rare), Gain-of-function active site" />
         </SvgShell>
       );
 

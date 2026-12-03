@@ -8,7 +8,7 @@ export const cellCh01: ChapterData = {
   title: 'The Drift-Barrier Hypothesis & Limits to Biological Perfection',
   shortTitle: 'Drift-Barrier & mu limits',
   subtitle:
-    'Okay, grab your coffee—Michael Lynch’s best evolutionary gossip is that your cells are surprisingly sloppy copy machines on purpose, because natural selection literally goes blind once error rates drop below the 1/Ne noise floor.',
+    'Okay, grab your coffee, Michael Lynch’s best evolutionary gossip is that your cells are surprisingly sloppy copy machines on purpose, because natural selection literally goes blind once error rates drop below the 1/Ne noise floor.',
   estimatedMinutes: 14,
   keywords: ['Drift-Barrier', 'Mutation Rate Evolution', 'Effective Population Size', 'Fidelity', 'Nonadaptive Evolution'],
   sources: ['Lynch Ch. 4, 5 & 20'],
@@ -20,7 +20,7 @@ export const cellCh01: ChapterData = {
   analogy: {
     title: 'An Optimizer Whose Gradient Vanishes Beneath 1/(2Ne) Floating-Point Underflow',
     story:
-      'Think of natural selection like gradient descent tuning a biological compiler—DNA polymerase—whose job is copying your 3-billion-letter genome every time a cell divides. Early on, cutting a sloppy bug rate in half saves tons of cells from crashing, so selection climbs that gradient fast.\n\nEventually, though, the error rate gets tiny (around 10^-9 per base pair—one typo in a billion letters). Trying to debug it down to 10^-10 helps so few individuals per generation (fitness gain s < 1/(2Ne)) that the signal literally underflows beneath pure demographic sampling luck ("genetic drift", controlled by effective population size Ne—think active breeding user base). At that Drift Barrier, selection goes deaf, and random typos hitting polymerase genes quietly push error rates right back onto the noise cliff.',
+      'Think of natural selection like gradient descent tuning a biological compiler, DNA polymerase, whose job is copying your 3-billion-letter genome every time a cell divides. Early on, cutting a sloppy bug rate in half saves tons of cells from crashing, so selection climbs that gradient fast.\n\nEventually, though, the error rate gets tiny (around 10^-9 per base pair, one typo in a billion letters). Trying to debug it down to 10^-10 helps so few individuals per generation (fitness gain s < 1/(2Ne)) that the signal literally underflows beneath pure demographic sampling luck ("genetic drift", controlled by effective population size Ne, think active breeding user base). At that Drift Barrier, selection goes deaf, and random typos hitting polymerase genes quietly push error rates right back onto the noise cliff.',
     keyTakeaway:
       'Bacteria have absurdly huge user bases (Ne ~ 10^8–10^9) so selection spots tiny polymerase upgrades down to ~10^-10 errors/bp/gen, whereas small-population mammals (Ne ~ 10^4) stall orders of magnitude noisier.',
     sceneItems: [
@@ -54,13 +54,13 @@ export const cellCh01: ChapterData = {
     breakdowns: [
       { title: 'Why Yeast Beat Humans at Error Control', badge: 'Higher Ne', detail: 'Baker’s yeast (S. cerevisiae) runs with an effective population size around 10^7, letting selection polish DNA copying cleaner than low-Ne Homo sapiens (Ne ~ 10^4).' },
       { title: 'Transcriptional Fidelity Also Stalls', badge: 'Lynch Ch. 20', detail: 'Here’s a wild detail: RNA Polymerase makes temporary mRNA copies at ~10^-5 errors/nt (100,000x worse than DNA!), because one typo on a throwaway message barely dents survival past 1/Ne.' },
-      { title: 'RNA Viruses Sit at Extreme High mu', badge: 'Large U, tiny L', detail: 'RNA viruses mutate at a chaotic ~10^-4/bp, yet survive because their codebase L is tiny (~10 kb)—keeping total bugs per copy U = mu*L manageable.' },
+      { title: 'RNA Viruses Sit at Extreme High mu', badge: 'Large U, tiny L', detail: 'RNA viruses mutate at a chaotic ~10^-4/bp, yet survive because their codebase L is tiny (~10 kb), keeping total bugs per copy U = mu*L manageable.' },
       { title: 'Mutational Meltdown Guardrail', badge: 'Cost of proofreading', detail: 'Why not verify every base ten times? Because obsessive proofreading burns energy and slows replication speed, pushing accuracy back toward a middle-ground equilibrium.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Measure Organism Effective Size Ne', description: 'Read harmless silent-site genetic diversity pi / (4 * mu) to infer the lineage’s long-term effective population size Ne.' },
       { step: 2, title: 'Compute Selective Fidelity Gain', description: 'Calculate how many harmful genome-wide errors disappear per generation: Delta_s = Delta_mu * L_functional.' },
-      { step: 3, title: 'Locate Equilibrium at 1 / (2Ne)', description: 'Find where |Delta_s| drops below the 1/(2Ne) drift floor—right where evolution stops debugging the polymerase.' },
+      { step: 3, title: 'Locate Equilibrium at 1 / (2Ne)', description: 'Find where |Delta_s| drops below the 1/(2Ne) drift floor, right where evolution stops debugging the polymerase.' },
     ],
   },
   practicalExample: {
@@ -93,7 +93,7 @@ for name, ne, L in lineages:
         'Polymerases lack carbon atoms',
       ],
       correctIndex: 0,
-      explanation: 'Bingo! Once an accuracy upgrade yields a survival boost smaller than ~1/(2Ne), random sampling luck completely drowns it out—so sloppy mutator variants win by default right at the Drift Barrier.',
+      explanation: 'Bingo! Once an accuracy upgrade yields a survival boost smaller than ~1/(2Ne), random sampling luck completely drowns it out, so sloppy mutator variants win by default right at the Drift Barrier.',
     },
     {
       id: 'qc1-2',

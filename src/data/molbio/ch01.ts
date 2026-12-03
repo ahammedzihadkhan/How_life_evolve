@@ -8,7 +8,7 @@ export const molbioCh01: ChapterData = {
   title: 'Molecular Hardware, Mutation Chemistry & DNA Repair',
   shortTitle: 'Mutation chemistry & repair',
   subtitle:
-    'Okay sit down, because DNA is basically wet molecular RAM that spontaneously flips bits in 37°C water—and only a three-tier cellular checksum keeps your genome from crashing.',
+    'Okay sit down, because DNA is basically wet molecular RAM that spontaneously flips bits in 37°C water, and only a three-tier cellular checksum keeps your genome from crashing.',
   estimatedMinutes: 14,
   keywords: ['Transition', 'Transversion', 'Deamination', 'Thymine Dimer', 'Proofreading', 'BER', 'MMR'],
   sources: ['Weaver Ch. 2, 3 & 20', 'Lynch Ch. 4'],
@@ -20,9 +20,9 @@ export const molbioCh01: ChapterData = {
   analogy: {
     title: 'Hot-Tub DRAM Bit Flips + ECC Parity + Background Disk Scrubbers',
     story:
-      'Wait until I tell you why DNA mutates even after billions of years of evolution. Picture your genome not as an etched stone tablet, but as wet molecular RAM sitting in a ~37°C hot tub, constantly getting smacked by thermal jitter, free-radical sparks, and UV rays—basically DRAM cells catching cosmic-ray bit flips all day.\n\nHere is the wildest part: DNA stores code with four chemical letters (A pairing with T, and G pairing with C). Every so often, a Cytosine (C) base literally snaps off a tiny amine group (chemists call this deamination) and disguises itself as Uracil (U), which looks identical to Thymine (T) to the copying machine! Without background scrubber daemons (Uracil-DNA glycosylase) and hardware 3′→5′ polymerase backspace checks, the very next cell copy (S-phase) cements that old G:C pair permanently into an A:T bug.',
+      'Wait until I tell you why DNA mutates even after billions of years of evolution. Picture your genome not as an etched stone tablet, but as wet molecular RAM sitting in a ~37°C hot tub, constantly getting smacked by thermal jitter, free-radical sparks, and UV rays, basically DRAM cells catching cosmic-ray bit flips all day.\n\nHere is the wildest part: DNA stores code with four chemical letters (A pairing with T, and G pairing with C). Every so often, a Cytosine (C) base literally snaps off a tiny amine group (chemists call this deamination) and disguises itself as Uracil (U), which looks identical to Thymine (T) to the copying machine! Without background scrubber daemons (Uracil-DNA glycosylase) and hardware 3′→5′ polymerase backspace checks, the very next cell copy (S-phase) cements that old G:C pair permanently into an A:T bug.',
     keyTakeaway:
-      'Mutation is not sloppy coding—it is unavoidable physics in warm water. Raw copying errors start around ~10^-5 per base, and cells crush that down to ~10^-10 using back-to-back Proofreading + Mismatch Repair (MMR) checksums.',
+      'Mutation is not sloppy coding, it is unavoidable physics in warm water. Raw copying errors start around ~10^-5 per base, and cells crush that down to ~10^-10 using back-to-back Proofreading + Mismatch Repair (MMR) checksums.',
     sceneItems: [
       { tag: 'Random bit flip', label: 'Deamination (C → U mimic)', mapsTo: 'C loses a group to become U (a T lookalike), locking G:C → A:T bugs into memory after one copy' },
       { tag: 'Hardware backspace', label: '3′→5′ exonuclease eraser', mapsTo: 'The copying enzyme feels a lumpy mismatched rung mid-write and immediately hits Backspace to delete it' },
@@ -31,20 +31,20 @@ export const molbioCh01: ChapterData = {
   },
   lab: {
     title: 'DNA Mutation Chemistry & Three-Tier Repair Simulator',
-    subtitle: 'Trigger deamination, UV dimers, transversions, and indels—then replicate or deploy repair enzymes.',
+    subtitle: 'Trigger deamination, UV dimers, transversions, and indels, then replicate or deploy repair enzymes.',
     instructions:
       'Pick a damage mechanism (Deamination C→U, Polymerase Tautomer, UV T=T Dimer, or Replication Slippage), inspect the altered duplex lesion, and toggle cellular repair pathways vs un-repaired cell division.',
     componentId: 'molbio-ch1',
   },
   coreConcept: {
     summary:
-      'Weaver Ch. 2 & 20 spill the real hardware specs of DNA: picture a twisted ladder with two antiparallel sugar-phosphate rails welded together by tough covalent 3′,5′-phosphodiester bonds, while weak, unzippable hydrogen-bonded rungs hold the middle together. Those rungs are Purines (chunky two-ring letters: A and G) paired strictly across from Pyrimidines (slim one-ring letters: C and T).\n\nBecause every legal rung pairs one chunky two-ring base with one slim one-ring base, the ladder stays a crisp ~2 nm wide. Swap same-size rings—Purine↔Purine (A↔G) or Pyrimidine↔Pyrimidine (C↔T), called a Transition—and it sneaks right in without warping the track. Swap ring sizes (a Transversion), and the helix visibly bulges or pinches. Without three repair layers—Base Excision Repair (BER), Nucleotide Excision Repair (NER), and Mismatch Repair (MMR)—multicellular life would melt under mutation overload (Lynch Ch. 4).',
+      'Weaver Ch. 2 & 20 spill the real hardware specs of DNA: picture a twisted ladder with two antiparallel sugar-phosphate rails welded together by tough covalent 3′,5′-phosphodiester bonds, while weak, unzippable hydrogen-bonded rungs hold the middle together. Those rungs are Purines (chunky two-ring letters: A and G) paired strictly across from Pyrimidines (slim one-ring letters: C and T).\n\nBecause every legal rung pairs one chunky two-ring base with one slim one-ring base, the ladder stays a crisp ~2 nm wide. Swap same-size rings, Purine↔Purine (A↔G) or Pyrimidine↔Pyrimidine (C↔T), called a Transition, and it sneaks right in without warping the track. Swap ring sizes (a Transversion), and the helix visibly bulges or pinches. Without three repair layers, Base Excision Repair (BER), Nucleotide Excision Repair (NER), and Mismatch Repair (MMR), multicellular life would melt under mutation overload (Lynch Ch. 4).',
     formulas: [
       {
         label: 'Multiplicative Fidelity Cascade',
         latex: '\\mu_{\\text{net}} = p_{\\text{sel}} \\times p_{\\text{exo}} \\times p_{\\text{mmr}} \\approx 10^{-5} \\times 10^{-2} \\times 10^{-3} = 10^{-10}',
         explanation:
-          'Three stacked quality gates—initial base-pairing selectivity (~10^-5), polymerase proofreading backspace (~10^-2), and post-copy MMR spellcheck (~10^-3)—multiply together to slash raw errors by 100,000× down to ~10^-10.',
+          'Three stacked quality gates, initial base-pairing selectivity (~10^-5), polymerase proofreading backspace (~10^-2), and post-copy MMR spellcheck (~10^-3), multiply together to slash raw errors by 100,000× down to ~10^-10.',
       },
       {
         label: 'Transition / Transversion Ratio (Ti/Tv)',
@@ -139,7 +139,7 @@ print(res, "| Ti/Tv =", round(titv, 2))`,
       ],
       correctIndex: 0,
       explanation:
-        'Here is the tea: Uracil-DNA glycosylase works like an uncompromising bouncer—it kicks out every single U it finds in DNA on sight, because every legit A:T pair is already wearing its special methyl VIP badge as Thymine (5-methyluracil)!',
+        'Here is the tea: Uracil-DNA glycosylase works like an uncompromising bouncer, it kicks out every single U it finds in DNA on sight, because every legit A:T pair is already wearing its special methyl VIP badge as Thymine (5-methyluracil)!',
     },
     {
       id: 'qm1-2',
@@ -152,7 +152,7 @@ print(res, "| Ti/Tv =", round(titv, 2))`,
       ],
       correctIndex: 1,
       explanation:
-        'Plot twist! The undamaged G strand prints a spotless G:C daughter copy, while the disguised U strand tricks the polymerase into pairing it with A—permanently committing an A:T transition mutation after division round 2.',
+        'Plot twist! The undamaged G strand prints a spotless G:C daughter copy, while the disguised U strand tricks the polymerase into pairing it with A, permanently committing an A:T transition mutation after division round 2.',
     },
     {
       id: 'qm1-3',

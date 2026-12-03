@@ -19,11 +19,11 @@ export const bioinfmCh05: ChapterData = {
   analogy: {
     title: 'The Campus Clique Kingpin vs The Secret Bridge Between Two Rival Labs',
     story:
-      'Picture two labs on opposite sides of campus—Genomics Lab and AI Lab—that basically never talk. Prof. Rahim co-authors with everyone inside Genomics (huge Degree, total local celebrity), while quiet Dr. Karim only has 3 co-authors total—except those 3 straddle BOTH labs!\n\nHere is the juicy graph secret: if Prof. Rahim goes on sabbatical, his cozy clique barely skips a beat. If Dr. Karim moves away? Knowledge between Genomics and AI snaps cleanly in two! That structural gatekeeper power—sitting on the shortest path between separate cliques—is Betweenness Centrality.',
+      'Picture two labs on opposite sides of campus, Genomics Lab and AI Lab, that basically never talk. Prof. Rahim co-authors with everyone inside Genomics (huge Degree, total local celebrity), while quiet Dr. Karim only has 3 co-authors total, except those 3 straddle BOTH labs!\n\nHere is the juicy graph secret: if Prof. Rahim goes on sabbatical, his cozy clique barely skips a beat. If Dr. Karim moves away? Knowledge between Genomics and AI snaps cleanly in two! That structural gatekeeper power, sitting on the shortest path between separate cliques, is Betweenness Centrality.',
     keyTakeaway:
       'Degree just counts how many buddies you have in your own clique; Betweenness exposes the rare cross-field gatekeepers who bridge structural holes and keep science connected.',
     sceneItems: [
-      { tag: 'Direct Ties', label: 'Degree Centrality', mapsTo: 'Raw count of unique co-authors—great for spotting popular local lab bosses' },
+      { tag: 'Direct Ties', label: 'Degree Centrality', mapsTo: 'Raw count of unique co-authors, great for spotting popular local lab bosses' },
       { tag: 'Bottleneck Paths', label: 'Betweenness Centrality', mapsTo: 'Share of shortest gossip or idea routes forced to cross through one gatekeeper bridge' },
       { tag: 'Network Reach', label: 'Closeness Centrality', mapsTo: 'How few co-author hops it takes for one researcher’s idea to reach everybody else' },
     ],
@@ -47,14 +47,14 @@ export const bioinfmCh05: ChapterData = {
       {
         label: 'Closeness Centrality',
         latex: 'C_C(v) = \\frac{N - 1}{\\sum_{u \\neq v} d(v, u)}',
-        explanation: 'Flips the average hop distance to everyone else—showing how fast a new idea from researcher v ripples across the entire field.',
+        explanation: 'Flips the average hop distance to everyone else, showing how fast a new idea from researcher v ripples across the entire field.',
       },
     ],
     breakdowns: [
       { title: 'Fractional Counting', badge: '1/k Credit', detail: 'On a 20-author genomics consortium paper, crediting 1/k stops middle-author hitchhikers from racking up the exact same score as a two-person team.' },
       { title: 'Structural Holes', badge: 'Ronald Burt', detail: 'Sociologist Ronald Burt’s insight: gatekeepers bridging disconnected cliques ("structural holes") soak up ideas from both sides and spark outsized breakthroughs.' },
       { title: 'Scale-Free Hubs', badge: 'Rich Get Richer', detail: 'Preferential attachment in real life: established lab PIs attract way more new co-authors, creating mega-hubs while newcomers cluster on the edge.' },
-      { title: 'Clustering Coefficient', badge: 'Triadic Closure', detail: 'Measures academic cliquishness—if you co-author with two scientists, how often do those two co-author with each other too?' },
+      { title: 'Clustering Coefficient', badge: 'Triadic Closure', detail: 'Measures academic cliquishness, if you co-author with two scientists, how often do those two co-author with each other too?' },
     ],
     workflowSteps: [
       { step: 1, title: 'Project Bipartite Graph', description: 'Link any two researchers who co-appear on the same PMID or DOI.' },
@@ -98,7 +98,7 @@ for a in graph:
       question: 'Which centrality is highest for the sole researcher connecting two otherwise isolated labs?',
       options: ['Betweenness Centrality', 'Out-degree', 'Clustering Coefficient', 'Self-citation'],
       correctIndex: 0,
-      explanation: 'Boom—pure gatekeeper power! Every single shortest route trying to cross from Lab A to Lab B has no choice but to pass straight through that solo bridge researcher.',
+      explanation: 'Boom, pure gatekeeper power! Every single shortest route trying to cross from Lab A to Lab B has no choice but to pass straight through that solo bridge researcher.',
     },
     {
       id: 'bm5-2',
@@ -110,7 +110,7 @@ for a in graph:
         'Graph is directed',
       ],
       correctIndex: 0,
-      explanation: 'Closeness isn’t about churning out 100 papers in one isolated corner—it’s about sitting right at the crossroads so you’re only a couple of handshakes from everybody else.',
+      explanation: 'Closeness isn’t about churning out 100 papers in one isolated corner, it’s about sitting right at the crossroads so you’re only a couple of handshakes from everybody else.',
     },
     {
       id: 'bm5-3',

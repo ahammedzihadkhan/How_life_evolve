@@ -176,7 +176,7 @@ export function PubMedMeshTfIdfLab() {
       <div className="text-xs text-[var(--ink-secondary)]">
         Active query tokens ({ranked.terms.length}):{' '}
         <span className="font-code font-medium text-[var(--accent)]">
-          {ranked.terms.join(', ') || '—'}
+          {ranked.terms.join(', ') || '-'}
         </span>
       </div>
 

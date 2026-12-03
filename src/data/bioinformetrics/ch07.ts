@@ -8,7 +8,7 @@ export const bioinfmCh07: ChapterData = {
   title: 'Research Fronts & Kleinberg Burst Detection',
   shortTitle: 'Research Fronts & Burst Detection',
   subtitle:
-    'Catch overnight scientific blowups like CRISPR, mRNA, and AlphaFold in real time—without getting tricked by noisy one-year fads or dinosaur topics.',
+    'Catch overnight scientific blowups like CRISPR, mRNA, and AlphaFold in real time, without getting tricked by noisy one-year fads or dinosaur topics.',
   estimatedMinutes: 15,
   keywords: ['Burst Detection', 'Kleinberg', 'Research Front', 'Viterbi', 'Emerging Topics', 'Temporal'],
   visualPipeline: {
@@ -19,11 +19,11 @@ export const bioinfmCh07: ChapterData = {
   analogy: {
     title: 'The Hype-Wave Radar That Ignores One-Hit Splashes',
     story:
-      'If you only sort PubMed by all-time total papers, legacy workhorses like Microarrays still look huge even after young scientists have long moved on—and overnight blowups like CRISPR in 2013, mRNA vaccines in 2020, or AlphaFold in 2021 look tiny at first!\n\nKleinberg’s Burst Detection works like a smart river flood alarm: a steady stream cruises at baseline λ₀ until a cloudburst surges s× higher. By charging an upfront "jump tax" γ·ln(n) to enter Burst Mode, Kleinberg’s automaton shrugs off brief random splashes and only rings the bell when a genuine, sustained Research Front erupts.',
+      'If you only sort PubMed by all-time total papers, legacy workhorses like Microarrays still look huge even after young scientists have long moved on, and overnight blowups like CRISPR in 2013, mRNA vaccines in 2020, or AlphaFold in 2021 look tiny at first!\n\nKleinberg’s Burst Detection works like a smart river flood alarm: a steady stream cruises at baseline λ₀ until a cloudburst surges s× higher. By charging an upfront "jump tax" γ·ln(n) to enter Burst Mode, Kleinberg’s automaton shrugs off brief random splashes and only rings the bell when a genuine, sustained Research Front erupts.',
     keyTakeaway:
       'All-time paper counts worship yesterday’s giants; Kleinberg Burst Detection spots sudden acceleration so you catch live CRISPR-style blowups early.',
     sceneItems: [
-      { tag: 'Base State q₀', label: 'Quiet Baseline λ₀', mapsTo: 'Steady background chatter before a breakthrough—or after a fad cools down' },
+      { tag: 'Base State q₀', label: 'Quiet Baseline λ₀', mapsTo: 'Steady background chatter before a breakthrough, or after a fad cools down' },
       { tag: 'Burst State q₁', label: 'Overnight Blowup s·λ₀', mapsTo: 'Sudden multi-year surge jumping s× above normal (like CRISPR, mRNA, or AlphaFold)' },
       { tag: 'Jump Cost γ·ln(n)', label: 'Anti-Fluke Toll', mapsTo: 'Makes single-year noisy blips too expensive to trigger a fake burst alert' },
     ],
@@ -37,7 +37,7 @@ export const bioinfmCh07: ChapterData = {
   },
   coreConcept: {
     summary:
-      'In Bioinformatics, Viterbi hidden Markov models scan DNA, RNA, and protein sequences to find genes; in Bioinformetrics, Kleinberg’s Viterbi automaton scans yearly paper timelines to catch academic hype explosions! Cumulative paper totals make lousy trend radar because fading veterans like Microarrays sit atop decades of old studies while overnight blowups like CRISPR start from near zero.\n\nKleinberg (2002) tracks each topic with a 2-state automaton: stepping up from quiet baseline λ₀ into burst mode λ₁ = s·λ₀ charges an upfront jump toll γ·ln(n), whereas dropping back down is free. Viterbi DP then decodes the cleanest burst path—spotting live Research Fronts blazing today versus cooled-down waves.',
+      'In Bioinformatics, Viterbi hidden Markov models scan DNA, RNA, and protein sequences to find genes; in Bioinformetrics, Kleinberg’s Viterbi automaton scans yearly paper timelines to catch academic hype explosions! Cumulative paper totals make lousy trend radar because fading veterans like Microarrays sit atop decades of old studies while overnight blowups like CRISPR start from near zero.\n\nKleinberg (2002) tracks each topic with a 2-state automaton: stepping up from quiet baseline λ₀ into burst mode λ₁ = s·λ₀ charges an upfront jump toll γ·ln(n), whereas dropping back down is free. Viterbi DP then decodes the cleanest burst path, spotting live Research Fronts blazing today versus cooled-down waves.',
     formulas: [
       {
         label: 'Kleinberg State-Transition Objective',
@@ -53,7 +53,7 @@ export const bioinfmCh07: ChapterData = {
     breakdowns: [
       { title: 'Velocity vs Volume', badge: 'Why Bursts Matter', detail: 'Catches exploding breakthroughs like CRISPR or spatial omics years before their cumulative paper counts catch up to old classics.' },
       { title: 'Active vs Historical Fronts', badge: 'End-Year Check', detail: 'Check the finish line: if a burst stretches unbroken right into the latest year (like AlphaFold), you’re watching a live active Research Front.' },
-      { title: 'Dual Keyword + Citation Bursts', badge: 'CiteSpace', detail: 'Run burst detection on cited references too—it spotlights the exact foundational papers everyone suddenly started citing at once.' },
+      { title: 'Dual Keyword + Citation Bursts', badge: 'CiteSpace', detail: 'Run burst detection on cited references too, it spotlights the exact foundational papers everyone suddenly started citing at once.' },
       { title: 'Tuning s and γ', badge: 'Sensitivity', detail: 'Crank s and γ high to flag only rare seismic breakthroughs; dial them down to catch quieter emerging waves.' },
     ],
     workflowSteps: [
@@ -104,7 +104,7 @@ print("mRNA Burst Years:", detect_bursts([34, 41, 48, 56, 390, 880, 940, 410], y
         'Only measures journal prices',
       ],
       correctIndex: 0,
-      explanation: 'Total paper counts act like a rear-view mirror stuffed with decades-old topics. Burst Detection watches the speedometer—catching overnight CRISPR-style blowups as they ignite!',
+      explanation: 'Total paper counts act like a rear-view mirror stuffed with decades-old topics. Burst Detection watches the speedometer, catching overnight CRISPR-style blowups as they ignite!',
     },
     {
       id: 'bm7-2',
@@ -123,14 +123,14 @@ print("mRNA Burst Years:", detect_bursts([34, 41, 48, 56, 390, 880, 940, 410], y
       question: 'A topic bursting from 2021 right through the latest year (2025) represents:',
       options: ['A dead field', 'An active ongoing Research Front', 'Zero citations', 'A bug'],
       correctIndex: 1,
-      explanation: 'When a burst runs unbroken right into the latest year, the momentum hasn’t cooled off—you’re staring at an active, live Research Front!',
+      explanation: 'When a burst runs unbroken right into the latest year, the momentum hasn’t cooled off, you’re staring at an active, live Research Front!',
     },
     {
       id: 'bm7-4',
       question: 'Which optimization algorithm solves Kleinberg’s burst state sequence?',
       options: ['Needleman-Wunsch', 'Viterbi Dynamic Programming', 'UPGMA', 'De Bruijn Eulerian'],
       correctIndex: 1,
-      explanation: 'Viterbi DP traces the globally cheapest state sequence—balancing Poisson likelihood against the jump penalty between baseline and burst modes.',
+      explanation: 'Viterbi DP traces the globally cheapest state sequence, balancing Poisson likelihood against the jump penalty between baseline and burst modes.',
     },
   ],
 };

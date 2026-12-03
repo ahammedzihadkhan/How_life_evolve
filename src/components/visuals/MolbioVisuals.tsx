@@ -241,7 +241,7 @@ export function MolbioMechanismSvg({ chapterId }: { chapterId: string }) {
     case 'molbio-ch3':
       return (
         <SvgShell caption="Two transesterification steps excise the branched intron lariat and fuse Exon 1 to Exon 2">
-          <DiagramBox x={22} y={40} w={155} h={84} title="Pre-mRNA Signals" sub="5′ GU — Branch A — 3′ AG" />
+          <DiagramBox x={22} y={40} w={155} h={84} title="Pre-mRNA Signals" sub="5′ GU, Branch A, 3′ AG" />
           <line x1={182} y1={82} x2={216} y2={82} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
           <text x={199} y={71} textAnchor="middle" fontSize="10" fill="var(--ink-muted)">Step 1</text>
           <DiagramBox x={222} y={40} w={175} h={84} title="2′-OH Lariat Attack" sub="Branch A cleaves 5′ GU site" />
@@ -255,13 +255,13 @@ export function MolbioMechanismSvg({ chapterId }: { chapterId: string }) {
       return (
         <SvgShell caption="Double-strand break invasion (RecBCD / Spo11) resolves crossovers between homologs">
           <rect x={30} y={28} width={220} height={42} rx={8} fill="var(--bg-card)" stroke="var(--accent)" />
-          <text x={140} y={53} textAnchor="middle" fontSize="11" className="font-code" fill="var(--accent)">Maternal: A — B — C</text>
+          <text x={140} y={53} textAnchor="middle" fontSize="11" className="font-code" fill="var(--accent)">Maternal: A, B, C</text>
           <rect x={30} y={100} width={220} height={42} rx={8} fill="var(--bg-card)" stroke="var(--semantic-warn)" />
-          <text x={140} y={125} textAnchor="middle" fontSize="11" className="font-code" fill="var(--semantic-warn)">Paternal: a — b — c</text>
+          <text x={140} y={125} textAnchor="middle" fontSize="11" className="font-code" fill="var(--semantic-warn)">Paternal: a, b, c</text>
           <line x1={260} y1={52} x2={345} y2={116} stroke="var(--accent)" strokeWidth={2} />
           <line x1={260} y1={116} x2={345} y2={52} stroke="var(--semantic-warn)" strokeWidth={2} />
-          <DiagramBox x={360} y={24} w={252} h={52} title="Recombinant 1: A — B — c" sub="Linkage broken across crossover" highlight />
-          <DiagramBox x={360} y={96} w={252} h={52} title="Recombinant 2: a — b — C" sub="Fresh allele combination" />
+          <DiagramBox x={360} y={24} w={252} h={52} title="Recombinant 1: A, B, c" sub="Linkage broken across crossover" highlight />
+          <DiagramBox x={360} y={96} w={252} h={52} title="Recombinant 2: a, b, C" sub="Fresh allele combination" />
         </SvgShell>
       );
 

@@ -20,7 +20,7 @@ export const evoCh05: ChapterData = {
   analogy: {
     title: 'Production Patches on Legacy Primate Hardware (Plus Trillions of Roommates)',
     story:
-      'Think of Homo sapiens less like a shiny greenfield rewrite and more like ancient primate legacy code stacked with hotfixes, dead modules, and outsourced microservices.\n\nRoughly 35 million years ago, a copy-paste slip on the X chromosome duplicated a light-sensing eye gene ("opsin") head-to-tail into Red and Green wavelength sensors—unlocking primate 3-color vision while leaving human males (who only carry one X copy!) hilariously prone to red-green copy-paste blindness. Meanwhile, our HLA immune genes run an ancient pathogen arms race, recent dietary patches (like lactase persistence) contrast with famine-era "thrifty" genes causing modern diabetes, and >10^13 gut microbes act as co-processor roommates.',
+      'Think of Homo sapiens less like a shiny greenfield rewrite and more like ancient primate legacy code stacked with hotfixes, dead modules, and outsourced microservices.\n\nRoughly 35 million years ago, a copy-paste slip on the X chromosome duplicated a light-sensing eye gene ("opsin") head-to-tail into Red and Green wavelength sensors, unlocking primate 3-color vision while leaving human males (who only carry one X copy!) hilariously prone to red-green copy-paste blindness. Meanwhile, our HLA immune genes run an ancient pathogen arms race, recent dietary patches (like lactase persistence) contrast with famine-era "thrifty" genes causing modern diabetes, and >10^13 gut microbes act as co-processor roommates.',
     keyTakeaway:
       'Human color vision, male color-blindness risk, immune breadth, metabolic mismatches, and gut health trace straight back to gene duplication, unequal crossing-over, balancing selection, and microbial symbiosis.',
     sceneItems: [
@@ -38,12 +38,12 @@ export const evoCh05: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Saitou’s Evolution of the Human Genome I reads like humanity’s unfiltered git commit history. Ch. 8 & 10 show how an X-chromosome tandem duplication gave Old World primates trichromatic color vision—and once spotting ripe fruit by sight got easy, hundreds of smell receptor genes were abandoned and rotted into dead "pseudogenes," while the non-recombining Y chromosome slowly decayed via Muller’s ratchet.\n\nCh. 9 spills how HLA immune genes stay ultra-diverse in a relentless arms race with pathogens, while Ch. 13 & 14 contrast fast recent dietary shifts (like lactase persistence) with "thrifty" energy-hoarding variants that saved ancestors in famines yet drive Type-2 diabetes today. Finally, Ch. 15 reframes humans as multi-species "holobiont" ecosystems scored using Shannon/Simpson entropy.',
+      'Saitou’s Evolution of the Human Genome I reads like humanity’s unfiltered git commit history. Ch. 8 & 10 show how an X-chromosome tandem duplication gave Old World primates trichromatic color vision, and once spotting ripe fruit by sight got easy, hundreds of smell receptor genes were abandoned and rotted into dead "pseudogenes," while the non-recombining Y chromosome slowly decayed via Muller’s ratchet.\n\nCh. 9 spills how HLA immune genes stay ultra-diverse in a relentless arms race with pathogens, while Ch. 13 & 14 contrast fast recent dietary shifts (like lactase persistence) with "thrifty" energy-hoarding variants that saved ancestors in famines yet drive Type-2 diabetes today. Finally, Ch. 15 reframes humans as multi-species "holobiont" ecosystems scored using Shannon/Simpson entropy.',
     formulas: [
       {
         label: 'Overdominant Balancing Equilibrium (HLA)',
         latex: '\\hat{p} = \\frac{s_2}{s_1 + s_2} \\qquad (w_{Aa} = 1 > w_{AA} = 1-s_1,\\; w_{aa} = 1-s_2)',
-        explanation: 'When carrying two DIFFERENT immune versions (Aa) beats two identical copies (AA or aa), neither allele can wipe out the other—locking diversity into a stable equilibrium.',
+        explanation: 'When carrying two DIFFERENT immune versions (Aa) beats two identical copies (AA or aa), neither allele can wipe out the other, locking diversity into a stable equilibrium.',
       },
       {
         label: 'Metagenomic Shannon Alpha-Diversity Index',
@@ -53,9 +53,9 @@ export const evoCh05: ChapterData = {
     ],
     breakdowns: [
       { title: 'Why Males Lose Color Vision Easily', badge: 'X-chr tandem', detail: 'Red (OPN1LW) and Green (OPN1MW) sit head-to-tail like twins on the X chromosome; when chromosomes misalign and swap ("unequal recombination"), XY males have zero second X backup copy.' },
-      { title: 'Senses Trade-Off Hypothesis', badge: 'Vision vs Smell', detail: 'Once Old World primates upgraded to 3-color opsin vision, selection stopped maintaining hundreds of scent receptors—turning them into commented-out dead pseudogenes.' },
+      { title: 'Senses Trade-Off Hypothesis', badge: 'Vision vs Smell', detail: 'Once Old World primates upgraded to 3-color opsin vision, selection stopped maintaining hundreds of scent receptors, turning them into commented-out dead pseudogenes.' },
       { title: 'Thrifty Genotype Mismatch', badge: 'Diabetes risk', detail: 'While fresh cultural shifts drove fast patches like lactase persistence, ancient "thrifty" fat-hoarding variants tuned for Paleolithic famines misfire hard under endless modern calories, fueling insulin resistance.' },
-      { title: 'Y-Chromosome Degeneration', badge: 'No crossing-over', detail: 'Locked out of X–Y DNA swapping, non-recombining Y genes suffer Muller’s ratchet decay—surviving mainly via clever internal palindromic self-repair backups for testis genes.' },
+      { title: 'Y-Chromosome Degeneration', badge: 'No crossing-over', detail: 'Locked out of X–Y DNA swapping, non-recombining Y genes suffer Muller’s ratchet decay, surviving mainly via clever internal palindromic self-repair backups for testis genes.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Detect Tandem Paralog Junctions', description: 'Compare the back-to-back OPN1LW and OPN1MW opsin genes across primates, focusing on exons 3–5 where key amino-acid swaps shift green tuning to red.' },
@@ -94,7 +94,7 @@ print("Post-Antibiotic H'     :", round(shannon_entropy(dysbiosis_gut), 3))`,
         'Mitochondria carry red opsin only in females',
       ],
       correctIndex: 0,
-      explanation: 'Classic single-point-of-failure bug! Saitou Ch. 8 & 10 explain how parking near-identical OPN1LW and OPN1MW genes head-to-tail invites unequal crossing-over deletions or hybrids—and since XY males lack a second backup X chromosome, ~8% lose red-green distinction vs. ~0.5% of XX females.',
+      explanation: 'Classic single-point-of-failure bug! Saitou Ch. 8 & 10 explain how parking near-identical OPN1LW and OPN1MW genes head-to-tail invites unequal crossing-over deletions or hybrids, and since XY males lack a second backup X chromosome, ~8% lose red-green distinction vs. ~0.5% of XX females.',
     },
     {
       id: 'qe5-2',
@@ -130,7 +130,7 @@ print("Post-Antibiotic H'     :", round(shannon_entropy(dysbiosis_gut), 3))`,
         'H′ becomes negative',
       ],
       correctIndex: 0,
-      explanation: 'Pure Claude Shannon math: entropy H′ peaks when lots of bacterial roommates coexist evenly—so when antibiotics wipe out rivals and one opportunistic strain hogs 85% of the gut, H′ nosedives toward zero.',
+      explanation: 'Pure Claude Shannon math: entropy H′ peaks when lots of bacterial roommates coexist evenly, so when antibiotics wipe out rivals and one opportunistic strain hogs 85% of the gut, H′ nosedives toward zero.',
     },
   ],
 };

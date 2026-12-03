@@ -144,9 +144,9 @@ export function MullersRatchetLab() {
 
     ctx.fillStyle = isDark ? '#e5484d' : '#dc2626';
     ctx.font = '11px IBM Plex Sans, sans-serif';
-    ctx.fillText(`— Ratchet Clicks (${minSlice[minSlice.length - 1]})`, padL, 14);
+    ctx.fillText(`, Ratchet Clicks (${minSlice[minSlice.length - 1]})`, padL, 14);
     ctx.fillStyle = isDark ? '#d99b38' : '#b45309';
-    ctx.fillText(`— Mean Load (Gen ${limit}/${sim.gens})`, padL + 205, 14);
+    ctx.fillText(`, Mean Load (Gen ${limit}/${sim.gens})`, padL + 205, 14);
   }, [sim, genLimit]);
 
   return (

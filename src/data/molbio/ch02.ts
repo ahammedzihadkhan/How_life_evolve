@@ -20,9 +20,9 @@ export const molbioCh02: ChapterData = {
   analogy: {
     title: 'Hardware Middleware Logic Gates Running Microservice Gene Clusters',
     story:
-      'Wait until I tell you how ruthlessly stingy E. coli bacteria are with their energy budget. First, an operon is basically a cluster of related metabolic genes wired behind one shared promoter switch—like bundling related microservices behind a single API flag so the cell toggles the whole crew at once.\n\nE. coli refuses to burn precious ATP compiling heavy lactose-digesting enzymes when easy, ready-to-eat glucose is already sitting in RAM. So it hardwires the lac operon like a physical AND-gate: "Lactose is present (kick off the LacI roadblock)" AND "Glucose is empty (summon the CAP-cAMP booster)" must BOTH evaluate True before RNA Polymerase spins up full blast.',
+      'Wait until I tell you how ruthlessly stingy E. coli bacteria are with their energy budget. First, an operon is basically a cluster of related metabolic genes wired behind one shared promoter switch, like bundling related microservices behind a single API flag so the cell toggles the whole crew at once.\n\nE. coli refuses to burn precious ATP compiling heavy lactose-digesting enzymes when easy, ready-to-eat glucose is already sitting in RAM. So it hardwires the lac operon like a physical AND-gate: "Lactose is present (kick off the LacI roadblock)" AND "Glucose is empty (summon the CAP-cAMP booster)" must BOTH evaluate True before RNA Polymerase spins up full blast.',
     keyTakeaway:
-      'Tiny metabolite molecules act like conformational config flags—snapping onto transcription-factor proteins to bend them ON or OFF in microseconds without changing a single byte of DNA.',
+      'Tiny metabolite molecules act like conformational config flags, snapping onto transcription-factor proteins to bend them ON or OFF in microseconds without changing a single byte of DNA.',
     sceneItems: [
       { tag: 'Active-low mutex', label: 'LacI / TrpR roadblocks', mapsTo: 'Physically parks on the Operator DNA span like a locked gate, blocking RNA Polymerase from passing' },
       { tag: 'Low-glucose SOS flare', label: 'cAMP-CAP DNA bender', mapsTo: 'When glucose runs dry, cAMP spikes and teams up with CAP to bend DNA upstream and haul Polymerase onto the promoter' },
@@ -38,7 +38,7 @@ export const molbioCh02: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Weaver Ch. 7 & 9 tell the classic story of Jacob and Monod uncovering operons—bacterial gene clusters transcribed together onto one shared mRNA alongside sleek kinetic fine-tuning.\n\nIn the inducible lac operon (switched ON to digest lactose), allolactose acts as the key that pries the LacI repressor off DNA, while missing glucose raises cAMP to fire up CAP—multiplying transcription ~50×. Flip the script for the repressible trp operon (switched OFF when enough tryptophan is already stocked): it pairs a coarse TrpR operator lock (~70×) with a real-time ribosome-racing trick called attenuation (~10×) for a wild ~700× total dynamic range.',
+      'Weaver Ch. 7 & 9 tell the classic story of Jacob and Monod uncovering operons, bacterial gene clusters transcribed together onto one shared mRNA alongside sleek kinetic fine-tuning.\n\nIn the inducible lac operon (switched ON to digest lactose), allolactose acts as the key that pries the LacI repressor off DNA, while missing glucose raises cAMP to fire up CAP, multiplying transcription ~50×. Flip the script for the repressible trp operon (switched OFF when enough tryptophan is already stocked): it pairs a coarse TrpR operator lock (~70×) with a real-time ribosome-racing trick called attenuation (~10×) for a wild ~700× total dynamic range.',
     formulas: [
       {
         label: 'lac Operon Combinatorial Output Logic',
@@ -50,7 +50,7 @@ export const molbioCh02: ChapterData = {
         label: 'Combined trp Dynamic Range',
         latex: '\\text{Fold Range}_{\\text{total}} = R_{\\text{TrpR}} \\times R_{\\text{Attenuator}} \\approx 70 \\times 10 = 700\\times',
         explanation:
-          'Two totally independent checkpoints—blocking promoter startup at the operator (~70×) plus aborting early transcription with an RNA hairpin (~10×)—multiply together for ~700× precision.',
+          'Two totally independent checkpoints, blocking promoter startup at the operator (~70×) plus aborting early transcription with an RNA hairpin (~10×), multiply together for ~700× precision.',
       },
     ],
     breakdowns: [
@@ -70,13 +70,13 @@ export const molbioCh02: ChapterData = {
         title: 'Ribosomal Coupling in Bacteria',
         badge: 'No nucleus wall',
         detail:
-          'Bacteria have zero nuclear wall separating DNA from protein factories, so ribosomes jump onto fresh mRNA and start translating while RNA Polymerase is STILL writing it—the exact race condition behind attenuation.',
+          'Bacteria have zero nuclear wall separating DNA from protein factories, so ribosomes jump onto fresh mRNA and start translating while RNA Polymerase is STILL writing it, the exact race condition behind attenuation.',
       },
       {
         title: 'Cis Operator vs Trans Factor',
         badge: 'Local vs Broadcast',
         detail:
-          'Mutating an operator sequence is strictly cis (local—it only affects genes welded onto that exact same DNA wire), while the LacI repressor protein is trans (diffusing everywhere, even across separate plasmids).',
+          'Mutating an operator sequence is strictly cis (local, it only affects genes welded onto that exact same DNA wire), while the LacI repressor protein is trans (diffusing everywhere, even across separate plasmids).',
       },
     ],
     workflowSteps: [
@@ -139,7 +139,7 @@ print("trp=High ->", eval_trp(True))`,
       ],
       correctIndex: 0,
       explanation:
-        'Surprise—it barely trickles! Sure, lactose kicks the LacI repressor out of the way, but because glucose is still plentiful, E. coli suppresses adenylate cyclase (keeping cAMP flat), so the CAP booster never docks to help RNA Polymerase bind strongly (Weaver Ch. 7).',
+        'Surprise, it barely trickles! Sure, lactose kicks the LacI repressor out of the way, but because glucose is still plentiful, E. coli suppresses adenylate cyclase (keeping cAMP flat), so the CAP booster never docks to help RNA Polymerase bind strongly (Weaver Ch. 7).',
     },
     {
       id: 'qm2-2',
@@ -152,7 +152,7 @@ print("trp=High ->", eval_trp(True))`,
       ],
       correctIndex: 0,
       explanation:
-        'In bacteria, transcription and translation happen in the exact same open-plan room—ribosomes ride right behind RNA Polymerase on the freshly emerging mRNA! Eukaryotes lock transcription inside a nuclear vault and translate out in the cytosol, breaking that physical coupling.',
+        'In bacteria, transcription and translation happen in the exact same open-plan room, ribosomes ride right behind RNA Polymerase on the freshly emerging mRNA! Eukaryotes lock transcription inside a nuclear vault and translate out in the cytosol, breaking that physical coupling.',
     },
     {
       id: 'qm2-3',
@@ -165,7 +165,7 @@ print("trp=High ->", eval_trp(True))`,
       ],
       correctIndex: 0,
       explanation:
-        'Think local pointer vs global broadcast (Weaver Ch. 7): the lacO operator is a physical DNA landing strip welded upstream of its own genes, so breaking it only messes up traffic on that exact contiguous chromosome—not on some separate DNA molecule across the cell.',
+        'Think local pointer vs global broadcast (Weaver Ch. 7): the lacO operator is a physical DNA landing strip welded upstream of its own genes, so breaking it only messes up traffic on that exact contiguous chromosome, not on some separate DNA molecule across the cell.',
     },
     {
       id: 'qm2-4',

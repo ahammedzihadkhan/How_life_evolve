@@ -114,9 +114,9 @@ const RESEARCH_PRESETS: ResearchPreset[] = [
     popSize: 20,
     mutRate: 0.04,
     finding:
-      'During the severe 1977 Daphne Major drought, small soft seeds vanished, leaving hard Tribulus seeds—producing strong directional survival selection that shifted heritable traits in the very next generation.',
+      'During the severe 1977 Daphne Major drought, small soft seeds vanished, leaving hard Tribulus seeds, producing strong directional survival selection that shifted heritable traits in the very next generation.',
     findingBn:
-      '১৯৭৭ সালের ভয়াবহ খরায় ড্যাফনি মেজর দ্বীপে ছোট নরম বীজ ফুরিয়ে যায়, টিকে থাকে শুধু শক্ত বড় বীজ—ফলে ঠিক পরের প্রজন্মেই বংশগত বৈশিষ্ট্য দারুণভাবে বদলে যায়।',
+      '১৯৭৭ সালের ভয়াবহ খরায় ড্যাফনি মেজর দ্বীপে ছোট নরম বীজ ফুরিয়ে যায়, টিকে থাকে শুধু শক্ত বড় বীজ, ফলে ঠিক পরের প্রজন্মেই বংশগত বৈশিষ্ট্য দারুণভাবে বদলে যায়।',
   },
 ];
 
@@ -1815,11 +1815,11 @@ export function WrightFisherLab() {
             <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
               {isBn
                 ? `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
-                  ? 'ড্রিফট প্রধান — রঙের চেয়ে ভাগ্য বড়'
+                  ? 'ড্রিফট প্রধান, রঙের চেয়ে ভাগ্য বড়'
                   : 'প্রাকৃতিক নির্বাচন প্রধান'
                 })`
                 : `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
-                  ? 'Drift dominates — chance rules'
+                  ? 'Drift dominates, chance rules'
                   : 'Selection dominates'
                 })`}
             </div>
@@ -2180,7 +2180,7 @@ export function WrightFisherLab() {
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {isBn
-                  ? `প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে, যেখানে টিকে থাকা রঙটি (${activeEnv.survivorNameBn}) থাকে খুবই কম—মাত্র ২–৩টি (~৭%)!`
+                  ? `প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে, যেখানে টিকে থাকা রঙটি (${activeEnv.survivorNameBn}) থাকে খুবই কম, মাত্র ২–৩টি (~৭%)!`
                   : `Generation 1 starts as a mixed crowd where the future survivor (${activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.`}
               </p>
             </div>
@@ -2191,8 +2191,8 @@ export function WrightFisherLab() {
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {predationS < 0.1
                   ? isBn
-                    ? 'শিকারের চাপ প্রায় শূন্য—পাখি একদম আন্দাজে ধরছে (একেই বলে জেনেটিক ড্রিফট)।'
-                    : 'Selection is near zero—predators catch prey purely by luck (Genetic Drift).'
+                    ? 'শিকারের চাপ প্রায় শূন্য, পাখি একদম আন্দাজে ধরছে (একেই বলে জেনেটিক ড্রিফট)।'
+                    : 'Selection is near zero, predators catch prey purely by luck (Genetic Drift).'
                   : isBn
                     ? activeEnv.selectionDescBn
                     : activeEnv.selectionDesc}

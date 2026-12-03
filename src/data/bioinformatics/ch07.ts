@@ -8,7 +8,7 @@ export const bioinfoCh07: ChapterData = {
   title: 'Phylogenetic Reconstruction: Distance Trees, Parsimony & Likelihood',
   shortTitle: 'Phylogenetic trees',
   subtitle:
-    'Reconstruct evolutionary family trees when Git history got wiped—exposing UPGMA’s fast-branch trap, Neighbor-Joining’s Q rescue, and why Large Parsimony is NP-hard.',
+    'Reconstruct evolutionary family trees when Git history got wiped, exposing UPGMA’s fast-branch trap, Neighbor-Joining’s Q rescue, and why Large Parsimony is NP-hard.',
   estimatedMinutes: 14,
   keywords: ['Phylogeny', 'UPGMA', 'Neighbor-Joining', 'Jukes-Cantor', 'Parsimony', 'Maximum Likelihood'],
   sources: ['Jones & Pevzner Ch. 10', 'Waterman Ch. 14', 'Haubold & Wiehe Ch. 8'],
@@ -20,7 +20,7 @@ export const bioinfoCh07: ChapterData = {
   analogy: {
     title: 'Reconstructing Forked Git Branches When Someone Wiped the Commit Log',
     story:
-      'Imagine 5 developers forked the same base file ages ago and wiped the entire Git history. Counting raw line diffs between their final snapshots drastically underestimates divergence because the same line gets rewritten twice ("multiple hits")—just like Vol 2 mutations overwriting older mutations.\n\nPhylogenetic algorithms first undo those hidden overwrites (Jukes-Cantor), then test whether every lineage mutated at an identical clock speed (UPGMA) or whether one hyper-active branch—looking at you, Mouse!—racked up edits way faster (Neighbor-Joining).',
+      'Imagine 5 developers forked the same base file ages ago and wiped the entire Git history. Counting raw line diffs between their final snapshots drastically underestimates divergence because the same line gets rewritten twice ("multiple hits"), just like Vol 2 mutations overwriting older mutations.\n\nPhylogenetic algorithms first undo those hidden overwrites (Jukes-Cantor), then test whether every lineage mutated at an identical clock speed (UPGMA) or whether one hyper-active branch, looking at you, Mouse! racked up edits way faster (Neighbor-Joining).',
     keyTakeaway:
       'UPGMA blindly assumes an equal molecular clock and breaks under fast-evolving lineages; Neighbor-Joining cancels uneven branch speeds via its Q-matrix transform.',
     sceneItems: [
@@ -43,7 +43,7 @@ export const bioinfoCh07: ChapterData = {
       {
         label: 'Jukes-Cantor Multiple-Hit Correction',
         latex: 'd = -\\frac{3}{4} \\ln\\!\\left(1 - \\frac{4}{3}p\\right)',
-        explanation: 'Un-squashes hidden back-mutations and parallel hits under symmetric 4-base Markov flux—watch out as raw p approaches 3/4, where random 25% matches saturate the log!',
+        explanation: 'Un-squashes hidden back-mutations and parallel hits under symmetric 4-base Markov flux, watch out as raw p approaches 3/4, where random 25% matches saturate the log!',
       },
       {
         label: 'Saitou-Nei Neighbor-Joining Q Criterion',
@@ -53,7 +53,7 @@ export const bioinfoCh07: ChapterData = {
     ],
     breakdowns: [
       { title: 'Additivity Condition', badge: '4-point rule', detail: 'Every clean tree metric passes Bunneman’s 4-point condition: among any 4 species, the two largest pairwise distance sums tie.' },
-      { title: 'Ultrametric Clock Trap', badge: 'UPGMA flaw', detail: 'UPGMA forces every leaf to sit equidistant from the root—so speeding up one rodent branch’s Vol 2 mutation rate wrecks primate clustering.' },
+      { title: 'Ultrametric Clock Trap', badge: 'UPGMA flaw', detail: 'UPGMA forces every leaf to sit equidistant from the root, so speeding up one rodent branch’s Vol 2 mutation rate wrecks primate clustering.' },
       { title: 'Small vs Large Parsimony', badge: 'DP vs NP-hard', detail: 'Wild complexity gap: scoring ancestral states on one fixed tree via Sankoff DP runs cleanly in O(N·k) per site, whereas searching all (2N-5)!! topologies is NP-hard.' },
       { title: 'Felsenstein Likelihood', badge: 'CTMC pruning', detail: 'Propagates continuous-time Markov transition odds P(t) = exp(Qt) bottom-up across internal nodes so whole-tree likelihood stays tractable.' },
     ],
@@ -97,7 +97,7 @@ for name, seq in [("Human-Chimp", chimp), ("Human-Mouse", mouse)]:
         'It equals 1.00',
       ],
       correctIndex: 1,
-      explanation: 'On a 4-letter DNA alphabet, even two completely unrelated sequences still collide at 1/4 of positions purely by luck—capping raw difference p at 0.75 even as true divergence time approaches infinity!',
+      explanation: 'On a 4-letter DNA alphabet, even two completely unrelated sequences still collide at 1/4 of positions purely by luck, capping raw difference p at 0.75 even as true divergence time approaches infinity!',
     },
     {
       id: 'q7-2',

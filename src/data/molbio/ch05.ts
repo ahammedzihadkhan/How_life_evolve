@@ -20,7 +20,7 @@ export const molbioCh05: ChapterData = {
   analogy: {
     title: 'Disk-Space Visualizer Packed with Self-Replicating Quines & Legacy Repo Forks',
     story:
-      'Run a disk-usage analyzer on human DNA and you are in for a plot twist: only ~1.5% of our 3.1 Gb genome is compiled protein-coding business logic. Almost HALF (~45%) is stuffed with self-copying genomic "quines"—transposons like LINE-1 and Alu that copy-and-paste themselves into vacant introns using reverse transcription (copying RNA back into DNA)!\n\nOn top of that, ancient whole-genome duplications (the famous vertebrate 2R event) accidentally forked entire developmental toolkits like the HOXA/B/C/D clusters four times over—handing evolution spare backup branches to hack new body plans without breaking production.',
+      'Run a disk-usage analyzer on human DNA and you are in for a plot twist: only ~1.5% of our 3.1 Gb genome is compiled protein-coding business logic. Almost HALF (~45%) is stuffed with self-copying genomic "quines", transposons like LINE-1 and Alu that copy-and-paste themselves into vacant introns using reverse transcription (copying RNA back into DNA)!\n\nOn top of that, ancient whole-genome duplications (the famous vertebrate 2R event) accidentally forked entire developmental toolkits like the HOXA/B/C/D clusters four times over, handing evolution spare backup branches to hack new body plans without breaking production.',
     keyTakeaway:
       'Complex genomes look way less like sleek, hand-crafted engineering and way more like bloated legacy monorepos shaped by selfish copy-paste transposons, whole-genome duplications, and neutral drift.',
     sceneItems: [
@@ -44,13 +44,13 @@ export const molbioCh05: ChapterData = {
         label: 'Copy-Paste Retrotransposon Accumulation',
         latex: '\\frac{dN_{\\text{TE}}}{dt} = (u_{\\text{copy}} - v_{\\text{del}} - s_{\\text{host}} N_e) \\, N_{\\text{TE}}',
         explanation:
-          'Transposon clutter swells whenever copy-paste insertion speed (u_copy) beats accidental deletion (v_del) and weak purifying selection (s_host * N_e)—especially in small-population species like humans where natural selection misses tiny overhead costs.',
+          'Transposon clutter swells whenever copy-paste insertion speed (u_copy) beats accidental deletion (v_del) and weak purifying selection (s_host * N_e), especially in small-population species like humans where natural selection misses tiny overhead costs.',
       },
       {
         label: 'Paralog Divergence Clock (K_s Age Estimate)',
         latex: 't_{\\text{dup}} = \\frac{K_s}{2 \\mu_{\\text{syn}}}',
         explanation:
-          'Counting neutral synonymous differences (K_s—silent codon edits that keep amino acids identical) between two duplicated paralogs lets us timestamp roughly when that ancient fork happened.',
+          'Counting neutral synonymous differences (K_s, silent codon edits that keep amino acids identical) between two duplicated paralogs lets us timestamp roughly when that ancient fork happened.',
       },
     ],
     breakdowns: [
@@ -58,7 +58,7 @@ export const molbioCh05: ChapterData = {
         title: 'Retrocopy Signatures',
         badge: 'No introns + Poly-A',
         detail:
-          'When spliced mature mRNA gets accidentally reverse-transcribed back into DNA, its introns are gone and its 3′ poly(A) tail gets baked right into the chromosome—usually creating a dead processed pseudogene.',
+          'When spliced mature mRNA gets accidentally reverse-transcribed back into DNA, its introns are gone and its 3′ poly(A) tail gets baked right into the chromosome, usually creating a dead processed pseudogene.',
       },
       {
         title: '2R Vertebrate Duplication',
@@ -76,7 +76,7 @@ export const molbioCh05: ChapterData = {
         title: 'CNVs & Human Phenotypes',
         badge: 'Saitou Ch. 7',
         detail:
-          'Copy-Number Variations (CNVs) duplicate or delete massive DNA spans to crank gene dosage way up or down—powering starch-digesting amylase adaptation as well as neurodevelopmental susceptibility.',
+          'Copy-Number Variations (CNVs) duplicate or delete massive DNA spans to crank gene dosage way up or down, powering starch-digesting amylase adaptation as well as neurodevelopmental susceptibility.',
       },
     ],
     workflowSteps: [
@@ -153,7 +153,7 @@ print("Paralog B:", classify_paralog(11, False, False))`,
       ],
       correctIndex: 0,
       explanation:
-        'Smoking-gun forensics (Saitou Ch. 5)! Because the spliceosome already chopped the introns out of mature mRNA before reverse transcription pasted it back into DNA, an mRNA retrocopy shows up completely intronless—often still wearing its 3′ poly(A) tract and flanking target-site duplications.',
+        'Smoking-gun forensics (Saitou Ch. 5)! Because the spliceosome already chopped the introns out of mature mRNA before reverse transcription pasted it back into DNA, an mRNA retrocopy shows up completely intronless, often still wearing its 3′ poly(A) tract and flanking target-site duplications.',
     },
     {
       id: 'qm5-4',

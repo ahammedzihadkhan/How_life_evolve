@@ -165,8 +165,8 @@ export function MutationRepairLab() {
     }
     if (clampedPhase < 3.4) {
       return lesionRescued
-        ? 'Step 3 (Helicase Unzip): Helicase parts the repaired duplex cleanly—both nascent daughter copies will inherit the wild-type code.'
-        : 'Step 3 (Helicase Unzip): Helicase splits the damaged helix—the intact strand copies fine while the damaged strand tricks incoming bases.';
+        ? 'Step 3 (Helicase Unzip): Helicase parts the repaired duplex cleanly, both nascent daughter copies will inherit the wild-type code.'
+        : 'Step 3 (Helicase Unzip): Helicase splits the damaged helix, the intact strand copies fine while the damaged strand tricks incoming bases.';
     }
     return lesionRescued
       ? `Step 4 (Result): Both Daughter 1 and Daughter 2 emerge wild-type (${spec.daughterWild}). Layered repair held error down to ${effectiveRate.toExponential(1)} /bp.`

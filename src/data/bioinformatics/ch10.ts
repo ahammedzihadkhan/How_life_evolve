@@ -20,7 +20,7 @@ export const bioinfoCh10: ChapterData = {
   analogy: {
     title: 'Oil-in-Water Origami Meets a 20,000-Gene False-Alarm Radar',
     story:
-      'Toss a protein or non-coding RNA chain into cellular water and watch thermodynamics run the show: water-fearing (hydrophobic) beads pack inward to hide from polar water, freeing solvent entropy and dropping free energy—even though back in Vol 3 Ch. 4 Lynch revealed proteins still hover at a surprisingly fragile ΔG edge!\n\nMeanwhile, over in transcriptomics (Weaver Ch. 25), profiling all 20,000 genes between diseased and healthy cells spawns massive false alarms unless you gate jointly on magnitude (log2 fold change) and multiple-testing confidence (-log10 FDR).',
+      'Toss a protein or non-coding RNA chain into cellular water and watch thermodynamics run the show: water-fearing (hydrophobic) beads pack inward to hide from polar water, freeing solvent entropy and dropping free energy, even though back in Vol 3 Ch. 4 Lynch revealed proteins still hover at a surprisingly fragile ΔG edge!\n\nMeanwhile, over in transcriptomics (Weaver Ch. 25), profiling all 20,000 genes between diseased and healthy cells spawns massive false alarms unless you gate jointly on magnitude (log2 fold change) and multiple-testing confidence (-log10 FDR).',
     keyTakeaway:
       '1D biopolymers fold autonomously to minimize conformational free energy (Delta G), while 20,000-gene RNA-Seq requires both effect-size and Benjamini-Hochberg FDR thresholds.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const bioinfoCh10: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the grand finale tying CS algorithms straight back to Vol 1–3! While 2D/3D HP protein lattice optimization is NP-complete (motivating heuristics and deep neural predictors like AlphaFold), Waterman Ch. 13 proves planar RNA secondary structure without crossing pseudoknots (hairpins, stems, multibranch loops) decomposes cleanly via O(n³) interval DP: Nussinov maximizes pairs and Zuker minimizes Delta G—while natural proteins still ride Vol 3 / Lynch Ch. 12’s marginal ΔG ≈ -5 to -15 kcal/mol drift cliff!\n\nAcross functional genomics (Weaver Ch. 25), RNA-Seq quantifies transcript spikes across ~20,000 genes, demanding both fold-change effect size and Benjamini-Hochberg False Discovery Rate control.',
+      'Here’s the grand finale tying CS algorithms straight back to Vol 1–3! While 2D/3D HP protein lattice optimization is NP-complete (motivating heuristics and deep neural predictors like AlphaFold), Waterman Ch. 13 proves planar RNA secondary structure without crossing pseudoknots (hairpins, stems, multibranch loops) decomposes cleanly via O(n³) interval DP: Nussinov maximizes pairs and Zuker minimizes Delta G, while natural proteins still ride Vol 3 / Lynch Ch. 12’s marginal ΔG ≈ -5 to -15 kcal/mol drift cliff!\n\nAcross functional genomics (Weaver Ch. 25), RNA-Seq quantifies transcript spikes across ~20,000 genes, demanding both fold-change effect size and Benjamini-Hochberg False Discovery Rate control.',
     formulas: [
       {
         label: 'Interval RNA Folding DP (Nussinov Principle)',
@@ -52,9 +52,9 @@ export const bioinfoCh10: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Why Water Drives Protein Folding', badge: 'Hydrophobic core', detail: 'Plot twist: folding is mostly about water’s entropy—hiding nonpolar H sidechains inside frees ordered water cages and drops Delta G.' },
+      { title: 'Why Water Drives Protein Folding', badge: 'Hydrophobic core', detail: 'Plot twist: folding is mostly about water’s entropy, hiding nonpolar H sidechains inside frees ordered water cages and drops Delta G.' },
       { title: 'NP-Hard 3D Lattice Folding', badge: 'Search explosion', detail: 'Finding the minimum-energy self-avoiding 2D/3D HP lattice fold is NP-complete, explaining why physics heuristics and deep learning stepped in.' },
-      { title: 'Marginal Stability Margin', badge: 'Lynch Ch. 12', detail: 'Remember Vol 3 Ch. 4? Natural proteins aren’t rock-solid—mutation-drift balance parks them at just Delta G ≈ -5 to -15 kcal/mol.' },
+      { title: 'Marginal Stability Margin', badge: 'Lynch Ch. 12', detail: 'Remember Vol 3 Ch. 4? Natural proteins aren’t rock-solid, mutation-drift balance parks them at just Delta G ≈ -5 to -15 kcal/mol.' },
       { title: 'Volcano Corner Hits', badge: '|log2FC| & FDR', detail: 'Real biomarkers sit up in the wings: upper-left flags strongly suppressed genes and upper-right highlights strongly induced winners.' },
     ],
     workflowSteps: [
@@ -98,7 +98,7 @@ print(f"Max planar RNA pairs for {hairpin}: {max_rna_pairs(hairpin)}")`,
         'RNA has only 2 bases',
       ],
       correctIndex: 0,
-      explanation: 'Count the nested loops in Nussinov’s DP: there are O(n²) intervals (i, j), and trying every bifurcation split i < k < j for multibranch loops adds another factor of n—totaling O(n³)!',
+      explanation: 'Count the nested loops in Nussinov’s DP: there are O(n²) intervals (i, j), and trying every bifurcation split i < k < j for multibranch loops adds another factor of n, totaling O(n³)!',
     },
     {
       id: 'q10-2',
@@ -129,7 +129,7 @@ print(f"Max planar RNA pairs for {hairpin}: {max_rna_pairs(hairpin)}")`,
         'FDR turns DNA into cDNA',
       ],
       correctIndex: 0,
-      explanation: 'Do the quick math on 20,000 tests: at raw p < 0.05, pure luck still flags 5% of zero-effect genes—handing you ~1,000 bogus hits unless Benjamini-Hochberg FDR reins them in!',
+      explanation: 'Do the quick math on 20,000 tests: at raw p < 0.05, pure luck still flags 5% of zero-effect genes, handing you ~1,000 bogus hits unless Benjamini-Hochberg FDR reins them in!',
     },
   ],
 };

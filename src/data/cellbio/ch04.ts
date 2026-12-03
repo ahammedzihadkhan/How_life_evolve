@@ -20,7 +20,7 @@ export const cellCh04: ChapterData = {
   analogy: {
     title: 'Bridges Built Right on the Melt Cliff + Ribosomal Two-Factor Authentication (2FA)',
     story:
-      'Let’s unpack two juicy engineering mysteries inside your cells:\n\n1) Why are almost all your proteins barely stable enough not to unravel into scrambled goo (around -6 or -7 kcal/mol—literally a few weak bonds above melting)? Think of building a bridge just 5% above collapse load instead of 100x stronger. Random amino-acid typos almost always weaken folding (+1 kcal/mol), while once a protein is 99.99% folded, making it indestructible gives a fitness bump smaller than the 1/(2Ne) drift floor—so evolution shrugs and parks every protein right on the edge!\n2) How does a ribosome (your protein 3D-printer) pick the right amino-acid delivery truck (tRNA) when simple chemical stickiness only separates good from bad by ~100:1? John Hopfield realized the ribosome pays for 2FA: it burns an irreversible GTP energy token to force a time-delayed second check, squaring 100x accuracy into 10,000x!',
+      'Let’s unpack two juicy engineering mysteries inside your cells:\n\n1) Why are almost all your proteins barely stable enough not to unravel into scrambled goo (around -6 or -7 kcal/mol, literally a few weak bonds above melting)? Think of building a bridge just 5% above collapse load instead of 100x stronger. Random amino-acid typos almost always weaken folding (+1 kcal/mol), while once a protein is 99.99% folded, making it indestructible gives a fitness bump smaller than the 1/(2Ne) drift floor, so evolution shrugs and parks every protein right on the edge!\n2) How does a ribosome (your protein 3D-printer) pick the right amino-acid delivery truck (tRNA) when simple chemical stickiness only separates good from bad by ~100:1? John Hopfield realized the ribosome pays for 2FA: it burns an irreversible GTP energy token to force a time-delayed second check, squaring 100x accuracy into 10,000x!',
     keyTakeaway:
       'Mutation-drift balance pins proteins onto a razor-thin stability cliff (~ -6 to -7 kcal/mol), while irreversible ATP/GTP burning lets kinetic proofreading smash equilibrium accuracy limits.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const cellCh04: ChapterData = {
   },
   coreConcept: {
     summary:
-      'In Lynch Ch. 12 and 14, structural genomics revealed a hilarious paradox: almost every random amino-acid mutation weakens a protein by roughly +1 kcal/mol, yet natural enzymes hang out narrowly between -5 and -15 kcal/mol (often right around -6 to -7 kcal/mol)—barely 99%–99.999% folded.\n\nWhy don’t they evolve ultra-tough -30 kcal/mol armor? Check the Boltzmann folding curve P_fold = 1 / (1 + exp(Delta G / RT)): sliding from -7 to -25 kcal/mol improves foldedness by a microscopic ~10^-6, which disappears completely below the 1/(2Ne) drift barrier! Meanwhile, Lynch Ch. 20 explains how ribosomes and tRNA-charging enzymes use Hopfield kinetic proofreading—spending extra ATP or GTP to push recognition out of equilibrium and square single-step accuracy f_0.',
+      'In Lynch Ch. 12 and 14, structural genomics revealed a hilarious paradox: almost every random amino-acid mutation weakens a protein by roughly +1 kcal/mol, yet natural enzymes hang out narrowly between -5 and -15 kcal/mol (often right around -6 to -7 kcal/mol), barely 99%–99.999% folded.\n\nWhy don’t they evolve ultra-tough -30 kcal/mol armor? Check the Boltzmann folding curve P_fold = 1 / (1 + exp(Delta G / RT)): sliding from -7 to -25 kcal/mol improves foldedness by a microscopic ~10^-6, which disappears completely below the 1/(2Ne) drift barrier! Meanwhile, Lynch Ch. 20 explains how ribosomes and tRNA-charging enzymes use Hopfield kinetic proofreading, spending extra ATP or GTP to push recognition out of equilibrium and square single-step accuracy f_0.',
     formulas: [
       {
         label: 'Boltzmann Two-State Protein Folding Fraction',
@@ -48,12 +48,12 @@ export const cellCh04: ChapterData = {
       {
         label: 'Hopfield Kinetic Proofreading Amplification',
         latex: 'f_{\\text{1-step}} = e^{-\\Delta\\Delta G / RT} \\approx 10^{-2} \\implies f_{\\text{proofread}} \\approx f_0^2 \\approx 10^{-4}',
-        explanation: 'By burning GTP to reset the ribosome clock out of thermodynamic equilibrium, the wrong tRNA gets tested twice before locking in—squaring error rates downward.',
+        explanation: 'By burning GTP to reset the ribosome clock out of thermodynamic equilibrium, the wrong tRNA gets tested twice before locking in, squaring error rates downward.',
       },
     ],
     breakdowns: [
       { title: 'Why Over-Stable Proteins Rarely Evolve', badge: 'Flat plateau', detail: 'Mutational gravity constantly nudges folding energy toward +0 (melted); selection only pushes back right along the steep cliff near -5 to -7 kcal/mol.' },
-      { title: 'Expression Level vs Evolutionary Rate', badge: 'E-R anticorrelation', detail: 'Super-abundant proteins evolve the slowest of all (Lynch Ch. 12)—because if you print 10^6 copies, even tiny misfolding makes toxic protein clumps everywhere.' },
+      { title: 'Expression Level vs Evolutionary Rate', badge: 'E-R anticorrelation', detail: 'Super-abundant proteins evolve the slowest of all (Lynch Ch. 12), because if you print 10^6 copies, even tiny misfolding makes toxic protein clumps everywhere.' },
       { title: 'Multimer Interface Evolution', badge: 'Hydrophobic glue', detail: 'Ever wonder why proteins team up into dimers or tetramers? Lynch Ch. 13 shows sticky water-hating surface patches often glue sister copies together nonadaptively first!' },
       { title: 'Energy Cost of Precision', badge: 'Discarded tRNA', detail: 'Kinetic proofreading willingly wastes GTP and kicks out near-match tRNAs mid-flight rather than shipping buggy proteins.' },
     ],
@@ -120,7 +120,7 @@ print("2-step Kinetic Proofread Error    :", f"{proofread_error(2.8, True):.2e}"
         'RNA polymerase proofreads abundant mRNAs first',
       ],
       correctIndex: 0,
-      explanation: 'It’s pure scale! If a rare protein misfolds 0.1% of the time, who cares—but if a protein with 1,000,000 copies misfolds 0.1% of the time, your cell fills up with 1,000 toxic junk clumps and burns ATP cleaning up the mess (Lynch Ch. 12).',
+      explanation: 'It’s pure scale! If a rare protein misfolds 0.1% of the time, who cares, but if a protein with 1,000,000 copies misfolds 0.1% of the time, your cell fills up with 1,000 toxic junk clumps and burns ATP cleaning up the mess (Lynch Ch. 12).',
     },
     {
       id: 'qc4-4',
@@ -132,7 +132,7 @@ print("2-step Kinetic Proofread Error    :", f"{proofread_error(2.8, True):.2e}"
         'They double mutation rates directly',
       ],
       correctIndex: 0,
-      explanation: 'Chaperones are basically protein babysitters! Because GroEL/Hsp70 keep mildly wobbly proteins refolded and functional, selection stops punishing slight destabilization—letting sequences drift right onto thinner stability margins (Lynch Ch. 14).',
+      explanation: 'Chaperones are basically protein babysitters! Because GroEL/Hsp70 keep mildly wobbly proteins refolded and functional, selection stops punishing slight destabilization, letting sequences drift right onto thinner stability margins (Lynch Ch. 14).',
     },
   ],
 };

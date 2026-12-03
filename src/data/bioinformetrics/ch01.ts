@@ -8,7 +8,7 @@ export const bioinfmCh01: ChapterData = {
   title: 'Foundations of Bioinformetrics & Scholarly Literature Metadata',
   shortTitle: 'Bioinformetrics & Metadata',
   subtitle:
-    'Skip the DNA molecules for a minute—Bioinformetrics spies on biology’s 37M+ paper flood, doubling timelines, and messy scholarly receipts (PMID, DOI, ORCID, MeSH).',
+    'Skip the DNA molecules for a minute, Bioinformetrics spies on biology’s 37M+ paper flood, doubling timelines, and messy scholarly receipts (PMID, DOI, ORCID, MeSH).',
   estimatedMinutes: 10,
   keywords: ['Bioinformetrics', 'Scientometrics', 'Price Law', 'PubMed', 'PMID', 'DOI', 'ORCID', 'MeSH'],
   visualPipeline: {
@@ -19,11 +19,11 @@ export const bioinfmCh01: ChapterData = {
   analogy: {
     title: 'Checking the Lab Microscope (Bioinformatics) vs Spilling the Campus Tea (Bioinformetrics)',
     story:
-      'First, let’s clear up the number-one mix-up before anyone calls you out over coffee: Bioinformatics zooms inside the cell to decode DNA, RNA, and proteins. Bioinformetrics zooms way out to watch the scientists themselves—tracking the tsunami of biology papers, who cites whose work, which cliques run the top journals, and what hype is exploding next.\n\nBack in 1963, Derek de Solla Price dropped a bombshell: scientific output doesn’t creep up steadily—it doubles every 10 to 15 years! That means most biology papers in history were published practically yesterday. To track that flood without confusing bioRxiv preprints with final journal twins, mixing up two biologists named "John Smith," or accidentally counting a retracted scandal paper, we rely on ironclad IDs: PMIDs, DOIs, and ORCIDs.',
+      'First, let’s clear up the number-one mix-up before anyone calls you out over coffee: Bioinformatics zooms inside the cell to decode DNA, RNA, and proteins. Bioinformetrics zooms way out to watch the scientists themselves, tracking the tsunami of biology papers, who cites whose work, which cliques run the top journals, and what hype is exploding next.\n\nBack in 1963, Derek de Solla Price dropped a bombshell: scientific output doesn’t creep up steadily, it doubles every 10 to 15 years! That means most biology papers in history were published practically yesterday. To track that flood without confusing bioRxiv preprints with final journal twins, mixing up two biologists named "John Smith," or accidentally counting a retracted scandal paper, we rely on ironclad IDs: PMIDs, DOIs, and ORCIDs.',
     keyTakeaway:
-      'Bioinformatics reads molecules (DNA, RNA, proteins); Bioinformetrics reads the academic arena—papers, authors, citations, journals, and hype—starting with clean, deduplicated IDs.',
+      'Bioinformatics reads molecules (DNA, RNA, proteins); Bioinformetrics reads the academic arena, papers, authors, citations, journals, and hype, starting with clean, deduplicated IDs.',
     sceneItems: [
-      { tag: 'Price’s Law', label: 'The Paper Tsunami', mapsTo: 'Biology literature doubles every ~10–15 years—almost everything ever written is recent' },
+      { tag: 'Price’s Law', label: 'The Paper Tsunami', mapsTo: 'Biology literature doubles every ~10–15 years, almost everything ever written is recent' },
       { tag: 'PMID & DOI', label: 'Anti-Duplicate Receipts', mapsTo: 'Links sneaky preprints to final journal articles without messy title-typo guesses' },
       { tag: 'ORCID', label: 'Scientist Passport ID', mapsTo: 'Stops two biologists sharing the exact same name from stealing each other’s credit' },
     ],
@@ -37,12 +37,12 @@ export const bioinfmCh01: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Let’s be blunt: if Bioinformatics is sequencing a virus, Bioinformetrics is tracking the 50,000 papers, preprint fights, and citation trails written about that virus. Derek de Solla Price (1963) proved that scientific output climbs exponentially rather than linearly, doubling every ~10–15 years—which is why PubMed has ballooned past 37 million records and counting.\n\nBefore any self-respecting bioinformetrics pipeline measures impact or maps research cliques, it has to clean up publishing’s messiest habits: unifying duplicate preprints and journal articles via canonical DOIs and PMIDs, untangling lookalike author names with 16-digit ORCIDs, tagging topics with MeSH labels, and kicking retracted scandal papers out of the dataset.',
+      'Let’s be blunt: if Bioinformatics is sequencing a virus, Bioinformetrics is tracking the 50,000 papers, preprint fights, and citation trails written about that virus. Derek de Solla Price (1963) proved that scientific output climbs exponentially rather than linearly, doubling every ~10–15 years, which is why PubMed has ballooned past 37 million records and counting.\n\nBefore any self-respecting bioinformetrics pipeline measures impact or maps research cliques, it has to clean up publishing’s messiest habits: unifying duplicate preprints and journal articles via canonical DOIs and PMIDs, untangling lookalike author names with 16-digit ORCIDs, tagging topics with MeSH labels, and kicking retracted scandal papers out of the dataset.',
     formulas: [
       {
         label: 'Price’s Exponential Growth & Doubling Time',
         latex: 'N(t) = N_0 e^{r t} \\implies T_d = \\frac{\\ln 2}{r} \\approx \\frac{69.3}{r_{\\%}}',
-        explanation: 'At a brisk r = 5.2% annual growth rate, the biology literature doubles in size every ~13.3 years—good luck reading everything by hand!',
+        explanation: 'At a brisk r = 5.2% annual growth rate, the biology literature doubles in size every ~13.3 years, good luck reading everything by hand!',
       },
       {
         label: 'Log-Linear Transform',
@@ -57,7 +57,7 @@ export const bioinfmCh01: ChapterData = {
       { title: 'Retraction Filtering', badge: 'Quality Control', detail: 'Flags and drops retracted papers early so fraudulent or debunked findings never poison citation counts or downstream models.' },
     ],
     workflowSteps: [
-      { step: 1, title: 'Harvest API Records', description: 'Pull raw paper receipts from NCBI E-utilities or OpenAlex—PMIDs, DOIs, publication years, reference lists, and author affiliations.' },
+      { step: 1, title: 'Harvest API Records', description: 'Pull raw paper receipts from NCBI E-utilities or OpenAlex, PMIDs, DOIs, publication years, reference lists, and author affiliations.' },
       { step: 2, title: 'Deduplicate & Disambiguate', description: 'Clean up the mess by canonicalizing DOIs to kill preprint clones and linking authors via ORCID.' },
       { step: 3, title: 'Compute Growth & Doubling Time', description: 'Plot log-linear trends to see which corners of biology (say, AI-Bio vs classic clinical trials) are doubling fastest.' },
     ],
@@ -86,7 +86,7 @@ print(growth_metrics(25000, 95000, 20))`,
       question: 'What core pattern did Derek de Solla Price discover in scientific publishing?',
       options: ['Linear decline', 'Exponential growth doubling every ~10–15 years', 'Only books grow', 'Constant output'],
       correctIndex: 1,
-      explanation: 'Price dropped the ultimate publishing truth bomb: science grows exponentially, doubling every ~10–15 years—which is why almost every biology paper ever written feels brand new!',
+      explanation: 'Price dropped the ultimate publishing truth bomb: science grows exponentially, doubling every ~10–15 years, which is why almost every biology paper ever written feels brand new!',
     },
     {
       id: 'bm1-2',

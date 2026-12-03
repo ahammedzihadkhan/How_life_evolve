@@ -20,7 +20,7 @@ export const evoCh03: ChapterData = {
   analogy: {
     title: 'Log-Anomaly Detection: Catching Celebrity Takeovers vs. Chaotic Standoffs',
     story:
-      'Remember how Watterson thetaW and pairwise diversity pi are supposed to tie under boring neutrality? Tajima’s D turns any mismatch between them into a forensic lie detector on a mutation histogram (the Site Frequency Spectrum—literally counting how many variants show up in 1 person, 2 people, or half the crowd).\n\nHere is the gossip: Watterson thetaW gives every rare 1-person mutation (singleton) a full vote, while pi barely notices singletons and obsesses over 50/50 split variants. If a gene had a dramatic Selective Sweep—one celebrity allele goes viral to 100%, wiping out old neighborhood variants so only fresh singletons remain—thetaW spikes while pi stays tiny (D < 0). If Balancing Selection keeps rival alleles locked in a messy 50/50 standoff (like our HLA immune genes!), pi blows past thetaW (D > 0).',
+      'Remember how Watterson thetaW and pairwise diversity pi are supposed to tie under boring neutrality? Tajima’s D turns any mismatch between them into a forensic lie detector on a mutation histogram (the Site Frequency Spectrum, literally counting how many variants show up in 1 person, 2 people, or half the crowd).\n\nHere is the gossip: Watterson thetaW gives every rare 1-person mutation (singleton) a full vote, while pi barely notices singletons and obsesses over 50/50 split variants. If a gene had a dramatic Selective Sweep, one celebrity allele goes viral to 100%, wiping out old neighborhood variants so only fresh singletons remain, thetaW spikes while pi stays tiny (D < 0). If Balancing Selection keeps rival alleles locked in a messy 50/50 standoff (like our HLA immune genes!), pi blows past thetaW (D > 0).',
     keyTakeaway:
       'Comparing rare-sensitive thetaW against common-allele-sensitive pi turns simple DNA frequency counts into a fingerprint for selective sweeps, immune balancing drama, and population booms.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const evoCh03: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Haubold & Wiehe Ch. 12 show how geneticists bust genes that break Kingman’s chill neutral model. Tajima’s D takes the gap between our two diversity estimators (pi - thetaW) and scales it by its theoretical standard deviation across n samples.\n\nZooming out across species boundaries, we spy on actual protein edits using dN/dS (Saitou Ch. 14). Because DNA’s 3-letter code is redundant, "synonymous" mutations (dS) swap letters without changing the amino acid—basically silent variable renames that track the background mutation clock—while "nonsynonymous" mutations (dN) alter the protein itself. Ratios dN/dS < 1 mean strict QA deleting bugs in core machinery (purifying selection), while dN/dS > 1 catch fierce adaptive arms races like immune receptors and viral spikes—and the McDonald-Kreitman test compares within-species variation to fixed between-species differences.',
+      'Haubold & Wiehe Ch. 12 show how geneticists bust genes that break Kingman’s chill neutral model. Tajima’s D takes the gap between our two diversity estimators (pi - thetaW) and scales it by its theoretical standard deviation across n samples.\n\nZooming out across species boundaries, we spy on actual protein edits using dN/dS (Saitou Ch. 14). Because DNA’s 3-letter code is redundant, "synonymous" mutations (dS) swap letters without changing the amino acid, basically silent variable renames that track the background mutation clock, while "nonsynonymous" mutations (dN) alter the protein itself. Ratios dN/dS < 1 mean strict QA deleting bugs in core machinery (purifying selection), while dN/dS > 1 catch fierce adaptive arms races like immune receptors and viral spikes, and the McDonald-Kreitman test compares within-species variation to fixed between-species differences.',
     formulas: [
       {
         label: 'Tajima’s D Test Statistic',
@@ -53,7 +53,7 @@ export const evoCh03: ChapterData = {
     ],
     breakdowns: [
       { title: 'Why pi Ignores Rare Singletons', badge: '2 p (1-p)', detail: 'Math receipt: a rare 1-in-n singleton contributes a measly ~2/n to pairwise heterozygosity pi, whereas a messy 50/50 split maxes out at 0.50 per site.' },
-      { title: 'Human HLA Balancing Peak', badge: 'Saitou Ch. 9', detail: 'Our pathogen-fighting MHC/HLA immune genes refuse to crown one winner—pathogen diversity keeps ancient alleles alive so long they even predate the human-chimp split, pegging Tajima’s D > +2.' },
+      { title: 'Human HLA Balancing Peak', badge: 'Saitou Ch. 9', detail: 'Our pathogen-fighting MHC/HLA immune genes refuse to crown one winner, pathogen diversity keeps ancient alleles alive so long they even predate the human-chimp split, pegging Tajima’s D > +2.' },
       { title: 'LCT Lactase Hard Sweep', badge: 'D < -2', detail: 'When adult milk digestion became a huge dairy-farming superpower, the lactase persistence allele swept north so fast it dragged neighbors along ("hitchhiking") and wiped out local diversity, crashing D < -2.' },
       { title: 'McDonald-Kreitman Neutrality Index', badge: '2x2 contingency', detail: 'Compares protein-changing vs. silent variants still floating inside a species (Pn/Ps) against differences permanently fixed between species (Dn/Ds) to catch hidden adaptive bursts.' },
     ],
@@ -66,7 +66,7 @@ export const evoCh03: ChapterData = {
   practicalExample: {
     title: 'Compute Unfolded SFS, thetaW, pi & Approximate Tajima’s D (Python)',
     language: 'python',
-    description: 'Feed two dramatic SFS histograms—a singleton-packed Selective Sweep and a mid-frequency HLA Balancing standoff—into Python to watch thetaW and pi split.',
+    description: 'Feed two dramatic SFS histograms, a singleton-packed Selective Sweep and a mid-frequency HLA Balancing standoff, into Python to watch thetaW and pi split.',
     code: `import math
 
 def diversity_stats(sfs_counts: list[int], n: int) -> dict[str, float]:
@@ -88,7 +88,7 @@ print("Balancing (HLA)   :", diversity_stats([2, 1, 2, 5, 9, 4, 2, 1, 0], n))`,
       question: 'Following a rapid positive Selective Sweep that leaves a star-shaped genealogy filled with young singleton variants, what sign does Tajima’s D exhibit?',
       options: ['Strongly positive (D > +2)', 'Zero (D = 0)', 'Strongly negative (D < -2)', 'Undefined'],
       correctIndex: 2,
-      explanation: 'Classic celebrity-takeover aftermath! Wiping out old variants leaves a star-shaped tree full of brand-new rare singletons—which blow up Watterson’s thetaW while barely nudging pairwise pi, driving Tajima’s D sharply negative (D < -2).',
+      explanation: 'Classic celebrity-takeover aftermath! Wiping out old variants leaves a star-shaped tree full of brand-new rare singletons, which blow up Watterson’s thetaW while barely nudging pairwise pi, driving Tajima’s D sharply negative (D < -2).',
     },
     {
       id: 'qe3-2',
@@ -100,7 +100,7 @@ print("Balancing (HLA)   :", diversity_stats([2, 1, 2, 5, 9, 4, 2, 1, 0], n))`,
         'Recent population sweeps fixed 1 copy',
       ],
       correctIndex: 0,
-      explanation: 'Peak immune-system drama! Carrying two different HLA alleles lets you flag way more pathogens, so balancing selection keeps ancient divergent haplotypes hovering at intermediate frequencies—shooting pairwise pi way above thetaW (Saitou Ch. 9).',
+      explanation: 'Peak immune-system drama! Carrying two different HLA alleles lets you flag way more pathogens, so balancing selection keeps ancient divergent haplotypes hovering at intermediate frequencies, shooting pairwise pi way above thetaW (Saitou Ch. 9).',
     },
     {
       id: 'qe3-3',
@@ -112,7 +112,7 @@ print("Balancing (HLA)   :", diversity_stats([2, 1, 2, 5, 9, 4, 2, 1, 0], n))`,
         'High recombination rate',
       ],
       correctIndex: 2,
-      explanation: 'When dN/dS = 0.08, roughly 92% of amino-acid-changing edits in that essential ribosome protein broke something and got deleted by strict purifying QA—don’t mess with core infrastructure!',
+      explanation: 'When dN/dS = 0.08, roughly 92% of amino-acid-changing edits in that essential ribosome protein broke something and got deleted by strict purifying QA, don’t mess with core infrastructure!',
     },
     {
       id: 'qe3-4',
@@ -124,7 +124,7 @@ print("Balancing (HLA)   :", diversity_stats([2, 1, 2, 5, 9, 4, 2, 1, 0], n))`,
         'They cannot be distinguished computationally',
       ],
       correctIndex: 0,
-      explanation: 'Smart sanity check: a baby-boom expansion happens to the whole organism, nudging D negative across *every* chromosome—whereas a celebrity selective sweep crashes D strictly around that winning gene and its hitchhiking neighbors.',
+      explanation: 'Smart sanity check: a baby-boom expansion happens to the whole organism, nudging D negative across *every* chromosome, whereas a celebrity selective sweep crashes D strictly around that winning gene and its hitchhiking neighbors.',
     },
   ],
 };

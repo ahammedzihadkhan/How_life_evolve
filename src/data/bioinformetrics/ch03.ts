@@ -21,7 +21,7 @@ export const bioinfmCh03: ChapterData = {
     story:
       'Imagine hunting down 900 Malaria papers. Plot twist: you’ll snag the first 300 in just 5 powerhouse "VIP" journals, need 15 mid-tier journals for the next 300, and have to dig through 45 obscure corners for the last 300!\n\nAcademia runs on rigged-looking power laws instead of polite bell curves. Bradford’s Law explains why a tiny core of journals monopolizes attention, Lotka’s 1/n² Law explains why most people publish one paper and dip while a handful of superstars drop 20+, and Zipf’s Law explains why a few boring words hog half of every abstract.',
     keyTakeaway:
-      'Science isn’t evenly spread out—it obeys steep 1 : k : k² and 1/n² power laws. Subscribe to Bradford Zones 1 & 2 to catch ~67% of key papers cheaply, and use Log-Log plots to turn scary curves into straight lines.',
+      'Science isn’t evenly spread out, it obeys steep 1 : k : k² and 1/n² power laws. Subscribe to Bradford Zones 1 & 2 to catch ~67% of key papers cheaply, and use Log-Log plots to turn scary curves into straight lines.',
     sceneItems: [
       { tag: 'Ratio 1 : k : k²', label: 'Bradford’s Journal Monopoly', mapsTo: 'A tiny elite nucleus of journals hoards a third of top papers; the rest scatter exponentially' },
       { tag: 'Authors ∝ 1 / n^α', label: 'Lotka’s 1/n² Superstar Skew', mapsTo: 'Most authors write 1 paper and disappear; only a tiny elite club reaches 10+ papers' },
@@ -37,12 +37,12 @@ export const bioinfmCh03: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Forget neat bell curves—unlike analyzing DNA, RNA, or proteins in Bioinformatics, Bioinformetrics keeps exposing jaw-dropping academic inequality across journals, authors, and vocabulary. Bradford (1934) showed that splitting a subfield’s papers into three equal piles blows up the journal count by 1 : k : k², exposing how a tiny core-journal monopoly hogs the field.\n\nMeanwhile, Lotka (1926) proved author productivity crashes at f(n) = C / n^α (with α ≈ 2): a tiny "invisible college" of prolific superstars writes piles of papers while most folks publish once or twice. Zipf (1949) found that same 1/r^s cliff in word frequencies, giving biomedical text miners a clean rule for filtering out generic filler.',
+      'Forget neat bell curves, unlike analyzing DNA, RNA, or proteins in Bioinformatics, Bioinformetrics keeps exposing jaw-dropping academic inequality across journals, authors, and vocabulary. Bradford (1934) showed that splitting a subfield’s papers into three equal piles blows up the journal count by 1 : k : k², exposing how a tiny core-journal monopoly hogs the field.\n\nMeanwhile, Lotka (1926) proved author productivity crashes at f(n) = C / n^α (with α ≈ 2): a tiny "invisible college" of prolific superstars writes piles of papers while most folks publish once or twice. Zipf (1949) found that same 1/r^s cliff in word frequencies, giving biomedical text miners a clean rule for filtering out generic filler.',
     formulas: [
       {
         label: 'Bradford 3-Zone Journal Ratio',
         latex: 'J_1 : J_2 : J_3 = n_0 : n_0 k : n_0 k^2',
-        explanation: 'Each zone holds ~1/3 of the relevant articles, yet the journal count multiplies geometrically by k—hello, Zone 3 paywall headache!',
+        explanation: 'Each zone holds ~1/3 of the relevant articles, yet the journal count multiplies geometrically by k, hello, Zone 3 paywall headache!',
       },
       {
         label: 'Lotka Power Law & Log-Log Line',
@@ -52,7 +52,7 @@ export const bioinfmCh03: ChapterData = {
     ],
     breakdowns: [
       { title: 'Library Cost Optimization', badge: 'Zones 1 + 2', detail: 'Why university librarians don’t buy every journal on Earth: locking down Zones 1 and 2 catches roughly two-thirds of top papers without going broke.' },
-      { title: 'Groos Droop', badge: 'Tail Roll-Off', detail: 'Real-world publishing tea: in giant corpora, the scrappy Zone 3 tail actually droops slightly below the textbook straight line—an empirical dip named after B.C. Groos.' },
+      { title: 'Groos Droop', badge: 'Tail Roll-Off', detail: 'Real-world publishing tea: in giant corpora, the scrappy Zone 3 tail actually droops slightly below the textbook straight line, an empirical dip named after B.C. Groos.' },
       { title: 'Invisible College', badge: 'Lotka Elite', detail: 'Lotka’s steep tail leaves an elite "invisible college" of mega-productive PIs steering grants, editorial boards, and collaboration cliques.' },
       { title: 'Zipf → TF-IDF', badge: 'BioNLP Filter', detail: 'Ultra-frequent Zipf words ("study", "cells", "the") carry zero topic gossip; the juicy mid-frequency terms hold the real scientific signal.' },
     ],
@@ -87,7 +87,7 @@ print("Zones & est k:", bradford_zones(sample))`,
       question: 'Under Bradford’s Law, when 3 zones yield equal numbers of articles, what is the ratio of journals?',
       options: ['1 : 1 : 1', '1 : 2 : 3', '1 : k : k²', '1 : √k : k'],
       correctIndex: 2,
-      explanation: 'Bradford’s famous monopoly ratio! Every time you chase another equal third of the literature, the number of journals multiplies by k—giving that explosive 1 : k : k² spread.',
+      explanation: 'Bradford’s famous monopoly ratio! Every time you chase another equal third of the literature, the number of journals multiplies by k, giving that explosive 1 : k : k² spread.',
     },
     {
       id: 'bm3-2',

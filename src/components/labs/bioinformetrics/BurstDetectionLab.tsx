@@ -18,7 +18,7 @@ const TOPIC_STREAMS: Record<TopicKey, { label: string; counts: number[]; desc: s
   alphafold: {
     label: 'Protein AI / AlphaFold',
     counts: [5, 6, 8, 9, 12, 16, 24, 45, 78, 290, 540, 810, 1050, 1290],
-    desc: 'Active Research Front — accelerating from 2021 right through the present.',
+    desc: 'Active Research Front, accelerating from 2021 right through the present.',
   },
   microarray: {
     label: 'DNA Microarray (Legacy)',
@@ -217,7 +217,7 @@ export function BurstDetectionLab() {
           </div>
         ) : (
           <span className="text-[var(--ink-secondary)]">
-            No burst triggered at current s &amp; γ — lower the burst ratio or transition penalty.
+            No burst triggered at current s &amp; γ, lower the burst ratio or transition penalty.
           </span>
         )}
       </div>

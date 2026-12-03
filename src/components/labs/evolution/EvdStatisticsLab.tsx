@@ -88,7 +88,7 @@ export function EvdStatisticsLab() {
 
     ctx.fillStyle = isDark ? '#4cc38a' : '#1b6b56';
     ctx.font = '11px IBM Plex Sans, sans-serif';
-    ctx.fillText('— Gumbel EVD (Skewed Right Tail)', padL, 14);
+    ctx.fillText(', Gumbel EVD (Skewed Right Tail)', padL, 14);
     ctx.fillStyle = isDark ? '#a8a49c' : '#78756e';
     ctx.fillText('-- Symmetric Normal Bell', padL + 205, 14);
   }, [metrics]);

@@ -8,7 +8,7 @@ export const bioinfoCh08: ChapterData = {
   title: 'Genome Assembly: Lander-Waterman Statistics & De Bruijn Graphs',
   shortTitle: 'De Bruijn & assembly',
   subtitle:
-    'Why genome assembly ditched NP-complete Hamiltonian jigsaw puzzles for Pavel Pevzner’s linear-time De Bruijn Euler walk—and how Lander-Waterman predicts gaps.',
+    'Why genome assembly ditched NP-complete Hamiltonian jigsaw puzzles for Pavel Pevzner’s linear-time De Bruijn Euler walk, and how Lander-Waterman predicts gaps.',
   estimatedMinutes: 15,
   keywords: ['De Bruijn Graph', 'Eulerian Path', 'Hamiltonian Path', 'Lander-Waterman', 'Shotgun Assembly', 'k-mer'],
   sources: ['Jones & Pevzner Ch. 8.3–8.9', 'Waterman Ch. 6–7'],
@@ -20,7 +20,7 @@ export const bioinfoCh08: ChapterData = {
   analogy: {
     title: 'Shredded Newspapers: Linear Edge Walks vs NP-Hard Jigsaw Tours',
     story:
-      'Think of shotgun sequencing like feeding 100 copies of a novel through a shredder into overlapping confetti strips—and trying to tape the original book back together.\n\nMake every read a graph vertex (Overlap-Layout / Hamiltonian Path), and finding a tour visiting every read once slams straight into NP-completeness and stalls on Vol 1 Ch. 5 repeats. Pavel Pevzner’s De Bruijn trick flips the graph inside out: make every read a directed edge between (k-1)-mer prefixes and suffixes, turning assembly into a linear-time Eulerian walk!',
+      'Think of shotgun sequencing like feeding 100 copies of a novel through a shredder into overlapping confetti strips, and trying to tape the original book back together.\n\nMake every read a graph vertex (Overlap-Layout / Hamiltonian Path), and finding a tour visiting every read once slams straight into NP-completeness and stalls on Vol 1 Ch. 5 repeats. Pavel Pevzner’s De Bruijn trick flips the graph inside out: make every read a directed edge between (k-1)-mer prefixes and suffixes, turning assembly into a linear-time Eulerian walk!',
     keyTakeaway:
       'Flipping reads from graph vertices onto graph edges transforms genome assembly from NP-complete Hamiltonian search into crisp O(|E|) Eulerian traversal.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const bioinfoCh08: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the biggest algorithmic mic-drop in bioinformatics: Waterman Ch. 6–7 models shotgun clone arrivals as a Poisson process ("oceans, islands, and anchors") and proves Shortest Superstring is NP-complete (while greedy merging only guarantees ~3.5x–4x optimal). To scale to millions of reads, Pavel Pevzner’s Eulerian De Bruijn paradigm (Jones & Pevzner Ch. 8.3–8.9) stores reads directly on edges instead of vertices.\n\nAnd remember Vol 1 Ch. 5’s transposons and tandem repeats? Only repeats longer than k turn into indeg/outdeg > 1 traffic circles—explaining why bumping k or switching to long reads untangles the knot!',
+      'Here’s the biggest algorithmic mic-drop in bioinformatics: Waterman Ch. 6–7 models shotgun clone arrivals as a Poisson process ("oceans, islands, and anchors") and proves Shortest Superstring is NP-complete (while greedy merging only guarantees ~3.5x–4x optimal). To scale to millions of reads, Pavel Pevzner’s Eulerian De Bruijn paradigm (Jones & Pevzner Ch. 8.3–8.9) stores reads directly on edges instead of vertices.\n\nAnd remember Vol 1 Ch. 5’s transposons and tandem repeats? Only repeats longer than k turn into indeg/outdeg > 1 traffic circles, explaining why bumping k or switching to long reads untangles the knot!',
     formulas: [
       {
         label: 'Lander-Waterman Uncovered Ocean Probability',
@@ -105,7 +105,7 @@ print("Contig:", euler_walk(graph, "ATG"))`,
         'Eulerian graphs cannot contain cycles',
       ],
       correctIndex: 0,
-      explanation: 'Pure CS magic from Jones & Pevzner Ch. 8: putting reads on graph edges instead of vertices lets Hierholzer’s Eulerian walk run in linear O(|E|) time—completely dodging the NP-complete Hamiltonian vertex-tour wall.',
+      explanation: 'Pure CS magic from Jones & Pevzner Ch. 8: putting reads on graph edges instead of vertices lets Hierholzer’s Eulerian walk run in linear O(|E|) time, completely dodging the NP-complete Hamiltonian vertex-tour wall.',
     },
     {
       id: 'q8-2',
@@ -131,7 +131,7 @@ print("Contig:", euler_walk(graph, "ATG"))`,
         'Large k deletes half the nodes',
       ],
       correctIndex: 0,
-      explanation: 'If your k-mer (or long read) spans clear across a Vol 1 repeat, it locks unique flanking DNA from both sides into one edge—untangling the crowded hub into a clean one-way path!',
+      explanation: 'If your k-mer (or long read) spans clear across a Vol 1 repeat, it locks unique flanking DNA from both sides into one edge, untangling the crowded hub into a clean one-way path!',
     },
   ],
 };

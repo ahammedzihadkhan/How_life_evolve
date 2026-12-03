@@ -36,7 +36,7 @@ export function ChromatinSplicingLab() {
       return {
         blocks: ['Exon 1 (42 aa)', 'Intron 1 Retained [STOP]'],
         aaLen: 51,
-        note: '5′ GU splice-donor mutation breaks U1 recognition — premature intronic STOP truncates protein.',
+        note: '5′ GU splice-donor mutation breaks U1 recognition, premature intronic STOP truncates protein.',
         healthy: false,
       };
     }

@@ -8,7 +8,7 @@ export const evoCh02: ChapterData = {
   title: 'Kingman’s Coalescent: Backward Gene Genealogies',
   shortTitle: 'Kingman coalescent trees',
   subtitle:
-    'Stop wasting compute simulating millions of ancestors forward—let’s trace the family tea BACKWARDS from your small sample until everyone crashes into one chaotic great-grandparent (MRCA).',
+    'Stop wasting compute simulating millions of ancestors forward, let’s trace the family tea BACKWARDS from your small sample until everyone crashes into one chaotic great-grandparent (MRCA).',
   estimatedMinutes: 15,
   keywords: ['Coalescent', 'Kingman', 'MRCA', 'Watterson Theta', 'Segregating Sites', 'Pairwise Pi'],
   sources: ['Haubold & Wiehe Ch. 11'],
@@ -20,7 +20,7 @@ export const evoCh02: ChapterData = {
   analogy: {
     title: 'Reverse Pointer-Chasing: Tracing Family Tea Backwards from Today',
     story:
-      'Imagine you only sequenced 8 patients, and someone tells you to simulate 1,000,000 background individuals forward for 10,000 generations just to generate their DNA family tree. Your CPU would cry—99.999% of those lineages are unreferenced dead branches!\n\nIn 1982, John Kingman pulled the ultimate reverse-pointer hack: ignore everyone else and trace ONLY your n sampled gene copies BACKWARDS in time. Each generation back, any two lineages have a 1/(2Ne) chance of pointing to the exact same parent copy—merging (coalescing) k lineages down to k - 1 on an exponential clock until everyone meets at one shared Most Recent Common Ancestor (MRCA)!',
+      'Imagine you only sequenced 8 patients, and someone tells you to simulate 1,000,000 background individuals forward for 10,000 generations just to generate their DNA family tree. Your CPU would cry, 99.999% of those lineages are unreferenced dead branches!\n\nIn 1982, John Kingman pulled the ultimate reverse-pointer hack: ignore everyone else and trace ONLY your n sampled gene copies BACKWARDS in time. Each generation back, any two lineages have a 1/(2Ne) chance of pointing to the exact same parent copy, merging (coalescing) k lineages down to k - 1 on an exponential clock until everyone meets at one shared Most Recent Common Ancestor (MRCA)!',
     keyTakeaway:
       'Kingman’s Coalescent decouples simulation runtime from gigantic population size Ne by lazily skipping un-sampled lineages altogether.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const evoCh02: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Haubold & Wiehe Ch. 11 unpack Kingman’s Coalescent as the computational powerhouse behind modern genomics simulators like Hudson’s ms and msprime. Measuring time backward in coalescent units of 2Ne generations, k active gene lineages have k(k-1)/2 pairs racing to merge—so coalescences fire at exponential rate k(k-1)/2.\n\nAnd here is the cleanest architectural separation of concerns ever: because neutral mutations do not help or hurt survival, they never distort who is related to whom! Simulators build the random family tree first, then drop mutations onto edges like Poisson raindrops (rate theta/2 per unit branch length) under the "infinite-sites" model—assuming DNA is big enough that each mutation strikes a fresh site with zero double-hit collisions.',
+      'Haubold & Wiehe Ch. 11 unpack Kingman’s Coalescent as the computational powerhouse behind modern genomics simulators like Hudson’s ms and msprime. Measuring time backward in coalescent units of 2Ne generations, k active gene lineages have k(k-1)/2 pairs racing to merge, so coalescences fire at exponential rate k(k-1)/2.\n\nAnd here is the cleanest architectural separation of concerns ever: because neutral mutations do not help or hurt survival, they never distort who is related to whom! Simulators build the random family tree first, then drop mutations onto edges like Poisson raindrops (rate theta/2 per unit branch length) under the "infinite-sites" model, assuming DNA is big enough that each mutation strikes a fresh site with zero double-hit collisions.',
     formulas: [
       {
         label: 'Expected Coalescent Waiting Time (k Lineages)',
@@ -48,14 +48,14 @@ export const evoCh02: ChapterData = {
       {
         label: 'Watterson Estimator vs Nucleotide Diversity',
         latex: '\\hat{\\theta}_W = \\frac{S}{\\sum_{i=1}^{n-1} \\frac{1}{i}}, \\qquad \\hat{\\theta}_\\pi = \\frac{1}{\\binom{n}{2}} \\sum_{i<j} d_{ij}',
-        explanation: 'Two rival estimators chasing the same population mutation parameter theta = 4Ne·mu—under boring neutral equilibrium, E[theta_W] and E[pi] match identically.',
+        explanation: 'Two rival estimators chasing the same population mutation parameter theta = 4Ne·mu, under boring neutral equilibrium, E[theta_W] and E[pi] match identically.',
       },
     ],
     breakdowns: [
-      { title: 'Huge Basal Branch Share', badge: '>50% tree depth', detail: 'Look at the math: waiting for the final 2 lineages alone takes E[T_2] = 2Ne generations out of total height E[T_MRCA] ≈ 4Ne—so two ancient branches hog over half your genealogy’s entire timeline.' },
+      { title: 'Huge Basal Branch Share', badge: '>50% tree depth', detail: 'Look at the math: waiting for the final 2 lineages alone takes E[T_2] = 2Ne generations out of total height E[T_MRCA] ≈ 4Ne, so two ancient branches hog over half your genealogy’s entire timeline.' },
       { title: 'O(n) Speedup Over Forward', badge: 'Decoupled Ne', detail: 'Simulation work scales with your tiny sample size n (~10–1,000), ignoring whether real population Ne is 10^4 humans or 10^9 microbes.' },
       { title: 'Harmonic Penalty factor a_n', badge: 'Σ 1/i', detail: 'Sequencing more people uncovers fresh rare variants logarithmically slowly (harmonic sum a_n ≈ ln n), so Watterson divides total variant sites S by a_n to stay unbiased.' },
-      { title: 'Infinite-Sites Assumption', badge: 'No double hits', detail: 'Because per-letter mutation rate mu is tiny, each mutation hits an untouched DNA base—turning every hit into a clean variable site (SNP) with zero overwrite collisions.' },
+      { title: 'Infinite-Sites Assumption', badge: 'No double hits', detail: 'Because per-letter mutation rate mu is tiny, each mutation hits an untouched DNA base, turning every hit into a clean variable site (SNP) with zero overwrite collisions.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Initialize k = n Leaves Today', description: 'Start at time t = 0 (today) with your k = n sampled gene copies ready to trace their ancestry backward.' },
@@ -98,7 +98,7 @@ print(f"T_MRCA={t_mrca} (2Ne), Total L={L_tot}, SegSites S~{seg_sites}, Watterso
         'Merging k=10 -> 9',
       ],
       correctIndex: 1,
-      explanation: 'Here is the wild tree-geometry tea: with 20 lineages you have 190 pairs racing to merge, so early collisions fly by. Once only 2 ancient lineages remain, waiting for that final pair takes E[T_2] = 2Ne—more than half of the total E[T_MRCA] = 4Ne(1 - 1/20) ≈ 3.8Ne!',
+      explanation: 'Here is the wild tree-geometry tea: with 20 lineages you have 190 pairs racing to merge, so early collisions fly by. Once only 2 ancient lineages remain, waiting for that final pair takes E[T_2] = 2Ne, more than half of the total E[T_MRCA] = 4Ne(1 - 1/20) ≈ 3.8Ne!',
     },
     {
       id: 'qe2-2',
@@ -117,7 +117,7 @@ print(f"T_MRCA={t_mrca} (2Ne), Total L={L_tot}, SegSites S~{seg_sites}, Watterso
       question: 'In a strictly neutral constant-size population, what should Watterson’s thetaW equal relative to mean pairwise diversity pi?',
       options: ['thetaW >> pi', 'thetaW << pi', 'thetaW ≈ pi ≈ 4Ne·mu', 'pi = 0'],
       correctIndex: 2,
-      explanation: 'When evolution is chill and neutral (constant Ne, zero selection), both Watterson’s thetaW and pairwise diversity pi point straight at theta = 4Ne·mu—and spoiler alert for Chapter 3, watching them *disagree* is how we catch selection drama!',
+      explanation: 'When evolution is chill and neutral (constant Ne, zero selection), both Watterson’s thetaW and pairwise diversity pi point straight at theta = 4Ne·mu, and spoiler alert for Chapter 3, watching them *disagree* is how we catch selection drama!',
     },
     {
       id: 'qe2-4',

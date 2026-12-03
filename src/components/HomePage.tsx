@@ -78,7 +78,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
     metaEn: 'Measuring scientific research · 8 chapters',
     metaBn: 'গবেষণাপত্র ও সাইটেশনের হিসাব · ৮ অধ্যায়',
     descriptionEn:
-      'Separate from cells—analyze scientific discovery itself: citation networks, h-index math, co-author clusters, and research trend bursts.',
+      'Separate from cells, analyze scientific discovery itself: citation networks, h-index math, co-author clusters, and research trend bursts.',
     descriptionBn:
       'ডিএনএ বা কোষের বাইরে এসে বিজ্ঞানীদের গবেষণাপত্র নিয়েই খেলা: সাইটেশন নেটওয়ার্ক, h-index অঙ্ক, সহ-লেখকদের জোট আর নতুন আবিষ্কারের ঢেউ।',
     image: '/thumb-bioinformetrics.jpg',
@@ -162,7 +162,7 @@ export function HomePage({
     <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
       <div className="grid gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
-            LEFT RAIL — Teaching Evolution + Bioinformetrics Student Archive
+            LEFT RAIL, Teaching Evolution + Bioinformetrics Student Archive
            ============================================================ */}
         <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
           <div className="surface-card rounded-[14px] p-4 space-y-3">
@@ -237,7 +237,7 @@ export function HomePage({
         </aside>
 
         {/* ============================================================
-            CENTER MAIN STAGE — Compact Width Preserved by Default
+            CENTER MAIN STAGE, Compact Width Preserved by Default
            ============================================================ */}
         <div
           className="order-1 mx-auto w-full min-w-0 space-y-10 lg:order-2"
@@ -246,7 +246,7 @@ export function HomePage({
           }}
         >
           {/* ============================================================
-          FULL-WIDTH NATURAL SELECTION COVER — Narrative Header + Full Interactive Lab
+          FULL-WIDTH NATURAL SELECTION COVER, Narrative Header + Full Interactive Lab
          ============================================================ */}
           <section
             aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
@@ -300,7 +300,7 @@ export function HomePage({
                 <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
                   {isBn ? (
                     <>
-                      বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না—যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                      বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
                       বেঁচে থাকে। নিচের{' '}
                       <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
                       <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
@@ -310,7 +310,7 @@ export function HomePage({
                     </>
                   ) : (
                     <>
-                      Evolution has no blueprint—different habitats favor different survivors. Switch
+                      Evolution has no blueprint, different habitats favor different survivors. Switch
                       between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
                       <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
                       <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
@@ -377,7 +377,7 @@ export function HomePage({
           </section>
 
           {/* ============================================================
-          CURRENTLY READING — Only Show the Book You Are Reading
+          CURRENTLY READING, Only Show the Book You Are Reading
          ============================================================ */}
           {(() => {
             const currentTrack =
@@ -569,7 +569,7 @@ export function HomePage({
         </div>
 
         {/* ============================================================
-            RIGHT RAIL — Evolution Blog & Public Teaching Mission
+            RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
         <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
           <div className="surface-card rounded-[14px] p-4 space-y-3">

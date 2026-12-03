@@ -8,7 +8,7 @@ export const bioinfoCh06: ChapterData = {
   title: 'Hashing, Suffix Trees & Karlin-Altschul BLAST Search',
   shortTitle: 'BLAST & index trees',
   subtitle:
-    'When O(n·m) DP chokes on billion-base archives, BLAST cheats with fuzzy k-mer hash seeds—and scores winners with Vol 2’s Gumbel Extreme Value tail.',
+    'When O(n·m) DP chokes on billion-base archives, BLAST cheats with fuzzy k-mer hash seeds, and scores winners with Vol 2’s Gumbel Extreme Value tail.',
   estimatedMinutes: 14,
   keywords: ['BLAST', 'k-mer Index', 'Keyword Tree', 'Suffix Tree', 'HSP', 'E-value', 'Karlin-Altschul'],
   sources: ['Jones & Pevzner Ch. 9', 'Haubold & Wiehe Ch. 3–4', 'Waterman Ch. 8 & 11'],
@@ -20,7 +20,7 @@ export const bioinfoCh06: ChapterData = {
   analogy: {
     title: 'An Inverted Search Index With Fuzzy BLOSUM Spellcheck Neighbors',
     story:
-      'Running exact Smith-Waterman against a 100-billion-letter genome archive is like running diff on every book in the Library of Congress just to find one paragraph—you’d still be waiting next year.\n\nSo BLAST cheats brilliantly: it builds an O(1) hash index of short query k-mers PLUS their fuzzy "neighborhood" cousins clearing BLOSUM threshold T. Only hits that fire a seed trigger bidirectional HSP extension and Karlin-Altschul Extreme Value scoring.',
+      'Running exact Smith-Waterman against a 100-billion-letter genome archive is like running diff on every book in the Library of Congress just to find one paragraph, you’d still be waiting next year.\n\nSo BLAST cheats brilliantly: it builds an O(1) hash index of short query k-mers PLUS their fuzzy "neighborhood" cousins clearing BLOSUM threshold T. Only hits that fire a seed trigger bidirectional HSP extension and Karlin-Altschul Extreme Value scoring.',
     keyTakeaway:
       'Seed-and-extend trades a tiny sliver of sensitivity for massive search speedups, while the Karlin-Altschul E-value keeps you honest about accidental hits in huge databases.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const bioinfoCh06: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Jones & Pevzner Ch. 9 and Haubold & Wiehe Ch. 3–4 compare exact pattern engines—Aho-Corasick keyword trees and Ukkonen’s O(n) suffix trees, which spot maximal unique matches (MUMs) in linear time—against heuristic BLAST. Why can’t protein search rely on exact k-mers? Because Vol 2 divergence swaps similar amino acids, so ancient cousins share zero exact k-mers and need fuzzy neighborhood seeds!\n\nAnd remember Vol 2 Ch. 4’s Gumbel Extreme Value Distribution (EVD)? Waterman Ch. 11 proves that taking the max over millions of random local alignments obeys a skewed Gumbel EVD tail—giving us the exact Karlin-Altschul E-value.',
+      'Jones & Pevzner Ch. 9 and Haubold & Wiehe Ch. 3–4 compare exact pattern engines, Aho-Corasick keyword trees and Ukkonen’s O(n) suffix trees, which spot maximal unique matches (MUMs) in linear time, against heuristic BLAST. Why can’t protein search rely on exact k-mers? Because Vol 2 divergence swaps similar amino acids, so ancient cousins share zero exact k-mers and need fuzzy neighborhood seeds!\n\nAnd remember Vol 2 Ch. 4’s Gumbel Extreme Value Distribution (EVD)? Waterman Ch. 11 proves that taking the max over millions of random local alignments obeys a skewed Gumbel EVD tail, giving us the exact Karlin-Altschul E-value.',
     formulas: [
       {
         label: 'Karlin-Altschul Expected False Hits',
@@ -52,9 +52,9 @@ export const bioinfoCh06: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Sensitivity vs Speed Dial', badge: 'Seed T & k', detail: 'Shrinking k or lowering seed T rescues older, fuzzier Vol 2 orthologs—at the price of firing way more hash collisions.' },
+      { title: 'Sensitivity vs Speed Dial', badge: 'Seed T & k', detail: 'Shrinking k or lowering seed T rescues older, fuzzier Vol 2 orthologs, at the price of firing way more hash collisions.' },
       { title: 'X-Drop Termination', badge: 'Pruning', detail: 'Why keep extending junk? The moment cumulative score drops X points below the running peak, BLAST kills that extension.' },
-      { title: 'Two-Hit Optimization', badge: 'Gapped BLAST', detail: 'Gapped BLAST’s slickest shortcut: wait for two close hits on the same diagonal before extending—cutting wasted extensions by ~90%.' },
+      { title: 'Two-Hit Optimization', badge: 'Gapped BLAST', detail: 'Gapped BLAST’s slickest shortcut: wait for two close hits on the same diagonal before extending, cutting wasted extensions by ~90%.' },
       { title: 'Suffix Trees (Ukkonen)', badge: 'O(n) exact index', detail: 'Compresses every genome suffix into one O(n) radix trie so whole-genome aligners like MUMmer query arbitrary lengths m in O(m) without fixing k.' },
     ],
     workflowSteps: [
@@ -109,14 +109,14 @@ print(f"E-value (S=22, 50M DB) : {blast_e_value(22, len(db), 50_000_000):.2f}")`
         'Neighborhoods avoid sorting gaps',
       ],
       correctIndex: 0,
-      explanation: 'Divergent homologs keep conserved biochemical similarity (Vol 1 wobble + Vol 2 selection) even after losing exact letter-for-letter k-mers—so fuzzy BLOSUM neighbors ensure ancient cousins still trigger a seed.',
+      explanation: 'Divergent homologs keep conserved biochemical similarity (Vol 1 wobble + Vol 2 selection) even after losing exact letter-for-letter k-mers, so fuzzy BLOSUM neighbors ensure ancient cousins still trigger a seed.',
     },
     {
       id: 'q6-3',
       question: 'According to Waterman Ch. 11, which statistical distribution governs random maximum local alignment scores?',
       options: ['Uniform distribution', 'Gumbel Extreme Value Distribution (EVD)', 'Standard Cauchy', 'Symmetric Student-t'],
       correctIndex: 1,
-      explanation: 'Straight from Vol 2 Ch. 4 and Waterman Ch. 11: taking the maximum of countless random local comparisons skews into a heavy-tailed Gumbel EVD—not a symmetric Gaussian bell!',
+      explanation: 'Straight from Vol 2 Ch. 4 and Waterman Ch. 11: taking the maximum of countless random local comparisons skews into a heavy-tailed Gumbel EVD, not a symmetric Gaussian bell!',
     },
     {
       id: 'q6-4',

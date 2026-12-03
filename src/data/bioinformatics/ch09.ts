@@ -8,7 +8,7 @@ export const bioinfoCh09: ChapterData = {
   title: 'Hidden Markov Models: Fair-Bet Casino & Viterbi Gene Decoding',
   shortTitle: 'HMMs & Viterbi decoding',
   subtitle:
-    'Catch a shady casino dealer swapping loaded coins—and use the exact same log-space Viterbi trellis DP to hunt hidden Exons, Introns, and CpG Islands.',
+    'Catch a shady casino dealer swapping loaded coins, and use the exact same log-space Viterbi trellis DP to hunt hidden Exons, Introns, and CpG Islands.',
   estimatedMinutes: 15,
   keywords: ['Hidden Markov Model', 'Viterbi Algorithm', 'CpG Island', 'Exon', 'Gene Prediction', 'Profile HMM'],
   sources: ['Jones & Pevzner Ch. 11', 'Haubold & Wiehe Ch. 6–7', 'Waterman Ch. 10.5'],
@@ -20,12 +20,12 @@ export const bioinfoCh09: ChapterData = {
   analogy: {
     title: 'The "Fair-Bet Casino" Loaded Coin Switcher',
     story:
-      'Adapted straight from Jones & Pevzner Ch. 11: imagine sitting at a shady casino watching Heads and Tails fly across the table while the dealer covertly swaps between a Fair Coin (50% H) and a Loaded Coin (75% H). You never see the coin in their hand—you have to infer which hidden coin produced each flip!\n\nGenomes run the exact same hidden regime switch with Vol 1 Ch. 3 exons/introns and Ch. 2 CpG islands: Exons and CpG promoters skew GC-rich, while Intergenic stretches drift AT-rich, and Viterbi decodes which hidden state emitted each base.',
+      'Adapted straight from Jones & Pevzner Ch. 11: imagine sitting at a shady casino watching Heads and Tails fly across the table while the dealer covertly swaps between a Fair Coin (50% H) and a Loaded Coin (75% H). You never see the coin in their hand, you have to infer which hidden coin produced each flip!\n\nGenomes run the exact same hidden regime switch with Vol 1 Ch. 3 exons/introns and Ch. 2 CpG islands: Exons and CpG promoters skew GC-rich, while Intergenic stretches drift AT-rich, and Viterbi decodes which hidden state emitted each base.',
     keyTakeaway:
       'Viterbi runs dynamic programming across a state × position trellis in log-probability space, recovering the single best hidden Exon/Intron map without shattering on single-base wobble.',
     sceneItems: [
       { tag: 'Visible emissions', label: 'A, T, G, C nucleotides', mapsTo: 'Like Heads/Tails flashes emitted by whichever hidden genomic state is active' },
-      { tag: 'Hidden regime states', label: 'Intergenic / Exon / Intron', mapsTo: 'Like Fair vs Loaded coins—each carries a distinct GC vs AT emission bias' },
+      { tag: 'Hidden regime states', label: 'Intergenic / Exon / Intron', mapsTo: 'Like Fair vs Loaded coins, each carries a distinct GC vs AT emission bias' },
       { tag: 'Sticky self-loop a_kk', label: 'Hysteresis inertia', mapsTo: 'Penalizes twitchy state jumps so one stray AT wobble base won’t shatter an exon' },
     ],
   },
@@ -38,7 +38,7 @@ export const bioinfoCh09: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s why simple sliding-window GC cutoffs fail so badly on real genes (Jones & Pevzner Ch. 11, Haubold & Wiehe Ch. 6–7, Waterman Ch. 10.5): Vol 1 Ch. 3 exon/intron boundaries are blurry, and one AT-rich wobble codon will shatter a naive threshold into chopped-up false exons.\n\nAdding Markov transition inertia turns gene segmentation into exact longest-path DP on a trellis (Viterbi)—smoothing cleanly over biological noise! Even cooler, Haussler’s Profile HMMs add Match, Insert, and Delete hidden states to model whole protein families (Pfam) right across evolutionary indels.',
+      'Here’s why simple sliding-window GC cutoffs fail so badly on real genes (Jones & Pevzner Ch. 11, Haubold & Wiehe Ch. 6–7, Waterman Ch. 10.5): Vol 1 Ch. 3 exon/intron boundaries are blurry, and one AT-rich wobble codon will shatter a naive threshold into chopped-up false exons.\n\nAdding Markov transition inertia turns gene segmentation into exact longest-path DP on a trellis (Viterbi), smoothing cleanly over biological noise! Even cooler, Haussler’s Profile HMMs add Match, Insert, and Delete hidden states to model whole protein families (Pfam) right across evolutionary indels.',
     formulas: [
       {
         label: 'Log-Space Viterbi Trellis Recurrence',
@@ -52,10 +52,10 @@ export const bioinfoCh09: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Avoiding Floating Underflow', badge: 'Log trick', detail: 'Multiply 1,000 probabilities near 0.25 and 64-bit IEEE-754 doubles collapse straight to 0.0 (0.25^1000 ≈ 10^-602)—taking ln() keeps sums clean and bounded.' },
+      { title: 'Avoiding Floating Underflow', badge: 'Log trick', detail: 'Multiply 1,000 probabilities near 0.25 and 64-bit IEEE-754 doubles collapse straight to 0.0 (0.25^1000 ≈ 10^-602), taking ln() keeps sums clean and bounded.' },
       { title: 'Viterbi vs Forward-Backward', badge: 'Max vs Sum', detail: 'Viterbi takes max() to decode one single winning state path; Forward-Backward sums() over every path to tell you posterior state confidence.' },
       { title: 'Profile HMMs (Haussler)', badge: 'Domain search', detail: 'Baking Insert and Delete states straight into the trellis lets Profile HMMs handle variable-length indels way better than flat Position Weight Matrices.' },
-      { title: 'Runtime Complexity', badge: 'O(K² · T)', detail: 'For K hidden states across T bases, each trellis column only checks K incoming predecessors per state—clean O(K²·T) runtime.' },
+      { title: 'Runtime Complexity', badge: 'O(K² · T)', detail: 'For K hidden states across T bases, each trellis column only checks K incoming predecessors per state, clean O(K²·T) runtime.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Initialize Column t = 0', description: 'Seed column t = 0 with log P(start state k) + log e_k(x_0) for every hidden genomic state.' },
@@ -139,7 +139,7 @@ print("States:", viterbi_2state(dna))`,
       question: 'What is the time complexity of Viterbi decoding over T nucleotides with K hidden states?',
       options: ['O(K² · T)', 'O(2^T)', 'O(T²)', 'O(log K)'],
       correctIndex: 0,
-      explanation: 'Just trace the nested loops in our code: T base positions along the DNA, K current states per column, and K predecessor candidates per state—clean O(K² · T) work.',
+      explanation: 'Just trace the nested loops in our code: T base positions along the DNA, K current states per column, and K predecessor candidates per state, clean O(K² · T) work.',
     },
   ],
 };

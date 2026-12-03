@@ -8,7 +8,7 @@ export const bioinfoCh05: ChapterData = {
   title: 'Local Alignment, Zero-Clamping & BLOSUM/PAM Log-Odds',
   shortTitle: 'Smith-Waterman & BLOSUM',
   subtitle:
-    'One sneaky zero inside max() turns global alignment into a conserved-island hunter—paired with BLOSUM62 log-odds tuned to Vol 3 folding stability.',
+    'One sneaky zero inside max() turns global alignment into a conserved-island hunter, paired with BLOSUM62 log-odds tuned to Vol 3 folding stability.',
   estimatedMinutes: 14,
   keywords: ['Smith-Waterman', 'Local Alignment', 'BLOSUM62', 'PAM160', 'Log-Odds', 'Conserved Domain'],
   sources: ['Waterman Ch. 9.6', 'Haubold & Wiehe Ch. 2', 'Jones & Pevzner Ch. 6.8'],
@@ -20,7 +20,7 @@ export const bioinfoCh05: ChapterData = {
   analogy: {
     title: 'Kadane’s Maximum-Sum Subarray Hunting Buried Catalytic Pockets',
     story:
-      'Compare two cousin proteins separated by 800 million years of Vol 2 drift: their floppy outer loops mutated into total gibberish, yet one 20-residue active site stayed fiercely conserved under purifying selection.\n\nJust like Kadane’s algorithm resets negative prefix sums to 0 so junk stops dragging down your signal, Smith-Waterman throws a free "0" restart into every cell—letting conserved domains pop right out anywhere inside the matrix.',
+      'Compare two cousin proteins separated by 800 million years of Vol 2 drift: their floppy outer loops mutated into total gibberish, yet one 20-residue active site stayed fiercely conserved under purifying selection.\n\nJust like Kadane’s algorithm resets negative prefix sums to 0 so junk stops dragging down your signal, Smith-Waterman throws a free "0" restart into every cell, letting conserved domains pop right out anywhere inside the matrix.',
     keyTakeaway:
       'Dropping "0" into Needleman-Wunsch turns it into a conserved-domain finder, while BLOSUM62 rewards biochemically precious amino acids logarithmically.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const bioinfoCh05: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s why protein alignment runs circles around DNA alignment (Haubold & Wiehe Ch. 2): 4-letter DNA collides 25% by chance, while 20 amino acids drop background luck toward ~5% and swap naive match/mismatch for log-odds matrices (PAM and BLOSUM62, built from conserved blocks sharing <=62% identity).\n\nAnd wait for Waterman Ch. 9.6’s sneaky rule: the average random pair score MUST be negative, or local islands greedily eat the whole string! Plus, notice why BLOSUM62 worships Cysteine (+9) and Tryptophan (+11): back in Vol 3 Ch. 4, Lynch proved proteins survive on razor-thin ΔG folding margins—rip out a core Trp or disulfide Cys and the fold collapses.',
+      'Here’s why protein alignment runs circles around DNA alignment (Haubold & Wiehe Ch. 2): 4-letter DNA collides 25% by chance, while 20 amino acids drop background luck toward ~5% and swap naive match/mismatch for log-odds matrices (PAM and BLOSUM62, built from conserved blocks sharing <=62% identity).\n\nAnd wait for Waterman Ch. 9.6’s sneaky rule: the average random pair score MUST be negative, or local islands greedily eat the whole string! Plus, notice why BLOSUM62 worships Cysteine (+9) and Tryptophan (+11): back in Vol 3 Ch. 4, Lynch proved proteins survive on razor-thin ΔG folding margins, rip out a core Trp or disulfide Cys and the fold collapses.',
     formulas: [
       {
         label: 'Smith-Waterman Zero-Clamped Recurrence',
@@ -118,7 +118,7 @@ print(smith_waterman("XXHEAGAWGQQ", "ZZPAWHEAEYY"))`,
         'Tryptophan cannot form peptide bonds',
       ],
       correctIndex: 0,
-      explanation: 'Look at the denominator q_a·q_b in S = round(2 log₂(p_ab / q_a q_b)): Tryptophan (W) is super rare compared to Alanine (A), so aligning two W’s by pure luck is way less likely—earning +11!',
+      explanation: 'Look at the denominator q_a·q_b in S = round(2 log₂(p_ab / q_a q_b)): Tryptophan (W) is super rare compared to Alanine (A), so aligning two W’s by pure luck is way less likely, earning +11!',
     },
     {
       id: 'q5-3',

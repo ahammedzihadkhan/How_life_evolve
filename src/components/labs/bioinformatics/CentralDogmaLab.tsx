@@ -140,13 +140,13 @@ export function CentralDogmaLab() {
     if (hasEarlyStop) {
       return {
         type: 'Nonsense mutation',
-        detail: 'Premature STOP codon created — translation halts early and truncates the protein.',
+        detail: 'Premature STOP codon created, translation halts early and truncates the protein.',
         tone: 'text-[var(--semantic-neg)] bg-rose-500/10 border-rose-500/30',
       };
     }
     return {
       type: 'Missense mutation',
-      detail: 'Amino acid switched — protein folding and biochemical function may change.',
+      detail: 'Amino acid switched, protein folding and biochemical function may change.',
       tone: 'text-[var(--semantic-warn)] bg-amber-500/10 border-amber-500/30',
     };
   }, [baselineSeq, codingDna]);

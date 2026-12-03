@@ -23,9 +23,9 @@ export function BioinfoAnalogySvg({ chapterId }: { chapterId: string }) {
           <rect x={315} y={24} width={298} height={126} rx={8} fill="var(--bg-card)" stroke="var(--hairline-strong)" />
           <text x={464} y={48} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--ink-primary)">Two-lane DNA highway</text>
           <line x1={340} y1={78} x2={585} y2={78} stroke="var(--accent)" strokeWidth={2} markerEnd="url(#vis-arrow)" />
-          <text x={464} y={70} textAnchor="middle" fontSize="10" className="font-code" fill="var(--ink-primary)">5&apos; — A T G C — 3&apos;</text>
+          <text x={464} y={70} textAnchor="middle" fontSize="10" className="font-code" fill="var(--ink-primary)">5&apos;, A T G C, 3&apos;</text>
           <line x1={585} y1={115} x2={340} y2={115} stroke="var(--ink-muted)" strokeWidth={2} markerEnd="url(#vis-arrow-muted)" />
-          <text x={464} y={134} textAnchor="middle" fontSize="10" className="font-code" fill="var(--ink-secondary)">3&apos; — T A C G — 5&apos; (RevComp)</text>
+          <text x={464} y={134} textAnchor="middle" fontSize="10" className="font-code" fill="var(--ink-secondary)">3&apos;, T A C G, 5&apos; (RevComp)</text>
         </SvgShell>
       );
 

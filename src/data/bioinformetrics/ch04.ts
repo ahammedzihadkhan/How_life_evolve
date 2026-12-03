@@ -8,7 +8,7 @@ export const bioinfmCh04: ChapterData = {
   title: 'PubMed Indexing, MeSH Ontology & BM25 Text Retrieval',
   shortTitle: 'PubMed, MeSH & BM25 Search',
   subtitle:
-    'Stop letting naive keyword search gaslight your lit review—use PubMed’s MeSH family tree and Okapi BM25 to beat synonyms, acronyms, and word-stuffing.',
+    'Stop letting naive keyword search gaslight your lit review, use PubMed’s MeSH family tree and Okapi BM25 to beat synonyms, acronyms, and word-stuffing.',
   estimatedMinutes: 14,
   keywords: ['PubMed', 'MeSH', 'Ontology', 'TF-IDF', 'BM25', 'Information Retrieval', 'BioNLP'],
   visualPipeline: {
@@ -19,7 +19,7 @@ export const bioinfmCh04: ChapterData = {
   analogy: {
     title: 'The All-Knowing Medical Librarian & The Anti-Clickbait Ranking Bouncer',
     story:
-      'Here is why plain Ctrl-F keyword search fools almost everyone: one lab writes "breast carcinoma," another says "mammary tumor," and a third calls it "TNBC"—same disease, zero exact keyword overlap! Meanwhile, searching "APC" drags in colon-cancer genes AND immune cells at the same time. PubMed’s MeSH tree stops the madness by filing every paper under an official hierarchy, so expanding "Neoplasms" quietly catches every cancer subtype below it.\n\nThen Okapi BM25 plays bouncer at the ranking door: if an author spams "CRISPR" 40 times in an abstract, saturation parameter k₁ refuses to give them 40× the score—and length parameter b makes sure bloated 30-page reviews don’t bully short, crisp breakthroughs off page one.',
+      'Here is why plain Ctrl-F keyword search fools almost everyone: one lab writes "breast carcinoma," another says "mammary tumor," and a third calls it "TNBC", same disease, zero exact keyword overlap! Meanwhile, searching "APC" drags in colon-cancer genes AND immune cells at the same time. PubMed’s MeSH tree stops the madness by filing every paper under an official hierarchy, so expanding "Neoplasms" quietly catches every cancer subtype below it.\n\nThen Okapi BM25 plays bouncer at the ranking door: if an author spams "CRISPR" 40 times in an abstract, saturation parameter k₁ refuses to give them 40× the score, and length parameter b makes sure bloated 30-page reviews don’t bully short, crisp breakthroughs off page one.',
     keyTakeaway:
       'MeSH tree explosion catches sneaky synonyms so you don’t miss papers (Recall), while BM25’s saturation and length guards keep spammy or bloated papers from hijacking the top spot (Precision).',
     sceneItems: [
@@ -37,7 +37,7 @@ export const bioinfmCh04: ChapterData = {
   },
   coreConcept: {
     summary:
-      'While Bioinformatics searches DNA, RNA, and proteins for sequence motifs, Bioinformetrics searches millions of messy human-written abstracts—where biology prose plays two nasty tricks on naive keyword search: Synonymy (five different names for one cancer) and Polysemy (one acronym like "APC" meaning totally different biological things). PubMed’s curated MeSH hierarchy untangles both.\n\nOn the ranking side, raw TF-IDF gets fooled easily by keyword repetition and bloated paper length. Okapi BM25 closes both loopholes with non-linear term saturation (k₁) and length normalization (b), making it the rock-solid backbone of PubMed and biomedical RAG pipelines.',
+      'While Bioinformatics searches DNA, RNA, and proteins for sequence motifs, Bioinformetrics searches millions of messy human-written abstracts, where biology prose plays two nasty tricks on naive keyword search: Synonymy (five different names for one cancer) and Polysemy (one acronym like "APC" meaning totally different biological things). PubMed’s curated MeSH hierarchy untangles both.\n\nOn the ranking side, raw TF-IDF gets fooled easily by keyword repetition and bloated paper length. Okapi BM25 closes both loopholes with non-linear term saturation (k₁) and length normalization (b), making it the rock-solid backbone of PubMed and biomedical RAG pipelines.',
     formulas: [
       {
         label: 'Okapi BM25 Ranking Formula',
@@ -54,7 +54,7 @@ export const bioinfmCh04: ChapterData = {
     breakdowns: [
       { title: '[mh] vs [mh:noexp]', badge: 'PubMed Syntax', detail: 'PubMed’s default [mh] explodes down the whole MeSH family tree; add [mh:noexp] when you strictly want the exact label without its rowdy child terms.' },
       { title: 'Precision vs Recall', badge: 'IR Trade-off', detail: 'MeSH explosion casts a wide net so synonyms don’t slip past (Recall), while BM25’s IDF rarity boots generic fluff off page one (Precision).' },
-      { title: 'BioNER (PubTator / BioBERT)', badge: 'Entity Linking', detail: 'Translates chaotic prose nicknames—like quirky gene aliases or drug shorthand—into clean, canonical database IDs.' },
+      { title: 'BioNER (PubTator / BioBERT)', badge: 'Entity Linking', detail: 'Translates chaotic prose nicknames, like quirky gene aliases or drug shorthand, into clean, canonical database IDs.' },
       { title: 'Hybrid Search', badge: 'BM25 + Vectors', detail: 'Pairs BM25’s strict token matching with dense AI embeddings so you catch both exact gene symbols and sneaky paraphrases.' },
     ],
     workflowSteps: [
@@ -108,7 +108,7 @@ for sc, txt in bm25_search("neoplasms"):
         'Downloads PDFs automatically',
       ],
       correctIndex: 1,
-      explanation: 'Tree Explosion is pure Recall magic—searching "Neoplasms" automatically scoops up Breast Neoplasms, Glioblastoma, and every cancer subtype underneath without typing 50 OR clauses!',
+      explanation: 'Tree Explosion is pure Recall magic, searching "Neoplasms" automatically scoops up Breast Neoplasms, Glioblastoma, and every cancer subtype underneath without typing 50 OR clauses!',
     },
     {
       id: 'bm4-2',
@@ -127,7 +127,7 @@ for sc, txt in bm25_search("neoplasms"):
       question: 'If a word appears in 100% of abstracts in a corpus, what is its IDF weight?',
       options: ['Infinite', 'Near zero', 'Highest possible', '-100'],
       correctIndex: 1,
-      explanation: 'If a word shows up in 100% of papers (like "cells" or "study"), it can’t tell one abstract apart from another—so IDF practically zeroes it out.',
+      explanation: 'If a word shows up in 100% of papers (like "cells" or "study"), it can’t tell one abstract apart from another, so IDF practically zeroes it out.',
     },
     {
       id: 'bm4-4',

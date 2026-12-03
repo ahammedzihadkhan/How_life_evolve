@@ -20,9 +20,9 @@ export const bioinfoCh02: ChapterData = {
   analogy: {
     title: 'Noisy Optical Modem Packets With Per-Base CRC Confidence Telemetry',
     story:
-      'Picture a DNA sequencer like an overclocked optical modem reading millions of bases per second. Late in the read, the chemistry fades and the laser starts hallucinating letters—kinda like Vol 3’s cellular hardware hitting sloppy physical error floors.\n\nFASTA files just hand you the raw string payload with zero receipts. FASTQ files are way smarter: they staple a per-base telemetry byte (ASCII+33 Phred score) right under every nucleotide so you know the exact log-scale odds that the sequencer guessed wrong.',
+      'Picture a DNA sequencer like an overclocked optical modem reading millions of bases per second. Late in the read, the chemistry fades and the laser starts hallucinating letters, kinda like Vol 3’s cellular hardware hitting sloppy physical error floors.\n\nFASTA files just hand you the raw string payload with zero receipts. FASTQ files are way smarter: they staple a per-base telemetry byte (ASCII+33 Phred score) right under every nucleotide so you know the exact log-scale odds that the sequencer guessed wrong.',
     keyTakeaway:
-      'Never trust raw FASTQ reads blindly—decode Phred log-error scores first, trim shaky 3′ tails, and scan GC% and skew in O(n) time before assembly.',
+      'Never trust raw FASTQ reads blindly, decode Phred log-error scores first, trim shaky 3′ tails, and scan GC% and skew in O(n) time before assembly.',
     sceneItems: [
       { tag: 'Bare text dump', label: 'FASTA record', mapsTo: '>Header line plus pure A/T/G/C character array with zero error telemetry' },
       { tag: 'Per-byte confidence', label: 'FASTQ Phred log', mapsTo: 'Encodes Q = -10 log10(P_error) shifted by +33 into printable ASCII' },
@@ -38,7 +38,7 @@ export const bioinfoCh02: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Wait until you hear this gossip from Satoshi Oota in Saitou Ch. 3 (backed up by Waterman Ch. 8 and Jones & Pevzner Ch. 4): vertebrate genomes are NOT uniform random strings! Instead, chromosomes break into patchwork GC-rich and AT-rich neighborhoods called isochores—and because Vol 1’s methylated C spontaneously deaminates into T, evolution quietly bled out CG pairs almost everywhere except inside unmethylated CpG islands parked right near active Vol 1 Ch. 3 promoters.\n\nMeanwhile, G≡C pairs grip each other with three hydrogen bonds instead of A=T’s two, spiking PCR melting temperature (Tm)—and Vol 1 Ch. 4’s asymmetric leading/lagging replication forks leave a cumulative GC-skew signature that points straight at bacterial OriC.',
+      'Wait until you hear this gossip from Satoshi Oota in Saitou Ch. 3 (backed up by Waterman Ch. 8 and Jones & Pevzner Ch. 4): vertebrate genomes are NOT uniform random strings! Instead, chromosomes break into patchwork GC-rich and AT-rich neighborhoods called isochores, and because Vol 1’s methylated C spontaneously deaminates into T, evolution quietly bled out CG pairs almost everywhere except inside unmethylated CpG islands parked right near active Vol 1 Ch. 3 promoters.\n\nMeanwhile, G≡C pairs grip each other with three hydrogen bonds instead of A=T’s two, spiking PCR melting temperature (Tm), and Vol 1 Ch. 4’s asymmetric leading/lagging replication forks leave a cumulative GC-skew signature that points straight at bacterial OriC.',
     formulas: [
       {
         label: 'Phred Logarithmic Error Scale',
@@ -92,7 +92,7 @@ print("GC% windows :", gc_windows("ATGCGCCCGCGCATAT"))`,
       question: 'If a sequencing base carries a Phred score of Q = 30, what is its probability of error?',
       options: ['10%', '1%', '0.1% (1 in 1,000)', '0.001%'],
       correctIndex: 2,
-      explanation: 'Plug Q = 30 into p_err = 10^(-Q/10) and you get 10^-3 = 0.001—a tiny 0.1% chance of a botched base call (99.9% confidence!).',
+      explanation: 'Plug Q = 30 into p_err = 10^(-Q/10) and you get 10^-3 = 0.001, a tiny 0.1% chance of a botched base call (99.9% confidence!).',
     },
     {
       id: 'q2-2',
@@ -123,7 +123,7 @@ print("GC% windows :", gc_windows("ATGCGCCCGCGCATAT"))`,
       question: 'What is the time complexity of sliding a window of size w across an n-bp genome using incremental updates?',
       options: ['O(n²)', 'O(n · w)', 'O(n)', 'O(2^w)'],
       correctIndex: 2,
-      explanation: 'Classic sliding-window speed trick: instead of recounting w bases every step for O(n·w), you just add the incoming base and drop the outgoing one in O(1) per shift—clean O(n) total.',
+      explanation: 'Classic sliding-window speed trick: instead of recounting w bases every step for O(n·w), you just add the incoming base and drop the outgoing one in O(1) per shift, clean O(n) total.',
     },
   ],
 };

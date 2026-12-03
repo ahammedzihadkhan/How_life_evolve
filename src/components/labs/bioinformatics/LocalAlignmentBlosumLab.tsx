@@ -252,7 +252,7 @@ export function LocalAlignmentBlosumLab() {
               <span className="tabular-nums">Peak score: {swResult.maxScore}</span>
             </div>
             <pre className="font-code text-sm leading-snug tracking-widest text-[var(--ink-primary)]">
-              {`${swResult.alA || '—'}\n${swResult.mid}\n${swResult.alB || '—'}`}
+              {`${swResult.alA || '-'}\n${swResult.mid}\n${swResult.alB || '-'}`}
             </pre>
             <p className="prose-reading mt-2 text-xs text-[var(--ink-secondary)]">
               Notice how the flanking mismatches clamp to 0, isolating the conserved domain cleanly.
@@ -332,10 +332,10 @@ export function LocalAlignmentBlosumLab() {
             </div>
             <p className="prose-reading mt-2 text-xs text-[var(--ink-secondary)]">
               {selScore >= 4
-                ? 'Rare or strictly conserved identity — evolution strongly protects this residue, yielding a high bonus.'
+                ? 'Rare or strictly conserved identity, evolution strongly protects this residue, yielding a high bonus.'
                 : selScore > 0
-                  ? 'Conservative substitution — biochemically similar residues that preserve protein structure.'
-                  : 'Non-conservative substitution — distinct size or charge causes a negative log-odds penalty.'}
+                  ? 'Conservative substitution, biochemically similar residues that preserve protein structure.'
+                  : 'Non-conservative substitution, distinct size or charge causes a negative log-odds penalty.'}
             </p>
           </div>
         </div>

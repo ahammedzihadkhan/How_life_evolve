@@ -4,22 +4,22 @@ const METADATA_PARTS = [
   {
     key: 'PMID',
     label: 'PMID: 33412456',
-    desc: 'PubMed Unique Identifier — NLM sequential ID identifying every indexed biomedical article.',
+    desc: 'PubMed Unique Identifier, NLM sequential ID identifying every indexed biomedical article.',
   },
   {
     key: 'DOI',
     label: 'DOI: 10.1038/s41586-021-03819-2',
-    desc: 'Digital Object Identifier — permanent resolution link that never breaks if publisher URLs change.',
+    desc: 'Digital Object Identifier, permanent resolution link that never breaks if publisher URLs change.',
   },
   {
     key: 'MeSH',
     label: 'MeSH: Protein Folding, Deep Learning',
-    desc: 'Medical Subject Headings — curated ontology tags enabling exact conceptual retrieval.',
+    desc: 'Medical Subject Headings, curated ontology tags enabling exact conceptual retrieval.',
   },
   {
     key: 'ORCID',
     label: 'ORCID: 0000-0002-1825-0097',
-    desc: 'Open Researcher and Contributor ID — 16-digit persistent ID disambiguating authors with identical names.',
+    desc: 'Open Researcher and Contributor ID, 16-digit persistent ID disambiguating authors with identical names.',
   },
   {
     key: 'Refs',
@@ -128,9 +128,9 @@ export function PublicationGrowthLab() {
 
     ctx.fillStyle = isDark ? '#4cc38a' : '#1b6b56';
     ctx.font = '11px IBM Plex Sans, sans-serif';
-    ctx.fillText('— Total Biomedical Literature', padL, 14);
+    ctx.fillText(', Total Biomedical Literature', padL, 14);
     ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.fillText('— Genomics / AI-Bio Subfield', padL + 195, 14);
+    ctx.fillText(', Genomics / AI-Bio Subfield', padL + 195, 14);
   }, [series, logScale, endYear]);
 
   const finalPoint = series[series.length - 1];

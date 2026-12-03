@@ -8,7 +8,7 @@ export const bioinfmCh08: ChapterData = {
   title: 'Altmetrics, Field Normalization (FWCI) & Impact Forecasting',
   shortTitle: 'Altmetrics & Impact Forecasting',
   subtitle:
-    'Separate viral social-media buzz from real lasting citations—using Altmetrics, Field-Weighted Impact (FWCI), Sleeping Beauties, and Goodhart’s anti-gaming guardrails.',
+    'Separate viral social-media buzz from real lasting citations, using Altmetrics, Field-Weighted Impact (FWCI), Sleeping Beauties, and Goodhart’s anti-gaming guardrails.',
   estimatedMinutes: 15,
   keywords: ['Altmetrics', 'Open Science', 'FWCI', 'SNIP', 'Sleeping Beauty', 'Goodhart Law', 'Preprint'],
   visualPipeline: {
@@ -19,12 +19,12 @@ export const bioinfmCh08: ChapterData = {
   analogy: {
     title: '48-Hour Twitter/X Viral Hype vs 5-Year Lasting Science (and Policy Impact Today)',
     story:
-      'Here is the spicy reality of modern publishing: a sensational biology preprint can go mega-viral on X/Twitter over the weekend—2,000 shares, hot takes everywhere—and then fizzle into zero real citations once labs actually try to replicate it! Meanwhile, formal academic citations crawl along on a 3–5 year lag, even when a solid study with Open GitHub Code is already shaping WHO policy or saving patients this week.\n\nSmart bioinformetrics puts all the receipts on one table: Altmetrics track week-one real-world footprints (separating hollow social buzz from code and policy adoption), while FWCI adjusts raw citations so a 15-cite Taxonomy gem beats a below-average 15-cite Genomics paper—without falling into Goodhart’s metric-gaming trap.',
+      'Here is the spicy reality of modern publishing: a sensational biology preprint can go mega-viral on X/Twitter over the weekend, 2,000 shares, hot takes everywhere, and then fizzle into zero real citations once labs actually try to replicate it! Meanwhile, formal academic citations crawl along on a 3–5 year lag, even when a solid study with Open GitHub Code is already shaping WHO policy or saving patients this week.\n\nSmart bioinformetrics puts all the receipts on one table: Altmetrics track week-one real-world footprints (separating hollow social buzz from code and policy adoption), while FWCI adjusts raw citations so a 15-cite Taxonomy gem beats a below-average 15-cite Genomics paper, without falling into Goodhart’s metric-gaming trap.',
     keyTakeaway:
       'Viral tweets fade fast; durable influence blends field-normalized citations (FWCI) with open-science receipts (preprints, FAIR data, GitHub code) and real-world policy uptake.',
     sceneItems: [
       { tag: 'Open Access + Code', label: 'The Reproducibility Edge', mapsTo: 'Papers sharing open preprints, data, and working code turn early buzz into durable citations' },
-      { tag: 'Actual / Field Avg', label: 'FWCI Level Playing Field', mapsTo: 'Divides your cites by your subfield’s global average—1.50 means 50% above peers anywhere' },
+      { tag: 'Actual / Field Avg', label: 'FWCI Level Playing Field', mapsTo: 'Divides your cites by your subfield’s global average, 1.50 means 50% above peers anywhere' },
       { tag: 'Policy & Clinical', label: 'Hype vs Real Altmetrics', mapsTo: 'Tweets measure loud weekend chatter; GitHub forks and WHO policy citations prove real utility' },
     ],
   },
@@ -37,7 +37,7 @@ export const bioinfmCh08: ChapterData = {
   },
   coreConcept: {
     summary:
-      'In this capstone Bioinformetrics chapter—measuring scientific ecosystems, citations, and hype rather than DNA, RNA, or proteins—we tackle three sneaky traps of raw citation counting: (1) Citation Lag (you wait years for numbers to settle), (2) Field Scale Bias (Genomics averages ~24 cites while Taxonomy averages ~6), and (3) Invisible Clinical & Policy Impact.\n\nFWCI fixes field bias by dividing each paper’s cites by the global expected mean for its exact subfield, year, and document type. Meanwhile, Altmetrics track week-one signals from GitHub, preprints, policy docs, and X/Twitter (where hollow viral hype decays fast without open code or data), and Ke et al.’s Beauty Coefficient B spots "Sleeping Beauties"—ahead-of-their-time gems ignored for years before suddenly exploding.',
+      'In this capstone Bioinformetrics chapter, measuring scientific ecosystems, citations, and hype rather than DNA, RNA, or proteins, we tackle three sneaky traps of raw citation counting: (1) Citation Lag (you wait years for numbers to settle), (2) Field Scale Bias (Genomics averages ~24 cites while Taxonomy averages ~6), and (3) Invisible Clinical & Policy Impact.\n\nFWCI fixes field bias by dividing each paper’s cites by the global expected mean for its exact subfield, year, and document type. Meanwhile, Altmetrics track week-one signals from GitHub, preprints, policy docs, and X/Twitter (where hollow viral hype decays fast without open code or data), and Ke et al.’s Beauty Coefficient B spots "Sleeping Beauties", ahead-of-their-time gems ignored for years before suddenly exploding.',
     formulas: [
       {
         label: 'Field-Weighted Citation Impact (FWCI)',
@@ -51,14 +51,14 @@ export const bioinfmCh08: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Open Science Advantage', badge: 'OACA / Preprints', detail: 'Open-access papers sharing working GitHub code and FAIR datasets catch on faster—and keep earning real citations long after weekend hype dies.' },
+      { title: 'Open Science Advantage', badge: 'OACA / Preprints', detail: 'Open-access papers sharing working GitHub code and FAIR datasets catch on faster, and keep earning real citations long after weekend hype dies.' },
       { title: 'Hype vs Utility', badge: 'Orthogonal Signals', detail: 'Here is the real tea: raw X/Twitter chatter barely predicts long-term citations; GitHub reuse, preprints, and policy citations tell the truth.' },
-      { title: 'Goodhart’s Law Warning', badge: 'Anti-Gaming', detail: '"When a measure becomes a target, it ceases to be a good measure"—chase one score blindly and people start gaming clickbait or citation rings.' },
-      { title: 'Portfolio Evaluation', badge: 'Capstone Synthesis', detail: 'Never crown impact from one number—combine bridge centrality, burst fronts, field-normalized FWCI, and real policy footprints together.' },
+      { title: 'Goodhart’s Law Warning', badge: 'Anti-Gaming', detail: '"When a measure becomes a target, it ceases to be a good measure", chase one score blindly and people start gaming clickbait or citation rings.' },
+      { title: 'Portfolio Evaluation', badge: 'Capstone Synthesis', detail: 'Never crown impact from one number, combine bridge centrality, burst fronts, field-normalized FWCI, and real policy footprints together.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Compute Field Baseline E[C]', description: 'Look up the global expected citation baseline E[C] for each paper’s exact MeSH field, year, and type.' },
-      { step: 2, title: 'Aggregate Altmetric Events', description: 'Pull DOI footprints—separating fleeting social shares from WHO policy briefs, clinical trials, patents, and GitHub reuse.' },
+      { step: 2, title: 'Aggregate Altmetric Events', description: 'Pull DOI footprints, separating fleeting social shares from WHO policy briefs, clinical trials, patents, and GitHub reuse.' },
       { step: 3, title: 'Audit Sleeping Beauties & Hype', description: 'Flag hollow Hype Decay (loud tweets, zero code or policy) alongside late-blooming Sleeping Beauties and durable impact.' },
     ],
   },
@@ -96,7 +96,7 @@ print("Beauty Coefficient B :", beauty_coefficient(sleeping))`,
         'Eliminates peer review',
       ],
       correctIndex: 0,
-      explanation: 'Traditional citations move at glacial speed (3–5 years!). Altmetrics pick up real-world action—like policy briefs, clinical guidelines, and GitHub forks—within days or weeks.',
+      explanation: 'Traditional citations move at glacial speed (3–5 years!). Altmetrics pick up real-world action, like policy briefs, clinical guidelines, and GitHub forks, within days or weeks.',
     },
     {
       id: 'bm8-3',

@@ -8,7 +8,7 @@ export const bioinfoCh04: ChapterData = {
   title: 'Dynamic Programming: Manhattan Tourist & Global Alignment',
   shortTitle: 'Needleman-Wunsch (DP)',
   subtitle:
-    'Here’s the DP glow-up of the century: DNA alignment is literally just finding the highest-scoring path across a Manhattan street grid—turning >10^75 paths into crisp O(n·m).',
+    'Here’s the DP glow-up of the century: DNA alignment is literally just finding the highest-scoring path across a Manhattan street grid, turning >10^75 paths into crisp O(n·m).',
   estimatedMinutes: 14,
   keywords: ['Needleman-Wunsch', 'Dynamic Programming', 'Manhattan Tourist', 'Edit Distance', 'Hirschberg', 'Global Alignment'],
   sources: ['Jones & Pevzner Ch. 6 & 7.2', 'Waterman Ch. 9.1–9.4'],
@@ -20,9 +20,9 @@ export const bioinfoCh04: ChapterData = {
   analogy: {
     title: 'Sightseeing Across Manhattan Streets (With Indels as Sidewalk Detours)',
     story:
-      'Picture strolling across a Manhattan grid from north-west corner (0,0) down to south-east (n,m), grabbing tourist points along south, east, and diagonal streets.\n\nIf you brute-force every alignment between just two tiny 100-bp DNA strands, Waterman Ch. 9 shows the paths explode past 10^75—more than the atoms in the observable universe! Dynamic Programming simply caches the best cumulative score reaching every corner once, collapsing astronomical routes into one crisp O(n·m) pass.',
+      'Picture strolling across a Manhattan grid from north-west corner (0,0) down to south-east (n,m), grabbing tourist points along south, east, and diagonal streets.\n\nIf you brute-force every alignment between just two tiny 100-bp DNA strands, Waterman Ch. 9 shows the paths explode past 10^75, more than the atoms in the observable universe! Dynamic Programming simply caches the best cumulative score reaching every corner once, collapsing astronomical routes into one crisp O(n·m) pass.',
     keyTakeaway:
-      'Needleman-Wunsch global alignment is literally the Longest Path Problem on a weighted Directed Acyclic Graph—where every Vol 1 substitution or slippage indel becomes a grid edge.',
+      'Needleman-Wunsch global alignment is literally the Longest Path Problem on a weighted Directed Acyclic Graph, where every Vol 1 substitution or slippage indel becomes a grid edge.',
     sceneItems: [
       { tag: 'Diagonal move ↖', label: 'Match or Vol 1 SNP', mapsTo: 'Aligns A[i] directly against B[j], rewarding matches or docking a mismatch penalty' },
       { tag: 'Vertical / horizontal ↑ ←', label: 'Replication slippage indel', mapsTo: 'Slides a "-" gap into one strand to represent an evolutionary insertion or deletion' },
@@ -38,7 +38,7 @@ export const bioinfoCh04: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Wait until you hear how ridiculous brute force is here: aligning two puny 100-bp sequences already blows past 10^75 gapped combinations (Waterman Ch. 9). Thankfully, prefixes A[1..i] and B[1..j] have clean optimal substructure—so Needleman-Wunsch treats the edit grid as a weighted DAG and solves it bottom-up in O(n·m).\n\nAnd here’s the memory flex from Jones & Pevzner Ch. 6 & 7.2: if storing the whole O(n·m) table makes your RAM cry on long chromosomes, Hirschberg’s divide-and-conquer trick runs forward and backward rolling rows to pinpoint midpoint vertices—dropping memory to O(min(n, m)) while keeping O(n·m) time!',
+      'Wait until you hear how ridiculous brute force is here: aligning two puny 100-bp sequences already blows past 10^75 gapped combinations (Waterman Ch. 9). Thankfully, prefixes A[1..i] and B[1..j] have clean optimal substructure, so Needleman-Wunsch treats the edit grid as a weighted DAG and solves it bottom-up in O(n·m).\n\nAnd here’s the memory flex from Jones & Pevzner Ch. 6 & 7.2: if storing the whole O(n·m) table makes your RAM cry on long chromosomes, Hirschberg’s divide-and-conquer trick runs forward and backward rolling rows to pinpoint midpoint vertices, dropping memory to O(min(n, m)) while keeping O(n·m) time!',
     formulas: [
       {
         label: 'Needleman-Wunsch DAG Recurrence',
@@ -52,8 +52,8 @@ export const bioinfoCh04: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Boundary Conditions', badge: 'F(i,0), F(0,j)', detail: 'Row 0 and column 0 fill straight to i·g and j·g—the toll you pay for opening with leading deletions against an empty prefix.' },
-      { title: 'Affine Gap Penalties', badge: 'Gotoh O(nm)', detail: 'Remember Vol 1 Ch. 4 replication slippage? One contiguous 10-bp deletion is vastly likelier than 10 separate 1-bp gaps—so Gotoh splits gap-open from cheaper gap-extend.' },
+      { title: 'Boundary Conditions', badge: 'F(i,0), F(0,j)', detail: 'Row 0 and column 0 fill straight to i·g and j·g, the toll you pay for opening with leading deletions against an empty prefix.' },
+      { title: 'Affine Gap Penalties', badge: 'Gotoh O(nm)', detail: 'Remember Vol 1 Ch. 4 replication slippage? One contiguous 10-bp deletion is vastly likelier than 10 separate 1-bp gaps, so Gotoh splits gap-open from cheaper gap-extend.' },
       { title: 'Edit Distance Duality', badge: 'Levenshtein', detail: 'Minimizing unweighted Levenshtein edits is mathematically identical to maximizing alignment score when match/mismatch/gap sit at +1/0/-1.' },
       { title: 'Parametric Alignment', badge: 'Waterman 9.11', detail: 'Waterman 9.11’s neat geometric secret: sweeping gap vs mismatch penalties partitions parameter space into convex polygons of identical optimal alignments.' },
     ],
@@ -104,14 +104,14 @@ print(global_align("GATTACA", "GCATGCU"))`,
         'Traveling Salesman on dense cliques',
       ],
       correctIndex: 0,
-      explanation: 'Notice edges only ever point forward—from (i-1,j-1), (i-1,j), and (i,j-1) into (i,j)—so there are zero cycles! That turns global alignment cleanly into Longest Path on a weighted DAG.',
+      explanation: 'Notice edges only ever point forward, from (i-1,j-1), (i-1,j), and (i,j-1) into (i,j), so there are zero cycles! That turns global alignment cleanly into Longest Path on a weighted DAG.',
     },
     {
       id: 'q4-2',
       question: 'Where does Needleman-Wunsch begin its traceback step?',
       options: ['Cell (0, 0)', 'Maximum value anywhere in the table', 'Bottom-right sink cell (n, m)', 'Middle column'],
       correctIndex: 2,
-      explanation: 'Global alignment locks both sequences together from start to finish, so traceback has no choice—it always launches from bottom-right sink (n, m).',
+      explanation: 'Global alignment locks both sequences together from start to finish, so traceback has no choice, it always launches from bottom-right sink (n, m).',
     },
     {
       id: 'q4-3',
@@ -135,7 +135,7 @@ print(global_align("GATTACA", "GCATGCU"))`,
         'DNA polymerase prefers gaps of length 1',
       ],
       correctIndex: 0,
-      explanation: 'Biologically (think Vol 1 replication slippage!), one contiguous indel happens way more often than 10 separate 1-bp gaps—so charging a higher gap-open fee plus smaller extensions mirrors real evolution.',
+      explanation: 'Biologically (think Vol 1 replication slippage!), one contiguous indel happens way more often than 10 separate 1-bp gaps, so charging a higher gap-open fee plus smaller extensions mirrors real evolution.',
     },
   ],
 };

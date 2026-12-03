@@ -20,7 +20,7 @@ export const molbioCh04: ChapterData = {
   analogy: {
     title: 'One-Way Tape Printer + Git Branch Crossover Merge + Cytoplasmic Packet Firewall',
     story:
-      'Picture DNA polymerase like a strict one-way print head that refuses to move anything except 5′→3′. Trouble is, DNA\'s two strands run in opposite directions! That forces the replisome into comedy: one side prints smoothly nonstop (Leading strand), while the other side loops around and frantically back-stitches tiny discontinuous packets behind the moving fork (Okazaki fragments).\n\nMeanwhile, during meiosis (or RecBCD double-strand break rescue), maternal and paternal chromosomes physically cross over in a 4-way Holliday junction—recombining parent haplotypes like a genetic Git rebase—while tiny 22-nt RNAs staff a packet firewall inside RISC to shred or mute unwanted mRNAs before ribosomes ever see them.',
+      'Picture DNA polymerase like a strict one-way print head that refuses to move anything except 5′→3′. Trouble is, DNA\'s two strands run in opposite directions! That forces the replisome into comedy: one side prints smoothly nonstop (Leading strand), while the other side loops around and frantically back-stitches tiny discontinuous packets behind the moving fork (Okazaki fragments).\n\nMeanwhile, during meiosis (or RecBCD double-strand break rescue), maternal and paternal chromosomes physically cross over in a 4-way Holliday junction, recombining parent haplotypes like a genetic Git rebase, while tiny 22-nt RNAs staff a packet firewall inside RISC to shred or mute unwanted mRNAs before ribosomes ever see them.',
     keyTakeaway:
       'A strict 5′→3′ chemical rule forces clunky backwards lagging-strand copying, recombination breaks old allele linkages across generations, and RNAi acts as live post-transcriptional garbage collection.',
     sceneItems: [
@@ -33,7 +33,7 @@ export const molbioCh04: ChapterData = {
     title: 'Okazaki Fork, Crossover Recombination & RISC Silencing Lab',
     subtitle: 'Compare lagging-strand assembly, slide crossover recombination points, and tune miRNA seed match.',
     instructions:
-      'Toggle between (A) Replication & Meiotic Crossover—sliding the Holliday breakpoint along parental chromosomes to generate recombinant haplotypes—and (B) RISC RNAi/miRNA firewall complementarity.',
+      'Toggle between (A) Replication & Meiotic Crossover, sliding the Holliday breakpoint along parental chromosomes to generate recombinant haplotypes, and (B) RISC RNAi/miRNA firewall complementarity.',
     componentId: 'molbio-ch4',
   },
   coreConcept: {
@@ -44,7 +44,7 @@ export const molbioCh04: ChapterData = {
         label: 'Linkage Disequilibrium Decay via Recombination',
         latex: 'D_t = (1 - r)^t D_0 \\qquad \\left(0 \\le r \\le \\tfrac{1}{2}\\right)',
         explanation:
-          'Every generation, crossover rate r shuffles allele combos—causing Linkage Disequilibrium (D_t, non-random correlation between markers) to decay exponentially unless two genes sit super tight neighbors.',
+          'Every generation, crossover rate r shuffles allele combos, causing Linkage Disequilibrium (D_t, non-random correlation between markers) to decay exponentially unless two genes sit super tight neighbors.',
       },
       {
         label: 'RISC Post-Transcriptional Decay Kinetics',
@@ -58,13 +58,13 @@ export const molbioCh04: ChapterData = {
         title: 'Why 3′→5′ Synthesis Cannot Exist',
         badge: 'Proofreading physics',
         detail:
-          'Every incoming nucleotide brings its own 5′-triphosphate energy battery. If a polymerase grew 3′→5′, clipping off one typo during proofreading would leave a dead single-phosphate end with zero energy to add the next base—bricking the fork!',
+          'Every incoming nucleotide brings its own 5′-triphosphate energy battery. If a polymerase grew 3′→5′, clipping off one typo during proofreading would leave a dead single-phosphate end with zero energy to add the next base, bricking the fork!',
       },
       {
         title: 'End-Replication Problem',
         badge: 'Telomerase',
         detail:
-          'Popping off the final RNA starter primer at the tip of a linear eukaryotic lagging strand leaves an unfillable 3′ overhang—so chromosomes shrink every division unless Telomerase (TERT reverse transcriptase) pads the telomere ends.',
+          'Popping off the final RNA starter primer at the tip of a linear eukaryotic lagging strand leaves an unfillable 3′ overhang, so chromosomes shrink every division unless Telomerase (TERT reverse transcriptase) pads the telomere ends.',
       },
       {
         title: 'Recombination Hotspots (PRDM9)',
@@ -145,7 +145,7 @@ print("LD decay (r=0.05, t=20 gen):", round(ld_after_t_gens(0.25, 0.05, 20), 4))
       ],
       correctIndex: 0,
       explanation:
-        'Argonaute\'s molecular scissors are super picky (Weaver Ch. 16): they need a flat, unbroken A-form helix right across central bases 10–11 to slice mRNA. Give it a central bulge (miRNA) and the blade misses—switching to translational timeout and deadenylation instead.',
+        'Argonaute\'s molecular scissors are super picky (Weaver Ch. 16): they need a flat, unbroken A-form helix right across central bases 10–11 to slice mRNA. Give it a central bulge (miRNA) and the blade misses, switching to translational timeout and deadenylation instead.',
     },
     {
       id: 'qm4-3',

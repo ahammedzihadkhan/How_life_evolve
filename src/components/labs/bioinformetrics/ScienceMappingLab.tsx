@@ -151,7 +151,7 @@ export function ScienceMappingLab() {
         {inspectedEdge ? (
           <div>
             <div className="font-medium text-[var(--accent)]">
-              Edge ({inspectedEdge.u} ↔ {inspectedEdge.v}) —{' '}
+              Edge ({inspectedEdge.u} ↔ {inspectedEdge.v}), {' '}
               {mode === 'coupling' ? 'Shared outgoing references' : 'Shared incoming citers'}:{' '}
               <span className="font-code">{inspectedEdge.shared.join(', ')}</span>
             </div>

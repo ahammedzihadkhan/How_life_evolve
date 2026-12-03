@@ -20,7 +20,7 @@ export const molbioCh03: ChapterData = {
   analogy: {
     title: 'Zipped Read-Only File Archives + Remote Event Loops + Conditional Compilers',
     story:
-      'First, imagine cramming 2 meters of stiff cable inside a microscopic 6-micron server rack. Eukaryotes pull this off by wrapping negatively charged DNA tightly around positively charged protein spools called histones (making nucleosomes). By default, tightly coiled heterochromatin is basically a zipped, read-protected file archive—nothing gets read until Histone Acetyltransferases (HATs) add acetyl tags to loosen the spools.\n\nAnd get this: once transcribed, eukaryotic genes look like chaotic spaghetti—actual coding blocks (Exons) chopped up by huge non-coding gaps (Introns)! So the Spliceosome acts like a runtime preprocessor, lassoing introns out into a lariat loop and stitching exons together—or skipping optional exons to compile dozens of tissue-specific protein isoforms from one single gene.',
+      'First, imagine cramming 2 meters of stiff cable inside a microscopic 6-micron server rack. Eukaryotes pull this off by wrapping negatively charged DNA tightly around positively charged protein spools called histones (making nucleosomes). By default, tightly coiled heterochromatin is basically a zipped, read-protected file archive, nothing gets read until Histone Acetyltransferases (HATs) add acetyl tags to loosen the spools.\n\nAnd get this: once transcribed, eukaryotic genes look like chaotic spaghetti, actual coding blocks (Exons) chopped up by huge non-coding gaps (Introns)! So the Spliceosome acts like a runtime preprocessor, lassoing introns out into a lariat loop and stitching exons together, or skipping optional exons to compile dozens of tissue-specific protein isoforms from one single gene.',
     keyTakeaway:
       'Histone epigenetics controls whether a gene file even gets readable permissions in RAM, while alternative splicing multiplexes massive protein diversity without bloating genome gene count.',
     sceneItems: [
@@ -38,7 +38,7 @@ export const molbioCh03: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Weaver Ch. 10–15 explain why eukaryotic gene control is way fancier than simple bacterial switches: wrapping 147 bp of DNA around every eight-protein histone octamer (H2A/H2B/H3/H4) creates a locked-down default state that needs Histone Acetyltransferases (HATs) and ATP-powered remodelers just to open the door.\n\nEven weirder, eukaryotic genes are fragmented into Exons (kept) and Introns (discarded). Five small nuclear RNPs (U1, U2, U4, U5, U6—together the Spliceosome) run two chemical cuts to yank each intron out as a branched lariat while slapping a protective 7-methylguanosine cap on the 5′ head and a poly(A) tail on the 3′ end (see also Saitou Ch. 4).',
+      'Weaver Ch. 10–15 explain why eukaryotic gene control is way fancier than simple bacterial switches: wrapping 147 bp of DNA around every eight-protein histone octamer (H2A/H2B/H3/H4) creates a locked-down default state that needs Histone Acetyltransferases (HATs) and ATP-powered remodelers just to open the door.\n\nEven weirder, eukaryotic genes are fragmented into Exons (kept) and Introns (discarded). Five small nuclear RNPs (U1, U2, U4, U5, U6, together the Spliceosome) run two chemical cuts to yank each intron out as a branched lariat while slapping a protective 7-methylguanosine cap on the 5′ head and a poly(A) tail on the 3′ end (see also Saitou Ch. 4).',
     formulas: [
       {
         label: 'Histone Electrostatics (Neutralization Switch)',
@@ -50,7 +50,7 @@ export const molbioCh03: ChapterData = {
         label: 'Combinatorial Exon Isoform Scaling',
         latex: 'N_{\\text{isoforms}} \\le \\prod_{k=1}^{m} (1 + c_k) \\quad (\\text{up to } 38{,}016 \\text{ in Drosophila Dscam})',
         explanation:
-          'By treating optional cassette or mutually exclusive exons like feature flags, one fixed gene locus scales combinatorially—Drosophila\'s Dscam gene literally mixes and matches up to 38,016 distinct protein isoforms!',
+          'By treating optional cassette or mutually exclusive exons like feature flags, one fixed gene locus scales combinatorially, Drosophila\'s Dscam gene literally mixes and matches up to 38,016 distinct protein isoforms!',
       },
     ],
     breakdowns: [
@@ -58,7 +58,7 @@ export const molbioCh03: ChapterData = {
         title: 'Why Human Has ~20,000 Genes',
         badge: 'Multiplexing',
         detail:
-          'Humans only run ~20,000 protein-coding genes (barely ahead of tiny C. elegans worms!), yet alternative splicing spins that modest gene budget into >100,000 distinct proteins—neatly solving the G-value paradox.',
+          'Humans only run ~20,000 protein-coding genes (barely ahead of tiny C. elegans worms!), yet alternative splicing spins that modest gene budget into >100,000 distinct proteins, neatly solving the G-value paradox.',
       },
       {
         title: 'TFIID, TFIIB & Pol II',
@@ -76,7 +76,7 @@ export const molbioCh03: ChapterData = {
         title: 'CTD Phosphorylation Bus',
         badge: 'Ser5 / Ser2',
         detail:
-          'Pol II drags a long CTD tail whose Ser5/Ser2 phosphorylation tags act like an assembly-line dispatch bus—calling in capping, splicing, and 3′ poly(A) cleavage crews live while transcribing.',
+          'Pol II drags a long CTD tail whose Ser5/Ser2 phosphorylation tags act like an assembly-line dispatch bus, calling in capping, splicing, and 3′ poly(A) cleavage crews live while transcribing.',
       },
     ],
     workflowSteps: [
@@ -163,7 +163,7 @@ print("Skipped  :", splice_pre_mrna(pre_mrna, exon_coords, skip_exon2=True))`,
       ],
       correctIndex: 0,
       explanation:
-        'Breaking that 5′ GU donor tag leaves the U1 snRNP scanner blind! As a result, the spliceosome either skips right over the entire exon or grabs a random cryptic splice site nearby—one of the most common triggers of inherited genetic disease.',
+        'Breaking that 5′ GU donor tag leaves the U1 snRNP scanner blind! As a result, the spliceosome either skips right over the entire exon or grabs a random cryptic splice site nearby, one of the most common triggers of inherited genetic disease.',
     },
     {
       id: 'qm3-4',
@@ -176,7 +176,7 @@ print("Skipped  :", splice_pre_mrna(pre_mrna, exon_coords, skip_exon2=True))`,
       ],
       correctIndex: 0,
       explanation:
-        'DNA inside a nucleus is not a stiff linear string—Cohesin and CTCF actively extrude 3D chromatin loops so distant enhancers physically bend around and high-five Mediator and RNA Pol II right at the promoter (Weaver Ch. 10 & 12).',
+        'DNA inside a nucleus is not a stiff linear string, Cohesin and CTCF actively extrude 3D chromatin loops so distant enhancers physically bend around and high-five Mediator and RNA Pol II right at the promoter (Weaver Ch. 10 & 12).',
     },
   ],
 };

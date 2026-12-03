@@ -37,8 +37,8 @@ export function App() {
     root.style.setProperty('--graphics-scale', String(progress.graphicsScale ?? 0.85));
     document.title =
       lang === 'bn'
-        ? 'প্রাণ কীভাবে বদলায় — বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
-        : 'How Life Evolves — Interactive Hub for Evolution, Biology & Science Research';
+        ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
+        : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
     saveProgress(progress);
   }, [progress, lang]);
 

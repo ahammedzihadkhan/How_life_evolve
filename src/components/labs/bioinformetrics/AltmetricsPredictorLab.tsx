@@ -118,7 +118,7 @@ export function AltmetricsPredictorLab() {
 
     ctx.fillStyle = isDark ? '#4cc38a' : '#1b6b56';
     ctx.font = '11px IBM Plex Sans, sans-serif';
-    ctx.fillText('— Predicted 5-Yr Trajectory', padL, 14);
+    ctx.fillText(', Predicted 5-Yr Trajectory', padL, 14);
     ctx.fillStyle = isDark ? '#a8a49c' : '#78756e';
     ctx.fillText('-- Closed-Access Baseline', padL + 170, 14);
   }, [forecast]);

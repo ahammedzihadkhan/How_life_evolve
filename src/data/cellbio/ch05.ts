@@ -20,9 +20,9 @@ export const cellCh05: ChapterData = {
   analogy: {
     title: 'A Git Repo Without Pull-Request Merges Suffering Irreversible Bit-Rot Clicks',
     story:
-      'Picture a fleet of cloned software servers running strictly asexual—no Pull Requests, no branch merges, zero recombination ever. Every release slips in a few annoying bugs.\n\nIf the one remaining bug-free golden server accidentally misses getting deployed one generation (pure bad demographic luck!), nobody left has clean code, and without merging branches you can NEVER reconstruct a zero-bug version again—the ratchet just went CLICK toward meltdown. Your mitochondria—originally free-living alpha-proteobacteria swallowed by an ancestral host cell—are trapped inside that exact asexual ratchet right now! Their genius escape? Evacuating ~99% of their original ~3,000 bacterial genes into the host’s sexually recombining nucleus.',
+      'Picture a fleet of cloned software servers running strictly asexual, no Pull Requests, no branch merges, zero recombination ever. Every release slips in a few annoying bugs.\n\nIf the one remaining bug-free golden server accidentally misses getting deployed one generation (pure bad demographic luck!), nobody left has clean code, and without merging branches you can NEVER reconstruct a zero-bug version again, the ratchet just went CLICK toward meltdown. Your mitochondria, originally free-living alpha-proteobacteria swallowed by an ancestral host cell, are trapped inside that exact asexual ratchet right now! Their genius escape? Evacuating ~99% of their original ~3,000 bacterial genes into the host’s sexually recombining nucleus.',
     keyTakeaway:
-      'Clonal mitochondrial genomes trapped on Muller’s Ratchet shed almost all genes into the recombining nucleus—while larger eukaryotic cells dropped Ne, loosening the Drift Barrier enough for bloated genomes and multicellularity to emerge.',
+      'Clonal mitochondrial genomes trapped on Muller’s Ratchet shed almost all genes into the recombining nucleus, while larger eukaryotic cells dropped Ne, loosening the Drift Barrier enough for bloated genomes and multicellularity to emerge.',
     sceneItems: [
       { tag: 'One-way bug ratchet', label: 'Muller ratchet clicks', mapsTo: 'Once the zero-bug class n_0 = N·exp(-U/s) vanishes by luck, asexual clones can never rebuild it' },
       { tag: 'Hostage server migration', label: 'Mitochondrial reduction', mapsTo: 'Swallowed alpha-proteobacterium (~3,000 genes) gutted down to just 37 human mtDNA genes' },
@@ -38,7 +38,7 @@ export const cellCh05: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Lynch Ch. 10, 11, 23, and 24 unpack how cells pulled off life’s biggest architectural leap. Roughly two billion years ago, swallowing an alpha-proteobacterial tenant gave early eukaryotes internal folded membranes (cristae) packed with ~1,500x more aerobic ATP capacity than outer-surface glycolysis alone—turning mitochondria into internal power plants. The catch? Being passed down clonally inside egg cytoplasm slammed mitochondrial DNA with tiny population bottlenecks and Muller’s Ratchet.\n\nSo mitochondria shipped almost everything over to the host’s sexually recombining nuclear chromosomes, keeping just a skeleton crew in human mtDNA (13 critical redox proteins plus minimal rRNAs/tRNAs). Meanwhile, growing bigger eukaryotic cells and multi-tissue bodies crashed long-term Ne—opening the floodgates for introns, messy wiring, and cooperative multicellular specialization.',
+      'Lynch Ch. 10, 11, 23, and 24 unpack how cells pulled off life’s biggest architectural leap. Roughly two billion years ago, swallowing an alpha-proteobacterial tenant gave early eukaryotes internal folded membranes (cristae) packed with ~1,500x more aerobic ATP capacity than outer-surface glycolysis alone, turning mitochondria into internal power plants. The catch? Being passed down clonally inside egg cytoplasm slammed mitochondrial DNA with tiny population bottlenecks and Muller’s Ratchet.\n\nSo mitochondria shipped almost everything over to the host’s sexually recombining nuclear chromosomes, keeping just a skeleton crew in human mtDNA (13 critical redox proteins plus minimal rRNAs/tRNAs). Meanwhile, growing bigger eukaryotic cells and multi-tissue bodies crashed long-term Ne, opening the floodgates for introns, messy wiring, and cooperative multicellular specialization.',
     formulas: [
       {
         label: 'Size of the Unmutated Least-Loaded Class (Haigh)',
@@ -48,14 +48,14 @@ export const cellCh05: ChapterData = {
       {
         label: 'Mutational Meltdown Feedback',
         latex: 'n_0 = 0 \\implies \\bar{k} \\to \\bar{k} + 1 \\implies N_e \\downarrow \\text{ (acceleration toward extinction)}',
-        explanation: 'Every ratchet click permanently bumps up the best clone’s minimum bug count—making cells sicker, shrinking Ne even more, and speeding up the next click.',
+        explanation: 'Every ratchet click permanently bumps up the best clone’s minimum bug count, making cells sicker, shrinking Ne even more, and speeding up the next click.',
       },
     ],
     breakdowns: [
       { title: 'Why Sexual Recombination Exists', badge: 'Lynch Ch. 10', detail: 'Sex is basically git merge for genomes: crossing over between two chromosomes carrying different bugs rebuilds a spotless zero-mutation copy and breaks Muller’s Ratchet.' },
-      { title: 'Animal mtDNA Degeneration', badge: 'Lynch Ch. 23', detail: 'Because animal mitochondria come strictly from Mom, their effective size Ne drops ~4x lower than nuclear chromosomes—leaving mtDNA shrunk to quirky, minimal tRNAs and fast-mutating remnants.' },
+      { title: 'Animal mtDNA Degeneration', badge: 'Lynch Ch. 23', detail: 'Because animal mitochondria come strictly from Mom, their effective size Ne drops ~4x lower than nuclear chromosomes, leaving mtDNA shrunk to quirky, minimal tRNAs and fast-mutating remnants.' },
       { title: 'Mitochondrial ATP Boost Debate', badge: 'Ch. 8 & 23', detail: 'Giant cells hit a physical surface-area wall if they only make ATP on their outer skin; mitochondrial cristae tuck massive power-generation membranes safely inside the cytoplasm.' },
-      { title: 'Costs of Multicellularity', badge: 'Ch. 24', detail: 'Running sterile body tissues, extracellular glue, and anti-cancer policing costs serious bioenergetic overhead—mostly viable only once organisms grow big and drop Ne.' },
+      { title: 'Costs of Multicellularity', badge: 'Ch. 24', detail: 'Running sterile body tissues, extracellular glue, and anti-cancer policing costs serious bioenergetic overhead, mostly viable only once organisms grow big and drop Ne.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Initialize Mutation-Selection Poisson Pool', description: 'Calculate how many spotless zero-mutation clones exist at equilibrium: n0 = Ne * exp(-U/s).' },
@@ -103,7 +103,7 @@ print("Minimum clone mutation load after 60 gens (ratchet clicks):", run_ratchet
         'When genomes shrink to 100 bp',
       ],
       correctIndex: 0,
-      explanation: 'Exactly! When n_0 = Ne·exp(-U/s) gets tiny—thanks to small Ne, high mutation influx U, or mild penalties s—random bad luck wipes out the last clean clone, and with zero recombination that click is permanent (Lynch Ch. 11).',
+      explanation: 'Exactly! When n_0 = Ne·exp(-U/s) gets tiny, thanks to small Ne, high mutation influx U, or mild penalties s, random bad luck wipes out the last clean clone, and with zero recombination that click is permanent (Lynch Ch. 11).',
     },
     {
       id: 'qc5-2',
@@ -115,7 +115,7 @@ print("Minimum clone mutation load after 60 gens (ratchet clicks):", run_ratchet
         'Oxygen destroys nuclear DNA first',
       ],
       correctIndex: 0,
-      explanation: 'Pure survival migration! Staying stuck in mom-only clonal mtDNA meant relentless Muller’s Ratchet bit-rot—so mitochondria shipped ~99% of their codebase to the sexually recombining nuclear server (Lynch Ch. 23).',
+      explanation: 'Pure survival migration! Staying stuck in mom-only clonal mtDNA meant relentless Muller’s Ratchet bit-rot, so mitochondria shipped ~99% of their codebase to the sexually recombining nuclear server (Lynch Ch. 23).',
     },
     {
       id: 'qc5-3',
@@ -127,7 +127,7 @@ print("Minimum clone mutation load after 60 gens (ratchet clicks):", run_ratchet
         'Meiosis turns RNA back into DNA',
       ],
       correctIndex: 0,
-      explanation: 'Think of two devs who broke completely different files: cherry-pick the clean half from Parent 1 and the clean half from Parent 2, and boom—you just rebuilt a pristine zero-mutation chromosome!',
+      explanation: 'Think of two devs who broke completely different files: cherry-pick the clean half from Parent 1 and the clean half from Parent 2, and boom, you just rebuilt a pristine zero-mutation chromosome!',
     },
     {
       id: 'qc5-4',
@@ -139,7 +139,7 @@ print("Minimum clone mutation load after 60 gens (ratchet clicks):", run_ratchet
         'Complex body plans eliminate genetic drift',
       ],
       correctIndex: 0,
-      explanation: 'Isn’t that the coolest twist? Once larger bodies lowered Ne and relaxed the Drift Barrier, genomes stopped aggressively deleting messy junk—accidentally stockpiling introns, extra protein parts, and wiring that evolution later wired up into fancy organs!',
+      explanation: 'Isn’t that the coolest twist? Once larger bodies lowered Ne and relaxed the Drift Barrier, genomes stopped aggressively deleting messy junk, accidentally stockpiling introns, extra protein parts, and wiring that evolution later wired up into fancy organs!',
     },
   ],
 };

@@ -40,9 +40,9 @@ export function NeutralityTestsLab() {
 
     const regime =
       tajimaD < -1.1
-        ? 'Singleton excess (D < 0) — Selective Sweep or Recent Population Growth'
+        ? 'Singleton excess (D < 0), Selective Sweep or Recent Population Growth'
         : tajimaD > 1.1
-        ? 'Intermediate-frequency excess (D > 0) — Balancing Selection (e.g. HLA) or Bottleneck'
+        ? 'Intermediate-frequency excess (D > 0), Balancing Selection (e.g. HLA) or Bottleneck'
         : 'Matches 1/i Neutral Coalescent Expectation (D ≈ 0)';
 
     return { S, thetaW, pi, tajimaD, regime };

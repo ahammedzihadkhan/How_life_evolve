@@ -8,7 +8,7 @@ export const evoCh01: ChapterData = {
   title: 'Wright-Fisher Sampling: Drift, Selection & Fixation Probability',
   shortTitle: 'Wright-Fisher & fixation',
   subtitle:
-    'Pull up a chair for the wild truth about evolution: small populations act like a pure RNG casino where dumb luck bullies natural selection—and kills off ~96% of shiny new beneficial mutations before they even get going.',
+    'Pull up a chair for the wild truth about evolution: small populations act like a pure RNG casino where dumb luck bullies natural selection, and kills off ~96% of shiny new beneficial mutations before they even get going.',
   estimatedMinutes: 14,
   keywords: ['Natural Selection', 'Wright-Fisher', 'Genetic Drift', 'Effective Population Size', 'Selection', 'Fixation Probability', 'Kimura'],
   sources: ['Haubold & Wiehe Ch. 10', 'Lynch Ch. 4–5'],
@@ -29,7 +29,7 @@ export const evoCh01: ChapterData = {
   analogy: {
     title: 'The Rigged RNG Marble Jar: Why Good Updates Still Crash in Production',
     story:
-      'Okay, forget everything high-school biology told you about evolution being some neat optimizer where the best upgrade always wins. Picture a gene as a config slot, and "alleles" are just rival versions of that code (say, blue marbles vs. one shiny red mutant marble). Because organisms like us are diploid—carrying two copies of every gene, one from each parent—a population of Ne individuals is really a jar of 2Ne marbles.\n\nUnder the Wright-Fisher model, every single generation wipes the old jar and builds a fresh 2Ne jar by sampling with replacement—literally a Markov chain of coin flips. If that red marble is neutral (zero survival perk, s = 0), its frequency stumbles around like a drunk 1D random walk until RNG hits 0% (deleted forever) or 100% (everyone runs it). Plot twist: even if red gives a sweet +2% boost (s = +0.02), starting at 1 lone copy in 2Ne means binomial RNG chaos straight-up murders ~96% of those heroic lineages early on!',
+      'Okay, forget everything high-school biology told you about evolution being some neat optimizer where the best upgrade always wins. Picture a gene as a config slot, and "alleles" are just rival versions of that code (say, blue marbles vs. one shiny red mutant marble). Because organisms like us are diploid, carrying two copies of every gene, one from each parent, a population of Ne individuals is really a jar of 2Ne marbles.\n\nUnder the Wright-Fisher model, every single generation wipes the old jar and builds a fresh 2Ne jar by sampling with replacement, literally a Markov chain of coin flips. If that red marble is neutral (zero survival perk, s = 0), its frequency stumbles around like a drunk 1D random walk until RNG hits 0% (deleted forever) or 100% (everyone runs it). Plot twist: even if red gives a sweet +2% boost (s = +0.02), starting at 1 lone copy in 2Ne means binomial RNG chaos straight-up murders ~96% of those heroic lineages early on!',
     keyTakeaway:
       'In finite populations, evolution is an RNG casino first and an optimizer second: genetic drift stomps out almost every brand-new beneficial mutation unless its fitness boost s clearly beats the 1/(2Ne) noise floor.',
     sceneItems: [
@@ -47,7 +47,7 @@ export const evoCh01: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here is the mathematical tea from Haubold & Wiehe Ch. 10: forward-time molecular evolution runs on the discrete Wright-Fisher Markov model. With zero mutation or selection, an allele’s share across generations is a pure martingale—no directional trend, just sampling noise that gets louder as effective population size Ne gets smaller.\n\nThen Motoo Kimura dropped one of the slickest cancellations in science using diffusion math. A single brand-new neutral mutation (starting frequency p_0 = 1/(2N_e)) fixes across the whole population with probability 1/(2N_e). Meanwhile, each generation mints 2N_e · mu fresh neutral mutants, so multiplying supply by survival chance cancels 2N_e completely: the neutral substitution rate equals the raw mutation rate mu (k = mu) regardless of population size! Under a helpful fitness boost s > 0 with N_e s >> 1, fixation odds scale up toward ~2s—while Lynch Ch. 4–5 show that whenever |N_e s| < 1, drift completely blinds selection.',
+      'Here is the mathematical tea from Haubold & Wiehe Ch. 10: forward-time molecular evolution runs on the discrete Wright-Fisher Markov model. With zero mutation or selection, an allele’s share across generations is a pure martingale, no directional trend, just sampling noise that gets louder as effective population size Ne gets smaller.\n\nThen Motoo Kimura dropped one of the slickest cancellations in science using diffusion math. A single brand-new neutral mutation (starting frequency p_0 = 1/(2N_e)) fixes across the whole population with probability 1/(2N_e). Meanwhile, each generation mints 2N_e · mu fresh neutral mutants, so multiplying supply by survival chance cancels 2N_e completely: the neutral substitution rate equals the raw mutation rate mu (k = mu) regardless of population size! Under a helpful fitness boost s > 0 with N_e s >> 1, fixation odds scale up toward ~2s, while Lynch Ch. 4–5 show that whenever |N_e s| < 1, drift completely blinds selection.',
     formulas: [
       {
         label: 'Kimura Fixation Probability (Diploid Additive)',
@@ -57,11 +57,11 @@ export const evoCh01: ChapterData = {
       {
         label: 'Kimura Neutral Molecular Clock Rate',
         latex: 'k_{\\text{sub}} = (2 N_e \\mu) \\times \\frac{1}{2 N_e} = \\mu',
-        explanation: 'Huge populations spawn way more new mutants per generation, yet each mutant’s odds drop by 1/(2Ne)—the 2Ne terms cancel out cleanly, turning neutral edits into a steady molecular clock.',
+        explanation: 'Huge populations spawn way more new mutants per generation, yet each mutant’s odds drop by 1/(2Ne), the 2Ne terms cancel out cleanly, turning neutral edits into a steady molecular clock.',
       },
     ],
     breakdowns: [
-      { title: 'Effective Size Ne < Census N', badge: 'Variance rate', detail: 'Do not get fooled by headcount! Past population crashes (bottlenecks), skewed sex ratios, and uneven family sizes shrink Ne way below census N—so humans carry long-term Ne ≈ 10^4 despite N ≈ 8×10^9 today.' },
+      { title: 'Effective Size Ne < Census N', badge: 'Variance rate', detail: 'Do not get fooled by headcount! Past population crashes (bottlenecks), skewed sex ratios, and uneven family sizes shrink Ne way below census N, so humans carry long-term Ne ≈ 10^4 despite N ≈ 8×10^9 today.' },
       { title: 'Why Most Beneficial Alleles Die', badge: 'P_fix ≈ 2s', detail: 'Even a superstar mutation with a huge +5% advantage (s = +0.05) still gets wiped out ~90% of the time right out of the gate (1 - exp(-2s) ≈ 0.095) while stuck at low copy counts.' },
       { title: 'Heterozygosity Decay Rate', badge: '1 - 1/(2Ne)', detail: 'Without fresh mutations topping up the pool, genetic diversity (the chance two random gene copies differ) drains exponentially at 1/(2Ne) per generation.' },
       { title: 'Nearly Neutral Zone', badge: '|Ne s| < 1', detail: 'In small-population species, mildly buggy variants slip right past selection whenever drift noise drowns out s, quietly piling up like unreviewed tech debt (Lynch Ch. 4–5).' },
@@ -69,7 +69,7 @@ export const evoCh01: ChapterData = {
     workflowSteps: [
       { step: 1, title: 'Compute Expected Next-Gen Freq', description: 'Nudge current allele share p to expected frequency p_prime using additive diploid fitness (1, 1 + s, and 1 + 2s across 0, 1, or 2 mutant copies).' },
       { step: 2, title: 'Sample Binomial(2Ne, p_prime)', description: 'Roll the Binomial(2Ne, p_prime) RNG dice to draw exact integer mutant counts out of 2Ne gene slots each generation.' },
-      { step: 3, title: 'Track Absorbing Thresholds', description: 'Follow each Monte Carlo run until it hits a game-over wall—either 100% takeover (k = 2Ne) or total extinction (k = 0).' },
+      { step: 3, title: 'Track Absorbing Thresholds', description: 'Follow each Monte Carlo run until it hits a game-over wall, either 100% takeover (k = 2Ne) or total extinction (k = 0).' },
     ],
   },
   practicalExample: {
@@ -105,13 +105,13 @@ print("Single Monte Carlo run final freq:", wf_run(100, 0.02, 0.2))`,
       id: 'qe1-1',
       question: 'According to Kimura’s neutral theory (Haubold & Wiehe Ch. 10), why does the rate of neutral substitution k equal the mutation rate mu independently of population size N_e?',
       options: [
-        'Each generation spawns 2Ne·mu new mutants, and each has a 1/(2Ne) probability of fixing—so 2Ne cancels out cleanly',
+        'Each generation spawns 2Ne·mu new mutants, and each has a 1/(2Ne) probability of fixing, so 2Ne cancels out cleanly',
         'Selection accelerates mutation in small populations',
         'Drift eliminates all neutral alleles',
         'Large populations suppress DNA polymerase errors',
       ],
       correctIndex: 0,
-      explanation: 'Honestly the slickest math trick in Haubold & Wiehe Ch. 10: larger populations spawn 2Ne · mu new mutants per generation, while each copy only gets a 1/(2Ne) shot at fixing—multiply them together, 2Ne cancels cleanly, and substitution speed equals mu across all population sizes.',
+      explanation: 'Honestly the slickest math trick in Haubold & Wiehe Ch. 10: larger populations spawn 2Ne · mu new mutants per generation, while each copy only gets a 1/(2Ne) shot at fixing, multiply them together, 2Ne cancels cleanly, and substitution speed equals mu across all population sizes.',
     },
     {
       id: 'qe1-2',
@@ -123,14 +123,14 @@ print("Single Monte Carlo run final freq:", wf_run(100, 0.02, 0.2))`,
         'Humans have haploid genomes',
       ],
       correctIndex: 0,
-      explanation: 'Long-term genetic diversity averages Ne harmonically across generations, meaning ancient population crashes dominate the math—our recent surge past 8 billion hasn’t erased that ~10,000-person bottleneck footprint.',
+      explanation: 'Long-term genetic diversity averages Ne harmonically across generations, meaning ancient population crashes dominate the math, our recent surge past 8 billion hasn’t erased that ~10,000-person bottleneck footprint.',
     },
     {
       id: 'qe1-3',
       question: 'For a single advantageous mutant allele arising in a very large population (2Ne = 100,000) with selection s = +0.01, roughly what fraction of independent runs lose it immediately to drift?',
-      options: ['0% — natural selection saves every beneficial allele', '~50%', '~98% (since P_fix ≈ 2s = 0.02)', '99.999%'],
+      options: ['0%, natural selection saves every beneficial allele', '~50%', '~98% (since P_fix ≈ 2s = 0.02)', '99.999%'],
       correctIndex: 2,
-      explanation: 'Brutal RNG reality check: even with a solid +1% fitness boost (s = +0.01), one lone mutant copy only gets P_fix ≈ 2s = 2% survival odds—meaning ~98% of identical runs die immediately from pure binomial sampling noise!',
+      explanation: 'Brutal RNG reality check: even with a solid +1% fitness boost (s = +0.01), one lone mutant copy only gets P_fix ≈ 2s = 2% survival odds, meaning ~98% of identical runs die immediately from pure binomial sampling noise!',
     },
     {
       id: 'qe1-4',

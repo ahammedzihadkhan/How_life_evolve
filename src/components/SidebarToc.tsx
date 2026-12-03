@@ -145,7 +145,7 @@ export function SidebarToc({
             <button
               key={track.id}
               type="button"
-              title={`${track.title} — ${track.description}`}
+              title={`${track.title}, ${track.description}`}
               onClick={() => onSelectTrack(track.id)}
               aria-current={active ? 'true' : undefined}
               className="btn-transition flex h-8 w-full items-center gap-2 rounded-[6px] px-2.5 text-left text-xs"

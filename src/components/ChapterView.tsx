@@ -238,7 +238,7 @@ export function ChapterView({
       </header>
 
       {/* ============================================================
-          PRIMARY SPLIT WORKBENCH — Notes & Visuals Left | Live Lab Right
+          PRIMARY SPLIT WORKBENCH, Notes & Visuals Left | Live Lab Right
          ============================================================ */}
       <div
         className={
@@ -449,7 +449,7 @@ export function ChapterView({
       </div>
 
       {/* ============================================================
-          LOWER STUDIO — Reference Code & Concept Quiz
+          LOWER STUDIO, Reference Code & Concept Quiz
          ============================================================ */}
       <div className="mt-14 space-y-12 pt-10 hairline-t">
         <section id="step-code" className="scroll-mt-20 space-y-4">
