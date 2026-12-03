@@ -248,6 +248,13 @@ export function HomePage({
          ============================================================ */}
       <section
         aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+          e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+        }}
         className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
         style={{
           backgroundColor: 'var(--inv-bg)',
@@ -260,7 +267,7 @@ export function HomePage({
             src="/thumb-evolution.jpg"
             alt=""
             aria-hidden="true"
-            className="hero-plate-settle pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-22 select-none"
+            className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
           />
         </picture>
         <div
@@ -268,12 +275,12 @@ export function HomePage({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(24, 29, 23, 0.90) 0%, rgba(24, 29, 23, 0.96) 100%)',
+              'radial-gradient(560px circle at var(--mx, 28%) var(--my, 22%), rgba(84, 185, 134, 0.14), transparent 65%), linear-gradient(180deg, rgba(24, 29, 23, 0.88) 0%, rgba(24, 29, 23, 0.96) 100%)',
           }}
         />
 
         {/* Top Full-Span Cover Intro Row */}
-        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
             <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
               <span className="block overflow-hidden">
@@ -390,6 +397,7 @@ export function HomePage({
 
         return (
           <section
+            data-cinematic=""
             aria-label={isBn ? 'এখন পড়ছ' : 'Currently reading'}
             className="space-y-4 pb-4"
           >

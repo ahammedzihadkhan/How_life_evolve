@@ -122,9 +122,14 @@ export function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 h-[60px] shrink-0 hairline-b"
+      className="sticky top-0 z-30 h-[60px] shrink-0 hairline-b relative"
       style={{ backgroundColor: 'var(--bg-page)' }}
     >
+      <div
+        aria-hidden="true"
+        className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
+        style={{ backgroundColor: 'var(--accent)' }}
+      />
       <div className="page-wrap flex h-full items-center justify-between gap-2 sm:gap-3">
         {/* Left Navigation & Brand */}
         <div className="flex min-w-0 items-center gap-2">

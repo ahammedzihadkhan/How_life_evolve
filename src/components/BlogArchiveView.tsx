@@ -207,7 +207,7 @@ export function BlogArchiveView({
       </div>
 
       {/* Bioinformetrics Student Archive Section */}
-      <section className="space-y-4 pt-4 border-t border-[var(--hairline)]">
+      <section data-cinematic="" className="space-y-4 pt-4 border-t border-[var(--hairline)]">
         <div className="flex items-center gap-2">
           <Database className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
           <h2 className="font-display text-xl text-[var(--ink-primary)]">

@@ -6,6 +6,7 @@ import { HomePage } from './components/HomePage';
 import { SidebarToc } from './components/SidebarToc';
 import { TopBar } from './components/TopBar';
 import { LanguageContext } from './context/LanguageContext';
+import { useCinematicScroll } from './hooks/useCinematicScroll';
 import { getLocalizedChapter } from './data/bn';
 import { getLocalizedTrack } from './data/bn/tracks';
 import { ALL_CHAPTERS } from './data/chapters';
@@ -19,6 +20,8 @@ export function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map' | 'blog'>('home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
+
+  useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}`);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
 

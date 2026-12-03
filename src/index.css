@@ -424,6 +424,37 @@ input[type="range"]::-moz-range-thumb {
   padding: 6px 0;
 }
 
+/* Cinematic Scroll Playhead & Reveal Choreography */
+.scroll-playhead-bar {
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.hero-parallax-plate {
+  transform: translate3d(0, calc(min(var(--scroll-y, 0), 420) * 0.14px), 0)
+    scale(calc(1.02 + min(var(--scroll-y, 0), 420) * 0.00018));
+  will-change: transform;
+}
+
+.hero-parallax-copy {
+  transform: translate3d(0, calc(min(var(--scroll-y, 0), 320) * -0.06px), 0);
+  will-change: transform;
+}
+
+[data-cinematic] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.99);
+  transition-property: opacity, transform;
+  transition-duration: 620ms;
+  transition-timing-function: var(--ease-enter);
+}
+
+[data-cinematic][data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -431,8 +462,19 @@ input[type="range"]::-moz-range-thumb {
 
   .btn-transition,
   .card-interactive,
-  .m-zoom-img {
+  .m-zoom-img,
+  [data-cinematic] {
     transition-duration: 0ms;
+  }
+
+  [data-cinematic] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-parallax-plate,
+  .hero-parallax-copy {
+    transform: none;
   }
 
   .chapter-enter,
