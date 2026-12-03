@@ -1812,12 +1812,103 @@ export function WrightFisherLab() {
             </div>
           </div>
 
-          {/* Live Habitat Simulation Canvas */}
-          <canvas
-            ref={arenaCanvasRef}
-            aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
-            className="block h-[340px] w-full rounded-[12px]"
-          />
+          {/* Live Habitat Simulation Canvas + Side Frequency Chart */}
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-8">
+              <canvas
+                ref={arenaCanvasRef}
+                aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
+                className="block h-[340px] w-full rounded-[12px]"
+              />
+            </div>
+
+            {/* Side Panel: Live Trait Shares + Multi-Morph Generation Curves */}
+            <div className="surface-tonal flex flex-col justify-between gap-3 rounded-[12px] p-4 text-xs lg:col-span-4 lg:h-[340px]">
+              <div className="space-y-2.5">
+                <div className="font-medium leading-snug text-[var(--ink-primary)]">
+                  {isBn
+                    ? `প্রজন্ম ${arenaGen} · দলে কোন রঙ কত % (${activeEnv.labelBn}-এ ${activeEnv.survivorNameBn} সুবিধাজনক)`
+                    : `Generation ${arenaGen} · Live population share (${activeEnv.label} favors ${activeEnv.survivorName})`}
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 font-code tabular-nums">
+                  {MORPH_ORDER.map((m) => {
+                    const pct = Math.round(latestSnap[m] * 100);
+                    const isExtinct = pct === 0 && arenaGen > 1;
+                    return (
+                      <span
+                        key={m}
+                        className={`inline-flex items-center gap-1.5 ${
+                          isExtinct
+                            ? 'text-[var(--semantic-neg)] opacity-85'
+                            : 'text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: MORPHS[m].chartColor,
+                            opacity: isExtinct ? 0.35 : 1,
+                          }}
+                        />
+                        <span className="truncate">
+                          {isBn ? MORPHS[m].shortBn : MORPHS[m].label.split(' ')[1]} {pct}%
+                          {isExtinct ? (isBn ? ' (বিলুপ্ত)' : ' (Extinct)') : ''}
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+
+                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-card)]">
+                  {MORPH_ORDER.map((m) => (
+                    <div
+                      key={m}
+                      style={{
+                        width: `${latestSnap[m] * 100}%`,
+                        backgroundColor: MORPHS[m].chartColor,
+                        transition: 'width 220ms var(--ease-ui)',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <svg
+                viewBox="0 0 360 150"
+                preserveAspectRatio="none"
+                className="min-h-[130px] w-full flex-1 rounded-[8px] bg-[var(--bg-card)] hairline-all"
+              >
+                <line
+                  x1={10}
+                  y1={75}
+                  x2={350}
+                  y2={75}
+                  stroke="var(--hairline)"
+                  strokeDasharray="4 4"
+                />
+                {MORPH_ORDER.map((m) => {
+                  const isFavored = m === activeEnv.favoredTrait;
+                  return (
+                    <polyline
+                      key={m}
+                      fill="none"
+                      stroke={MORPHS[m].chartColor}
+                      strokeWidth={isFavored ? 2.6 : 1.6}
+                      opacity={isFavored ? 1 : 0.72}
+                      points={history
+                        .map((snap, idx) => {
+                          const x = 12 + (idx / Math.max(1, history.length - 1)) * 336;
+                          const y = 136 - snap[m] * 122;
+                          return `${x},${y}`;
+                        })
+                        .join(' ')}
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+          </div>
 
           {/* Live Telemetry: Drift vs Selection & Mutation Readout */}
           <div className="grid gap-3 sm:grid-cols-3 text-xs">
@@ -1998,84 +2089,6 @@ export function WrightFisherLab() {
             </div>
           </div>
 
-          {/* Live Trait Shares + Multi-Morph Generation Curves */}
-          <div className="space-y-3 pt-2 hairline-t text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-[var(--ink-primary)]">
-                {isBn
-                  ? `প্রজন্ম ${arenaGen} · দলে কোন রঙ কত % (${activeEnv.labelBn}-এ ${activeEnv.survivorNameBn} সুবিধাজনক)`
-                  : `Generation ${arenaGen} · Live population share (${activeEnv.label} favors ${activeEnv.survivorName})`}
-              </span>
-              <div className="flex flex-wrap items-center gap-3 font-code tabular-nums">
-                {MORPH_ORDER.map((m) => {
-                  const pct = Math.round(latestSnap[m] * 100);
-                  const isExtinct = pct === 0 && arenaGen > 1;
-                  return (
-                    <span
-                      key={m}
-                      className={`inline-flex items-center gap-1.5 ${isExtinct ? 'text-[var(--semantic-neg)] opacity-80' : 'text-[var(--ink-secondary)]'
-                        }`}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{
-                          backgroundColor: MORPHS[m].chartColor,
-                          opacity: isExtinct ? 0.35 : 1,
-                        }}
-                      />
-                      <span>
-                        {isBn ? MORPHS[m].shortBn : MORPHS[m].label.split(' ')[1]} {pct}%
-                        {isExtinct ? (isBn ? ' (বিলুপ্ত)' : ' (Extinct)') : ''}
-                      </span>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
-              {MORPH_ORDER.map((m) => (
-                <div
-                  key={m}
-                  style={{
-                    width: `${latestSnap[m] * 100}%`,
-                    backgroundColor: MORPHS[m].chartColor,
-                    transition: 'width 220ms var(--ease-ui)',
-                  }}
-                />
-              ))}
-            </div>
-
-            <svg viewBox="0 0 680 84" className="h-[84px] w-full rounded-[8px] surface-tonal">
-              <line
-                x1={10}
-                y1={42}
-                x2={670}
-                y2={42}
-                stroke="var(--hairline)"
-                strokeDasharray="4 4"
-              />
-              {MORPH_ORDER.map((m) => {
-                const isFavored = m === activeEnv.favoredTrait;
-                return (
-                  <polyline
-                    key={m}
-                    fill="none"
-                    stroke={MORPHS[m].chartColor}
-                    strokeWidth={isFavored ? 2.4 : 1.5}
-                    opacity={isFavored ? 1 : 0.72}
-                    points={history
-                      .map((snap, idx) => {
-                        const x = 12 + (idx / Math.max(1, history.length - 1)) * 656;
-                        const y = 74 - snap[m] * 64;
-                        return `${x},${y}`;
-                      })
-                      .join(' ')}
-                  />
-                );
-              })}
-            </svg>
-          </div>
         </div>
       ) : (
         <div className="space-y-4">
