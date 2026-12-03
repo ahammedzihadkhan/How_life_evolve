@@ -88,24 +88,23 @@ export function HomePage({
   return (
     <div className="page-wrap py-6 sm:py-8 lg:py-10 space-y-16 chapter-enter">
       {/* ============================================================
-          SPLIT HERO COVER — Headline & Hook Left | Live Leaf Lab Right
+          FULL-WIDTH NATURAL SELECTION COVER — Narrative Header + Full Interactive Lab
          ============================================================ */}
       <section
         aria-label="Natural Selection Cover"
-        className="relative isolate overflow-hidden rounded-[20px] p-5 sm:p-8 lg:p-9"
+        className="relative isolate overflow-hidden rounded-[20px] p-5 sm:p-8 lg:p-9 space-y-7"
         style={{
           backgroundColor: 'var(--inv-bg)',
           color: 'var(--inv-ink)',
           border: '1px solid var(--inv-hairline)',
         }}
       >
-        {/* Subtle Macro Leaf Backdrop Plate anchored softly behind left text column */}
         <picture>
           <img
             src="/thumb-evolution.jpg"
             alt=""
             aria-hidden="true"
-            className="hero-plate-settle pointer-events-none absolute inset-y-0 left-0 h-full w-full object-cover object-left opacity-30 select-none lg:w-3/5"
+            className="hero-plate-settle pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-22 select-none"
           />
         </picture>
         <div
@@ -113,34 +112,39 @@ export function HomePage({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(105deg, rgba(24, 29, 23, 0.94) 0%, rgba(24, 29, 23, 0.88) 42%, rgba(24, 29, 23, 0.98) 72%)',
+              'linear-gradient(180deg, rgba(24, 29, 23, 0.90) 0%, rgba(24, 29, 23, 0.96) 100%)',
           }}
         />
 
-        <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
-          {/* Left Copy Column (No Eyebrow Above h1) */}
-          <div className="lg:col-span-5 space-y-6">
+        {/* Top Full-Span Cover Intro Row */}
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-4">
             <h1 className="font-display text-[36px] leading-[1.03] tracking-[-0.035em] text-[#f8f5ef] sm:text-[46px] lg:text-[50px]">
               <span className="block overflow-hidden">
                 <span className="hero-line-reveal">Natural Selection,</span>
               </span>
               <span className="block overflow-hidden">
-                <span className="hero-line-reveal-delay">Filtered on a Leaf.</span>
+                <span className="hero-line-reveal-delay">Filtered by the Environment.</span>
               </span>
             </h1>
 
-            <p className="prose-reading max-w-[44ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
-              Evolution has no blueprint—predators simply eat whichever organism stands out. Watch
-              green and tan beetles compete on the veined leaf beside you, or flip to dry sand to
-              reverse survival odds right away.
+            <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+              Evolution has no blueprint—different habitats favor different survivors. Switch
+              between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
+              <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
+              <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
+              <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to watch
+              who blends in and who gets spotted.
             </p>
+          </div>
 
+          <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
             <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
-              {tracks.length} volumes · {chapters.length} interactive simulations ·{' '}
+              {tracks.length} volumes · {chapters.length} live simulations ·{' '}
               {completedChapters.length}/{chapters.length} done
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onSelectChapter('evo-ch1')}
@@ -174,15 +178,15 @@ export function HomePage({
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Right Live Interactive Natural Selection Simulation Stage */}
-          <div
-            id="natural-selection-live"
-            className="lg:col-span-7 rounded-[16px] bg-[var(--bg-card)] p-4 sm:p-5 text-[var(--ink-primary)]"
-            style={{ border: '1px solid var(--hairline-strong)' }}
-          >
-            <WrightFisherLab />
-          </div>
+        {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
+        <div
+          id="natural-selection-live"
+          className="relative z-10 w-full rounded-[16px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
+          style={{ border: '1px solid var(--hairline-strong)' }}
+        >
+          <WrightFisherLab />
         </div>
       </section>
 
@@ -217,7 +221,6 @@ export function HomePage({
               key={topic.id}
               className="group card-interactive surface-card flex flex-col overflow-hidden rounded-[16px]"
             >
-              {/* Pure, Unobstructed 16:9 Photography — Zero Overlaid Text */}
               <button
                 type="button"
                 onClick={() => onSelectTrack(topic.primaryTrack)}
