@@ -43,7 +43,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
       'Start with zero biology background: see how cells store digital traits in DNA, fix copying mistakes, flip bacterial logic gates, and budget cellular ATP energy.',
     descriptionBn:
       'জীববিজ্ঞানের কোনো পূর্বজ্ঞান ছাড়াই শুরু করো: দেখো কোষ কীভাবে ডিএনএ-তে কোড জমা রাখে, কপি করার ভুল ঠিক করে, জিনের সুইচ অন-অফ করে আর শক্তির হিসাব সামলায়।',
-    image: '/thumb-biology.jpg',
+    image: './thumb-biology.jpg',
     imageAlt:
       'Macro crystal glass double helix beside a green cellular specimen slide on dark stone',
     primaryTrack: 'molbio',
@@ -65,7 +65,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
       'Watch camouflage shift survival odds instantaneously, test how pure luck shapes tiny populations, and trace shared ancestors backward through time.',
     descriptionBn:
       'দেখো পরিবেশ বদলালেই কীভাবে ছদ্মবেশের হিসাব উল্টে যায়, ছোট দলে স্রেফ ভাগ্যের জোরে কী ঘটে, আর অতীতের পূর্বপুরুষদের গল্প কীভাবে বের করা যায়।',
-    image: '/thumb-evolution.jpg',
+    image: './thumb-evolution.jpg',
     imageAlt:
       'Veined green botanical leaf carrying camouflaged green beetle, tan beetle, and optical lens',
     primaryTrack: 'evolution',
@@ -82,7 +82,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
       'Separate from cells, analyze scientific discovery itself: citation networks, h-index math, co-author clusters, and research trend bursts.',
     descriptionBn:
       'ডিএনএ বা কোষের বাইরে এসে বিজ্ঞানীদের গবেষণাপত্র নিয়েই খেলা: সাইটেশন নেটওয়ার্ক, h-index অঙ্ক, সহ-লেখকদের জোট আর নতুন আবিষ্কারের ঢেউ।',
-    image: '/thumb-bioinformetrics.jpg',
+    image: './thumb-bioinformetrics.jpg',
     imageAlt:
       'Optical glass prism and precision calipers resting on an archival citation network chart',
     primaryTrack: 'bioinformetrics',
@@ -99,7 +99,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
       'Apply graph and dynamic-programming algorithms directly to life: sequence alignment matrices, BLAST hashing, genome assembly, and protein folding.',
     descriptionBn:
       'কম্পিউটার সায়েন্সের মজার অ্যালগরিদম সরাসরি প্রাণবিজ্ঞানে লাগাও: সিকোয়েন্স ম্যাচিং, ব্লাস্ট (BLAST) সার্চ, জিনোম জোড়া দেওয়া আর প্রোটিনের ভাঁজ।',
-    image: '/thumb-algorithms.jpg',
+    image: './thumb-algorithms.jpg',
     imageAlt:
       'Brushed dark metal matrix grid refracting emerald and amber prism light beams',
     primaryTrack: 'bioinformatics',
@@ -267,7 +267,7 @@ export function HomePage({
           >
             <picture>
               <img
-                src="/thumb-evolution.jpg"
+                src="./thumb-evolution.jpg"
                 alt=""
                 aria-hidden="true"
                 className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
