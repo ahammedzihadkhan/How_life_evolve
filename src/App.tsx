@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BlogArchiveView } from './components/BlogArchiveView';
 import { ChapterView } from './components/ChapterView';
 import { CourseVisualMap } from './components/CourseVisualMap';
 import { HomePage } from './components/HomePage';
@@ -16,7 +17,8 @@ export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map'>('home');
+  const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map' | 'blog'>('home');
+  const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
 
@@ -228,6 +230,11 @@ export function App() {
             onToggleVisualMap={() =>
               setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
             }
+            showBlog={viewMode === 'blog'}
+            onToggleBlog={() => {
+              setActiveBlogId(null);
+              setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
+            }}
           />
 
           <main className="flex-1">
@@ -240,6 +247,20 @@ export function App() {
                 onSelectChapter={handleSelectChapter}
                 onSelectTrack={handleSelectTrack}
                 onOpenRoadmap={() => setViewMode('map')}
+                onOpenBlog={(postId) => {
+                  setActiveBlogId(postId ?? null);
+                  setViewMode('blog');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            ) : viewMode === 'blog' ? (
+              <BlogArchiveView
+                initialPostId={activeBlogId}
+                onSelectChapter={handleSelectChapter}
+                onGoHome={() => {
+                  setViewMode('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             ) : viewMode === 'map' ? (
               <CourseVisualMap

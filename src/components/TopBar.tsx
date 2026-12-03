@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  FileText,
   Map,
   Menu,
   Minus,
@@ -32,10 +33,12 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map';
+  activeView: 'home' | 'chapter' | 'map' | 'blog';
   onGoHome: () => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
+  showBlog: boolean;
+  onToggleBlog: () => void;
 }
 
 export function TopBar({
@@ -59,6 +62,8 @@ export function TopBar({
   onGoHome,
   showVisualMap,
   onToggleVisualMap,
+  showBlog,
+  onToggleBlog,
 }: TopBarProps) {
   const { lang, setLang } = useLanguage();
   const [query, setQuery] = useState('');
@@ -308,6 +313,29 @@ export function TopBar({
               বাংলা
             </button>
           </div>
+
+          {/* Evolution Blog & Student Archive Toggle */}
+          <button
+            type="button"
+            onClick={onToggleBlog}
+            aria-pressed={showBlog}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            style={
+              showBlog
+                ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+            }
+          >
+            <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span className="hidden md:inline">{isBn ? 'ব্লগ' : 'Blog'}</span>
+          </button>
 
           {/* Roadmap Toggle */}
           <button

@@ -1,5 +1,6 @@
-import { ArrowRight, Compass, PlaySquare } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, Database, Dna, FileText, PlaySquare } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS } from '../data/blogPosts';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
@@ -11,6 +12,7 @@ interface HomePageProps {
   onSelectChapter: (chapterId: string) => void;
   onSelectTrack: (trackId: TrackId) => void;
   onOpenRoadmap: () => void;
+  onOpenBlog: (postId?: string) => void;
 }
 
 interface TopicCardSpec {
@@ -113,12 +115,136 @@ export function HomePage({
   onSelectChapter,
   onSelectTrack,
   onOpenRoadmap,
+  onOpenBlog,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
 
+  const evolutionModules = [
+    {
+      id: 'evo-ch1',
+      titleEn: '01 · Natural Selection',
+      titleBn: '০১ · প্রাকৃতিক নির্বাচন',
+      noteEn: 'Predation & camouflage',
+      noteBn: 'শিকার ও ছদ্মবেশ',
+    },
+    {
+      id: 'evo-ch2',
+      titleEn: '02 · Fitness & Adaptation',
+      titleBn: '০২ · ফিটনেস ও অভিযোজন',
+      noteEn: 'Selection coefficients',
+      noteBn: 'নির্বাচন সহগ (s)',
+    },
+    {
+      id: 'evo-ch3',
+      titleEn: '03 · Genetic Drift',
+      titleBn: '০৩ · জেনেটিক ড্রিফট',
+      noteEn: 'Chance in small pools',
+      noteBn: 'ভাগ্যের খেলা (N·s)',
+    },
+    {
+      id: 'evo-ch4',
+      titleEn: '04 · Phylogenetic Trees',
+      titleBn: '০৪ · বিবর্তন বৃক্ষ',
+      noteEn: 'Shared ancestry',
+      noteBn: 'সাধারণ পূর্বপুরুষ',
+    },
+    {
+      id: 'evo-ch5',
+      titleEn: '05 · Speciation & Duplication',
+      titleBn: '০৫ · নতুন প্রজাতি সৃষ্টি',
+      noteEn: 'Gene neofunctionalization',
+      noteBn: 'জিনের নতুন কাজ',
+    },
+  ];
+
   return (
-    <div className="page-wrap py-6 sm:py-8 lg:py-10 space-y-16 chapter-enter">
+    <div className="mx-auto w-full max-w-[1580px] px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8 chapter-enter">
+      <div className="grid gap-6 xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] xl:items-start">
+        {/* ============================================================
+            LEFT RAIL — Teaching Evolution + Bioinformetrics Student Archive
+           ============================================================ */}
+        <aside className="order-2 space-y-4 xl:order-1 xl:sticky xl:top-[76px]">
+          <div className="surface-card rounded-[14px] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+                <Dna className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                <span>{isBn ? 'বিবর্তন পাঠশালা' : 'Learn Evolution'}</span>
+              </div>
+              <span className="font-code text-[10px] text-[var(--accent-ink)]">
+                {isBn ? 'উন্মুক্ত' : 'Public'}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              {evolutionModules.map((mod) => (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => onSelectChapter(mod.id)}
+                  className="btn-transition flex w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left hover:bg-[var(--bg-raised)]"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                      {isBn ? mod.titleBn : mod.titleEn}
+                    </div>
+                    <div className="truncate text-[11px] text-[var(--ink-muted)]">
+                      {isBn ? mod.noteBn : mod.noteEn}
+                    </div>
+                  </div>
+                  <ArrowRight className="h-3 w-3 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.6} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="surface-card rounded-[14px] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+                <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                <span>{isBn ? 'বায়োইনফরমেট্রিক্স আর্কাইভ' : 'Bioinformetrics Archive'}</span>
+              </div>
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">Vol. 5</span>
+            </div>
+
+            <div className="space-y-2">
+              {BIOINFORMETRICS_ARCHIVE.slice(0, 4).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectChapter(item.chapterId)}
+                  className="btn-transition block w-full rounded-[8px] bg-[var(--bg-raised)] px-2.5 py-2 text-left hover:bg-[var(--bg-deep)]"
+                >
+                  <div className="font-code text-[10px] text-[var(--accent-ink)]">
+                    {item.formulaOrMetric}
+                  </div>
+                  <div className="mt-0.5 truncate text-xs font-medium text-[var(--ink-primary)]">
+                    {isBn ? item.topicBn : item.topic}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenBlog()}
+              className="btn-transition flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-[var(--hairline)] py-2 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+            >
+              <span>{isBn ? 'সব আর্কাইভ দেখো' : 'Open Student Archive'}</span>
+              <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
+            </button>
+          </div>
+        </aside>
+
+        {/* ============================================================
+            CENTER MAIN STAGE — Compact Width Preserved by Default
+           ============================================================ */}
+        <div
+          className="order-1 mx-auto w-full min-w-0 space-y-12 xl:order-2"
+          style={{
+            maxWidth: 'clamp(760px, calc(1080px * var(--graphics-scale, 0.85)), 1200px)',
+          }}
+        >
       {/* ============================================================
           FULL-WIDTH NATURAL SELECTION COVER — Narrative Header + Full Interactive Lab
          ============================================================ */}
@@ -334,6 +460,85 @@ export function HomePage({
           ))}
         </div>
       </section>
+        </div>
+
+        {/* ============================================================
+            RIGHT RAIL — Evolution Blog & Public Teaching Mission
+           ============================================================ */}
+        <aside className="order-3 space-y-4 xl:sticky xl:top-[76px]">
+          <div className="surface-card rounded-[14px] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+                <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                <span>{isBn ? 'বিবর্তন ব্লগ' : 'Evolution Blog'}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenBlog()}
+                className="text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                {isBn ? 'সব প্রবন্ধ' : 'View all'}
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {BLOG_POSTS.map((post) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  onClick={() => onOpenBlog(post.id)}
+                  className="btn-transition block w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left hover:border-[var(--accent)]"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-code text-[var(--ink-muted)]">
+                    <span className="text-[var(--accent-ink)]">
+                      {post.category === 'evolution'
+                        ? isBn
+                          ? 'বিবর্তন'
+                          : 'Evolution'
+                        : isBn
+                          ? 'বায়োইনফরমেট্রিক্স'
+                          : 'Bioinformetrics'}
+                    </span>
+                    <span>
+                      {post.readMinutes} {isBn ? 'মি.' : 'min'}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs font-medium leading-snug text-[var(--ink-primary)]">
+                    {isBn ? post.titleBn : post.title}
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                    {isBn ? post.excerptBn : post.excerpt}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="surface-card rounded-[14px] p-4 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+              <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+              <span>{isBn ? 'উন্মুক্ত বিজ্ঞান মঞ্চ' : 'Open Teaching Hub'}</span>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+              {isBn
+                ? 'সবার জন্য বিবর্তনের সহজ পাঠ, লাইভ সিমুলেশন, ব্লগ এবং বায়োইনফরমেট্রিক্স শিক্ষার্থীদের পূর্ণাঙ্গ আর্কাইভ।'
+                : 'A public hub for teaching evolution interactively, publishing essays, and archiving bioinformetrics methods for students.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => onOpenBlog()}
+              className="btn-transition inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] py-2 text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--on-accent)',
+              }}
+            >
+              <span>{isBn ? 'ব্লগ ও আর্কাইভ পড়ো' : 'Read Blog & Archive'}</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </button>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
