@@ -1921,8 +1921,8 @@ export function WrightFisherLab() {
                             active
                               ? {
                                 backgroundColor: 'var(--bg-raised)',
-                                borderColor: 'var(--accent)',
-                                boxShadow: 'inset 3px 0 0 var(--accent)',
+                                borderColor: 'var(--hairline-strong)',
+                                boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
                               }
                               : {
                                 backgroundColor: 'transparent',

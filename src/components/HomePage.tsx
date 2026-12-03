@@ -166,7 +166,7 @@ export function HomePage({
             LEFT RAIL, Teaching Evolution + Bioinformetrics Student Archive
            ============================================================ */}
         <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
-          <div className="surface-card rounded-[14px] p-4 space-y-3">
+          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Dna className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -199,7 +199,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="surface-card rounded-[14px] p-4 space-y-3">
+          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -538,8 +538,8 @@ export function HomePage({
               isCurrent
                 ? {
                   backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--accent)',
-                  boxShadow: 'inset 3px 0 0 var(--accent)',
+                  borderColor: 'var(--hairline-strong)',
+                  boxShadow: '0 8px 20px -10px rgba(0, 0, 0, 0.22)',
                 }
                 : {
                   backgroundColor: 'var(--bg-raised)',
@@ -579,7 +579,7 @@ export function HomePage({
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
         <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
-          <div className="surface-card rounded-[14px] p-4 space-y-3">
+          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />

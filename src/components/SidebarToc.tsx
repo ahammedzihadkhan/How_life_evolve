@@ -88,7 +88,10 @@ export function SidebarToc({
   const sidebarBody = (
     <div
       className="flex h-full flex-col hairline-r select-none"
-      style={{ backgroundColor: 'var(--bg-deep)' }}
+      style={{
+        backgroundColor: 'var(--bg-deep)',
+        backdropFilter: 'blur(12px)',
+      }}
     >
       {/* Top Action Row */}
       <div className="flex h-[60px] items-center justify-between px-4 hairline-b">
@@ -154,10 +157,12 @@ export function SidebarToc({
                   ? {
                       backgroundColor: 'var(--bg-card)',
                       color: 'var(--ink-primary)',
-                      boxShadow: 'inset 2.5px 0 0 var(--accent)',
+                      border: '1px solid var(--hairline-strong)',
+                      boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
                     }
                   : {
                       color: 'var(--ink-muted)',
+                      border: '1px solid transparent',
                     }
               }
             >
@@ -292,10 +297,12 @@ export function SidebarToc({
                               ? {
                                   backgroundColor: 'var(--bg-card)',
                                   color: 'var(--ink-primary)',
-                                  boxShadow: 'inset 2.5px 0 0 var(--accent)',
+                                  border: '1px solid var(--hairline-strong)',
+                                  boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
                                 }
                               : {
                                   color: 'var(--ink-secondary)',
+                                  border: '1px solid transparent',
                                 }
                           }
                         >

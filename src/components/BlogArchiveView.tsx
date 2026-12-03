@@ -172,8 +172,8 @@ export function BlogArchiveView({
                   active
                     ? {
                         backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--accent)',
-                        boxShadow: 'inset 0 3px 0 var(--accent)',
+                        borderColor: 'var(--hairline-strong)',
+                        boxShadow: '0 8px 20px -10px rgba(0, 0, 0, 0.22)',
                       }
                     : {
                         backgroundColor: 'var(--bg-raised)',
