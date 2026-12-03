@@ -675,7 +675,8 @@ export function WrightFisherLab() {
     canvas: HTMLCanvasElement | null;
     envId: EnvironmentId | null;
     w: number;
-  }>({ canvas: null, envId: null, w: 0 });
+    h: number;
+  }>({ canvas: null, envId: null, w: 0, h: 0 });
 
   const agentsRef = useRef<BeetleAgent[]>(
     choosePrey(initialSeed, 'leaf', 0.85, 202, 'both', 'none')
@@ -867,7 +868,8 @@ export function WrightFisherLab() {
 
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
-      const h = 340;
+      const h = canvas.clientHeight || 340;
+      if (w < 10 || h < 10) return;
       if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
@@ -878,11 +880,12 @@ export function WrightFisherLab() {
       if (
         !terrainCacheRef.current.canvas ||
         terrainCacheRef.current.envId !== envId ||
-        Math.abs(terrainCacheRef.current.w - w) > 2
+        Math.abs(terrainCacheRef.current.w - w) > 2 ||
+        Math.abs(terrainCacheRef.current.h - h) > 2
       ) {
         const off = terrainCacheRef.current.canvas ?? document.createElement('canvas');
         renderOrganicTerrain(off, envId, w, h, dpr);
-        terrainCacheRef.current = { canvas: off, envId, w };
+        terrainCacheRef.current = { canvas: off, envId, w, h };
       }
       if (terrainCacheRef.current.canvas) {
         ctx.drawImage(terrainCacheRef.current.canvas, 0, 0, w, h);
@@ -1247,8 +1250,9 @@ export function WrightFisherLab() {
         }
       }
 
-      // Stage pill top-left
-      ctx.font = '600 11.5px "Host Grotesk", "Kalpurush", sans-serif';
+      // Stage pill top-left (scales cleanly on smartphones)
+      const isNarrow = w < 480;
+      ctx.font = `600 ${isNarrow ? 10.5 : 11.5}px "Host Grotesk", "Kalpurush", sans-serif`;
       ctx.textAlign = 'left';
       const stageTxt = inVariation
         ? isBn
@@ -1257,21 +1261,26 @@ export function WrightFisherLab() {
         : inPredation
           ? driftDominates
             ? isBn
-              ? `ধাপ ২ · জেনেটিক ড্রিফট (s = ${predationS.toFixed(2)}): রঙ নয়, ভাগ্যেই বাঁচা-মরা`
-              : `Step 2 · Genetic Drift (s = ${predationS.toFixed(2)}): Blind luck overrides color`
+              ? `ধাপ ২ · জেনেটিক ড্রিফট (s = ${predationS.toFixed(2)}): ভাগ্যেই বাঁচা-মরা`
+              : `Step 2 · Genetic Drift (s = ${predationS.toFixed(2)}): Blind luck`
             : isBn
-              ? `ধাপ ২ · প্রাকৃতিক নির্বাচন (s = ${predationS.toFixed(2)}): চোখে পড়া শিকার হচ্ছে`
-              : `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
+              ? `ধাপ ২ · প্রাকৃতিক নির্বাচন (s = ${predationS.toFixed(2)}): চোখে পড়া শিকার`
+              : `Step 2 · Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
           : isBn
-            ? `ধাপ ৩ · বংশগতি ও মিউটেশন: বেঁচে যাওয়ারা পরের প্রজন্ম গড়ছে`
-            : `Step 3 · Inheritance & Mutation: Survivors pass traits`;
-      const tw = ctx.measureText(stageTxt).width + 20;
+            ? `ধাপ ৩ · বংশগতি ও মিউটেশন: পরের প্রজন্ম`
+            : `Step 3 · Inheritance & Mutation`;
+      const tw = Math.min(w - 24, ctx.measureText(stageTxt).width + 20);
       ctx.fillStyle = env.isDarkSurface ? 'rgba(18, 22, 19, 0.80)' : 'rgba(248, 245, 239, 0.90)';
       ctx.beginPath();
       ctx.roundRect(12, 10, tw, 26, 7);
       ctx.fill();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(12, 10, tw, 26, 7);
+      ctx.clip();
       ctx.fillStyle = env.pillText;
       ctx.fillText(stageTxt, 22, 27);
+      ctx.restore();
 
       // Regime badge top-right (Selection vs Genetic Drift N·s + Active DNA Mutants)
       const activeMutants = agentsRef.current.filter((b) => b.alive && b.isMutant).length;
@@ -1422,12 +1431,15 @@ export function WrightFisherLab() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth;
-    const height = 240;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    const draw = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight || 240;
+      if (width < 10 || height < 10) return;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.save();
+      ctx.scale(dpr, dpr);
 
     const isDark = document.documentElement.classList.contains('dark');
     ctx.clearRect(0, 0, width, height);
@@ -1485,11 +1497,18 @@ export function WrightFisherLab() {
       ctx.fill();
     });
 
-    ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillText('1.0', 12, padT + 6);
-    ctx.fillText('0.0', 12, padT + plotH);
-    ctx.fillText(`Gen 0 → Gen ${limit} / ${sim.gens} (2Ne Binomial Drift)`, padL + 8, height - 8);
+      ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('1.0', 12, padT + 6);
+      ctx.fillText('0.0', 12, padT + plotH);
+      ctx.fillText(`Gen 0 → Gen ${limit} / ${sim.gens} (2Ne Binomial Drift)`, padL + 8, height - 8);
+      ctx.restore();
+    };
+
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(canvas);
+    return () => ro.disconnect();
   }, [mode, sim, genLimit]);
 
   const latestSnap = history[history.length - 1] ?? {
@@ -1854,7 +1873,7 @@ export function WrightFisherLab() {
               <canvas
                 ref={arenaCanvasRef}
                 aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
-                className="block h-[340px] w-full rounded-[12px]"
+                className="block h-[260px] w-full rounded-[12px] sm:h-[310px] lg:h-[340px]"
               />
             </div>
 
@@ -1867,7 +1886,7 @@ export function WrightFisherLab() {
                     : `Generation ${arenaGen} · Live population share (${activeEnv.label} favors ${activeEnv.survivorName})`}
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 font-code tabular-nums">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 font-code tabular-nums sm:grid-cols-4 lg:grid-cols-2">
                   {MORPH_ORDER.map((m) => {
                     const pct = Math.round(latestSnap[m] * 100);
                     const isExtinct = pct === 0 && arenaGen > 1;

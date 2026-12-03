@@ -151,7 +151,7 @@ export function TopBar({
               <path d="M18 4c0 4-12 4-12 8s12 4 12 8" />
               <path d="M8 8h8M8 16h8" opacity="0.65" />
             </svg>
-            <span className="font-display text-[17px] font-medium tracking-[-0.025em] text-[var(--ink-primary)] whitespace-nowrap">
+            <span className="font-display max-w-[120px] truncate text-[15px] font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:max-w-none sm:text-[17px]">
               {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
             </span>
           </button>
@@ -173,12 +173,12 @@ export function TopBar({
         </div>
 
         {/* Right Utility Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Chapter Search Popover */}
           <div ref={containerRef} className="relative">
             <div className="relative flex items-center">
               <Search
-                className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--ink-muted)]"
+                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
                 strokeWidth={1.6}
               />
               <input
@@ -190,9 +190,9 @@ export function TopBar({
                   setQuery(e.target.value);
                   setSearchFocused(true);
                 }}
-                placeholder={isBn ? 'অধ্যায় খুঁজুন...' : 'Search chapters...'}
+                placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
                 aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
-                className="h-9 w-28 rounded-[8px] bg-[var(--bg-card)] pl-8 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] sm:w-48 lg:w-56 hairline-all focus:border-[var(--accent)]"
+                className="h-9 w-20 rounded-[8px] bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-44 sm:pl-8 sm:pr-8 sm:focus:w-48 lg:w-56 lg:focus:w-56 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button
@@ -215,7 +215,7 @@ export function TopBar({
 
             {searchFocused && query.trim().length > 0 && (
               <div
-                className="surface-card absolute right-0 top-11 z-50 w-[min(92vw,24rem)] overflow-hidden rounded-[12px]"
+                className="surface-card fixed inset-x-3 top-[64px] z-50 overflow-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 {searchResults.length === 0 ? (

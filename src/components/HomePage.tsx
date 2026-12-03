@@ -57,7 +57,7 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
     titleEn: 'Understanding Evolution',
     titleBn: 'বিবর্তন কীভাবে কাজ করে',
     metaEn: 'Natural selection, drift & trees · 5 chapters',
-    metaBn: 'প্রাকৃতিক নির্বাচন, ভাগ্য ও বংশলতিকা · ৫ অধ্যায়',
+    metaBn: 'প্রাকৃতিক নির্বাচন · ৫ অধ্যায়',
     descriptionEn:
       'Watch camouflage shift survival odds instantaneously, test how pure luck shapes tiny populations, and trace shared ancestors backward through time.',
     descriptionBn:
@@ -124,7 +124,7 @@ export function HomePage({
          ============================================================ */}
       <section
         aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
-        className="relative isolate overflow-hidden rounded-[20px] p-5 sm:p-8 lg:p-9 space-y-7"
+        className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-7 lg:p-9 space-y-6 sm:space-y-7"
         style={{
           backgroundColor: 'var(--inv-bg)',
           color: 'var(--inv-ink)',
@@ -151,7 +151,7 @@ export function HomePage({
         {/* Top Full-Span Cover Intro Row */}
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-4">
-            <h1 className="font-display text-[36px] leading-[1.06] tracking-[-0.03em] text-[#f8f5ef] sm:text-[46px] lg:text-[50px]">
+            <h1 className="font-display text-[28px] leading-[1.08] tracking-[-0.03em] text-[#f8f5ef] sm:text-[42px] lg:text-[50px]">
               <span className="block overflow-hidden">
                 <span className="hero-line-reveal">
                   {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
@@ -159,7 +159,7 @@ export function HomePage({
               </span>
               <span className="block overflow-hidden">
                 <span className="hero-line-reveal-delay">
-                  {isBn ? 'প্রকৃতির ছাঁকনিতে দেখা।' : 'Filtered by the Environment.'}
+                  {isBn ? 'পরিবেশই ঠিক করে কে টিকবে।' : 'Filtered by the Environment.'}
                 </span>
               </span>
             </h1>
