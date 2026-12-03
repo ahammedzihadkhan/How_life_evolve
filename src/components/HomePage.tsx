@@ -159,12 +159,12 @@ export function HomePage({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1580px] px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8 chapter-enter">
-      <div className="grid gap-6 xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] xl:items-start">
+    <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
+      <div className="grid gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
             LEFT RAIL — Teaching Evolution + Bioinformetrics Student Archive
            ============================================================ */}
-        <aside className="order-2 space-y-4 xl:order-1 xl:sticky xl:top-[76px]">
+        <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
           <div className="surface-card rounded-[14px] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
@@ -240,9 +240,9 @@ export function HomePage({
             CENTER MAIN STAGE — Compact Width Preserved by Default
            ============================================================ */}
         <div
-          className="order-1 mx-auto w-full min-w-0 space-y-12 xl:order-2"
+          className="order-1 mx-auto w-full min-w-0 space-y-10 lg:order-2"
           style={{
-            maxWidth: 'clamp(760px, calc(1080px * var(--graphics-scale, 0.85)), 1200px)',
+            maxWidth: 'clamp(640px, calc(1040px * var(--graphics-scale, 0.85)), 1180px)',
           }}
         >
       {/* ============================================================
@@ -250,7 +250,7 @@ export function HomePage({
          ============================================================ */}
       <section
         aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
-        className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-7 lg:p-9 space-y-6 sm:space-y-7"
+        className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
         style={{
           backgroundColor: 'var(--inv-bg)',
           color: 'var(--inv-ink)',
@@ -275,9 +275,9 @@ export function HomePage({
         />
 
         {/* Top Full-Span Cover Intro Row */}
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-4">
-            <h1 className="font-display text-[28px] leading-[1.08] tracking-[-0.03em] text-[#f8f5ef] sm:text-[42px] lg:text-[50px]">
+        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2.5">
+            <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
               <span className="block overflow-hidden">
                 <span className="hero-line-reveal">
                   {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
@@ -465,7 +465,7 @@ export function HomePage({
         {/* ============================================================
             RIGHT RAIL — Evolution Blog & Public Teaching Mission
            ============================================================ */}
-        <aside className="order-3 space-y-4 xl:sticky xl:top-[76px]">
+        <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
           <div className="surface-card rounded-[14px] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
