@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS } from '../data/blogPosts';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
+import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 
 interface HomePageProps {
   tracks: TrackMeta[];
@@ -284,6 +285,9 @@ export function HomePage({
             {/* Top Full-Span Cover Intro Row */}
             <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--inv-hairline)] bg-black/25 px-3 py-1 text-[11px] font-code text-[#a6cfb5]">
+                  <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
+                </div>
                 <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
                   <span className="block overflow-hidden">
                     <span className="hero-line-reveal">
@@ -365,6 +369,9 @@ export function HomePage({
                 </div>
               </div>
             </div>
+
+            {/* Live 60fps Evolution & Biology Graphic Motion Strip */}
+            <EvolutionMotionStrip />
 
             {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
             <div
