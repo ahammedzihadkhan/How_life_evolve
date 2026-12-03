@@ -18,6 +18,7 @@ export interface BlogPost {
   authorName?: string;
   status?: 'approved' | 'pending' | 'rejected';
   references: string[];
+  referenceUrls?: string[];
   relatedChapterId: string;
   relatedLabel: string;
   relatedLabelBn: string;
@@ -66,6 +67,10 @@ export const BLOG_POSTS: BlogPost[] = [
       'Cook, L. M., Grant, B. S., Saccheri, I. J., & Mallet, J. (2012). Selective bird predation on the peppered moth: the last experiment of Michael Majerus. Biology Letters, 8(4), 609-612.',
       'Darwin, C. (1859). On the Origin of Species by Means of Natural Selection. John Murray, London.',
     ],
+    referenceUrls: [
+      'https://doi.org/10.1098/rsbl.2011.1136',
+      'https://darwin-online.org.uk/converted/pdf/1859_Origin_F373.pdf',
+    ],
   },
   {
     id: 'genetic-drift-luck',
@@ -96,6 +101,10 @@ export const BLOG_POSTS: BlogPost[] = [
     references: [
       'Kimura, M. (1968). Evolutionary rate at the molecular level. Nature, 217(5129), 624-626.',
       'Wright, S. (1931). Evolution in Mendelian populations. Genetics, 16(2), 97-159.',
+    ],
+    referenceUrls: [
+      'https://doi.org/10.1038/217624a0',
+      'https://doi.org/10.1093/genetics/16.2.97',
     ],
   },
   {
@@ -128,6 +137,10 @@ export const BLOG_POSTS: BlogPost[] = [
       "Nachman, M. W., Hoekstra, H. E., & D'Agostino, S. L. (2003). The genetic basis of adaptive melanism in pocket mice. PNAS, 100(9), 5268-5273.",
       'Lynch, M. (2010). Evolution of the mutation rate. Trends in Genetics, 26(8), 345-352.',
     ],
+    referenceUrls: [
+      'https://doi.org/10.1073/pnas.0431157100',
+      'https://doi.org/10.1016/j.tig.2010.05.003',
+    ],
   },
   {
     id: 'bioinformetrics-knowledge-evolution',
@@ -159,6 +172,11 @@ export const BLOG_POSTS: BlogPost[] = [
       'Bradford, S. C. (1934). Sources of information on specific subjects. Engineering, 137, 85-86.',
       'Lotka, A. J. (1926). The frequency distribution of scientific productivity. Journal of the Washington Academy of Sciences, 16(12), 317-323.',
       'Kleinberg, J. (2003). Bursty and hierarchical structure in streams. Data Mining and Knowledge Discovery, 7(4), 373-397.',
+    ],
+    referenceUrls: [
+      'https://en.wikipedia.org/wiki/Bradford%27s_law',
+      'https://www.jstor.org/stable/24529203',
+      'https://doi.org/10.1023/A:1024940629314',
     ],
   },
 ];

@@ -18,11 +18,13 @@ import {
   ListOrdered,
   MessageSquare,
   Palette,
+  Plus,
   Redo2,
   Shield,
   Star,
   Strikethrough,
   ThumbsUp,
+  Trash2,
   Underline,
   Undo2,
   Video,
@@ -100,7 +102,9 @@ export function AdminPanelView({
   const [htmlBn, setHtmlBn] = useState('<p></p>');
   const [relatedChapterId, setRelatedChapterId] = useState('evo-ch1');
   const [tagsText, setTagsText] = useState('Evolution, Biology');
-  const [referencesText, setReferencesText] = useState('');
+  const [referenceRows, setReferenceRows] = useState<Array<{ text: string; url: string }>>([
+    { text: '', url: '' },
+  ]);
   const [savedNotice, setSavedNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
 
@@ -251,12 +255,11 @@ export function AdminPanelView({
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
-    const parsedRefs = referencesText
-      .split('\n')
-      .map((r) => r.trim())
-      .filter(Boolean);
+    const validRefs = referenceRows
+      .map((r) => ({ text: r.text.trim(), url: r.url.trim() }))
+      .filter((r) => r.text.length > 0);
 
-    if (parsedRefs.length === 0) {
+    if (validRefs.length === 0) {
       setErrorNotice(
         isBn
           ? 'প্রকাশের আগে কমপক্ষে একটি তথ্যসূত্র (References) যোগ করুন (ইংরেজি/মূল ভাষায়, বাংলা অনুবাদ লাগবে না)।'
@@ -266,6 +269,8 @@ export function AdminPanelView({
       return;
     }
     setErrorNotice('');
+    const parsedRefs = validRefs.map((r) => r.text);
+    const parsedRefUrls = validRefs.map((r) => r.url);
 
     const id = editingId ?? `post-${Date.now()}`;
     const post: BlogPost = {
@@ -291,6 +296,7 @@ export function AdminPanelView({
       authorName: actor.name,
       status: actor.role === 'admin' ? 'approved' : 'pending',
       references: parsedRefs,
+      referenceUrls: parsedRefUrls,
       relatedChapterId,
       relatedLabel: `Open ${ch.shortTitle}`,
       relatedLabelBn: `${ch.shortTitle} অধ্যায় খোলো`,
@@ -321,7 +327,14 @@ export function AdminPanelView({
     setExcerptBn(post.excerptBn);
     setRelatedChapterId(post.relatedChapterId);
     setTagsText(post.tags.join(', '));
-    setReferencesText((post.references ?? []).join('\n'));
+    setReferenceRows(
+      post.references && post.references.length > 0
+        ? post.references.map((txt, idx) => ({
+            text: txt,
+            url: post.referenceUrls?.[idx] ?? '',
+          }))
+        : [{ text: '', url: '' }]
+    );
     setErrorNotice('');
     const nextEn =
       post.htmlEn ??
@@ -347,7 +360,7 @@ export function AdminPanelView({
     setTitleBn('');
     setExcerptEn('');
     setExcerptBn('');
-    setReferencesText('');
+    setReferenceRows([{ text: '', url: '' }]);
     setErrorNotice('');
     setHtmlEn('<p></p>');
     setHtmlBn('<p></p>');
@@ -817,34 +830,98 @@ export function AdminPanelView({
                   className="gdocs-prose min-h-[420px] text-[15px] text-[var(--ink-primary)] outline-none"
                 />
 
-                {/* Required References Section (English / Original only, no Bangla translation needed) */}
-                <div className="pt-4 border-t border-[var(--hairline)] space-y-2">
+                {/* Required Numbered References Section with Hyperlink Option (English / Original only) */}
+                <div className="pt-4 border-t border-[var(--hairline)] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label
-                      htmlFor="gdocs-references-input"
-                      className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]"
-                    >
+                    <span className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]">
                       References <span className="text-[var(--semantic-neg)]">*</span>
-                    </label>
+                    </span>
                     <span className="text-[11px] text-[var(--ink-muted)]">
                       {isBn
                         ? 'আবশ্যক · ইংরেজি/মূল ভাষায় লিখুন (বাংলা অনুবাদের প্রয়োজন নেই)'
                         : 'Required · Keep citations in original English (no Bangla translation needed)'}
                     </span>
                   </div>
-                  <textarea
-                    id="gdocs-references-input"
-                    rows={3}
-                    value={referencesText}
-                    onChange={(e) => {
-                      setReferencesText(e.target.value);
-                      if (errorNotice) setErrorNotice('');
-                    }}
-                    placeholder={
-                      'Darwin, C. (1859). On the Origin of Species. John Murray.\nCook, L. M. et al. (2012). Biology Letters, 8(4), 609-612.'
-                    }
-                    className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2 text-xs leading-relaxed text-[var(--ink-primary)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--ink-muted)]"
-                  />
+
+                  <div className="space-y-2">
+                    {referenceRows.map((row, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-2"
+                      >
+                        <span className="font-code text-xs font-medium text-[var(--accent-ink)] shrink-0 px-1.5">
+                          [{idx + 1}]
+                        </span>
+                        <input
+                          type="text"
+                          value={row.text}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setReferenceRows((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, text: val } : item))
+                            );
+                            if (errorNotice) setErrorNotice('');
+                          }}
+                          placeholder="Darwin, C. (1859). On the Origin of Species. John Murray."
+                          className="min-w-0 flex-1 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--ink-muted)]"
+                        />
+                        <div className="flex items-center gap-1.5 sm:w-56">
+                          <Link2 className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
+                          <input
+                            type="url"
+                            value={row.url}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setReferenceRows((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, url: val } : item))
+                              );
+                            }}
+                            placeholder="https://doi.org/... (optional link)"
+                            className="min-w-0 flex-1 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--ink-muted)]"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              insertHtmlAtCursor(
+                                `<a href="#ref-${idx + 1}">[${idx + 1}]</a>&nbsp;`
+                              )
+                            }
+                            title={
+                              isBn
+                                ? `লেখার ভেতরে [${idx + 1}] সাইটেশন যোগ করুন`
+                                : `Insert clickable [${idx + 1}] citation at cursor`
+                            }
+                            className="rounded-[6px] bg-[var(--accent-soft)] px-2 py-1 font-code text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-card)]"
+                          >
+                            Cite [{idx + 1}]
+                          </button>
+                          {referenceRows.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReferenceRows((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              title={isBn ? 'মুছুন' : 'Remove reference'}
+                              className="rounded-[6px] p-1 text-[var(--ink-muted)] hover:text-[var(--semantic-neg)]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setReferenceRows((prev) => [...prev, { text: '', url: '' }])}
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--accent-soft)]"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    {isBn ? 'আরও রেফারেন্স যোগ করুন' : 'Add Reference'}
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-between pt-4 border-t border-[var(--hairline)] font-code text-[11px] text-[var(--ink-muted)]">

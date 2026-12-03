@@ -350,32 +350,46 @@ export function BlogArchiveView({
               ))}
         </div>
 
-        {/* References (Kept in original English / citation language, not translated to Bangla) */}
+        {/* Numbered & Hyperlinked References (Kept in original English / citation language) */}
         {activePost.references && activePost.references.length > 0 && (
           <section
             aria-label="References"
-            className="pt-4 border-t border-[var(--hairline)] space-y-2 max-w-[68ch]"
+            className="pt-4 border-t border-[var(--hairline)] space-y-2.5 max-w-[68ch]"
           >
             <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]">
               {isBn ? 'References · তথ্যসূত্র' : 'References'}
             </h3>
-            <ol className="list-decimal pl-5 space-y-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              {activePost.references.map((refItem, idx) => (
-                <li key={idx} className="break-words">
-                  {/^https?:\/\//i.test(refItem.trim()) ? (
-                    <a
-                      href={refItem.trim()}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[var(--accent-ink)] underline"
-                    >
-                      {refItem.trim()}
-                    </a>
-                  ) : (
-                    refItem
-                  )}
-                </li>
-              ))}
+            <ol className="space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              {activePost.references.map((refItem, idx) => {
+                const trimmed = refItem.trim();
+                const explicitUrl = activePost.referenceUrls?.[idx]?.trim();
+                const url = explicitUrl || (/^https?:\/\//i.test(trimmed) ? trimmed : '');
+                return (
+                  <li
+                    key={idx}
+                    id={`ref-${idx + 1}`}
+                    className="flex items-start gap-2 break-words"
+                  >
+                    <span className="font-code font-medium text-[var(--accent-ink)] shrink-0">
+                      [{idx + 1}]
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      {url ? (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[var(--accent-ink)] underline hover:opacity-80"
+                        >
+                          {trimmed}
+                        </a>
+                      ) : (
+                        trimmed
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         )}
