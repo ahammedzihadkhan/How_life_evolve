@@ -146,6 +146,7 @@ export interface UserProgress {
   activeChapterId: string;
   theme: 'light' | 'dark';
   fontSize: number;
+  graphicsScale?: number;
   language?: Language;
 }
 

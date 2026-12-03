@@ -9,9 +9,16 @@ export const DEFAULT_PROGRESS: UserProgress = {
   activeTrack: 'molbio',
   activeChapterId: 'molbio-ch1',
   theme: 'light',
-  fontSize: 17,
+  fontSize: 15,
+  graphicsScale: 0.85,
   language: 'en',
 };
+
+const clampFont = (v: unknown, fallback: number) =>
+  typeof v === 'number' && v >= 12 && v <= 22 ? v : fallback;
+
+const clampGraphics = (v: unknown, fallback: number) =>
+  typeof v === 'number' && v >= 0.65 && v <= 1.2 ? v : fallback;
 
 export function loadProgress(): UserProgress {
   try {
@@ -34,10 +41,8 @@ export function loadProgress(): UserProgress {
       return {
         ...DEFAULT_PROGRESS,
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
-        fontSize:
-          typeof parsed.fontSize === 'number' && parsed.fontSize >= 14 && parsed.fontSize <= 22
-            ? parsed.fontSize
-            : DEFAULT_PROGRESS.fontSize,
+        fontSize: clampFont(parsed.fontSize, DEFAULT_PROGRESS.fontSize),
+        graphicsScale: clampGraphics(parsed.graphicsScale, DEFAULT_PROGRESS.graphicsScale ?? 0.85),
         language: parsed.language === 'bn' ? 'bn' : 'en',
       };
     }
@@ -56,10 +61,8 @@ export function loadProgress(): UserProgress {
           ? parsed.activeChapterId
           : DEFAULT_PROGRESS.activeChapterId,
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
-      fontSize:
-        typeof parsed.fontSize === 'number' && parsed.fontSize >= 14 && parsed.fontSize <= 22
-          ? parsed.fontSize
-          : DEFAULT_PROGRESS.fontSize,
+      fontSize: clampFont(parsed.fontSize, DEFAULT_PROGRESS.fontSize),
+      graphicsScale: clampGraphics(parsed.graphicsScale, DEFAULT_PROGRESS.graphicsScale ?? 0.85),
       language: parsed.language === 'bn' ? 'bn' : 'en',
     };
   } catch {

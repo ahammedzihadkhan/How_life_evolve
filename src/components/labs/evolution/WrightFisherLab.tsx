@@ -1833,7 +1833,11 @@ export function WrightFisherLab() {
               <canvas
                 ref={arenaCanvasRef}
                 aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
-                className="block h-[260px] w-full rounded-[12px] sm:h-[310px] lg:h-full lg:min-h-[340px]"
+                style={{
+                  minHeight: 'calc(240px * var(--graphics-scale, 0.85))',
+                  height: 'calc(340px * var(--graphics-scale, 0.85))',
+                }}
+                className="block w-full rounded-[12px] lg:h-full"
               />
             </div>
 

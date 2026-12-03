@@ -7,6 +7,7 @@ import {
   PanelLeftOpen,
   Plus,
   Search,
+  SlidersHorizontal,
   Sun,
   X,
 } from 'lucide-react';
@@ -24,6 +25,9 @@ interface TopBarProps {
   onToggleTheme: () => void;
   fontSize: number;
   onChangeFontSize: (delta: number) => void;
+  onSetFontSize: (next: number) => void;
+  graphicsScale: number;
+  onSetGraphicsScale: (next: number) => void;
   isDesktopSidebarOpen: boolean;
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
@@ -44,6 +48,9 @@ export function TopBar({
   onToggleTheme,
   fontSize,
   onChangeFontSize,
+  onSetFontSize,
+  graphicsScale,
+  onSetGraphicsScale,
   isDesktopSidebarOpen,
   onOpenDesktopSidebar,
   onOpenMobileSidebar,
@@ -56,8 +63,10 @@ export function TopBar({
   const { lang, setLang } = useLanguage();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const sizeMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -87,6 +96,12 @@ export function TopBar({
         !containerRef.current.contains(e.target as Node)
       ) {
         setSearchFocused(false);
+      }
+      if (
+        sizeMenuRef.current &&
+        !sizeMenuRef.current.contains(e.target as Node)
+      ) {
+        setSizeMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -317,32 +332,192 @@ export function TopBar({
             <span className="hidden sm:inline">{isBn ? 'রোডম্যাপ' : 'Roadmap'}</span>
           </button>
 
-          {/* Reading Size Stepper */}
-          {activeView === 'chapter' && (
-            <div className="hidden h-9 items-center overflow-hidden rounded-[8px] bg-[var(--bg-card)] hairline-all md:flex">
-              <button
-                type="button"
-                onClick={() => onChangeFontSize(-1)}
-                disabled={fontSize <= 14}
-                aria-label={isBn ? 'লেখা ছোট করো' : 'Decrease reading size'}
-                className="flex h-full w-8 items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
+          {/* Custom Text & Graphics Size Selector (All Pages & Devices) */}
+          <div ref={sizeMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSizeMenuOpen((o) => !o)}
+              aria-expanded={sizeMenuOpen}
+              aria-label={isBn ? 'লেখা ও ছবির আকার পরিবর্তন' : 'Adjust text and graphics size'}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+              style={
+                sizeMenuOpen
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--ink-primary)',
+                      border: '1px solid var(--hairline)',
+                    }
+              }
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden sm:inline">{isBn ? 'আকার' : 'Size'}</span>
+            </button>
+
+            {sizeMenuOpen && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-4 space-y-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
               >
-                <Minus className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-              <span className="px-2 font-code text-xs tabular-nums text-[var(--ink-muted)] border-x border-[var(--hairline)]">
-                {fontSize}
-              </span>
-              <button
-                type="button"
-                onClick={() => onChangeFontSize(1)}
-                disabled={fontSize >= 22}
-                aria-label={isBn ? 'লেখা বড় করো' : 'Increase reading size'}
-                className="flex h-full w-8 items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
-              >
-                <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-            </div>
-          )}
+                <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
+                  <span className="text-xs font-medium text-[var(--ink-primary)]">
+                    {isBn ? 'কাস্টম আকার (লেখা ও গ্রাফিক্স)' : 'Custom Text & Graphics Size'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetFontSize(15);
+                      onSetGraphicsScale(0.85);
+                    }}
+                    className="btn-transition rounded px-2 py-0.5 text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+                  >
+                    {isBn ? 'ডিফল্ট' : 'Reset'}
+                  </button>
+                </div>
+
+                {/* Text Size Slider + Steppers */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--ink-secondary)]">
+                      {isBn ? 'লেখার আকার (Text)' : 'Text Size'}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onChangeFontSize(-1)}
+                        disabled={fontSize <= 12}
+                        aria-label={isBn ? 'লেখা ছোট করো' : 'Decrease text size'}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
+                      >
+                        <Minus className="h-3 w-3" strokeWidth={1.7} />
+                      </button>
+                      <span className="w-11 text-center font-code text-xs tabular-nums text-[var(--ink-primary)]">
+                        {fontSize}px
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onChangeFontSize(1)}
+                        disabled={fontSize >= 22}
+                        aria-label={isBn ? 'লেখা বড় করো' : 'Increase text size'}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
+                      >
+                        <Plus className="h-3 w-3" strokeWidth={1.7} />
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={12}
+                    max={22}
+                    step={1}
+                    value={fontSize}
+                    onChange={(e) => onSetFontSize(Number(e.target.value))}
+                    className="w-full"
+                  />
+                  <div className="flex gap-1.5">
+                    {[
+                      { label: isBn ? 'ছোট' : 'Compact', val: 13 },
+                      { label: isBn ? 'স্বাভাবিক' : 'Default', val: 15 },
+                      { label: isBn ? 'বড়' : 'Large', val: 18 },
+                    ].map((p) => (
+                      <button
+                        key={p.val}
+                        type="button"
+                        onClick={() => onSetFontSize(p.val)}
+                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
+                        style={
+                          fontSize === p.val
+                            ? {
+                                backgroundColor: 'var(--accent-soft)',
+                                borderColor: 'var(--accent)',
+                                color: 'var(--accent-ink)',
+                              }
+                            : {
+                                borderColor: 'var(--hairline)',
+                                color: 'var(--ink-muted)',
+                              }
+                        }
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Graphics & Simulation Size Slider + Presets */}
+                <div className="space-y-2 border-t border-[var(--hairline)] pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--ink-secondary)]">
+                      {isBn ? 'গ্রাফিক্স ও সিমুলেশন' : 'Graphics & Sims'}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onSetGraphicsScale(graphicsScale - 0.05)}
+                        disabled={graphicsScale <= 0.65}
+                        aria-label={isBn ? 'গ্রাফিক্স ছোট করো' : 'Shrink graphics'}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
+                      >
+                        <Minus className="h-3 w-3" strokeWidth={1.7} />
+                      </button>
+                      <span className="w-11 text-center font-code text-xs tabular-nums text-[var(--ink-primary)]">
+                        {Math.round(graphicsScale * 100)}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onSetGraphicsScale(graphicsScale + 0.05)}
+                        disabled={graphicsScale >= 1.2}
+                        aria-label={isBn ? 'গ্রাফিক্স বড় করো' : 'Enlarge graphics'}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
+                      >
+                        <Plus className="h-3 w-3" strokeWidth={1.7} />
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.65}
+                    max={1.2}
+                    step={0.05}
+                    value={graphicsScale}
+                    onChange={(e) => onSetGraphicsScale(Number(e.target.value))}
+                    className="w-full"
+                  />
+                  <div className="flex gap-1.5">
+                    {[
+                      { label: isBn ? 'কম্প্যাক্ট (৭০%)' : 'Compact 70%', val: 0.7 },
+                      { label: isBn ? 'স্বাভাবিক (৮৫%)' : 'Default 85%', val: 0.85 },
+                      { label: isBn ? 'বড় (১০০%)' : 'Full 100%', val: 1.0 },
+                    ].map((p) => (
+                      <button
+                        key={p.val}
+                        type="button"
+                        onClick={() => onSetGraphicsScale(p.val)}
+                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
+                        style={
+                          Math.abs(graphicsScale - p.val) < 0.01
+                            ? {
+                                backgroundColor: 'var(--accent-soft)',
+                                borderColor: 'var(--accent)',
+                                color: 'var(--accent-ink)',
+                              }
+                            : {
+                                borderColor: 'var(--hairline)',
+                                color: 'var(--ink-muted)',
+                              }
+                        }
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Theme Mode Toggle */}
           <button

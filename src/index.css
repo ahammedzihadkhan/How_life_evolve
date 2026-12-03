@@ -173,8 +173,13 @@ a {
 .page-wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 1320px;
+  max-width: clamp(900px, calc(1280px * var(--graphics-scale, 0.85)), 1440px);
   padding-inline: 0.875rem;
+}
+
+figure svg,
+.surface-card svg.w-full {
+  max-height: calc(360px * var(--graphics-scale, 0.85));
 }
 
 @media (min-width: 640px) {

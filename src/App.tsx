@@ -28,6 +28,8 @@ export function App() {
       root.classList.remove('dark');
     }
     root.lang = lang;
+    root.style.fontSize = `${progress.fontSize}px`;
+    root.style.setProperty('--graphics-scale', String(progress.graphicsScale ?? 0.85));
     document.title =
       lang === 'bn'
         ? 'প্রাণ কীভাবে বদলায় — বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
@@ -149,7 +151,22 @@ export function App() {
   function handleChangeFontSize(delta: number) {
     setProgress((prev) => ({
       ...prev,
-      fontSize: Math.max(14, Math.min(22, prev.fontSize + delta)),
+      fontSize: Math.max(12, Math.min(22, prev.fontSize + delta)),
+    }));
+  }
+
+  function handleSetFontSize(next: number) {
+    setProgress((prev) => ({
+      ...prev,
+      fontSize: Math.max(12, Math.min(22, Math.round(next))),
+    }));
+  }
+
+  function handleSetGraphicsScale(next: number) {
+    const clamped = Math.max(0.65, Math.min(1.2, Number(next.toFixed(2))));
+    setProgress((prev) => ({
+      ...prev,
+      graphicsScale: clamped,
     }));
   }
 
@@ -195,6 +212,9 @@ export function App() {
             onToggleTheme={handleToggleTheme}
             fontSize={progress.fontSize}
             onChangeFontSize={handleChangeFontSize}
+            onSetFontSize={handleSetFontSize}
+            graphicsScale={progress.graphicsScale ?? 0.85}
+            onSetGraphicsScale={handleSetGraphicsScale}
             isDesktopSidebarOpen={isDesktopSidebarOpen}
             onOpenDesktopSidebar={() => setIsDesktopSidebarOpen(true)}
             onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
