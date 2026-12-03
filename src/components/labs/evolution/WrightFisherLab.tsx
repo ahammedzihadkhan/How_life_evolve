@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  Dna,
   Droplets,
   Flame,
   Flower2,
@@ -10,6 +11,7 @@ import {
   Pause,
   Play,
   RefreshCw,
+  Shuffle,
   StepForward,
   Sun,
 } from 'lucide-react';
@@ -236,6 +238,8 @@ interface BeetleAgent {
   alive: boolean;
   marked: boolean;
   hazardMarked?: boolean;
+  isMutant?: boolean;
+  mutatedFrom?: MorphTrait;
   angle: number;
   gaitPhase: number;
 }
@@ -658,6 +662,8 @@ export function WrightFisherLab() {
   const [mutRate, setMutRate] = useState(0.0);
   const [arenaPlaying, setArenaPlaying] = useState(true);
   const [arenaGen, setArenaGen] = useState(1);
+  const [lastGenMutants, setLastGenMutants] = useState(0);
+  const [lastGenDriftLoss, setLastGenDriftLoss] = useState(0);
 
   const initialSeed = useMemo(() => spawnDiverseBeetles(28, 'green', 101), []);
   const [history, setHistory] = useState<GenerationSnapshot[]>([
@@ -694,7 +700,59 @@ export function WrightFisherLab() {
     phaseRef.current = 0.08;
     genRef.current = 1;
     setArenaGen(1);
+    setLastGenMutants(0);
+    setLastGenDriftLoss(0);
     setHistory([measureShares(seeded)]);
+  };
+
+  const triggerInstantMutation = () => {
+    const living = agentsRef.current.filter((b) => b.alive);
+    if (living.length === 0) return;
+    const rng = mulberry32(Date.now() % 100000);
+    const numToMutate = Math.min(3, Math.max(1, Math.round(living.length * 0.12)));
+    const indices = agentsRef.current
+      .map((b, i) => (b.alive ? i : -1))
+      .filter((i) => i >= 0)
+      .sort(() => rng() - 0.5)
+      .slice(0, numToMutate);
+
+    let mutated = 0;
+    const updated = agentsRef.current.map((b, idx) => {
+      if (!indices.includes(idx)) return b;
+      const alts = MORPH_ORDER.filter((m) => m !== b.trait);
+      const nextTrait = alts[Math.floor(rng() * alts.length)];
+      mutated += 1;
+      return {
+        ...b,
+        trait: nextTrait,
+        isMutant: true,
+        mutatedFrom: b.trait,
+      };
+    });
+
+    agentsRef.current = choosePrey(
+      updated,
+      envId,
+      predationS,
+      Date.now() % 100000,
+      predatorMode,
+      hazardMode
+    );
+    if (mutRate < 0.06) {
+      setMutRate(0.08);
+    }
+    setLastGenMutants(mutated);
+    setHistory((prev) => [...prev.slice(0, -1), measureShares(agentsRef.current)]);
+    phaseRef.current = 0.06;
+  };
+
+  const isolateGeneticDrift = () => {
+    const driftS = 0.05;
+    const smallN = 16;
+    setPredationS(driftS);
+    setPopSize(smallN);
+    setMutRate(0.04);
+    resetArena(envId, smallN, driftS, predatorMode, hazardMode);
   };
 
   const handleSwitchEnvironment = (nextEnv: EnvironmentId) => {
@@ -728,23 +786,37 @@ export function WrightFisherLab() {
   };
 
   const advanceArenaGeneration = () => {
-    const survivors = agentsRef.current.filter(
+    const prevAgents = agentsRef.current;
+    const driftLossCount = prevAgents.filter(
+      (b) => b.hazardMarked || (b.marked && predationS < 0.25)
+    ).length;
+    const survivors = prevAgents.filter(
       (b) => !b.marked && !b.hazardMarked && b.alive
     );
-    const pool = survivors.length > 0 ? survivors : agentsRef.current;
+    const pool = survivors.length > 0 ? survivors : prevAgents;
     const rng = mulberry32(genRef.current * 997 + popSize * 31 + envId.charCodeAt(0));
     const nextAgents: BeetleAgent[] = [];
+    let mutantCount = 0;
 
     for (let i = 0; i < popSize; i++) {
-      // Camouflaged survivors reproduce with higher fecundity in this environment
-      const weightedPool = pool.flatMap((b) =>
-        b.trait === ENVIRONMENTS[envId].favoredTrait ? [b, b] : [b]
-      );
+      // Under weak selection (s < 0.25), fecundity is nearly blind (Genetic Drift);
+      // under strong selection, camouflaged survivors reproduce at 2x weight.
+      const weightedPool =
+        predationS < 0.25
+          ? pool
+          : pool.flatMap((b) =>
+              b.trait === ENVIRONMENTS[envId].favoredTrait ? [b, b] : [b]
+            );
       const parent = weightedPool[Math.floor(rng() * weightedPool.length)];
       let childTrait = parent.trait;
+      let isMutant = false;
+      let mutatedFrom: MorphTrait | undefined;
       if (mutRate > 0 && rng() < mutRate) {
         const alternatives = MORPH_ORDER.filter((m) => m !== parent.trait);
         childTrait = alternatives[Math.floor(rng() * alternatives.length)];
+        isMutant = true;
+        mutatedFrom = parent.trait;
+        mutantCount += 1;
       }
       const vx = (rng() - 0.5) * 0.13;
       const vy = (rng() - 0.5) * 0.09;
@@ -757,6 +829,8 @@ export function WrightFisherLab() {
         alive: true,
         marked: false,
         hazardMarked: false,
+        isMutant,
+        mutatedFrom,
         angle: Math.atan2(vy, vx),
         gaitPhase: rng() * Math.PI * 2,
       });
@@ -773,6 +847,8 @@ export function WrightFisherLab() {
     );
     genRef.current += 1;
     setArenaGen(genRef.current);
+    setLastGenMutants(mutantCount);
+    setLastGenDriftLoss(driftLossCount);
     setHistory((prev) => [...prev.slice(-29), snap]);
   };
 
@@ -873,6 +949,8 @@ export function WrightFisherLab() {
         }
       }
 
+      const driftDominates = predationS < 0.25 || popSize * predationS < 4;
+
       agentsRef.current.forEach((b) => {
         if (!b.alive) return;
         const px = b.x * w;
@@ -880,13 +958,39 @@ export function WrightFisherLab() {
 
         drawRealisticBeetle(ctx, b, px, py, inRepro, env.isDarkSurface, timeSec);
 
+        // DNA Random Mutation Halo on newborn/triggered mutants
+        if (b.isMutant) {
+          const pulse = 15 + Math.sin(timeSec * 6 + b.gaitPhase) * 2.5;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(px + 11, py - 11, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
         if (inPredation && b.marked) {
           const mIdx = markedList.indexOf(b);
           const triggerT = (mIdx + 0.3) / Math.max(1, markedList.length);
           if (predT >= triggerT - 0.18 && predT <= triggerT + 0.1) {
             ctx.beginPath();
             ctx.arc(px, py, 18, 0, Math.PI * 2);
-            ctx.strokeStyle = envId === 'autumn' ? '#fef08a' : '#ef4444';
+            ctx.strokeStyle = driftDominates
+              ? '#38bdf8'
+              : envId === 'autumn'
+                ? '#fef08a'
+                : '#ef4444';
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 3]);
             ctx.stroke();
@@ -906,6 +1010,51 @@ export function WrightFisherLab() {
           }
         }
       });
+
+      // Callout labels for DNA Mutants & Blind Genetic Drift
+      const mutantSamples = agentsRef.current.filter((b) => b.alive && b.isMutant).slice(0, 2);
+      if (mutantSamples.length > 0) {
+        ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        mutantSamples.forEach((m) => {
+          const mx = m.x * w;
+          const my = Math.max(46, m.y * h - 22);
+          const mTxt = isBn
+            ? m.mutatedFrom
+              ? `মিউটেশন! ${MORPHS[m.mutatedFrom].shortBn} → ${MORPHS[m.trait].shortBn}`
+              : `নতুন মিউট্যান্ট (${MORPHS[m.trait].shortBn})`
+            : m.mutatedFrom
+              ? `Mutation! ${MORPHS[m.mutatedFrom].label} → ${MORPHS[m.trait].label}`
+              : `New Mutant (${MORPHS[m.trait].label})`;
+          const mtw = ctx.measureText(mTxt).width + 12;
+          ctx.fillStyle = 'rgba(24, 24, 27, 0.84)';
+          ctx.beginPath();
+          ctx.roundRect(mx - mtw / 2, my - 13, mtw, 18, 5);
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(mTxt, mx, my);
+        });
+      }
+
+      if (inPredation && (driftDominates || hazardMode !== 'none')) {
+        const driftSample =
+          hazardList.find((b) => b.alive) ??
+          (driftDominates ? markedList.find((b) => b.alive) : undefined);
+        if (driftSample) {
+          const dx = driftSample.x * w;
+          const dy = Math.min(h - 14, driftSample.y * h + 26);
+          ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+          ctx.textAlign = 'center';
+          const dTxt = isBn ? 'অন্ধ ভাগ্যের খেলা (জেনেটিক ড্রিফট)' : 'Blind Chance (Genetic Drift)';
+          const dtw = ctx.measureText(dTxt).width + 12;
+          ctx.fillStyle = 'rgba(12, 34, 46, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(dx - dtw / 2, dy - 13, dtw, 18, 5);
+          ctx.fill();
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText(dTxt, dx, dy);
+        }
+      }
 
       ctx.font = '600 12px "Host Grotesk", "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
@@ -1070,12 +1219,16 @@ export function WrightFisherLab() {
           ? `ধাপ ১ · মিশ্র দল: ${env.labelBn}-এ ৪ রঙের পোকা`
           : `Step 1 · Diverse Variation: 4 morphs on ${env.label}`
         : inPredation
-          ? isBn
-            ? `ধাপ ২ · প্রাকৃতিক নির্বাচন (s = ${predationS.toFixed(2)}): চোখে পড়া শিকার হচ্ছে`
-            : `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
+          ? driftDominates
+            ? isBn
+              ? `ধাপ ২ · জেনেটিক ড্রিফট (s = ${predationS.toFixed(2)}): রঙ নয়, ভাগ্যেই বাঁচা-মরা`
+              : `Step 2 · Genetic Drift (s = ${predationS.toFixed(2)}): Blind luck overrides color`
+            : isBn
+              ? `ধাপ ২ · প্রাকৃতিক নির্বাচন (s = ${predationS.toFixed(2)}): চোখে পড়া শিকার হচ্ছে`
+              : `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
           : isBn
-            ? `ধাপ ৩ · বংশগতি: ${env.survivorNameBn} বেঁচে পরের প্রজন্ম গড়ছে`
-            : `Step 3 · Inheritance: ${env.survivorName} survivors pass alleles`;
+            ? `ধাপ ৩ · বংশগতি ও মিউটেশন: বেঁচে যাওয়ারা পরের প্রজন্ম গড়ছে`
+            : `Step 3 · Inheritance & Mutation: Survivors pass traits`;
       const tw = ctx.measureText(stageTxt).width + 20;
       ctx.fillStyle = env.isDarkSurface ? 'rgba(18, 22, 19, 0.80)' : 'rgba(248, 245, 239, 0.90)';
       ctx.beginPath();
@@ -1083,6 +1236,32 @@ export function WrightFisherLab() {
       ctx.fill();
       ctx.fillStyle = env.pillText;
       ctx.fillText(stageTxt, 22, 27);
+
+      // Regime badge top-right (Selection vs Genetic Drift N·s + Active DNA Mutants)
+      const activeMutants = agentsRef.current.filter((b) => b.alive && b.isMutant).length;
+      const nsVal = (popSize * predationS).toFixed(1);
+      const regimeTxt = driftDominates
+        ? isBn
+          ? `N·s = ${nsVal} · ড্রিফট প্রধান`
+          : `N·s = ${nsVal} · Drift Dominates`
+        : isBn
+          ? `N·s = ${nsVal} · নির্বাচন প্রধান`
+          : `N·s = ${nsVal} · Selection Dominates`;
+      const fullRightTxt =
+        activeMutants > 0 ? `${regimeTxt}  |  DNA +${activeMutants}` : regimeTxt;
+      ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+      const rw = ctx.measureText(fullRightTxt).width + 18;
+      if (w - tw - 34 > rw) {
+        ctx.fillStyle = driftDominates
+          ? 'rgba(12, 42, 58, 0.86)'
+          : 'rgba(18, 24, 20, 0.82)';
+        ctx.beginPath();
+        ctx.roundRect(w - rw - 12, 10, rw, 26, 7);
+        ctx.fill();
+        ctx.fillStyle = activeMutants > 0 ? '#fde047' : driftDominates ? '#7dd3fc' : '#d9f99d';
+        ctx.textAlign = 'right';
+        ctx.fillText(fullRightTxt, w - 21, 27);
+      }
 
       ctx.restore();
     };
@@ -1592,12 +1771,118 @@ export function WrightFisherLab() {
             </div>
           </div>
 
+          {/* 1-Click Genetic Drift & Random Mutation Experiment Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={triggerInstantMutation}
+                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--semantic-warn)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--semantic-warn)] hover:bg-[var(--bg-raised)]"
+              >
+                <Dna className="h-3.5 w-3.5" strokeWidth={1.7} />
+                <span>
+                  {isBn ? 'হঠাৎ মিউটেশন ঘটাও (+DNA)' : 'Trigger Random Mutation (+DNA)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={isolateGeneticDrift}
+                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+              >
+                <Shuffle className="h-3.5 w-3.5" strokeWidth={1.7} />
+                <span>
+                  {isBn ? 'জেনেটিক ড্রিফট দেখো (s ≈ 0)' : 'Test Pure Genetic Drift (s ≈ 0)'}
+                </span>
+              </button>
+            </div>
+
+            <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
+              {isBn
+                ? `N·s = ${(popSize * predationS).toFixed(1)} (${
+                    predationS < 0.25 || popSize * predationS < 4
+                      ? 'ড্রিফট প্রধান — রঙের চেয়ে ভাগ্য বড়'
+                      : 'প্রাকৃতিক নির্বাচন প্রধান'
+                  })`
+                : `N·s = ${(popSize * predationS).toFixed(1)} (${
+                    predationS < 0.25 || popSize * predationS < 4
+                      ? 'Drift dominates — chance rules'
+                      : 'Selection dominates'
+                  })`}
+            </div>
+          </div>
+
           {/* Live Habitat Simulation Canvas */}
           <canvas
             ref={arenaCanvasRef}
             aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
             className="block h-[340px] w-full rounded-[12px]"
           />
+
+          {/* Live Telemetry: Drift vs Selection & Mutation Readout */}
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <div className="surface-tonal rounded-[10px] p-3">
+              <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
+                <span>{isBn ? 'জেনেটিক ড্রিফট (ভাগ্যের খেলা)' : 'Genetic Drift (Chance)'}</span>
+                <span className="font-code text-[var(--accent-ink)] tabular-nums">
+                  {predationS < 0.25 || popSize * predationS < 4
+                    ? isBn
+                      ? 'সক্রিয়'
+                      : 'Dominant'
+                    : isBn
+                      ? 'গৌণ'
+                      : 'Minor'}
+                </span>
+              </div>
+              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                {isBn
+                  ? `ছোট দল (N=${popSize}) বা কম শিকার চাপে (s=${predationS.toFixed(2)}) কিংবা দুর্যোগে ${lastGenDriftLoss}টি পোকা অন্ধ ভাগ্যে বাদ পড়েছে।`
+                  : `When N=${popSize} is small, selection is weak (s=${predationS.toFixed(2)}), or hazards strike (${lastGenDriftLoss} lost), survival ignores color.`}
+              </p>
+            </div>
+
+            <div className="surface-tonal rounded-[10px] p-3">
+              <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
+                <span>{isBn ? 'হঠাৎ মিউটেশন (DNA বদল)' : 'Random Mutation (DNA Flip)'}</span>
+                <span className="font-code text-[var(--semantic-warn)] tabular-nums">
+                  +{lastGenMutants} {isBn ? 'নতুন' : 'mutants'}
+                </span>
+              </div>
+              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                {isBn
+                  ? `সোনালি-বেগুনি বৃত্তে ঘেরা পোকাগুলোর ডিএনএ কপি করতে গিয়ে হঠাৎ রঙ বদলে গেছে (হার ${Math.round(mutRate * 100)}%)।`
+                  : `Beetles inside glowing gold-violet DNA rings arose from random DNA copy flips (rate ${Math.round(mutRate * 100)}%).`}
+              </p>
+            </div>
+
+            <div className="surface-tonal rounded-[10px] p-3">
+              <div className="font-medium text-[var(--ink-primary)]">
+                {isBn ? `প্রজন্ম ${arenaGen}: রঙের সংখ্যা` : `Generation ${arenaGen}: Morph Shares`}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {MORPH_ORDER.map((m) => {
+                  const latest = history[history.length - 1];
+                  const pct = latest ? Math.round(latest[m] * 100) : 0;
+                  return (
+                    <span
+                      key={m}
+                      className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--bg-card)] px-2 py-0.5 font-code text-[11px] text-[var(--ink-primary)] hairline-all tabular-nums"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full border"
+                        style={{
+                          backgroundColor: MORPHS[m].fill,
+                          borderColor: MORPHS[m].stroke,
+                        }}
+                      />
+                      <span>{isBn ? MORPHS[m].shortBn : MORPHS[m].label}</span>
+                      <span className="text-[var(--ink-muted)]">{pct}%</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
 
           {/* Real Published Field Studies Data Bar */}
           <div className="rounded-[12px] surface-tonal p-4 space-y-3">
