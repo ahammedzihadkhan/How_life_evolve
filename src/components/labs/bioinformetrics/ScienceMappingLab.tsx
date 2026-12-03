@@ -66,7 +66,7 @@ export function ScienceMappingLab() {
             type="button"
             onClick={() => setMode('coupling')}
             className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${mode === 'coupling'
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
               : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
               }`}
           >
@@ -76,7 +76,7 @@ export function ScienceMappingLab() {
             type="button"
             onClick={() => setMode('cocitation')}
             className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${mode === 'cocitation'
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
               : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
               }`}
           >

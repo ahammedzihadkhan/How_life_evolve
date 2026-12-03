@@ -174,7 +174,7 @@ export function GlobalAlignmentLab() {
             if (isComplete) setFilledCount(0);
             setIsPlaying((p) => !p);
           }}
-          className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+          className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] hover:opacity-90"
         >
           <Play className="h-4 w-4" strokeWidth={1.5} />
           <span>{isPlaying ? 'Pause' : 'Animate fill'}</span>
@@ -249,7 +249,7 @@ export function GlobalAlignmentLab() {
                         type="button"
                         onClick={() => setSelectedCell([i, j])}
                         className={`btn-transition relative flex h-11 w-11 flex-col items-center justify-center rounded-[8px] border text-xs font-medium tabular-nums ${onPath
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                           : isSelected
                             ? 'border-amber-500 bg-amber-500/15 text-[var(--ink-primary)]'
                             : 'surface-raised text-[var(--ink-primary)] hover:border-[var(--accent)]'

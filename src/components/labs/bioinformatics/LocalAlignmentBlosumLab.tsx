@@ -136,7 +136,7 @@ export function LocalAlignmentBlosumLab() {
           type="button"
           onClick={() => setTab('sw')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'sw'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -146,7 +146,7 @@ export function LocalAlignmentBlosumLab() {
           type="button"
           onClick={() => setTab('blosum')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'blosum'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -229,7 +229,7 @@ export function LocalAlignmentBlosumLab() {
                             className={`flex h-9 w-9 items-center justify-center rounded-[4px] border text-xs font-medium tabular-nums ${isPeak
                               ? 'border-amber-500 bg-amber-500 text-slate-950 ring-2 ring-amber-400/50'
                               : onPath
-                                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                                 : val === 0
                                   ? 'border-[var(--hairline)] bg-[var(--bg-raised)] text-[var(--ink-muted)]'
                                   : 'border-[var(--hairline-strong)] text-[var(--ink-primary)]'
@@ -290,7 +290,7 @@ export function LocalAlignmentBlosumLab() {
                       const active = selectedPair[0] === i && selectedPair[1] === j;
                       const bgClass =
                         score >= 6
-                          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                           : score > 0
                             ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                             : score === 0
@@ -326,7 +326,7 @@ export function LocalAlignmentBlosumLab() {
                   {AA_NAMES[selA]} &amp; {AA_NAMES[selB]}
                 </span>
               </div>
-              <div className="rounded-[8px] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-[var(--accent-ink)] tabular-nums">
+              <div className="rounded-[8px] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-[var(--on-accent)] tabular-nums">
                 BLOSUM62 score: {selScore > 0 ? `+${selScore}` : selScore}
               </div>
             </div>

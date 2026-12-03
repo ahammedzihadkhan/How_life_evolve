@@ -268,7 +268,7 @@ export function StructureVolcanoLab() {
           type="button"
           onClick={() => setTab('fold')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'fold'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -278,7 +278,7 @@ export function StructureVolcanoLab() {
           type="button"
           onClick={() => setTab('volcano')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'volcano'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -304,7 +304,7 @@ export function StructureVolcanoLab() {
             <button
               type="button"
               onClick={() => setFoldSeed((s) => s + 1)}
-              className="btn-transition inline-flex min-h-10 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+              className="btn-transition inline-flex min-h-10 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--on-accent)] hover:opacity-90"
             >
               <RefreshCw className="h-4 w-4" strokeWidth={1.5} />
               <span>Optimize fold</span>

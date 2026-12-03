@@ -165,7 +165,7 @@ export function PublicationGrowthLab() {
               type="button"
               onClick={() => setLogScale((v) => !v)}
               className={`btn-transition rounded-[8px] border px-2.5 py-1 text-[11px] font-medium ${logScale
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                 : 'surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
             >
@@ -205,7 +205,7 @@ export function PublicationGrowthLab() {
                 type="button"
                 onClick={() => setSelectedMeta(m)}
                 className={`btn-transition rounded-[4px] border px-2 py-1 font-code text-[11px] font-medium ${selectedMeta.key === m.key
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                   : 'surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
               >

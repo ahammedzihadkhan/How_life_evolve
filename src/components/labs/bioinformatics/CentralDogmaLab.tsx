@@ -206,7 +206,7 @@ export function CentralDogmaLab() {
               if (ribosomeStep >= codons.length - 1) setRibosomeStep(0);
               setIsPlaying((p) => !p);
             }}
-            className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+            className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] hover:opacity-90"
           >
             {isPlaying ? <Pause className="h-4 w-4" strokeWidth={1.5} /> : <Play className="h-4 w-4" strokeWidth={1.5} />}
             <span>{isPlaying ? 'Pause' : 'Play ribosome'}</span>
@@ -266,7 +266,7 @@ export function CentralDogmaLab() {
                     className={`btn-transition flex h-9 w-7 items-center justify-center rounded-[4px] border text-xs font-medium ${mutated
                       ? 'border-rose-500 bg-rose-500/15 text-[var(--semantic-neg)]'
                       : isActive
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                         : 'surface-card text-[var(--ink-primary)] hover:border-[var(--accent)]'
                       } ${i % 3 === 2 ? 'mr-1.5' : ''}`}
                   >

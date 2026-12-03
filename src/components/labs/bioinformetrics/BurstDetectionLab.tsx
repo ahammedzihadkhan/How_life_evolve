@@ -170,7 +170,7 @@ export function BurstDetectionLab() {
             type="button"
             onClick={() => setTopicKey(k)}
             className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${topicKey === k
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
               : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
               }`}
           >

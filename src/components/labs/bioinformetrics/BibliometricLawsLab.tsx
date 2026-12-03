@@ -94,7 +94,7 @@ export function BibliometricLawsLab() {
           type="button"
           onClick={() => setTab('bradford')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'bradford'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -104,7 +104,7 @@ export function BibliometricLawsLab() {
           type="button"
           onClick={() => setTab('lotka')}
           className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'lotka'
-            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
             : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
             }`}
         >
@@ -178,7 +178,7 @@ export function BibliometricLawsLab() {
             <button
               type="button"
               onClick={() => setLogLog((v) => !v)}
-              className="btn-transition min-h-9 rounded-[8px] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+              className="btn-transition min-h-9 rounded-[8px] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] hover:opacity-90"
             >
               {logLog ? 'Switch to linear' : 'Switch to log-log'}
             </button>

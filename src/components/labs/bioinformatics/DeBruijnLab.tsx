@@ -90,7 +90,7 @@ export function DeBruijnLab() {
           <button
             type="button"
             onClick={() => setWalkStep((w) => Math.min(maxWalk, w + 1))}
-            className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+            className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] hover:opacity-90"
           >
             <StepForward className="h-4 w-4" strokeWidth={1.5} />
             <span>Eulerian step +1</span>
