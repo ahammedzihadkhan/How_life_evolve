@@ -187,7 +187,7 @@ export function TopBar({
             type="button"
             onClick={onGoHome}
             title={isBn ? 'প্রচ্ছদে ফিরে যাও' : 'Return to How Life Evolves cover'}
-            className="btn-transition inline-flex h-9 items-center gap-2 rounded-[8px] px-1.5 text-left hover:bg-[var(--bg-raised)]"
+            className="btn-transition inline-flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-1.5 text-left hover:bg-[var(--bg-raised)]"
           >
             <svg
               aria-hidden="true"
@@ -202,21 +202,21 @@ export function TopBar({
               <path d="M18 4c0 4-12 4-12 8s12 4 12 8" />
               <path d="M8 8h8M8 16h8" opacity="0.65" />
             </svg>
-            <span className="font-display max-w-[120px] truncate text-[15px] font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:max-w-none sm:text-[17px]">
+            <span className="font-display whitespace-nowrap text-[14px] font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[16px]">
               {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
             </span>
           </button>
 
           {!isHome && (
-            <div className="hidden items-center gap-2.5 pl-2 md:flex border-l border-[var(--hairline)]">
-              <span className="truncate text-sm font-medium text-[var(--ink-secondary)]">
+            <div className="hidden max-w-[185px] items-center gap-2 pl-2 2xl:flex border-l border-[var(--hairline)]">
+              <span className="truncate text-xs font-medium text-[var(--ink-secondary)]">
                 {showVisualMap
                   ? isBn
                     ? 'পুরো কোর্স ম্যাপ'
                     : 'Course Roadmap'
                   : activeTrackMeta.englishTitle}
               </span>
-              <span className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
+              <span className="shrink-0 font-code text-xs tabular-nums text-[var(--ink-muted)]">
                 {completedCountTotal}/{totalChapterCount}
               </span>
             </div>
@@ -442,7 +442,7 @@ export function TopBar({
                 }}
                 placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
                 aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
-                className="h-9 w-20 rounded-[8px] bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-44 sm:pl-8 sm:pr-8 sm:focus:w-48 lg:w-56 lg:focus:w-56 hairline-all focus:border-[var(--accent)]"
+                className="h-9 w-20 rounded-[8px] bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-28 sm:pl-8 sm:pr-7 sm:focus:w-40 xl:w-44 xl:focus:w-48 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button

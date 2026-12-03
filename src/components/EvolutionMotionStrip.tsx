@@ -193,7 +193,7 @@ export function EvolutionMotionStrip() {
       ctx.lineTo(segW * 2, h - 10);
       ctx.stroke();
 
-      ctx.font = '600 10.5px "Host Grotesk", "Kalpurush", sans-serif';
+      ctx.font = '600 10.5px Arial, "Kalpurush", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#a6cfb5';
       ctx.fillText(

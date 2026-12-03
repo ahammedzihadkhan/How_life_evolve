@@ -1045,7 +1045,7 @@ export function WrightFisherLab() {
         bgColor: string,
         preferBelow = false
       ) => {
-        ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
+        ctx.font = '600 11px Arial, "Kalpurush", sans-serif';
         ctx.textAlign = 'center';
         const bw = ctx.measureText(text).width + 14;
         const bh = 19;
@@ -1271,7 +1271,7 @@ export function WrightFisherLab() {
 
       // Stage pill top-left (scales cleanly on smartphones)
       const isNarrow = w < 480;
-      ctx.font = `600 ${isNarrow ? 10.5 : 11.5}px "Host Grotesk", "Kalpurush", sans-serif`;
+      ctx.font = `600 ${isNarrow ? 10.5 : 11.5}px Arial, "Kalpurush", sans-serif`;
       ctx.textAlign = 'left';
       const stageTxt = inVariation
         ? isBn
@@ -1313,7 +1313,7 @@ export function WrightFisherLab() {
           : `N·s = ${nsVal} · Selection Dominates`;
       const fullRightTxt =
         activeMutants > 0 ? `${regimeTxt}  |  DNA +${activeMutants}` : regimeTxt;
-      ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
+      ctx.font = '600 11px Arial, "Kalpurush", sans-serif';
       const rw = ctx.measureText(fullRightTxt).width + 18;
       if (w - tw - 34 > rw) {
         ctx.fillStyle = driftDominates
