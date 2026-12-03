@@ -16,10 +16,13 @@ import {
   PanelLeftOpen,
   Plus,
   Search,
+  Shield,
   SlidersHorizontal,
   Sun,
+  User,
   X,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
@@ -42,12 +45,14 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map' | 'blog';
+  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'admin';
   onGoHome: () => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
+  onOpenAccount: () => void;
+  onOpenAdmin: () => void;
 }
 
 export function TopBar({
@@ -74,8 +79,11 @@ export function TopBar({
   onToggleVisualMap,
   showBlog,
   onToggleBlog,
+  onOpenAccount,
+  onOpenAdmin,
 }: TopBarProps) {
   const { lang, setLang } = useLanguage();
+  const { actor } = useAuth();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
@@ -730,6 +738,46 @@ export function TopBar({
               </div>
             )}
           </div>
+
+          {/* Account & Role Button (Visitor / Student / Admin) */}
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            aria-label={isBn ? 'অ্যাকাউন্ট ও পড়ার হিসাব' : 'Account & Study Tracker'}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--ink-primary)] hairline-all hover:bg-[var(--bg-raised)]"
+          >
+            {actor.role === 'admin' ? (
+              <Shield className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.65} />
+            ) : (
+              <User className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.65} />
+            )}
+            <span className="hidden xl:inline max-w-[84px] truncate">
+              {actor.role === 'visitor'
+                ? isBn
+                  ? 'অ্যাকাউন্ট'
+                  : 'Sign In'
+                : actor.name.split(' ')[0]}
+            </span>
+          </button>
+
+          {actor.role === 'admin' && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              style={
+                activeView === 'admin'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : {
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-ink)',
+                    }
+              }
+            >
+              <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />
+              <span className="hidden lg:inline">{isBn ? 'অ্যাডমিন' : 'Admin'}</span>
+            </button>
+          )}
 
           {/* Theme Mode Toggle */}
           <button

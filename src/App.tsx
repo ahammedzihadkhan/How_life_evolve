@@ -1,29 +1,102 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AdminPanelView } from './components/AdminPanelView';
+import { AuthModal } from './components/AuthModal';
 import { BlogArchiveView } from './components/BlogArchiveView';
 import { ChapterView } from './components/ChapterView';
 import { CourseVisualMap } from './components/CourseVisualMap';
 import { HomePage } from './components/HomePage';
 import { SidebarToc } from './components/SidebarToc';
 import { TopBar } from './components/TopBar';
+import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContext';
 import { LanguageContext } from './context/LanguageContext';
+import { BLOG_POSTS, type BlogPost } from './data/blogPosts';
 import { useCinematicScroll } from './hooks/useCinematicScroll';
 import { getLocalizedChapter } from './data/bn';
 import { getLocalizedTrack } from './data/bn/tracks';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
-import type { Language, QuizResult, TrackId, UserProgress } from './types/textbook';
+import type {
+  Language,
+  PostEngagement,
+  QuizResult,
+  ReadingStats,
+  TrackId,
+  UserAccount,
+  UserProgress,
+  UserRole,
+} from './types/textbook';
+import {
+  loadAccounts,
+  loadActiveUserId,
+  loadCustomPosts,
+  loadEngagements,
+  loadReadingStats,
+  loadUserProgress,
+  saveAccounts,
+  saveActiveUserId,
+  saveCustomPosts,
+  saveEngagements,
+  saveReadingStats,
+  saveUserProgress,
+} from './utils/authStorage';
 import { loadProgress, saveProgress } from './utils/storage';
 
 export function App() {
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [accounts, setAccounts] = useState<UserAccount[]>(() => loadAccounts());
+  const [activeUserId, setActiveUserId] = useState<string | null>(() => loadActiveUserId());
+  const [customPosts, setCustomPosts] = useState<BlogPost[]>(() => loadCustomPosts());
+  const [engagements, setEngagements] = useState<Record<string, PostEngagement>>(() =>
+    loadEngagements()
+  );
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  const actor: ActiveActor = useMemo(() => {
+    if (!activeUserId) return GUEST_ACTOR;
+    const found = accounts.find((a) => a.id === activeUserId);
+    if (!found) return GUEST_ACTOR;
+    return { id: found.id, name: found.name, email: found.email, role: found.role };
+  }, [accounts, activeUserId]);
+
+  const [progress, setProgress] = useState<UserProgress>(() =>
+    activeUserId ? loadUserProgress(activeUserId) : loadProgress()
+  );
+  const [readingStats, setReadingStats] = useState<ReadingStats>(() =>
+    loadReadingStats(activeUserId ?? 'visitor')
+  );
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map' | 'blog'>('home');
+  const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map' | 'blog' | 'admin'>('home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
   const [langAnimKey, setLangAnimKey] = useState(0);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
   useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
+
+  const allPosts = useMemo(() => [...customPosts, ...BLOG_POSTS], [customPosts]);
+
+  // Live active Reading Time tracker (increments every 5s when reading a chapter or blog post)
+  useEffect(() => {
+    if (viewMode !== 'chapter' && viewMode !== 'blog') return;
+    const itemKey =
+      viewMode === 'chapter'
+        ? progress.activeChapterId
+        : activeBlogId ?? allPosts[0]?.id ?? 'blog';
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setReadingStats((prev) => {
+        const next: ReadingStats = {
+          totalSeconds: prev.totalSeconds + 5,
+          byItemSeconds: {
+            ...prev.byItemSeconds,
+            [itemKey]: (prev.byItemSeconds[itemKey] ?? 0) + 5,
+          },
+        };
+        saveReadingStats(actor.id, next);
+        return next;
+      });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [viewMode, progress.activeChapterId, activeBlogId, allPosts, actor.id]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -39,8 +112,162 @@ export function App() {
       lang === 'bn'
         ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
         : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
-    saveProgress(progress);
-  }, [progress, lang]);
+    if (actor.role === 'visitor') {
+      saveProgress(progress);
+    } else {
+      saveUserProgress(actor.id, progress);
+    }
+  }, [progress, lang, actor.id, actor.role]);
+
+  const switchActorSession = (nextUserId: string | null) => {
+    setActiveUserId(nextUserId);
+    saveActiveUserId(nextUserId);
+    setProgress((prev) => {
+      const loaded = nextUserId ? loadUserProgress(nextUserId) : loadProgress();
+      return { ...loaded, language: prev.language, theme: prev.theme };
+    });
+    setReadingStats(loadReadingStats(nextUserId ?? 'visitor'));
+  };
+
+  const loginWithCredentials = (email: string, password: string) => {
+    const found = accounts.find(
+      (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
+    );
+    if (!found) return { ok: false, error: 'Invalid email or password.' };
+    switchActorSession(found.id);
+    return { ok: true };
+  };
+
+  const registerAccount = (name: string, email: string, password: string) => {
+    const exists = accounts.some(
+      (a) => a.email.toLowerCase() === email.trim().toLowerCase()
+    );
+    if (exists) return { ok: false, error: 'An account with this email already exists.' };
+    const created: UserAccount = {
+      id: `user-${Date.now()}`,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      role: 'member',
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    const nextAccounts = [...accounts, created];
+    setAccounts(nextAccounts);
+    saveAccounts(nextAccounts);
+    switchActorSession(created.id);
+    return { ok: true };
+  };
+
+  const quickSwitchRole = (role: UserRole) => {
+    if (role === 'visitor') {
+      switchActorSession(null);
+      return;
+    }
+    const target = accounts.find((a) => a.role === role);
+    if (target) switchActorSession(target.id);
+  };
+
+  const logout = () => switchActorSession(null);
+
+  const saveCustomPost = (post: BlogPost) => {
+    setCustomPosts((prev) => {
+      const filtered = prev.filter((p) => p.id !== post.id);
+      const next = [post, ...filtered];
+      saveCustomPosts(next);
+      return next;
+    });
+  };
+
+  const deleteCustomPost = (postId: string) => {
+    setCustomPosts((prev) => {
+      const next = prev.filter((p) => p.id !== postId);
+      saveCustomPosts(next);
+      return next;
+    });
+  };
+
+  const getEngagement = (postId: string): PostEngagement =>
+    engagements[postId] ?? {
+      likes: 0,
+      stars: 0,
+      likedByUserIds: [],
+      starredByUserIds: [],
+      comments: [],
+    };
+
+  const toggleLikePost = (postId: string) => {
+    setEngagements((prev) => {
+      const cur = prev[postId] ?? {
+        likes: 0,
+        stars: 0,
+        likedByUserIds: [],
+        starredByUserIds: [],
+        comments: [],
+      };
+      const hasLiked = cur.likedByUserIds.includes(actor.id);
+      const nextItem: PostEngagement = {
+        ...cur,
+        likes: Math.max(0, cur.likes + (hasLiked ? -1 : 1)),
+        likedByUserIds: hasLiked
+          ? cur.likedByUserIds.filter((id) => id !== actor.id)
+          : [...cur.likedByUserIds, actor.id],
+      };
+      const next = { ...prev, [postId]: nextItem };
+      saveEngagements(next);
+      return next;
+    });
+  };
+
+  const toggleStarPost = (postId: string) => {
+    setEngagements((prev) => {
+      const cur = prev[postId] ?? {
+        likes: 0,
+        stars: 0,
+        likedByUserIds: [],
+        starredByUserIds: [],
+        comments: [],
+      };
+      const hasStarred = cur.starredByUserIds.includes(actor.id);
+      const nextItem: PostEngagement = {
+        ...cur,
+        stars: Math.max(0, cur.stars + (hasStarred ? -1 : 1)),
+        starredByUserIds: hasStarred
+          ? cur.starredByUserIds.filter((id) => id !== actor.id)
+          : [...cur.starredByUserIds, actor.id],
+      };
+      const next = { ...prev, [postId]: nextItem };
+      saveEngagements(next);
+      return next;
+    });
+  };
+
+  const addCommentToPost = (postId: string, text: string) => {
+    setEngagements((prev) => {
+      const cur = prev[postId] ?? {
+        likes: 0,
+        stars: 0,
+        likedByUserIds: [],
+        starredByUserIds: [],
+        comments: [],
+      };
+      const nextItem: PostEngagement = {
+        ...cur,
+        comments: [
+          {
+            id: `cmt-${Date.now()}`,
+            authorName: actor.name,
+            authorRole: actor.role,
+            text: text.trim(),
+            createdAt: new Date().toISOString().slice(0, 10),
+          },
+          ...cur.comments,
+        ],
+      };
+      const next = { ...prev, [postId]: nextItem };
+      saveEngagements(next);
+      return next;
+    });
+  };
 
   function setLang(nextLang: Language) {
     if (nextLang !== lang) {
@@ -180,7 +407,27 @@ export function App() {
   }
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, toggleLang }}>
+    <AuthContext.Provider
+      value={{
+        actor,
+        accounts,
+        customPosts,
+        allPosts,
+        engagements,
+        readingStats,
+        loginWithCredentials,
+        registerAccount,
+        quickSwitchRole,
+        logout,
+        saveCustomPost,
+        deleteCustomPost,
+        toggleLikePost,
+        toggleStarPost,
+        addCommentToPost,
+        getEngagement,
+      }}
+    >
+      <LanguageContext.Provider value={{ lang, setLang, toggleLang }}>
       <div
         className="min-h-screen flex"
         style={{
@@ -243,6 +490,11 @@ export function App() {
               setActiveBlogId(null);
               setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
             }}
+            onOpenAccount={() => setIsAuthModalOpen(true)}
+            onOpenAdmin={() => {
+              setViewMode('admin');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
 
           <main
@@ -264,12 +516,29 @@ export function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               />
+            ) : viewMode === 'admin' ? (
+              <AdminPanelView
+                chapters={localizedChapters}
+                onGoHome={() => {
+                  setViewMode('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenBlogPost={(postId) => {
+                  setActiveBlogId(postId);
+                  setViewMode('blog');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
             ) : viewMode === 'blog' ? (
               <BlogArchiveView
                 initialPostId={activeBlogId}
                 onSelectChapter={handleSelectChapter}
                 onGoHome={() => {
                   setViewMode('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenAdmin={() => {
+                  setViewMode('admin');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               />
@@ -300,8 +569,22 @@ export function App() {
             )}
           </main>
         </div>
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          tracks={localizedTracks}
+          chapters={localizedChapters}
+          completedChapters={progress.completedChapters}
+          onOpenAdmin={() => {
+            setViewMode('admin');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onSelectChapter={handleSelectChapter}
+        />
       </div>
     </LanguageContext.Provider>
+    </AuthContext.Provider>
   );
 }
 

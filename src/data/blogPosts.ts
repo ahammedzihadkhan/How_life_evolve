@@ -1,3 +1,5 @@
+import type { BlogBlock } from '../types/textbook';
+
 export interface BlogPost {
   id: string;
   date: string;
@@ -9,6 +11,8 @@ export interface BlogPost {
   excerptBn: string;
   paragraphs: string[];
   paragraphsBn: string[];
+  blocks?: BlogBlock[];
+  authorName?: string;
   relatedChapterId: string;
   relatedLabel: string;
   relatedLabelBn: string;

@@ -1,6 +1,8 @@
-import { ArrowRight, Atom, BookOpen, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, Clock, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS } from '../data/blogPosts';
+import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
+import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
@@ -120,6 +122,7 @@ export function HomePage({
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { actor, allPosts, readingStats, getEngagement } = useAuth();
 
   const evolutionModules = [
     {
@@ -172,8 +175,18 @@ export function HomePage({
                 <Dna className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
                 <span>{isBn ? 'বিবর্তন পাঠশালা' : 'Learn Evolution'}</span>
               </div>
-              <span className="font-code text-[10px] text-[var(--accent-ink)]">
-                {isBn ? 'উন্মুক্ত' : 'Public'}
+              <span className="inline-flex items-center gap-1 font-code text-[10px] text-[var(--accent-ink)]">
+                <Clock className="h-3 w-3" />
+                {formatReadingDuration(readingStats.totalSeconds, isBn)}
+              </span>
+            </div>
+
+            <div className="rounded-[8px] bg-[var(--bg-raised)] px-2.5 py-2 text-[11px] flex items-center justify-between gap-2">
+              <span className="truncate font-medium text-[var(--ink-primary)]">
+                {actor.name} ({actor.role})
+              </span>
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                {completedChapters.length}/{chapters.length}
               </span>
             </div>
 
@@ -595,35 +608,38 @@ export function HomePage({
             </div>
 
             <div className="space-y-2.5">
-              {BLOG_POSTS.map((post) => (
-                <button
-                  key={post.id}
-                  type="button"
-                  onClick={() => onOpenBlog(post.id)}
-                  className="btn-transition block w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left hover:border-[var(--accent)]"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-code text-[var(--ink-muted)]">
-                    <span className="text-[var(--accent-ink)]">
-                      {post.category === 'evolution'
-                        ? isBn
-                          ? 'বিবর্তন'
-                          : 'Evolution'
-                        : isBn
-                          ? 'বায়োইনফরমেট্রিক্স'
-                          : 'Bioinformetrics'}
-                    </span>
-                    <span>
-                      {post.readMinutes} {isBn ? 'মি.' : 'min'}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-xs font-medium leading-snug text-[var(--ink-primary)]">
-                    {isBn ? post.titleBn : post.title}
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
-                    {isBn ? post.excerptBn : post.excerpt}
-                  </p>
-                </button>
-              ))}
+              {allPosts.slice(0, 5).map((post) => {
+                const pEng = getEngagement(post.id);
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => onOpenBlog(post.id)}
+                    className="btn-transition block w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left hover:border-[var(--accent)]"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[10px] font-code text-[var(--ink-muted)]">
+                      <span className="text-[var(--accent-ink)]">
+                        {post.category === 'evolution'
+                          ? isBn
+                            ? 'বিবর্তন'
+                            : 'Evolution'
+                          : isBn
+                            ? 'বায়োইনফরমেট্রিক্স'
+                            : 'Bioinformetrics'}
+                      </span>
+                      <span>
+                        ★{pEng.stars} · ♥{pEng.likes} · {post.readMinutes}m
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs font-medium leading-snug text-[var(--ink-primary)]">
+                      {isBn ? post.titleBn : post.title}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                      {isBn ? post.excerptBn : post.excerpt}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

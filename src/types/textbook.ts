@@ -158,3 +158,47 @@ export interface TrackMeta {
   description: string;
   badge: string;
 }
+
+export type UserRole = 'visitor' | 'member' | 'admin';
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  role: 'member' | 'admin';
+  createdAt: string;
+}
+
+export type BlogBlockType = 'heading' | 'paragraph' | 'image' | 'video' | 'link';
+
+export interface BlogBlock {
+  id: string;
+  type: BlogBlockType;
+  contentEn: string;
+  contentBn: string;
+  url?: string;
+  captionEn?: string;
+  captionBn?: string;
+}
+
+export interface BlogComment {
+  id: string;
+  authorName: string;
+  authorRole: UserRole;
+  text: string;
+  createdAt: string;
+}
+
+export interface PostEngagement {
+  likes: number;
+  stars: number;
+  likedByUserIds: string[];
+  starredByUserIds: string[];
+  comments: BlogComment[];
+}
+
+export interface ReadingStats {
+  totalSeconds: number;
+  byItemSeconds: Record<string, number>;
+}

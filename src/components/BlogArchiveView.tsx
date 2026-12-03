@@ -1,47 +1,116 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Clock, Database, FileText, Tag } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Clock,
+  Database,
+  FileText,
+  Link2,
+  MessageSquare,
+  Send,
+  Star,
+  Tag,
+  ThumbsUp,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS } from '../data/blogPosts';
+import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
+import { formatReadingDuration } from '../utils/authStorage';
 
 interface BlogArchiveViewProps {
   initialPostId?: string | null;
   onSelectChapter: (chapterId: string) => void;
   onGoHome: () => void;
+  onOpenAdmin?: () => void;
+}
+
+function toYouTubeEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace('/', '').trim();
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const v = u.searchParams.get('v');
+      if (v) return `https://www.youtube.com/embed/${v}`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export function BlogArchiveView({
   initialPostId,
   onSelectChapter,
   onGoHome,
+  onOpenAdmin,
 }: BlogArchiveViewProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const {
+    actor,
+    allPosts,
+    readingStats,
+    getEngagement,
+    toggleLikePost,
+    toggleStarPost,
+    addCommentToPost,
+  } = useAuth();
+
   const [filter, setFilter] = useState<'all' | 'evolution' | 'bioinformetrics'>('all');
   const [selectedId, setSelectedId] = useState<string>(
-    initialPostId ?? BLOG_POSTS[0].id
+    initialPostId ?? allPosts[0]?.id ?? 'blind-watchmaker-habitats'
   );
+  const [commentText, setCommentText] = useState('');
 
   const visiblePosts =
     filter === 'all'
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((p) => p.category === filter);
+      ? allPosts
+      : allPosts.filter((p) => p.category === filter);
 
   const activePost =
-    BLOG_POSTS.find((p) => p.id === selectedId) ?? visiblePosts[0] ?? BLOG_POSTS[0];
+    allPosts.find((p) => p.id === selectedId) ?? visiblePosts[0] ?? allPosts[0];
+
+  const eng = getEngagement(activePost.id);
+  const isLiked = eng.likedByUserIds.includes(actor.id);
+  const isStarred = eng.starredByUserIds.includes(actor.id);
+  const timeSpentOnPost = readingStats.byItemSeconds[activePost.id] ?? 0;
+
+  const handleCommentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!commentText.trim()) return;
+    addCommentToPost(activePost.id, commentText);
+    setCommentText('');
+  };
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 space-y-10 chapter-enter">
       {/* Header & Category Filter */}
       <div className="flex flex-wrap items-end justify-between gap-4 pb-5 hairline-b">
         <div className="space-y-1.5">
-          <button
-            type="button"
-            onClick={onGoHome}
-            className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
-            <span>{isBn ? 'হোম ও লাইভ সিমুলেশনে ফেরাও' : 'Back to Home & Live Simulation'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{isBn ? 'হোম ও লাইভ সিমুলেশনে ফেরাও' : 'Back to Home & Live Simulation'}</span>
+            </button>
+
+            {actor.role === 'admin' && onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="btn-transition rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                {isBn ? '+ নতুন প্রবন্ধ লিখুন (Admin)' : '+ Write New Post (Admin)'}
+              </button>
+            )}
+          </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
               ? 'বিবর্তন ব্লগ ও বায়োইনফরমেট্রিক্স স্টুডেন্ট আর্কাইভ'
@@ -84,21 +153,83 @@ export function BlogArchiveView({
 
       {/* Rearranged Editorial Magazine Layout: Featured Essay Full Width Above Story Cards */}
       <article className="surface-card rounded-[16px] p-6 sm:p-8 lg:p-10 space-y-6">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
-          <span className="rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-ink)]">
-            {activePost.category === 'evolution'
-              ? isBn
-                ? 'বিবর্তন ব্লগ'
-                : 'Evolution Blog'
-              : isBn
-                ? 'বায়োইনফরমেট্রিক্স আর্কাইভ'
-                : 'Bioinformetrics Archive'}
-          </span>
-          <span className="inline-flex items-center gap-1 font-code">
-            <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
-            {activePost.readMinutes} {isBn ? 'মিনিট পড়া' : 'min read'}
-          </span>
-          <span className="font-code">{activePost.date}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
+            <span className="rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-ink)]">
+              {activePost.category === 'evolution'
+                ? isBn
+                  ? 'বিবর্তন ব্লগ'
+                  : 'Evolution Blog'
+                : isBn
+                  ? 'বায়োইনফরমেট্রিক্স আর্কাইভ'
+                  : 'Bioinformetrics Archive'}
+            </span>
+            <span className="inline-flex items-center gap-1 font-code">
+              <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
+              {activePost.readMinutes} {isBn ? 'মিনিট পড়া' : 'min read'}
+              {timeSpentOnPost > 0 && (
+                <span className="text-[var(--accent-ink)]">
+                  · {isBn ? 'পড়েছেন' : 'spent'} {formatReadingDuration(timeSpentOnPost, isBn)}
+                </span>
+              )}
+            </span>
+            <span className="font-code">{activePost.date}</span>
+          </div>
+
+          {/* Star & Like Interactive Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleStarPost(activePost.id)}
+              aria-pressed={isStarred}
+              className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium"
+              style={
+                isStarred
+                  ? {
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--accent-ink)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-raised)',
+                      borderColor: 'var(--hairline)',
+                      color: 'var(--ink-secondary)',
+                    }
+              }
+            >
+              <Star
+                className="h-3.5 w-3.5"
+                fill={isStarred ? 'currentColor' : 'none'}
+                strokeWidth={1.7}
+              />
+              <span>{isBn ? 'স্টার' : 'Star'}</span>
+              <span className="font-code tabular-nums">{eng.stars}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleLikePost(activePost.id)}
+              aria-pressed={isLiked}
+              className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium"
+              style={
+                isLiked
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-raised)',
+                      borderColor: 'var(--hairline)',
+                      color: 'var(--ink-secondary)',
+                    }
+              }
+            >
+              <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{isBn ? 'লাইক' : 'Like'}</span>
+              <span className="font-code tabular-nums">{eng.likes}</span>
+            </button>
+          </div>
         </div>
 
         <h2 className="font-display max-w-[34ch] text-2xl sm:text-3xl leading-snug text-[var(--ink-primary)]">
@@ -117,15 +248,93 @@ export function BlogArchiveView({
           ))}
         </div>
 
+        {/* Rich Document Blocks (if authored in Admin Studio) or Standard Paragraphs */}
         <div className="space-y-4 pt-4 border-t border-[var(--hairline)] max-w-[68ch]">
-          {(isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => (
-            <p
-              key={i}
-              className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
-            >
-              {para}
-            </p>
-          ))}
+          {activePost.blocks && activePost.blocks.length > 0
+            ? activePost.blocks.map((blk) => {
+                const txt = isBn
+                  ? blk.contentBn || blk.contentEn
+                  : blk.contentEn || blk.contentBn;
+                if (blk.type === 'heading') {
+                  return (
+                    <h3 key={blk.id} className="font-display text-xl text-[var(--ink-primary)] pt-2">
+                      {txt}
+                    </h3>
+                  );
+                }
+                if (blk.type === 'image' && blk.url) {
+                  return (
+                    <figure key={blk.id} className="space-y-1.5">
+                      <img
+                        src={blk.url}
+                        alt={txt || 'Article illustration'}
+                        className="max-h-96 w-full rounded-[12px] object-cover border border-[var(--hairline)]"
+                      />
+                      {txt && (
+                        <figcaption className="text-xs text-[var(--ink-muted)]">{txt}</figcaption>
+                      )}
+                    </figure>
+                  );
+                }
+                if (blk.type === 'video' && blk.url) {
+                  const embed = toYouTubeEmbed(blk.url);
+                  return embed ? (
+                    <div key={blk.id} className="space-y-1.5">
+                      <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
+                        <iframe
+                          src={embed}
+                          title={txt || 'Embedded video'}
+                          className="h-full w-full"
+                          allowFullScreen
+                        />
+                      </div>
+                      {txt && <p className="text-xs text-[var(--ink-muted)]">{txt}</p>}
+                    </div>
+                  ) : (
+                    <a
+                      key={blk.id}
+                      href={blk.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)] underline"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      {txt || blk.url}
+                    </a>
+                  );
+                }
+                if (blk.type === 'link' && blk.url) {
+                  return (
+                    <div key={blk.id}>
+                      <a
+                        href={blk.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ink)] underline"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        {txt || blk.url}
+                      </a>
+                    </div>
+                  );
+                }
+                return (
+                  <p
+                    key={blk.id}
+                    className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                  >
+                    {txt}
+                  </p>
+                );
+              })
+            : (isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => (
+                <p
+                  key={i}
+                  className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                >
+                  {para}
+                </p>
+              ))}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--hairline)]">
@@ -148,6 +357,62 @@ export function BlogArchiveView({
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
           </button>
         </div>
+
+        {/* Comments Section */}
+        <div className="pt-5 border-t border-[var(--hairline)] space-y-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
+            <MessageSquare className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+            <span>
+              {isBn
+                ? `মন্তব্য (${eng.comments.length})`
+                : `Discussion & Comments (${eng.comments.length})`}
+            </span>
+          </div>
+
+          <form onSubmit={handleCommentSubmit} className="flex gap-2">
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder={
+                isBn
+                  ? `${actor.name} হিসেবে একটি মন্তব্য লিখুন...`
+                  : `Add a comment as ${actor.name}...`
+              }
+              className="h-9 flex-1 rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
+            />
+            <button
+              type="submit"
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3.5 text-xs font-medium"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+            >
+              <Send className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{isBn ? 'পাঠাও' : 'Post'}</span>
+            </button>
+          </form>
+
+          {eng.comments.length > 0 && (
+            <div className="space-y-2">
+              {eng.comments.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-[10px] bg-[var(--bg-raised)] px-3.5 py-2.5 text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {c.authorName}{' '}
+                      <span className="font-code text-[10px] text-[var(--accent-ink)]">
+                        ({c.authorRole})
+                      </span>
+                    </span>
+                    <span className="font-code text-[var(--ink-muted)]">{c.createdAt}</span>
+                  </div>
+                  <p className="text-[var(--ink-secondary)] leading-relaxed">{c.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </article>
 
       {/* Story Selector Strip (Horizontal Cards Below Featured Essay) */}
@@ -159,6 +424,7 @@ export function BlogArchiveView({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {visiblePosts.map((post) => {
             const active = post.id === activePost.id;
+            const pEng = getEngagement(post.id);
             return (
               <button
                 key={post.id}
@@ -202,6 +468,12 @@ export function BlogArchiveView({
                   <p className="line-clamp-2 text-xs text-[var(--ink-secondary)]">
                     {isBn ? post.excerptBn : post.excerpt}
                   </p>
+                </div>
+
+                <div className="flex items-center gap-3 pt-2 border-t border-[var(--hairline)] font-code text-[10px] text-[var(--ink-muted)]">
+                  <span>★ {pEng.stars}</span>
+                  <span>♥ {pEng.likes}</span>
+                  <span>💬 {pEng.comments.length}</span>
                 </div>
               </button>
             );
