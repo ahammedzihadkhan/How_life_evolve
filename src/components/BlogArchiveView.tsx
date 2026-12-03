@@ -248,11 +248,24 @@ export function BlogArchiveView({
           ))}
         </div>
 
-        {/* Rich Document Blocks (if authored in Admin Studio) or Standard Paragraphs */}
+        {/* Rich Google Docs HTML, Blocks, or Standard Paragraphs */}
         <div className="space-y-4 pt-4 border-t border-[var(--hairline)] max-w-[68ch]">
-          {activePost.blocks && activePost.blocks.length > 0
-            ? activePost.blocks.map((blk) => {
-                const txt = isBn
+          {(isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ? (
+            <div
+              className="gdocs-prose text-[15px] text-[var(--ink-secondary)]"
+              dangerouslySetInnerHTML={{
+                __html: (
+                  (isBn
+                    ? activePost.htmlBn || activePost.htmlEn
+                    : activePost.htmlEn || activePost.htmlBn) ?? ''
+                )
+                  .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+                  .replace(/\son\w+="[^"]*"/gi, ''),
+              }}
+            />
+          ) : activePost.blocks && activePost.blocks.length > 0 ? (
+            activePost.blocks.map((blk) => {
+              const txt = isBn
                   ? blk.contentBn || blk.contentEn
                   : blk.contentEn || blk.contentBn;
                 if (blk.type === 'heading') {
@@ -327,7 +340,7 @@ export function BlogArchiveView({
                   </p>
                 );
               })
-            : (isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => (
+            ) : (isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => (
                 <p
                   key={i}
                   className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"

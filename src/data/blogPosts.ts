@@ -11,6 +11,8 @@ export interface BlogPost {
   excerptBn: string;
   paragraphs: string[];
   paragraphsBn: string[];
+  htmlEn?: string;
+  htmlBn?: string;
   blocks?: BlogBlock[];
   authorId?: string;
   authorName?: string;

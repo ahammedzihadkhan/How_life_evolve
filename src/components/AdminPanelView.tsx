@@ -1,27 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowLeft,
   BarChart3,
+  Bold,
   Check,
   Clock,
-  Eye,
+  Eraser,
   FileText,
-  Heading2,
+  Highlighter,
   Image as ImageIcon,
+  Italic,
   Link2,
+  List,
+  ListOrdered,
   MessageSquare,
-  Plus,
+  Palette,
+  Redo2,
   Shield,
   Star,
+  Strikethrough,
   ThumbsUp,
-  Trash2,
-  Type,
+  Underline,
+  Undo2,
   Video,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { BlogPost } from '../data/blogPosts';
-import type { BlogBlock, BlogBlockType, ChapterData } from '../types/textbook';
+import type { ChapterData } from '../types/textbook';
 import {
   formatReadingDuration,
   loadReadingStats,
@@ -35,16 +44,29 @@ interface AdminPanelViewProps {
   onOpenBlogPost: (postId: string) => void;
 }
 
-function makeEmptyBlock(type: BlogBlockType): BlogBlock {
-  return {
-    id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    type,
-    contentEn: '',
-    contentBn: '',
-    url: '',
-    captionEn: '',
-    captionBn: '',
-  };
+function toYouTubeEmbedUrl(url: string): string | null {
+  try {
+    const u = new URL(url.trim());
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace('/', '').trim();
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const v = u.searchParams.get('v');
+      if (v) return `https://www.youtube.com/embed/${v}`;
+      if (u.pathname.startsWith('/embed/')) return url.trim();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function stripTagsToText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function AdminPanelView({
@@ -67,19 +89,35 @@ export function AdminPanelView({
   } = useAuth();
 
   const [tab, setTab] = useState<'editor' | 'analytics'>('editor');
+  const [docLang, setDocLang] = useState<'en' | 'bn'>(isBn ? 'bn' : 'en');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [category, setCategory] = useState<'evolution' | 'bioinformetrics'>('evolution');
   const [titleEn, setTitleEn] = useState('');
   const [titleBn, setTitleBn] = useState('');
   const [excerptEn, setExcerptEn] = useState('');
   const [excerptBn, setExcerptBn] = useState('');
+  const [htmlEn, setHtmlEn] = useState('<p></p>');
+  const [htmlBn, setHtmlBn] = useState('<p></p>');
   const [relatedChapterId, setRelatedChapterId] = useState('evo-ch1');
   const [tagsText, setTagsText] = useState('Evolution, Biology');
-  const [blocks, setBlocks] = useState<BlogBlock[]>([
-    makeEmptyBlock('paragraph'),
-  ]);
-  const [showPreview, setShowPreview] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
+
+  // Inline Google Docs insert popovers
+  const [insertMode, setInsertMode] = useState<'none' | 'link' | 'image' | 'video'>('none');
+  const [insertUrl, setInsertUrl] = useState('');
+  const [insertLabel, setInsertLabel] = useState('');
+
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  // Sync contentEditable DOM when switching between English & Bangla sheets or loading a post
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const targetHtml = docLang === 'bn' ? htmlBn : htmlEn;
+    if (el.innerHTML !== targetHtml) {
+      el.innerHTML = targetHtml || '<p></p>';
+    }
+  }, [docLang, editingId]);
 
   const isAuthorized =
     mode === 'admin'
@@ -120,62 +158,118 @@ export function AdminPanelView({
     );
   }
 
-  const updateBlock = (id: string, patch: Partial<BlogBlock>) => {
-    setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  const syncEditorToState = () => {
+    const html = editorRef.current?.innerHTML ?? '<p></p>';
+    if (docLang === 'bn') setHtmlBn(html);
+    else setHtmlEn(html);
   };
 
-  const removeBlock = (id: string) => {
-    setBlocks((prev) => (prev.length > 1 ? prev.filter((b) => b.id !== id) : prev));
+  const execFormat = (cmd: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, value);
+    syncEditorToState();
   };
 
-  const handleImageUpload = (blockId: string, file: File | undefined) => {
+  const insertHtmlAtCursor = (snippet: string) => {
+    editorRef.current?.focus();
+    document.execCommand('insertHTML', false, snippet);
+    syncEditorToState();
+  };
+
+  const handleInsertSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = insertUrl.trim();
+    if (!url) return;
+    if (insertMode === 'link') {
+      const label = insertLabel.trim() || url;
+      insertHtmlAtCursor(
+        `<a href="${url.replace(/"/g, '&quot;')}" target="_blank" rel="noreferrer">${label}</a>&nbsp;`
+      );
+    } else if (insertMode === 'image') {
+      const cap = insertLabel.trim();
+      insertHtmlAtCursor(
+        `<figure><img src="${url.replace(/"/g, '&quot;')}" alt="${cap.replace(/"/g, '&quot;') || 'Article photo'}" />${
+          cap ? `<figcaption>${cap}</figcaption>` : ''
+        }</figure><p><br></p>`
+      );
+    } else if (insertMode === 'video') {
+      const embed = toYouTubeEmbedUrl(url);
+      const label = insertLabel.trim();
+      if (embed) {
+        insertHtmlAtCursor(
+          `<figure><iframe src="${embed}" allowfullscreen="true"></iframe>${
+            label ? `<figcaption>${label}</figcaption>` : ''
+          }</figure><p><br></p>`
+        );
+      } else {
+        insertHtmlAtCursor(
+          `<p><strong>Video:</strong> <a href="${url.replace(/"/g, '&quot;')}" target="_blank" rel="noreferrer">${label || url}</a></p>`
+        );
+      }
+    }
+    setInsertUrl('');
+    setInsertLabel('');
+    setInsertMode('none');
+  };
+
+  const handleImageFileUpload = (file: File | undefined) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        updateBlock(blockId, { url: reader.result });
+        const cap = insertLabel.trim();
+        insertHtmlAtCursor(
+          `<figure><img src="${reader.result}" alt="${cap || file.name}" />${
+            cap ? `<figcaption>${cap}</figcaption>` : ''
+          }</figure><p><br></p>`
+        );
+        setInsertUrl('');
+        setInsertLabel('');
+        setInsertMode('none');
       }
     };
     reader.readAsDataURL(file);
   };
 
-  const handlePublish = (e: React.FormEvent) => {
-    e.preventDefault();
-    const id = editingId ?? `post-${Date.now()}`;
-    const wordCount = blocks
-      .map((b) => `${b.contentEn} ${b.contentBn}`)
-      .join(' ')
-      .trim()
-      .split(/\s+/).length;
-    const readMinutes = Math.max(2, Math.round(wordCount / 140));
+  const handlePublish = () => {
+    syncEditorToState();
+    const currentHtml = editorRef.current?.innerHTML ?? '';
+    const finalHtmlEn = docLang === 'en' ? currentHtml : htmlEn;
+    const finalHtmlBn = docLang === 'bn' ? currentHtml : htmlBn;
+
+    const plainEn = stripTagsToText(finalHtmlEn);
+    const plainBn = stripTagsToText(finalHtmlBn);
+    const wordCount = Math.max(
+      1,
+      (plainEn + ' ' + plainBn).trim().split(/\s+/).filter(Boolean).length
+    );
+    const readMinutes = Math.max(2, Math.round(wordCount / 150));
     const ch = chapters.find((c) => c.id === relatedChapterId) ?? chapters[0];
     const parsedTags = tagsText
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const id = editingId ?? `post-${Date.now()}`;
     const post: BlogPost = {
       id,
       date: new Date().toISOString().slice(0, 10),
       readMinutes,
       category,
-      title: titleEn.trim() || titleBn.trim() || 'Untitled Evolution Note',
+      title: titleEn.trim() || titleBn.trim() || 'Untitled Evolution Document',
       titleBn: titleBn.trim() || titleEn.trim() || 'নতুন বিবর্তন প্রবন্ধ',
       excerpt:
         excerptEn.trim() ||
-        blocks.find((b) => b.type === 'paragraph')?.contentEn.slice(0, 140) ||
-        'Published via Admin Document Studio.',
+        plainEn.slice(0, 150) ||
+        'Written in the Document Studio.',
       excerptBn:
         excerptBn.trim() ||
-        blocks.find((b) => b.type === 'paragraph')?.contentBn.slice(0, 140) ||
-        'অ্যাডমিন ডকুমেন্ট স্টুডিও থেকে প্রকাশিত।',
-      paragraphs: blocks
-        .filter((b) => b.type === 'paragraph' && b.contentEn.trim())
-        .map((b) => b.contentEn.trim()),
-      paragraphsBn: blocks
-        .filter((b) => b.type === 'paragraph' && b.contentBn.trim())
-        .map((b) => b.contentBn.trim()),
-      blocks,
+        plainBn.slice(0, 150) ||
+        'ডকুমেন্ট স্টুডিওতে লেখা প্রবন্ধ।',
+      paragraphs: plainEn ? [plainEn] : [],
+      paragraphsBn: plainBn ? [plainBn] : [],
+      htmlEn: finalHtmlEn,
+      htmlBn: finalHtmlBn,
       authorId: actor.id,
       authorName: actor.name,
       status: actor.role === 'admin' ? 'approved' : 'pending',
@@ -191,11 +285,11 @@ export function AdminPanelView({
     setSavedNotice(
       actor.role === 'admin'
         ? isBn
-          ? 'প্রবন্ধটি সরাসরি প্রকাশিত হয়েছে!'
-          : 'Post published live in both English and Bangla!'
+          ? 'প্রবন্ধটি প্রকাশিত হয়েছে!'
+          : 'Published live to Evolution Blog!'
         : isBn
-          ? 'প্রবন্ধটি জমা হয়েছে! অ্যাডমিন অনুমোদন করলে প্রকাশিত হবে।'
-          : 'Submitted! Your post will publish once approved by Admin.'
+          ? 'প্রবন্ধটি অ্যাডমিনের অনুমোদনের জন্য পাঠানো হয়েছে!'
+          : 'Submitted for Admin approval!'
     );
     setTimeout(() => setSavedNotice(''), 4000);
   };
@@ -209,196 +303,437 @@ export function AdminPanelView({
     setExcerptBn(post.excerptBn);
     setRelatedChapterId(post.relatedChapterId);
     setTagsText(post.tags.join(', '));
-    if (post.blocks && post.blocks.length > 0) {
-      setBlocks(post.blocks);
-    } else {
-      const len = Math.max(post.paragraphs.length, post.paragraphsBn.length);
-      const converted: BlogBlock[] = [];
-      for (let i = 0; i < len; i++) {
-        converted.push({
-          id: `conv-${i}`,
-          type: 'paragraph',
-          contentEn: post.paragraphs[i] ?? '',
-          contentBn: post.paragraphsBn[i] ?? '',
-        });
-      }
-      setBlocks(converted.length > 0 ? converted : [makeEmptyBlock('paragraph')]);
+    const nextEn =
+      post.htmlEn ??
+      (post.paragraphs.length > 0
+        ? post.paragraphs.map((p) => `<p>${p}</p>`).join('')
+        : '<p></p>');
+    const nextBn =
+      post.htmlBn ??
+      (post.paragraphsBn.length > 0
+        ? post.paragraphsBn.map((p) => `<p>${p}</p>`).join('')
+        : '<p></p>');
+    setHtmlEn(nextEn);
+    setHtmlBn(nextBn);
+    if (editorRef.current) {
+      editorRef.current.innerHTML = docLang === 'bn' ? nextBn : nextEn;
     }
     setTab('editor');
   };
 
+  const resetBlankDoc = () => {
+    setEditingId(null);
+    setTitleEn('');
+    setTitleBn('');
+    setExcerptEn('');
+    setExcerptBn('');
+    setHtmlEn('<p></p>');
+    setHtmlBn('<p></p>');
+    if (editorRef.current) {
+      editorRef.current.innerHTML = '<p></p>';
+    }
+  };
+
+  const activePlain = stripTagsToText(docLang === 'bn' ? htmlBn : htmlEn);
+  const activeWords = activePlain ? activePlain.split(/\s+/).filter(Boolean).length : 0;
+
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 space-y-6 chapter-enter">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b">
-        <div>
+    <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 space-y-4">
+      {/* Top Google Docs-Style Header Bar */}
+      <div className="surface-card rounded-[14px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onGoHome}
-            className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+            className="btn-transition flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+            title={isBn ? 'হোম পেজ' : 'Back to Home'}
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
-            <span>{isBn ? 'হোম পেজে ফেরাও' : 'Back to Home'}</span>
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
           </button>
-          <h1 className="mt-1 font-display text-2xl text-[var(--ink-primary)]">
-            {mode === 'admin'
-              ? isBn
-                ? 'অ্যাডমিন প্যানেল: অনুমোদন, ব্লগ এডিটর ও রিডিং ট্র্যাকার'
-                : 'Admin Panel: Approvals, Blog Editor & Reading Tracker'
-              : isBn
-                ? 'ব্লগার পেজ: বাংলা ও ইংরেজি প্রবন্ধ লিখুন'
-                : 'Blogger Studio: Write Bilingual Essays (Submit for Approval)'}
-          </h1>
+
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent)] text-[var(--on-accent)]">
+            <FileText className="h-4 w-4" strokeWidth={1.7} />
+          </div>
+
+          <div className="min-w-0">
+            <input
+              type="text"
+              value={docLang === 'bn' ? titleBn : titleEn}
+              onChange={(e) =>
+                docLang === 'bn' ? setTitleBn(e.target.value) : setTitleEn(e.target.value)
+              }
+              placeholder={
+                docLang === 'bn'
+                  ? 'শিরোনামহীন প্রবন্ধ (বাংলা)...'
+                  : 'Untitled Evolution Document...'
+              }
+              className="w-full max-w-[360px] bg-transparent text-sm font-medium text-[var(--ink-primary)] outline-none border-b border-transparent focus:border-[var(--accent)]"
+            />
+            <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+              <span>
+                {mode === 'admin'
+                  ? isBn
+                    ? 'অ্যাডমিন ডকুমেন্ট এডিটর'
+                    : 'Admin Document Studio'
+                  : isBn
+                    ? 'ব্লগার ডকুমেন্ট এডিটর'
+                    : 'Blogger Document Studio'}
+              </span>
+              {savedNotice && (
+                <span className="font-medium text-[var(--semantic-pos)]">· {savedNotice}</span>
+              )}
+            </div>
+          </div>
         </div>
 
-        {actor.role === 'admin' && (
-          <div className="inline-flex rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* English / Bangla Document Sheet Switcher */}
+          <div className="inline-flex rounded-[8px] bg-[var(--bg-raised)] p-0.5 hairline-all text-xs">
             <button
               type="button"
-              onClick={() => setTab('editor')}
-              className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+              onClick={() => {
+                syncEditorToState();
+                setDocLang('en');
+              }}
+              className="rounded-[6px] px-2.5 py-1 font-medium"
               style={
-                tab === 'editor'
+                docLang === 'en'
                   ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
                   : { color: 'var(--ink-muted)' }
               }
             >
-              <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{isBn ? 'ব্লগ এডিটর ও অনুমোদন' : 'Editor & Approvals'}</span>
+              English Sheet
             </button>
             <button
               type="button"
-              onClick={() => setTab('analytics')}
-              className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+              onClick={() => {
+                syncEditorToState();
+                setDocLang('bn');
+              }}
+              className="rounded-[6px] px-2.5 py-1 font-medium"
               style={
-                tab === 'analytics'
+                docLang === 'bn'
                   ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
                   : { color: 'var(--ink-muted)' }
               }
             >
-              <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{isBn ? 'পড়ার হিসাব ও ট্র্যাকার' : 'Reading Track Viewer'}</span>
+              বাংলা সংস্করণ
             </button>
           </div>
-        )}
+
+          {actor.role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => setTab((t) => (t === 'editor' ? 'analytics' : 'editor'))}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs font-medium text-[var(--ink-primary)]"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>
+                {tab === 'editor'
+                  ? isBn
+                    ? 'রিডিং ট্র্যাকার'
+                    : 'Reading Tracker'
+                  : isBn
+                    ? 'এডিটর'
+                    : 'Back to Doc'}
+              </span>
+            </button>
+          )}
+
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetBlankDoc}
+              className="btn-transition h-9 rounded-[8px] border border-[var(--hairline)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]"
+            >
+              {isBn ? '+ নতুন ডক' : '+ New Doc'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handlePublish}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+          >
+            <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
+            <span>
+              {actor.role === 'admin'
+                ? editingId
+                  ? isBn
+                    ? 'আপডেট ও প্রকাশ'
+                    : 'Update & Publish'
+                  : isBn
+                    ? 'প্রকাশ করো'
+                    : 'Publish'
+                : isBn
+                  ? 'অনুমোদনে পাঠাও'
+                  : 'Submit for Approval'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {tab === 'editor' ? (
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Document Editor Main Column */}
-          <form
-            onSubmit={handlePublish}
-            className="surface-card rounded-[16px] p-5 sm:p-6 space-y-5 lg:col-span-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
-              <span className="text-xs font-medium text-[var(--ink-primary)]">
-                {editingId
-                  ? isBn
-                    ? 'প্রবন্ধ সম্পাদনা করছেন'
-                    : 'Editing Blog Document'
-                  : isBn
-                    ? 'নতুন দ্বিভাষিক প্রবন্ধ (বাংলা + English)'
-                    : 'New Bilingual Document (English + Bangla)'}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPreview((p) => !p)}
-                  className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--hairline)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]"
-                >
-                  <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>{showPreview ? (isBn ? 'এডিট' : 'Edit') : (isBn ? 'প্রিভিউ' : 'Preview')}</span>
-                </button>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(null);
-                      setTitleEn('');
-                      setTitleBn('');
-                      setExcerptEn('');
-                      setExcerptBn('');
-                      setBlocks([makeEmptyBlock('paragraph')]);
-                    }}
-                    className="rounded-[8px] border border-[var(--hairline)] px-2.5 py-1 text-xs font-medium text-[var(--ink-muted)]"
-                  >
-                    {isBn ? '+ নতুন' : '+ New'}
-                  </button>
-                )}
-              </div>
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+          {/* Google Docs Main Workspace */}
+          <div className="space-y-3 lg:col-span-9">
+            {/* Sticky Google Docs Pill Formatting Toolbar */}
+            <div className="sticky top-[68px] z-20 rounded-full surface-card px-3 py-1.5 flex flex-wrap items-center gap-1 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.18)]">
+              <button
+                type="button"
+                onClick={() => execFormat('undo')}
+                title="Undo"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('redo')}
+                title="Redo"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+
+              <span className="mx-1 h-4 w-px bg-[var(--hairline-strong)]" />
+
+              {/* Paragraph / Heading Style Dropdown */}
+              <select
+                aria-label="Text style"
+                defaultValue="P"
+                onChange={(e) => execFormat('formatBlock', e.target.value)}
+                className="h-7 rounded-[6px] bg-transparent px-1.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)] outline-none"
+              >
+                <option value="P">Normal text</option>
+                <option value="H1">Heading 1</option>
+                <option value="H2">Heading 2</option>
+                <option value="H3">Heading 3</option>
+                <option value="BLOCKQUOTE">Quote</option>
+              </select>
+
+              <span className="mx-1 h-4 w-px bg-[var(--hairline-strong)]" />
+
+              <button
+                type="button"
+                onClick={() => execFormat('bold')}
+                title="Bold"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Bold className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('italic')}
+                title="Italic"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Italic className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('underline')}
+                title="Underline"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Underline className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('strikeThrough')}
+                title="Strikethrough"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Strikethrough className="h-3.5 w-3.5" />
+              </button>
+
+              <label
+                title="Text color"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Palette className="h-3.5 w-3.5" />
+                <input
+                  type="color"
+                  className="sr-only"
+                  onChange={(e) => execFormat('foreColor', e.target.value)}
+                />
+              </label>
+
+              <label
+                title="Highlight color"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Highlighter className="h-3.5 w-3.5" />
+                <input
+                  type="color"
+                  defaultValue="#fef08a"
+                  className="sr-only"
+                  onChange={(e) => execFormat('hiliteColor', e.target.value)}
+                />
+              </label>
+
+              <span className="mx-1 h-4 w-px bg-[var(--hairline-strong)]" />
+
+              <button
+                type="button"
+                onClick={() => execFormat('insertUnorderedList')}
+                title="Bulleted list"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('insertOrderedList')}
+                title="Numbered list"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <ListOrdered className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => execFormat('justifyLeft')}
+                title="Align left"
+                className="hidden sm:flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <AlignLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('justifyCenter')}
+                title="Align center"
+                className="hidden sm:flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <AlignCenter className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('justifyRight')}
+                title="Align right"
+                className="hidden sm:flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <AlignRight className="h-3.5 w-3.5" />
+              </button>
+
+              <span className="mx-1 h-4 w-px bg-[var(--hairline-strong)]" />
+
+              {/* Insert Hyperlink / Photo / Video */}
+              <button
+                type="button"
+                onClick={() => setInsertMode((m) => (m === 'link' ? 'none' : 'link'))}
+                title="Insert hyperlink"
+                className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Link2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span className="hidden md:inline">{isBn ? 'লিংক' : 'Link'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setInsertMode((m) => (m === 'image' ? 'none' : 'image'))}
+                title="Insert photo"
+                className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <ImageIcon className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span className="hidden md:inline">{isBn ? 'ছবি' : 'Photo'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setInsertMode((m) => (m === 'video' ? 'none' : 'video'))}
+                title="Insert video link or YouTube embed"
+                className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <Video className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span className="hidden md:inline">{isBn ? 'ভিডিও' : 'Video'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => execFormat('removeFormat')}
+                title="Clear formatting"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-raised)]"
+              >
+                <Eraser className="h-3.5 w-3.5" />
+              </button>
             </div>
 
-            {/* Metadata Grid */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  Title (English)
-                </label>
+            {/* Inline Insert Popover Bar (Link / Photo / Video) */}
+            {insertMode !== 'none' && (
+              <form
+                onSubmit={handleInsertSubmit}
+                className="surface-card rounded-[12px] p-3 flex flex-wrap items-center gap-2"
+              >
+                <input
+                  type="url"
+                  value={insertUrl}
+                  onChange={(e) => setInsertUrl(e.target.value)}
+                  placeholder={
+                    insertMode === 'image'
+                      ? 'https://... image URL'
+                      : insertMode === 'video'
+                        ? 'https://youtube.com/watch?v=... or video URL'
+                        : 'https://... hyperlink URL'
+                  }
+                  className="h-8 min-w-[200px] flex-1 rounded-[7px] bg-[var(--bg-raised)] px-2.5 text-xs text-[var(--ink-primary)] hairline-all"
+                />
                 <input
                   type="text"
-                  value={titleEn}
-                  onChange={(e) => setTitleEn(e.target.value)}
-                  placeholder="How Natural Selection Shapes Populations"
-                  className="h-9 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
+                  value={insertLabel}
+                  onChange={(e) => setInsertLabel(e.target.value)}
+                  placeholder={
+                    insertMode === 'image'
+                      ? isBn
+                        ? 'ছবির ক্যাপশন...'
+                        : 'Photo caption (optional)...'
+                      : isBn
+                        ? 'লিংকের লেখা...'
+                        : 'Link label / caption...'
+                  }
+                  className="h-8 min-w-[160px] flex-1 rounded-[7px] bg-[var(--bg-raised)] px-2.5 text-xs text-[var(--ink-primary)] hairline-all"
                 />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  শিরোনাম (বাংলা)
-                </label>
-                <input
-                  type="text"
-                  value={titleBn}
-                  onChange={(e) => setTitleBn(e.target.value)}
-                  placeholder="প্রাকৃতিক নির্বাচন কীভাবে প্রাণিজগৎ গড়ে"
-                  className="h-9 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-                />
-              </div>
+                {insertMode === 'image' && (
+                  <label className="cursor-pointer rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-deep)]">
+                    {isBn ? 'ফাইল আপলোড' : 'Upload Photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => handleImageFileUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                )}
+                <button
+                  type="submit"
+                  className="h-8 rounded-[7px] px-3 text-xs font-medium"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                >
+                  {isBn ? 'বসাও' : 'Insert'}
+                </button>
+              </form>
+            )}
 
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  Short Summary (English)
-                </label>
-                <input
-                  type="text"
-                  value={excerptEn}
-                  onChange={(e) => setExcerptEn(e.target.value)}
-                  placeholder="One-sentence summary shown on Home & Blog cards..."
-                  className="h-9 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  সংক্ষিপ্ত সারাংশ (বাংলা)
-                </label>
-                <input
-                  type="text"
-                  value={excerptBn}
-                  onChange={(e) => setExcerptBn(e.target.value)}
-                  placeholder="হোম ও ব্লগ কার্ডে দেখানোর জন্য এক লাইনের সারসংক্ষেপ..."
-                  className="h-9 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  {isBn ? 'বিভাগ ও অধ্যায় লিংক' : 'Category & Linked Lab Chapter'}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
+            {/* Centered Google Docs Desk + A4 Paper Sheet */}
+            <div className="rounded-[16px] bg-[var(--bg-deep)] p-4 sm:p-8 border border-[var(--hairline)]">
+              <div className="mx-auto max-w-[816px] rounded-[8px] bg-[var(--bg-card)] px-6 py-8 sm:px-14 sm:py-12 shadow-[0_2px_12px_rgba(0,0,0,0.08)] border border-[var(--hairline)] space-y-5">
+                {/* Document Metadata Pills on Paper Top */}
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)] pb-3 border-b border-[var(--hairline)]">
                   <select
                     value={category}
                     onChange={(e) =>
                       setCategory(e.target.value as 'evolution' | 'bioinformetrics')
                     }
-                    className="h-9 rounded-[8px] bg-[var(--bg-raised)] px-2 text-xs text-[var(--ink-primary)] hairline-all"
+                    className="rounded bg-[var(--bg-raised)] px-2 py-1 text-xs font-medium text-[var(--ink-primary)] hairline-all"
                   >
-                    <option value="evolution">Evolution</option>
-                    <option value="bioinformetrics">Bioinformetrics</option>
+                    <option value="evolution">Evolution Blog</option>
+                    <option value="bioinformetrics">Bioinformetrics Archive</option>
                   </select>
                   <select
                     value={relatedChapterId}
                     onChange={(e) => setRelatedChapterId(e.target.value)}
-                    className="h-9 rounded-[8px] bg-[var(--bg-raised)] px-2 text-xs text-[var(--ink-primary)] hairline-all"
+                    className="rounded bg-[var(--bg-raised)] px-2 py-1 text-xs text-[var(--ink-primary)] hairline-all"
                   >
                     {chapters.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -406,266 +741,95 @@ export function AdminPanelView({
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={tagsText}
+                    onChange={(e) => setTagsText(e.target.value)}
+                    placeholder="Tags..."
+                    className="flex-1 min-w-[120px] rounded bg-[var(--bg-raised)] px-2 py-1 text-xs text-[var(--ink-primary)] hairline-all"
+                  />
                 </div>
-              </div>
 
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  {isBn ? 'ট্যাগ (কমা দিয়ে)' : 'Tags (comma-separated)'}
-                </label>
+                {/* Paper Headline */}
                 <input
                   type="text"
-                  value={tagsText}
-                  onChange={(e) => setTagsText(e.target.value)}
-                  className="h-9 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
+                  value={docLang === 'bn' ? titleBn : titleEn}
+                  onChange={(e) =>
+                    docLang === 'bn' ? setTitleBn(e.target.value) : setTitleEn(e.target.value)
+                  }
+                  placeholder={
+                    docLang === 'bn'
+                      ? 'এখানে প্রবন্ধের শিরোনাম লিখুন...'
+                      : 'Document Title...'
+                  }
+                  className="w-full bg-transparent font-display text-2xl sm:text-3xl text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-muted)]"
                 />
+
+                {/* Paper Subtitle / Lead Excerpt */}
+                <input
+                  type="text"
+                  value={docLang === 'bn' ? excerptBn : excerptEn}
+                  onChange={(e) =>
+                    docLang === 'bn'
+                      ? setExcerptBn(e.target.value)
+                      : setExcerptEn(e.target.value)
+                  }
+                  placeholder={
+                    docLang === 'bn'
+                      ? 'এক লাইনের সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)...'
+                      : 'One-sentence summary / lead subtitle (optional)...'
+                  }
+                  className="w-full bg-transparent text-sm text-[var(--ink-secondary)] outline-none border-b border-[var(--hairline)] pb-3 placeholder:text-[var(--ink-muted)]"
+                />
+
+                {/* Live Google Docs WYSIWYG ContentEditable Canvas */}
+                <div
+                  ref={editorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={syncEditorToState}
+                  aria-label="Document body editor"
+                  className="gdocs-prose min-h-[420px] text-[15px] text-[var(--ink-primary)] outline-none"
+                />
+
+                <div className="flex items-center justify-between pt-4 border-t border-[var(--hairline)] font-code text-[11px] text-[var(--ink-muted)]">
+                  <span>
+                    {docLang === 'bn' ? 'বাংলা সংস্করণ' : 'English Edition'} · {activeWords}{' '}
+                    {isBn ? 'শব্দ' : 'words'}
+                  </span>
+                  <span>
+                    ~{Math.max(1, Math.round(activeWords / 150))}{' '}
+                    {isBn ? 'মিনিট পড়া' : 'min read'}
+                  </span>
+                </div>
               </div>
             </div>
+          </div>
 
-            {/* Document Block Toolbar */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-[var(--bg-raised)] p-2 hairline-all">
-              <span className="px-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
-                {isBn ? 'যুক্ত করো:' : 'Insert block:'}
-              </span>
-              {(
-                [
-                  { type: 'heading', icon: Heading2, en: 'Heading', bn: 'শিরোনাম' },
-                  { type: 'paragraph', icon: Type, en: 'Paragraph', bn: 'অনুচ্ছেদ' },
-                  { type: 'image', icon: ImageIcon, en: 'Photo', bn: 'ছবি' },
-                  { type: 'video', icon: Video, en: 'Video Link', bn: 'ভিডিও' },
-                  { type: 'link', icon: Link2, en: 'Hyperlink', bn: 'ওয়েব লিংক' },
-                ] as const
-              ).map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.type}
-                    type="button"
-                    onClick={() => setBlocks((prev) => [...prev, makeEmptyBlock(item.type)])}
-                    className="btn-transition inline-flex items-center gap-1 rounded-[7px] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hairline-all hover:bg-[var(--bg-deep)]"
-                  >
-                    <Plus className="h-3 w-3 text-[var(--accent)]" />
-                    <Icon className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
-                    <span>{isBn ? item.bn : item.en}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Blocks Editor or Live Preview */}
-            {showPreview ? (
-              <div className="rounded-[12px] border border-[var(--hairline)] p-5 space-y-4">
-                <h3 className="font-display text-xl text-[var(--ink-primary)]">
-                  {isBn ? titleBn || titleEn : titleEn || titleBn}
-                </h3>
-                {blocks.map((b) => {
-                  const text = isBn ? b.contentBn || b.contentEn : b.contentEn || b.contentBn;
-                  if (b.type === 'heading') {
-                    return (
-                      <h4 key={b.id} className="font-display text-lg text-[var(--ink-primary)]">
-                        {text}
-                      </h4>
-                    );
-                  }
-                  if (b.type === 'image' && b.url) {
-                    return (
-                      <figure key={b.id} className="space-y-1.5">
-                        <img
-                          src={b.url}
-                          alt={text || 'Blog figure'}
-                          className="max-h-72 w-full rounded-[10px] object-cover"
-                        />
-                        {(b.captionEn || b.captionBn) && (
-                          <figcaption className="text-xs text-[var(--ink-muted)]">
-                            {isBn ? b.captionBn || b.captionEn : b.captionEn || b.captionBn}
-                          </figcaption>
-                        )}
-                      </figure>
-                    );
-                  }
-                  if (b.type === 'video' && b.url) {
-                    return (
-                      <div key={b.id} className="rounded-[10px] bg-[var(--bg-raised)] p-3 text-xs">
-                        <span className="font-medium text-[var(--accent-ink)]">Video: </span>
-                        <a
-                          href={b.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline text-[var(--ink-primary)]"
-                        >
-                          {text || b.url}
-                        </a>
-                      </div>
-                    );
-                  }
-                  if (b.type === 'link' && b.url) {
-                    return (
-                      <div key={b.id}>
-                        <a
-                          href={b.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] underline"
-                        >
-                          <Link2 className="h-3.5 w-3.5" />
-                          {text || b.url}
-                        </a>
-                      </div>
-                    );
-                  }
-                  return (
-                    <p key={b.id} className="prose-reading text-sm text-[var(--ink-secondary)]">
-                      {text}
-                    </p>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {blocks.map((blk, idx) => (
-                  <div
-                    key={blk.id}
-                    className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3.5 space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between text-[11px] font-code text-[var(--ink-muted)]">
-                      <span>
-                        #{idx + 1} · {blk.type.toUpperCase()}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeBlock(blk.id)}
-                        className="inline-flex items-center gap-1 text-[var(--semantic-neg)] hover:underline"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>{isBn ? 'মুছুন' : 'Remove'}</span>
-                      </button>
-                    </div>
-
-                    {(blk.type === 'image' || blk.type === 'video' || blk.type === 'link') && (
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <input
-                          type="url"
-                          value={blk.url ?? ''}
-                          onChange={(e) => updateBlock(blk.id, { url: e.target.value })}
-                          placeholder={
-                            blk.type === 'image'
-                              ? 'https://... image URL (or upload below)'
-                              : blk.type === 'video'
-                                ? 'https://youtube.com/watch?v=... or video URL'
-                                : 'https://... target hyperlink URL'
-                          }
-                          className="h-9 w-full rounded-[8px] bg-[var(--bg-card)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-                        />
-                        {blk.type === 'image' && (
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => handleImageUpload(blk.id, e.target.files?.[0])}
-                            className="h-9 w-full rounded-[8px] bg-[var(--bg-card)] px-2 py-1.5 text-xs text-[var(--ink-secondary)] hairline-all"
-                          />
-                        )}
-                      </div>
-                    )}
-
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <textarea
-                        rows={blk.type === 'paragraph' ? 3 : 2}
-                        value={blk.contentEn}
-                        onChange={(e) => updateBlock(blk.id, { contentEn: e.target.value })}
-                        placeholder={
-                          blk.type === 'heading'
-                            ? 'English section heading...'
-                            : blk.type === 'image'
-                              ? 'English image alt / caption...'
-                              : blk.type === 'link' || blk.type === 'video'
-                                ? 'English link/video label...'
-                                : 'Write English paragraph...'
-                        }
-                        className="w-full rounded-[8px] bg-[var(--bg-card)] p-2.5 text-xs text-[var(--ink-primary)] hairline-all"
-                      />
-                      <textarea
-                        rows={blk.type === 'paragraph' ? 3 : 2}
-                        value={blk.contentBn}
-                        onChange={(e) => updateBlock(blk.id, { contentBn: e.target.value })}
-                        placeholder={
-                          blk.type === 'heading'
-                            ? 'বাংলা শিরোনাম...'
-                            : blk.type === 'image'
-                              ? 'বাংলা ছবির ক্যাপশন...'
-                              : blk.type === 'link' || blk.type === 'video'
-                                ? 'বাংলা লিংক বা ভিডিওর নাম...'
-                                : 'বাংলায় সহজ করে লিখুন...'
-                        }
-                        className="w-full rounded-[8px] bg-[var(--bg-card)] p-2.5 text-xs text-[var(--ink-primary)] hairline-all"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              {savedNotice ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--semantic-pos)]">
-                  <Check className="h-4 w-4" />
-                  {savedNotice}
-                </span>
-              ) : (
-                <span className="text-xs text-[var(--ink-muted)]">
-                  {isBn
-                    ? 'প্রকাশ করলে সাথে সাথে ব্লগ ও হোমপেজে দেখা যাবে।'
-                    : 'Publishes immediately to the Evolution Blog and Home Page rail.'}
-                </span>
-              )}
-
-              <button
-                type="submit"
-                className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[8px] px-5 text-xs font-medium"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }}
-              >
-                <Check className="h-4 w-4" strokeWidth={1.7} />
-                <span>
-                  {actor.role === 'admin'
-                    ? editingId
-                      ? isBn
-                        ? 'আপডেট ও প্রকাশ করো'
-                        : 'Update & Publish'
-                      : isBn
-                        ? 'প্রবন্ধ প্রকাশ করো'
-                        : 'Publish Post'
-                    : isBn
-                      ? 'অনুমোদনের জন্য জমা দাও'
-                      : 'Submit for Admin Approval'}
-                </span>
-              </button>
-            </div>
-          </form>
-
-          {/* Existing Custom Posts & Approval Queue Sidebar */}
-          <aside className="surface-card rounded-[16px] p-4 space-y-3 lg:col-span-4">
+          {/* Right Rail: Submissions & Admin Approval Queue */}
+          <aside className="surface-card rounded-[16px] p-4 space-y-3 lg:col-span-3">
             <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)] pb-2 hairline-b">
               {actor.role === 'admin'
                 ? isBn
-                  ? `ব্লগার ও অ্যাডমিন প্রবন্ধ (${customPosts.length})`
-                  : `Submissions & Posts (${customPosts.length})`
+                  ? `ব্লগার অনুমোদন (${customPosts.length})`
+                  : `Approvals & Posts (${customPosts.length})`
                 : isBn
-                  ? 'আমার জমাকৃত প্রবন্ধ'
-                  : 'My Submitted Posts'}
+                  ? 'আমার প্রবন্ধসমূহ'
+                  : 'My Submissions'}
             </h3>
             {(() => {
               const list =
                 actor.role === 'admin'
                   ? customPosts
-                  : customPosts.filter((p) => p.authorId === actor.id || p.authorName === actor.name);
+                  : customPosts.filter(
+                      (p) => p.authorId === actor.id || p.authorName === actor.name
+                    );
               if (list.length === 0) {
                 return (
-                  <p className="text-xs text-[var(--ink-muted)]">
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                     {isBn
-                      ? 'এখনো কোনো প্রবন্ধ নেই। বাম পাশের এডিটর থেকে লিখুন!'
-                      : 'No submissions yet. Write an article using the editor.'}
+                      ? 'ডকুমেন্ট শিটে বাংলা ও ইংরেজিতে লিখে প্রকাশ/জমা দিন।'
+                      : 'Write in English and Bangla on the paper sheet, then publish or submit.'}
                   </p>
                 );
               }
@@ -724,7 +888,7 @@ export function AdminPanelView({
                               onClick={() => updatePostStatus(p.id, 'approved')}
                               className="rounded bg-[var(--accent)] px-2 py-0.5 font-medium text-[var(--on-accent)]"
                             >
-                              {isBn ? 'অনুমোদন ও প্রকাশ' : 'Approve & Publish'}
+                              {isBn ? 'অনুমোদন' : 'Approve'}
                             </button>
                           )}
                           {actor.role === 'admin' && st === 'pending' && (
@@ -771,7 +935,7 @@ export function AdminPanelView({
           </aside>
         </div>
       ) : (
-        /* Tab 2: Reading Track Viewer & Blog Engagement */
+        /* Tab 2: Reading Track Viewer & Engagement */
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="surface-card rounded-[16px] p-5 space-y-4">
             <h2 className="font-display text-lg text-[var(--ink-primary)]">
