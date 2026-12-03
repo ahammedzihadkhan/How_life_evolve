@@ -825,8 +825,8 @@ export function WrightFisherLab() {
         predationS < 0.25
           ? pool
           : pool.flatMap((b) =>
-              b.trait === ENVIRONMENTS[envId].favoredTrait ? [b, b] : [b]
-            );
+            b.trait === ENVIRONMENTS[envId].favoredTrait ? [b, b] : [b]
+          );
       const parent = weightedPool[Math.floor(rng() * weightedPool.length)];
       let childTrait = parent.trait;
       let isMutant = false;
@@ -885,7 +885,7 @@ export function WrightFisherLab() {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.max(2, window.devicePixelRatio || 1);
       const w = canvas.clientWidth;
       const h = canvas.clientHeight || 340;
       if (w < 10 || h < 10) return;
@@ -1451,7 +1451,7 @@ export function WrightFisherLab() {
     if (!ctx) return;
 
     const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.max(2, window.devicePixelRatio || 1);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight || 240;
       if (width < 10 || height < 10) return;
@@ -1460,61 +1460,61 @@ export function WrightFisherLab() {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-    const isDark = document.documentElement.classList.contains('dark');
-    ctx.clearRect(0, 0, width, height);
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, width, height);
 
-    const padL = 42;
-    const padR = 14;
-    const padT = 18;
-    const padB = 28;
-    const plotW = width - padL - padR;
-    const plotH = height - padT - padB;
-    const limit = Math.min(sim.gens, genLimit);
+      const padL = 42;
+      const padR = 14;
+      const padT = 18;
+      const padB = 28;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const limit = Math.min(sim.gens, genLimit);
 
-    ctx.strokeStyle = isDark ? 'rgba(168,164,156,0.16)' : 'rgba(120,117,110,0.16)';
-    ctx.strokeRect(padL, padT, plotW, plotH);
+      ctx.strokeStyle = isDark ? 'rgba(168,164,156,0.16)' : 'rgba(120,117,110,0.16)';
+      ctx.strokeRect(padL, padT, plotW, plotH);
 
-    if (limit < sim.gens) {
-      const curX = padL + (limit / sim.gens) * plotW;
-      ctx.beginPath();
-      ctx.setLineDash([4, 4]);
-      ctx.moveTo(curX, padT);
-      ctx.lineTo(curX, padT + plotH);
-      ctx.strokeStyle = isDark ? 'rgba(84,185,134,0.45)' : 'rgba(46,91,68,0.45)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+      if (limit < sim.gens) {
+        const curX = padL + (limit / sim.gens) * plotW;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(curX, padT);
+        ctx.lineTo(curX, padT + plotH);
+        ctx.strokeStyle = isDark ? 'rgba(84,185,134,0.45)' : 'rgba(46,91,68,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
-    sim.paths.forEach((traj, idx) => {
-      const slice = traj.slice(0, limit + 1);
-      const last = traj[traj.length - 1];
-      const curP = slice[slice.length - 1];
-      const color =
-        last >= 0.99
-          ? isDark ? '#54b986' : '#2e5b44'
-          : last <= 0.01
-            ? isDark ? 'rgba(240,110,110,0.7)' : 'rgba(185,28,28,0.6)'
-            : isDark ? `rgba(224,166,59,${0.5 + (idx % 3) * 0.15})` : `rgba(154,91,7,${0.55 + (idx % 3) * 0.15})`;
+      sim.paths.forEach((traj, idx) => {
+        const slice = traj.slice(0, limit + 1);
+        const last = traj[traj.length - 1];
+        const curP = slice[slice.length - 1];
+        const color =
+          last >= 0.99
+            ? isDark ? '#54b986' : '#2e5b44'
+            : last <= 0.01
+              ? isDark ? 'rgba(240,110,110,0.7)' : 'rgba(185,28,28,0.6)'
+              : isDark ? `rgba(224,166,59,${0.5 + (idx % 3) * 0.15})` : `rgba(154,91,7,${0.55 + (idx % 3) * 0.15})`;
 
-      ctx.beginPath();
-      slice.forEach((p, g) => {
-        const x = padL + (g / sim.gens) * plotW;
-        const y = padT + plotH - p * plotH;
-        if (g === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        ctx.beginPath();
+        slice.forEach((p, g) => {
+          const x = padL + (g / sim.gens) * plotW;
+          const y = padT + plotH - p * plotH;
+          if (g === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = last >= 0.99 ? 2.2 : 1.5;
+        ctx.stroke();
+
+        const headX = padL + (limit / sim.gens) * plotW;
+        const headY = padT + plotH - curP * plotH;
+        ctx.beginPath();
+        ctx.arc(headX, headY, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
       });
-      ctx.strokeStyle = color;
-      ctx.lineWidth = last >= 0.99 ? 2.2 : 1.5;
-      ctx.stroke();
-
-      const headX = padL + (limit / sim.gens) * plotW;
-      const headY = padT + plotH - curP * plotH;
-      ctx.beginPath();
-      ctx.arc(headX, headY, 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-    });
 
       ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
       ctx.font = '10px "JetBrains Mono", monospace';
@@ -1639,15 +1639,15 @@ export function WrightFisherLab() {
                     style={
                       predatorMode === p.id
                         ? {
-                            backgroundColor: 'var(--accent)',
-                            borderColor: 'var(--accent)',
-                            color: 'var(--on-accent)',
-                          }
+                          backgroundColor: 'var(--accent)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--on-accent)',
+                        }
                         : {
-                            backgroundColor: 'var(--bg-card)',
-                            borderColor: 'var(--hairline)',
-                            color: 'var(--ink-secondary)',
-                          }
+                          backgroundColor: 'var(--bg-card)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-secondary)',
+                        }
                     }
                   >
                     {isBn ? p.bn : p.en}
@@ -1694,15 +1694,15 @@ export function WrightFisherLab() {
                       style={
                         hazardMode === h.id
                           ? {
-                              backgroundColor: 'var(--semantic-warn)',
-                              borderColor: 'var(--semantic-warn)',
-                              color: '#ffffff',
-                            }
+                            backgroundColor: 'var(--semantic-warn)',
+                            borderColor: 'var(--semantic-warn)',
+                            color: '#ffffff',
+                          }
                           : {
-                              backgroundColor: 'var(--bg-card)',
-                              borderColor: 'var(--hairline)',
-                              color: 'var(--ink-secondary)',
-                            }
+                            backgroundColor: 'var(--bg-card)',
+                            borderColor: 'var(--hairline)',
+                            color: 'var(--ink-secondary)',
+                          }
                       }
                     >
                       {HIcon && <HIcon className="h-3.5 w-3.5" strokeWidth={1.7} />}
@@ -1814,16 +1814,14 @@ export function WrightFisherLab() {
 
             <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
               {isBn
-                ? `N·s = ${(popSize * predationS).toFixed(1)} (${
-                    predationS < 0.25 || popSize * predationS < 4
-                      ? 'ড্রিফট প্রধান — রঙের চেয়ে ভাগ্য বড়'
-                      : 'প্রাকৃতিক নির্বাচন প্রধান'
-                  })`
-                : `N·s = ${(popSize * predationS).toFixed(1)} (${
-                    predationS < 0.25 || popSize * predationS < 4
-                      ? 'Drift dominates — chance rules'
-                      : 'Selection dominates'
-                  })`}
+                ? `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
+                  ? 'ড্রিফট প্রধান — রঙের চেয়ে ভাগ্য বড়'
+                  : 'প্রাকৃতিক নির্বাচন প্রধান'
+                })`
+                : `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
+                  ? 'Drift dominates — chance rules'
+                  : 'Selection dominates'
+                })`}
             </div>
           </div>
 
@@ -1889,9 +1887,8 @@ export function WrightFisherLab() {
                       }}
                     />
                     <ChevronDown
-                      className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-150 ${
-                        envMenuOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-150 ${envMenuOpen ? 'rotate-180' : ''
+                        }`}
                       strokeWidth={1.6}
                     />
                   </div>
@@ -1923,14 +1920,14 @@ export function WrightFisherLab() {
                           style={
                             active
                               ? {
-                                  backgroundColor: 'var(--bg-raised)',
-                                  borderColor: 'var(--accent)',
-                                  boxShadow: 'inset 3px 0 0 var(--accent)',
-                                }
+                                backgroundColor: 'var(--bg-raised)',
+                                borderColor: 'var(--accent)',
+                                boxShadow: 'inset 3px 0 0 var(--accent)',
+                              }
                               : {
-                                  backgroundColor: 'transparent',
-                                  borderColor: 'var(--hairline)',
-                                }
+                                backgroundColor: 'transparent',
+                                borderColor: 'var(--hairline)',
+                              }
                           }
                         >
                           <div className="flex min-w-0 items-center gap-2">
@@ -1977,11 +1974,10 @@ export function WrightFisherLab() {
                     return (
                       <span
                         key={m}
-                        className={`inline-flex items-center gap-1.5 ${
-                          isExtinct
+                        className={`inline-flex items-center gap-1.5 ${isExtinct
                             ? 'text-[var(--semantic-neg)] opacity-85'
                             : 'text-[var(--ink-secondary)]'
-                        }`}
+                          }`}
                       >
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"

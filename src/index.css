@@ -80,9 +80,9 @@
   --bg-raised: #e6dfd3;
   --hairline: rgba(34, 38, 31, 0.10);
   --hairline-strong: rgba(34, 38, 31, 0.19);
-  --ink-primary: #22261f;
-  --ink-secondary: #43483e;
-  --ink-muted: #5a5c53;
+  --ink-primary: #141712;
+  --ink-secondary: #2c3128;
+  --ink-muted: #4a4e45;
 
   /* Botanical Pine Accent & Accessible Semantics (Light) */
   --accent: #2e5b44;
@@ -119,9 +119,9 @@
   --bg-raised: #242922;
   --hairline: rgba(239, 233, 224, 0.09);
   --hairline-strong: rgba(239, 233, 224, 0.18);
-  --ink-primary: #efe9e0;
-  --ink-secondary: #c5c0b5;
-  --ink-muted: #98948a;
+  --ink-primary: #f5f2eb;
+  --ink-secondary: #d4cfc4;
+  --ink-muted: #aba69b;
 
   /* Living Moss Accent & Semantics (Dark) */
   --accent: #54b986;
@@ -145,8 +145,9 @@
 
 html {
   font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
   overflow-x: clip;
 }
@@ -196,8 +197,8 @@ figure svg,
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.032em;
-  font-weight: 500;
+  letter-spacing: -0.028em;
+  font-weight: 600;
   text-wrap: balance;
 }
 
@@ -293,6 +294,7 @@ figure svg,
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .group:hover .m-zoom-img,
   .card-interactive:hover .m-zoom-img {
     transform: scale(1.03);
