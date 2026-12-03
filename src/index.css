@@ -455,6 +455,30 @@ input[type="range"]::-moz-range-thumb {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+@keyframes langCinematicResolve {
+  0% {
+    opacity: 0.28;
+    filter: blur(5px);
+    transform: translate3d(0, 8px, 0) scale(0.994);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lang-cinematic-enter {
+  animation: langCinematicResolve 420ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-cinematic-enter {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

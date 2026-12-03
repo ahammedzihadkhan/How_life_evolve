@@ -20,10 +20,10 @@ export function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'home' | 'chapter' | 'map' | 'blog'>('home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
-
-  useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}`);
+  const [langAnimKey, setLangAnimKey] = useState(0);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
+  useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -43,10 +43,14 @@ export function App() {
   }, [progress, lang]);
 
   function setLang(nextLang: Language) {
+    if (nextLang !== lang) {
+      setLangAnimKey((k) => k + 1);
+    }
     setProgress((prev) => ({ ...prev, language: nextLang }));
   }
 
   function toggleLang() {
+    setLangAnimKey((k) => k + 1);
     setProgress((prev) => ({
       ...prev,
       language: prev.language === 'bn' ? 'en' : 'bn',
@@ -241,7 +245,10 @@ export function App() {
             }}
           />
 
-          <main className="flex-1">
+          <main
+            key={langAnimKey}
+            className={`flex-1 ${langAnimKey > 0 ? 'lang-cinematic-enter' : ''}`}
+          >
             {viewMode === 'home' ? (
               <HomePage
                 tracks={localizedTracks}
