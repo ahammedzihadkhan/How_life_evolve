@@ -1011,82 +1011,115 @@ export function WrightFisherLab() {
         }
       });
 
-      // Callout labels for DNA Mutants & Blind Genetic Drift
-      const mutantSamples = agentsRef.current.filter((b) => b.alive && b.isMutant).slice(0, 2);
-      if (mutantSamples.length > 0) {
+      // Collision-free label placer (reserves top 46px header zone for stage & regime pills)
+      const placedBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [
+        { x1: 0, y1: 0, x2: w, y2: 46 },
+      ];
+      const placeLabel = (
+        anchorX: number,
+        anchorY: number,
+        text: string,
+        textColor: string,
+        bgColor: string,
+        preferBelow = false
+      ) => {
         ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
         ctx.textAlign = 'center';
-        mutantSamples.forEach((m) => {
-          const mx = m.x * w;
-          const my = Math.max(46, m.y * h - 22);
-          const mTxt = isBn
-            ? m.mutatedFrom
-              ? `মিউটেশন! ${MORPHS[m.mutatedFrom].shortBn} → ${MORPHS[m.trait].shortBn}`
-              : `নতুন মিউট্যান্ট (${MORPHS[m.trait].shortBn})`
-            : m.mutatedFrom
-              ? `Mutation! ${MORPHS[m.mutatedFrom].label} → ${MORPHS[m.trait].label}`
-              : `New Mutant (${MORPHS[m.trait].label})`;
-          const mtw = ctx.measureText(mTxt).width + 12;
-          ctx.fillStyle = 'rgba(24, 24, 27, 0.84)';
-          ctx.beginPath();
-          ctx.roundRect(mx - mtw / 2, my - 13, mtw, 18, 5);
-          ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.fillText(mTxt, mx, my);
-        });
-      }
+        const bw = ctx.measureText(text).width + 14;
+        const bh = 19;
+        const cx = Math.min(w - bw / 2 - 8, Math.max(bw / 2 + 8, anchorX));
+        const offsets = preferBelow ? [26, -22, 48, -44] : [-22, 26, -44, 48];
+        for (const dy of offsets) {
+          const textY = Math.min(h - 10, Math.max(58, anchorY + dy));
+          const box = {
+            x1: cx - bw / 2 - 4,
+            y1: textY - 14 - 4,
+            x2: cx + bw / 2 + 4,
+            y2: textY + 5 + 4,
+          };
+          const overlaps = placedBoxes.some(
+            (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
+          );
+          if (!overlaps) {
+            placedBoxes.push(box);
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.roundRect(cx - bw / 2, textY - 14, bw, bh, 5);
+            ctx.fill();
+            ctx.fillStyle = textColor;
+            ctx.fillText(text, cx, textY);
+            return;
+          }
+        }
+      };
+
+      const defaultLabelBg = env.isDarkSurface
+        ? 'rgba(18, 22, 19, 0.80)'
+        : 'rgba(248, 245, 239, 0.90)';
+
+      // Callout labels for DNA Mutants & Blind Genetic Drift (collision-checked)
+      const mutantSamples = agentsRef.current.filter((b) => b.alive && b.isMutant).slice(0, 2);
+      mutantSamples.forEach((m) => {
+        const mTxt = isBn
+          ? m.mutatedFrom
+            ? `মিউটেশন! ${MORPHS[m.mutatedFrom].shortBn} → ${MORPHS[m.trait].shortBn}`
+            : `নতুন মিউট্যান্ট (${MORPHS[m.trait].shortBn})`
+          : m.mutatedFrom
+            ? `Mutation! ${MORPHS[m.mutatedFrom].label} → ${MORPHS[m.trait].label}`
+            : `New Mutant (${MORPHS[m.trait].label})`;
+        placeLabel(m.x * w, m.y * h, mTxt, '#fde047', 'rgba(24, 24, 27, 0.86)');
+      });
 
       if (inPredation && (driftDominates || hazardMode !== 'none')) {
         const driftSample =
           hazardList.find((b) => b.alive) ??
           (driftDominates ? markedList.find((b) => b.alive) : undefined);
         if (driftSample) {
-          const dx = driftSample.x * w;
-          const dy = Math.min(h - 14, driftSample.y * h + 26);
-          ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
-          ctx.textAlign = 'center';
           const dTxt = isBn ? 'অন্ধ ভাগ্যের খেলা (জেনেটিক ড্রিফট)' : 'Blind Chance (Genetic Drift)';
-          const dtw = ctx.measureText(dTxt).width + 12;
-          ctx.fillStyle = 'rgba(12, 34, 46, 0.85)';
-          ctx.beginPath();
-          ctx.roundRect(dx - dtw / 2, dy - 13, dtw, 18, 5);
-          ctx.fill();
-          ctx.fillStyle = '#7dd3fc';
-          ctx.fillText(dTxt, dx, dy);
+          placeLabel(
+            driftSample.x * w,
+            driftSample.y * h,
+            dTxt,
+            '#7dd3fc',
+            'rgba(12, 34, 46, 0.86)',
+            true
+          );
         }
       }
 
-      ctx.font = '600 12px "Host Grotesk", "Kalpurush", sans-serif';
-      ctx.textAlign = 'center';
       if (inVariation) {
         if (camouSample) {
-          ctx.fillStyle = env.isDarkSurface ? '#ecfccb' : '#165947';
-          ctx.fillText(
+          placeLabel(
+            camouSample.x * w,
+            camouSample.y * h,
             isBn
               ? `${MORPHS[camouSample.trait].shortBn} মিশে গেছে`
               : `${MORPHS[camouSample.trait].label} blends in`,
-            camouSample.x * w,
-            Math.max(44, camouSample.y * h - 22)
+            env.isDarkSurface ? '#ecfccb' : '#165947',
+            defaultLabelBg
           );
         }
         if (exposedSample) {
-          ctx.fillStyle = env.isDarkSurface ? '#fde047' : '#991b1b';
-          ctx.fillText(
+          placeLabel(
+            exposedSample.x * w,
+            exposedSample.y * h,
             isBn
               ? `${MORPHS[exposedSample.trait].shortBn} চোখে পড়ছে`
               : `${MORPHS[exposedSample.trait].label} stands out`,
-            exposedSample.x * w,
-            Math.min(h - 14, exposedSample.y * h + 24)
+            env.isDarkSurface ? '#fde047' : '#991b1b',
+            defaultLabelBg,
+            true
           );
         }
       } else if (inRepro && camouSample) {
-        ctx.fillStyle = env.isDarkSurface ? '#ecfccb' : '#165947';
-        ctx.fillText(
+        placeLabel(
+          camouSample.x * w,
+          camouSample.y * h,
           isBn
             ? `${env.survivorNameBn} বেঁচে বংশবৃদ্ধি করছে`
             : `${env.survivorName} survivor reproduces`,
-          camouSample.x * w,
-          Math.max(44, camouSample.y * h - 22)
+          env.isDarkSurface ? '#ecfccb' : '#165947',
+          defaultLabelBg
         );
       }
 
@@ -1121,13 +1154,14 @@ export function WrightFisherLab() {
         ctx.fill();
         ctx.restore();
 
-        ctx.fillStyle = env.isDarkSurface ? '#fef08a' : '#b91c1c';
-        ctx.fillText(
+        placeLabel(
+          prey.x * w,
+          prey.y * h,
           isBn
             ? `পাখি ${MORPHS[prey.trait].shortBn} ধরছে`
             : `Bird spots ${MORPHS[prey.trait].label}`,
-          prey.x * w,
-          Math.max(18, prey.y * h - 20)
+          env.isDarkSurface ? '#fef08a' : '#b91c1c',
+          defaultLabelBg
         );
       }
 
@@ -1201,18 +1235,20 @@ export function WrightFisherLab() {
         ctx.restore();
 
         if (predatorMode === 'chameleon') {
-          ctx.fillStyle = env.isDarkSurface ? '#f9a8d4' : '#be185d';
-          ctx.fillText(
+          placeLabel(
+            tx,
+            ty,
             isBn
               ? `গিরগিটি ${MORPHS[target.trait].shortBn} ধরছে`
               : `Chameleon strikes ${MORPHS[target.trait].label}`,
-            tx,
-            Math.max(18, ty - 20)
+            env.isDarkSurface ? '#f9a8d4' : '#be185d',
+            defaultLabelBg
           );
         }
       }
 
       // Stage pill top-left
+      ctx.font = '600 11.5px "Host Grotesk", "Kalpurush", sans-serif';
       ctx.textAlign = 'left';
       const stageTxt = inVariation
         ? isBn
