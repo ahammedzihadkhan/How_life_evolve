@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
+  Droplets,
   Flame,
   Flower2,
   Leaf,
@@ -25,6 +27,8 @@ function mulberry32(seed: number) {
 type MorphTrait = 'green' | 'tan' | 'slate' | 'crimson';
 type EnvironmentId = 'leaf' | 'sand' | 'rock' | 'autumn';
 type LabMode = 'arena' | 'drift';
+type PredatorMode = 'bird' | 'chameleon' | 'both';
+type HazardMode = 'none' | 'drought' | 'flood' | 'wildfire';
 
 interface EnvironmentSpec {
   id: EnvironmentId;
@@ -231,6 +235,7 @@ interface BeetleAgent {
   vy: number;
   alive: boolean;
   marked: boolean;
+  hazardMarked?: boolean;
   angle: number;
   gaitPhase: number;
 }
@@ -288,13 +293,19 @@ function choosePrey(
   agents: BeetleAgent[],
   envId: EnvironmentId,
   selStrength: number,
-  seedNum: number
+  seedNum: number,
+  predatorMode: PredatorMode = 'both',
+  hazardMode: HazardMode = 'none'
 ): BeetleAgent[] {
   const rng = mulberry32(seedNum);
   const favored = ENVIRONMENTS[envId].favoredTrait;
   const exposedAgents = agents.filter((b) => b.trait !== favored);
-  // Predation targets contrasting organisms proportionally to selection strength
-  const baseKill = Math.max(2, Math.floor(agents.length * (0.28 + selStrength * 0.22)));
+  // Dual predators hunt slightly more contrasting prey
+  const predatorMultiplier = predatorMode === 'both' ? 1.15 : 1.0;
+  const baseKill = Math.max(
+    2,
+    Math.floor(agents.length * Math.min(0.58, (0.26 + selStrength * 0.22) * predatorMultiplier))
+  );
   const killTarget =
     selStrength >= 0.2 && exposedAgents.length > 0
       ? Math.min(baseKill, Math.max(2, exposedAgents.length))
@@ -302,7 +313,6 @@ function choosePrey(
 
   const scored = agents.map((b, idx) => {
     const isCamouflaged = b.trait === favored;
-    // Protect rare camouflaged survivors whenever predation selection is active
     const risk = isCamouflaged
       ? Math.max(0.0, 0.22 - selStrength * 0.24)
       : 0.35 + selStrength * 0.85;
@@ -311,7 +321,27 @@ function choosePrey(
 
   scored.sort((a, b) => b.caughtScore - a.caughtScore);
   const markedSet = new Set(scored.slice(0, killTarget).map((x) => x.idx));
-  return agents.map((b, idx) => ({ ...b, marked: markedSet.has(idx) }));
+
+  // Environmental hazard kills blindly (regardless of camouflage color!)
+  const hazardSet = new Set<number>();
+  if (hazardMode !== 'none') {
+    const remainingIndices = agents
+      .map((_, idx) => idx)
+      .filter((idx) => !markedSet.has(idx));
+    const maxSafeHazard = Math.max(0, remainingIndices.length - 2);
+    const hazardCount = Math.min(
+      maxSafeHazard,
+      Math.max(1, Math.round(agents.length * (hazardMode === 'wildfire' ? 0.28 : 0.22)))
+    );
+    const shuffled = [...remainingIndices].sort(() => rng() - 0.5);
+    shuffled.slice(0, hazardCount).forEach((idx) => hazardSet.add(idx));
+  }
+
+  return agents.map((b, idx) => ({
+    ...b,
+    marked: markedSet.has(idx),
+    hazardMarked: hazardSet.has(idx),
+  }));
 }
 
 function renderOrganicTerrain(
@@ -620,6 +650,8 @@ export function WrightFisherLab() {
 
   // === Mode 1: Multi-Environment Natural Selection Simulator ===
   const [envId, setEnvId] = useState<EnvironmentId>('leaf');
+  const [predatorMode, setPredatorMode] = useState<PredatorMode>('both');
+  const [hazardMode, setHazardMode] = useState<HazardMode>('none');
   const [activePresetId, setActivePresetId] = useState<string>('cook2012');
   const [popSize, setPopSize] = useState(28);
   const [predationS, setPredationS] = useState(0.85);
@@ -640,7 +672,7 @@ export function WrightFisherLab() {
   }>({ canvas: null, envId: null, w: 0 });
 
   const agentsRef = useRef<BeetleAgent[]>(
-    choosePrey(initialSeed, 'leaf', 0.85, 202)
+    choosePrey(initialSeed, 'leaf', 0.85, 202, 'both', 'none')
   );
   const phaseRef = useRef(0.15);
   const genRef = useRef(1);
@@ -649,10 +681,16 @@ export function WrightFisherLab() {
   const activePreset =
     RESEARCH_PRESETS.find((p) => p.id === activePresetId) ?? RESEARCH_PRESETS[0];
 
-  const resetArena = (nextEnv = envId, nextN = popSize, nextSel = predationS) => {
+  const resetArena = (
+    nextEnv = envId,
+    nextN = popSize,
+    nextSel = predationS,
+    nextPred = predatorMode,
+    nextHaz = hazardMode
+  ) => {
     const favored = ENVIRONMENTS[nextEnv].favoredTrait;
     const seeded = spawnDiverseBeetles(nextN, favored, nextN * 17 + nextEnv.length * 31);
-    agentsRef.current = choosePrey(seeded, nextEnv, nextSel, Date.now() % 100000);
+    agentsRef.current = choosePrey(seeded, nextEnv, nextSel, Date.now() % 100000, nextPred, nextHaz);
     phaseRef.current = 0.08;
     genRef.current = 1;
     setArenaGen(1);
@@ -673,7 +711,9 @@ export function WrightFisherLab() {
       nextAgents,
       nextEnv,
       predationS,
-      Date.now() % 100000
+      Date.now() % 100000,
+      predatorMode,
+      hazardMode
     );
     phaseRef.current = 0.08;
   };
@@ -684,11 +724,13 @@ export function WrightFisherLab() {
     setPredationS(preset.selStrength);
     setPopSize(preset.popSize);
     setMutRate(preset.mutRate);
-    resetArena(preset.envId, preset.popSize, preset.selStrength);
+    resetArena(preset.envId, preset.popSize, preset.selStrength, predatorMode, hazardMode);
   };
 
   const advanceArenaGeneration = () => {
-    const survivors = agentsRef.current.filter((b) => !b.marked && b.alive);
+    const survivors = agentsRef.current.filter(
+      (b) => !b.marked && !b.hazardMarked && b.alive
+    );
     const pool = survivors.length > 0 ? survivors : agentsRef.current;
     const rng = mulberry32(genRef.current * 997 + popSize * 31 + envId.charCodeAt(0));
     const nextAgents: BeetleAgent[] = [];
@@ -714,13 +756,21 @@ export function WrightFisherLab() {
         vy,
         alive: true,
         marked: false,
+        hazardMarked: false,
         angle: Math.atan2(vy, vx),
         gaitPhase: rng() * Math.PI * 2,
       });
     }
 
     const snap = measureShares(nextAgents);
-    agentsRef.current = choosePrey(nextAgents, envId, predationS, genRef.current * 733 + popSize);
+    agentsRef.current = choosePrey(
+      nextAgents,
+      envId,
+      predationS,
+      genRef.current * 733 + popSize,
+      predatorMode,
+      hazardMode
+    );
     genRef.current += 1;
     setArenaGen(genRef.current);
     setHistory((prev) => [...prev.slice(-29), snap]);
@@ -770,14 +820,58 @@ export function WrightFisherLab() {
       const predT = inPredation ? (norm - 0.34) / 0.41 : 0;
       const markedList = agentsRef.current.filter((b) => b.marked);
 
+      const hazardList = agentsRef.current.filter((b) => b.hazardMarked);
+
       const camouSample = agentsRef.current.find(
-        (b) => b.alive && !b.marked && b.trait === env.favoredTrait
+        (b) => b.alive && !b.marked && !b.hazardMarked && b.trait === env.favoredTrait
       );
       const exposedSample = agentsRef.current.find(
         (b) => b.alive && b.trait !== env.favoredTrait
       );
 
       const timeSec = nowMs / 1000;
+
+      // Live Environmental Hazard Atmospheric Effects (Drought / Flash Flood / Wildfire)
+      if (hazardMode === 'drought' && (inPredation || inRepro)) {
+        const alpha = inPredation ? 0.18 + Math.sin(predT * Math.PI) * 0.14 : 0.08;
+        ctx.fillStyle = `rgba(217, 119, 6, ${alpha})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = `rgba(120, 53, 15, ${alpha * 1.4})`;
+        ctx.lineWidth = 1.4;
+        for (let c = 0; c < 6; c++) {
+          const cx = w * (0.14 + c * 0.15);
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx - 14, h * 0.45);
+          ctx.lineTo(cx + 12, h);
+          ctx.stroke();
+        }
+      } else if (hazardMode === 'flood' && inPredation) {
+        const waveReach = h * (0.25 + Math.sin(predT * Math.PI) * 0.55);
+        const topY = h - waveReach;
+        ctx.fillStyle = 'rgba(14, 116, 144, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, topY);
+        for (let wx = 0; wx <= w; wx += 28) {
+          ctx.lineTo(wx, topY + Math.sin(wx * 0.04 + timeSec * 5) * 6);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+      } else if (hazardMode === 'wildfire' && (inPredation || inRepro)) {
+        const smokeAlpha = inPredation ? 0.24 : 0.10;
+        ctx.fillStyle = `rgba(124, 45, 18, ${smokeAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+        for (let e = 0; e < 24; e++) {
+          const ex = ((e * 79 + timeSec * 48) % w);
+          const ey = h - ((e * 53 + timeSec * 65) % h);
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.72)';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       agentsRef.current.forEach((b) => {
         if (!b.alive) return;
@@ -795,6 +889,18 @@ export function WrightFisherLab() {
             ctx.strokeStyle = envId === 'autumn' ? '#fef08a' : '#ef4444';
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        } else if (inPredation && b.hazardMarked) {
+          const hIdx = hazardList.indexOf(b);
+          const hT = (hIdx + 0.4) / Math.max(1, hazardList.length);
+          if (predT >= hT - 0.18 && predT <= hT + 0.12) {
+            ctx.beginPath();
+            ctx.arc(px, py, 19, 0, Math.PI * 2);
+            ctx.strokeStyle = hazardMode === 'flood' ? '#38bdf8' : '#f59e0b';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([3, 3]);
             ctx.stroke();
             ctx.setLineDash([]);
           }
@@ -835,8 +941,8 @@ export function WrightFisherLab() {
         );
       }
 
-      // Realistic Swooping Avian Predator with Ground Shadow & Wingbeat
-      if (inPredation && markedList.length > 0) {
+      // Predator 1: Swooping Avian Predator (Sky)
+      if (inPredation && markedList.length > 0 && (predatorMode === 'bird' || predatorMode === 'both')) {
         const idx = Math.min(markedList.length - 1, Math.floor(predT * markedList.length));
         const prey = markedList[idx];
         const localT = (predT * markedList.length) % 1;
@@ -844,7 +950,6 @@ export function WrightFisherLab() {
         const by = Math.max(26, prey.y * h - 40 - Math.sin(localT * Math.PI) * 18);
         const flap = Math.sin(localT * Math.PI * 4) * 10;
 
-        // Ground shadow below bird
         ctx.save();
         ctx.translate(bx + 10, Math.min(h - 12, by + 32));
         ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
@@ -853,7 +958,6 @@ export function WrightFisherLab() {
         ctx.fill();
         ctx.restore();
 
-        // Bird silhouette
         ctx.save();
         ctx.translate(bx, by);
         ctx.fillStyle = env.isDarkSurface ? '#f1ede4' : '#262922';
@@ -872,10 +976,91 @@ export function WrightFisherLab() {
         ctx.fillText(
           isBn
             ? `পাখি ${MORPHS[prey.trait].shortBn} ধরছে`
-            : `Predator spots ${MORPHS[prey.trait].label}`,
+            : `Bird spots ${MORPHS[prey.trait].label}`,
           prey.x * w,
           Math.max(18, prey.y * h - 20)
         );
+      }
+
+      // Predator 2: Camouflaged Chameleon Ambush + Tongue Strike (Ground Edge)
+      if (inPredation && markedList.length > 0 && (predatorMode === 'chameleon' || predatorMode === 'both')) {
+        const cIdx = Math.min(markedList.length - 1, Math.floor(((predT + 0.5) % 1) * markedList.length));
+        const target = markedList[cIdx];
+        const localCT = (((predT + 0.5) % 1) * markedList.length) % 1;
+        const lizX = w - 58;
+        const lizY = h - 38;
+        const tx = target.x * w;
+        const ty = target.y * h;
+        const aimAngle = Math.atan2(ty - lizY, tx - lizX);
+
+        // Animated elastic tongue extension
+        const strike = localCT > 0.25 && localCT < 0.72 ? Math.sin(((localCT - 0.25) / 0.47) * Math.PI) : 0;
+        if (strike > 0.05) {
+          const tipX = lizX + (tx - lizX) * strike;
+          const tipY = lizY + (ty - lizY) * strike;
+          ctx.strokeStyle = '#f472b6';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(lizX, lizY);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ec4899';
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Chameleon body + coiled tail + turret eye
+        ctx.save();
+        ctx.translate(lizX, lizY);
+        ctx.rotate(aimAngle + Math.PI);
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(-2, 4, 22, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Coiled tail
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(20, 0, 7, 0, Math.PI * 1.65);
+        ctx.stroke();
+
+        // Torso
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(2, 0, 17, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Crest & Turret Eye
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.ellipse(-15, 0, 7, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(-16, -2.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-16.5, -2.5, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (predatorMode === 'chameleon') {
+          ctx.fillStyle = env.isDarkSurface ? '#f9a8d4' : '#be185d';
+          ctx.fillText(
+            isBn
+              ? `গিরগিটি ${MORPHS[target.trait].shortBn} ধরছে`
+              : `Chameleon strikes ${MORPHS[target.trait].label}`,
+            tx,
+            Math.max(18, ty - 20)
+          );
+        }
       }
 
       // Stage pill top-left
@@ -931,6 +1116,12 @@ export function WrightFisherLab() {
               b.alive = false;
             }
           });
+          const hazardList = agentsRef.current.filter((b) => b.hazardMarked);
+          hazardList.forEach((b, idx) => {
+            if (b.alive && predT >= (idx + 0.82) / Math.max(1, hazardList.length)) {
+              b.alive = false;
+            }
+          });
         }
       }
 
@@ -940,7 +1131,7 @@ export function WrightFisherLab() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [mode, arenaPlaying, envId, predationS, popSize, mutRate, isBn]);
+  }, [mode, arenaPlaying, envId, predationS, popSize, mutRate, predatorMode, hazardMode, isBn]);
 
   // === Mode 2: 12-Lineage Wright-Fisher Algebraic Drift ===
   const [ne, setNe] = useState(60);
@@ -1222,6 +1413,113 @@ export function WrightFisherLab() {
             })}
           </div>
 
+          {/* Predators & Environmental Hazards Selector */}
+          <div className="surface-tonal grid gap-4 rounded-[12px] p-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-[var(--ink-secondary)]">
+                {isBn ? 'শিকারি প্রাণী (Predators)' : 'Active Predators'}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'bird', en: 'Bird', bn: 'শুধু পাখি' },
+                    { id: 'chameleon', en: 'Chameleon', bn: 'শুধু গিরগিটি' },
+                    { id: 'both', en: 'Bird + Chameleon', bn: 'পাখি + গিরগিটি' },
+                  ] as const
+                ).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setPredatorMode(p.id);
+                      agentsRef.current = choosePrey(
+                        agentsRef.current,
+                        envId,
+                        predationS,
+                        Date.now() % 100000,
+                        p.id,
+                        hazardMode
+                      );
+                    }}
+                    className="btn-transition rounded-[8px] border px-3 py-1.5 text-xs font-medium"
+                    style={
+                      predatorMode === p.id
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--on-accent)',
+                          }
+                        : {
+                            backgroundColor: 'var(--bg-card)',
+                            borderColor: 'var(--hairline)',
+                            color: 'var(--ink-secondary)',
+                          }
+                    }
+                  >
+                    {isBn ? p.bn : p.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)]">
+                <AlertTriangle className="h-3.5 w-3.5 text-[var(--semantic-warn)]" strokeWidth={1.7} />
+                <span>
+                  {isBn
+                    ? 'প্রাকৃতিক দুর্যোগ (অন্ধভাবে ক্ষতি করে)'
+                    : 'Environmental Hazard (Non-selective Bottleneck)'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'none', en: 'None', bn: 'স্বাভাবিক', icon: null },
+                    { id: 'drought', en: 'Drought', bn: 'খরা', icon: Sun },
+                    { id: 'flood', en: 'Flash Flood', bn: 'বন্যা', icon: Droplets },
+                    { id: 'wildfire', en: 'Wildfire', bn: 'দাবানল', icon: Flame },
+                  ] as const
+                ).map((h) => {
+                  const HIcon = h.icon;
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => {
+                        setHazardMode(h.id);
+                        agentsRef.current = choosePrey(
+                          agentsRef.current,
+                          envId,
+                          predationS,
+                          Date.now() % 100000,
+                          predatorMode,
+                          h.id
+                        );
+                      }}
+                      className="btn-transition inline-flex items-center gap-1 rounded-[8px] border px-3 py-1.5 text-xs font-medium"
+                      style={
+                        hazardMode === h.id
+                          ? {
+                              backgroundColor: 'var(--semantic-warn)',
+                              borderColor: 'var(--semantic-warn)',
+                              color: '#ffffff',
+                            }
+                          : {
+                              backgroundColor: 'var(--bg-card)',
+                              borderColor: 'var(--hairline)',
+                              color: 'var(--ink-secondary)',
+                            }
+                      }
+                    >
+                      {HIcon && <HIcon className="h-3.5 w-3.5" strokeWidth={1.7} />}
+                      <span>{isBn ? h.bn : h.en}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Control Sliders */}
           <div className="surface-tonal grid gap-4 rounded-[12px] p-4 sm:grid-cols-3">
             <div>
@@ -1244,7 +1542,9 @@ export function WrightFisherLab() {
                     agentsRef.current,
                     envId,
                     v,
-                    genRef.current * 41
+                    genRef.current * 41,
+                    predatorMode,
+                    hazardMode
                   );
                 }}
                 className="w-full"
