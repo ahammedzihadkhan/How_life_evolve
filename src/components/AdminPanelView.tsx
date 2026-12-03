@@ -29,6 +29,7 @@ import {
 } from '../utils/authStorage';
 
 interface AdminPanelViewProps {
+  mode: 'admin' | 'blogger';
   chapters: ChapterData[];
   onGoHome: () => void;
   onOpenBlogPost: (postId: string) => void;
@@ -47,6 +48,7 @@ function makeEmptyBlock(type: BlogBlockType): BlogBlock {
 }
 
 export function AdminPanelView({
+  mode,
   chapters,
   onGoHome,
   onOpenBlogPost,
@@ -59,6 +61,7 @@ export function AdminPanelView({
     customPosts,
     allPosts,
     saveCustomPost,
+    updatePostStatus,
     deleteCustomPost,
     getEngagement,
   } = useAuth();
@@ -78,17 +81,32 @@ export function AdminPanelView({
   const [showPreview, setShowPreview] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
 
-  if (actor.role !== 'admin') {
+  const isAuthorized =
+    mode === 'admin'
+      ? actor.role === 'admin'
+      : actor.role === 'blogger' || actor.role === 'admin';
+
+  if (!isAuthorized) {
     return (
       <div className="page-wrap py-12 text-center space-y-4">
         <Shield className="mx-auto h-8 w-8 text-[var(--semantic-warn)]" />
         <h1 className="font-display text-2xl text-[var(--ink-primary)]">
-          {isBn ? 'অ্যাডমিন অনুমোদন প্রয়োজন' : 'Admin Access Required'}
+          {mode === 'admin'
+            ? isBn
+              ? 'অ্যাডমিন অনুমোদন প্রয়োজন'
+              : 'Admin Access Required'
+            : isBn
+              ? 'ব্লগার হিসেবে সাইন ইন করুন'
+              : 'Blogger Sign-In Required'}
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          {isBn
-            ? 'ডকুমেন্ট এডিটর ও পড়ার ট্র্যাকার দেখতে অ্যাডমিন হিসেবে সাইন ইন করুন।'
-            : 'Sign in as Admin from the top bar account menu to access the blog editor and reading tracker.'}
+          {mode === 'admin'
+            ? isBn
+              ? 'অ্যাডমিন প্যানেল দেখতে অ্যাডমিন হিসেবে সাইন ইন করুন।'
+              : 'Sign in as Admin to approve posts, write blogs, and view reading analytics.'
+            : isBn
+              ? 'প্রবন্ধ লিখতে ব্লগার বা অ্যাডমিন হিসেবে সাইন ইন করুন।'
+              : 'Sign in as a Blogger or Admin to write and submit articles.'}
         </p>
         <button
           type="button"
@@ -158,7 +176,9 @@ export function AdminPanelView({
         .filter((b) => b.type === 'paragraph' && b.contentBn.trim())
         .map((b) => b.contentBn.trim()),
       blocks,
+      authorId: actor.id,
       authorName: actor.name,
+      status: actor.role === 'admin' ? 'approved' : 'pending',
       relatedChapterId,
       relatedLabel: `Open ${ch.shortTitle}`,
       relatedLabelBn: `${ch.shortTitle} অধ্যায় খোলো`,
@@ -169,11 +189,15 @@ export function AdminPanelView({
     saveCustomPost(post);
     setEditingId(post.id);
     setSavedNotice(
-      isBn
-        ? 'প্রবন্ধটি বাংলা ও ইংরেজি সংস্করণসহ প্রকাশিত হয়েছে!'
-        : 'Post published in both English and Bangla!'
+      actor.role === 'admin'
+        ? isBn
+          ? 'প্রবন্ধটি সরাসরি প্রকাশিত হয়েছে!'
+          : 'Post published live in both English and Bangla!'
+        : isBn
+          ? 'প্রবন্ধটি জমা হয়েছে! অ্যাডমিন অনুমোদন করলে প্রকাশিত হবে।'
+          : 'Submitted! Your post will publish once approved by Admin.'
     );
-    setTimeout(() => setSavedNotice(''), 3500);
+    setTimeout(() => setSavedNotice(''), 4000);
   };
 
   const loadForEdit = (post: BlogPost) => {
@@ -217,40 +241,46 @@ export function AdminPanelView({
             <span>{isBn ? 'হোম পেজে ফেরাও' : 'Back to Home'}</span>
           </button>
           <h1 className="mt-1 font-display text-2xl text-[var(--ink-primary)]">
-            {isBn
-              ? 'অ্যাডমিন স্টুডিও: ডকুমেন্ট ব্লগ এডিটর ও রিডিং ট্র্যাকার'
-              : 'Admin Studio: Document Blog Editor & Reading Tracker'}
+            {mode === 'admin'
+              ? isBn
+                ? 'অ্যাডমিন প্যানেল: অনুমোদন, ব্লগ এডিটর ও রিডিং ট্র্যাকার'
+                : 'Admin Panel: Approvals, Blog Editor & Reading Tracker'
+              : isBn
+                ? 'ব্লগার পেজ: বাংলা ও ইংরেজি প্রবন্ধ লিখুন'
+                : 'Blogger Studio: Write Bilingual Essays (Submit for Approval)'}
           </h1>
         </div>
 
-        <div className="inline-flex rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all">
-          <button
-            type="button"
-            onClick={() => setTab('editor')}
-            className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
-            style={
-              tab === 'editor'
-                ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
-                : { color: 'var(--ink-muted)' }
-            }
-          >
-            <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>{isBn ? 'ব্লগ ডকুমেন্ট এডিটর' : 'Blog Document Editor'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('analytics')}
-            className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
-            style={
-              tab === 'analytics'
-                ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
-                : { color: 'var(--ink-muted)' }
-            }
-          >
-            <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>{isBn ? 'পড়ার হিসাব ও ট্র্যাকার' : 'Reading Track Viewer'}</span>
-          </button>
-        </div>
+        {actor.role === 'admin' && (
+          <div className="inline-flex rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all">
+            <button
+              type="button"
+              onClick={() => setTab('editor')}
+              className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+              style={
+                tab === 'editor'
+                  ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
+                  : { color: 'var(--ink-muted)' }
+              }
+            >
+              <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>{isBn ? 'ব্লগ এডিটর ও অনুমোদন' : 'Editor & Approvals'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('analytics')}
+              className="inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+              style={
+                tab === 'analytics'
+                  ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)' }
+                  : { color: 'var(--ink-muted)' }
+              }
+            >
+              <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>{isBn ? 'পড়ার হিসাব ও ট্র্যাকার' : 'Reading Track Viewer'}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {tab === 'editor' ? (
@@ -598,68 +628,146 @@ export function AdminPanelView({
               >
                 <Check className="h-4 w-4" strokeWidth={1.7} />
                 <span>
-                  {editingId
-                    ? isBn
-                      ? 'আপডেট ও প্রকাশ করো'
-                      : 'Update & Publish'
+                  {actor.role === 'admin'
+                    ? editingId
+                      ? isBn
+                        ? 'আপডেট ও প্রকাশ করো'
+                        : 'Update & Publish'
+                      : isBn
+                        ? 'প্রবন্ধ প্রকাশ করো'
+                        : 'Publish Post'
                     : isBn
-                      ? 'প্রবন্ধ প্রকাশ করো'
-                      : 'Publish Post'}
+                      ? 'অনুমোদনের জন্য জমা দাও'
+                      : 'Submit for Admin Approval'}
                 </span>
               </button>
             </div>
           </form>
 
-          {/* Existing Custom Posts Sidebar */}
+          {/* Existing Custom Posts & Approval Queue Sidebar */}
           <aside className="surface-card rounded-[16px] p-4 space-y-3 lg:col-span-4">
             <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)] pb-2 hairline-b">
-              {isBn
-                ? `প্রকাশিত কাস্টম প্রবন্ধ (${customPosts.length})`
-                : `Published Custom Posts (${customPosts.length})`}
+              {actor.role === 'admin'
+                ? isBn
+                  ? `ব্লগার ও অ্যাডমিন প্রবন্ধ (${customPosts.length})`
+                  : `Submissions & Posts (${customPosts.length})`
+                : isBn
+                  ? 'আমার জমাকৃত প্রবন্ধ'
+                  : 'My Submitted Posts'}
             </h3>
-            {customPosts.length === 0 ? (
-              <p className="text-xs text-[var(--ink-muted)]">
-                {isBn
-                  ? 'এখনো কোনো কাস্টম প্রবন্ধ নেই। বাম পাশের এডিটর থেকে লিখুন!'
-                  : 'No custom posts yet. Write and publish one using the editor.'}
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {customPosts.map((p) => (
-                  <div
-                    key={p.id}
-                    className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-2"
-                  >
-                    <div className="text-xs font-medium text-[var(--ink-primary)]">
-                      {isBn ? p.titleBn : p.title}
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() => loadForEdit(p)}
-                        className="font-medium text-[var(--accent-ink)] hover:underline"
+            {(() => {
+              const list =
+                actor.role === 'admin'
+                  ? customPosts
+                  : customPosts.filter((p) => p.authorId === actor.id || p.authorName === actor.name);
+              if (list.length === 0) {
+                return (
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    {isBn
+                      ? 'এখনো কোনো প্রবন্ধ নেই। বাম পাশের এডিটর থেকে লিখুন!'
+                      : 'No submissions yet. Write an article using the editor.'}
+                  </p>
+                );
+              }
+              return (
+                <div className="space-y-2.5">
+                  {list.map((p) => {
+                    const st = p.status ?? 'approved';
+                    return (
+                      <div
+                        key={p.id}
+                        className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-2"
                       >
-                        {isBn ? 'এডিট' : 'Edit'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenBlogPost(p.id)}
-                        className="text-[var(--ink-secondary)] hover:underline"
-                      >
-                        {isBn ? 'দেখো' : 'View'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteCustomPost(p.id)}
-                        className="ml-auto text-[var(--semantic-neg)] hover:underline"
-                      >
-                        {isBn ? 'মুছুন' : 'Delete'}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-code">
+                          <span className="truncate text-[var(--ink-muted)]">
+                            {p.authorName ?? 'Writer'}
+                          </span>
+                          <span
+                            className="rounded px-1.5 py-0.5 font-medium"
+                            style={
+                              st === 'approved'
+                                ? {
+                                    backgroundColor: 'var(--accent-soft)',
+                                    color: 'var(--accent-ink)',
+                                  }
+                                : st === 'pending'
+                                  ? {
+                                      backgroundColor: 'rgba(217, 164, 65, 0.18)',
+                                      color: 'var(--semantic-warn)',
+                                    }
+                                  : {
+                                      backgroundColor: 'rgba(185, 28, 28, 0.14)',
+                                      color: 'var(--semantic-neg)',
+                                    }
+                            }
+                          >
+                            {st === 'approved'
+                              ? isBn
+                                ? 'প্রকাশিত'
+                                : 'Approved'
+                              : st === 'pending'
+                                ? isBn
+                                  ? 'অপেক্ষমাণ'
+                                  : 'Pending'
+                                : isBn
+                                  ? 'বাতিল'
+                                  : 'Rejected'}
+                          </span>
+                        </div>
+                        <div className="text-xs font-medium text-[var(--ink-primary)]">
+                          {isBn ? p.titleBn : p.title}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          {actor.role === 'admin' && st !== 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => updatePostStatus(p.id, 'approved')}
+                              className="rounded bg-[var(--accent)] px-2 py-0.5 font-medium text-[var(--on-accent)]"
+                            >
+                              {isBn ? 'অনুমোদন ও প্রকাশ' : 'Approve & Publish'}
+                            </button>
+                          )}
+                          {actor.role === 'admin' && st === 'pending' && (
+                            <button
+                              type="button"
+                              onClick={() => updatePostStatus(p.id, 'rejected')}
+                              className="font-medium text-[var(--semantic-neg)] hover:underline"
+                            >
+                              {isBn ? 'বাতিল' : 'Reject'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => loadForEdit(p)}
+                            className="font-medium text-[var(--accent-ink)] hover:underline"
+                          >
+                            {isBn ? 'এডিট' : 'Edit'}
+                          </button>
+                          {st === 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenBlogPost(p.id)}
+                              className="text-[var(--ink-secondary)] hover:underline"
+                            >
+                              {isBn ? 'দেখো' : 'View'}
+                            </button>
+                          )}
+                          {(actor.role === 'admin' || p.authorId === actor.id) && (
+                            <button
+                              type="button"
+                              onClick={() => deleteCustomPost(p.id)}
+                              className="ml-auto text-[var(--semantic-neg)] hover:underline"
+                            >
+                              {isBn ? 'মুছুন' : 'Delete'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </aside>
         </div>
       ) : (

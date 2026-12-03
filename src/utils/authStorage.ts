@@ -19,6 +19,14 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     createdAt: '2026-12-01',
   },
   {
+    id: 'blogger-1',
+    name: 'Tariq Hasan (Blogger)',
+    email: 'blogger@howlifeevolves.org',
+    password: 'blogger123',
+    role: 'blogger',
+    createdAt: '2026-12-02',
+  },
+  {
     id: 'student-1',
     name: 'Amina Rahman',
     email: 'student@howlifeevolves.org',

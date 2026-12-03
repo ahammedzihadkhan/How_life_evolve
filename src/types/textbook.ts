@@ -159,14 +159,14 @@ export interface TrackMeta {
   badge: string;
 }
 
-export type UserRole = 'visitor' | 'member' | 'admin';
+export type UserRole = 'visitor' | 'member' | 'blogger' | 'admin';
 
 export interface UserAccount {
   id: string;
   name: string;
   email: string;
   password: string;
-  role: 'member' | 'admin';
+  role: 'member' | 'blogger' | 'admin';
   createdAt: string;
 }
 

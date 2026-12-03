@@ -14,6 +14,7 @@ import {
   Moon,
   Network,
   PanelLeftOpen,
+  PenTool,
   Plus,
   Search,
   Shield,
@@ -45,13 +46,14 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'admin';
+  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'auth' | 'blogger' | 'admin';
   onGoHome: () => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
   onOpenAccount: () => void;
+  onOpenBlogger: () => void;
   onOpenAdmin: () => void;
 }
 
@@ -80,6 +82,7 @@ export function TopBar({
   showBlog,
   onToggleBlog,
   onOpenAccount,
+  onOpenBlogger,
   onOpenAdmin,
 }: TopBarProps) {
   const { lang, setLang } = useLanguage();
@@ -167,7 +170,7 @@ export function TopBar({
       <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
         {/* Left Navigation & Brand */}
         <div className="flex min-w-0 shrink-0 items-center gap-2">
-          {!isHome && (
+          {activeView === 'chapter' && (
             <>
               <button
                 type="button"
@@ -739,26 +742,57 @@ export function TopBar({
             )}
           </div>
 
-          {/* Account & Role Button (Visitor / Student / Admin) */}
+          {/* Account / Sign In Page Button (Visitor / Student / Blogger / Admin) */}
           <button
             type="button"
             onClick={onOpenAccount}
-            aria-label={isBn ? 'অ্যাকাউন্ট ও পড়ার হিসাব' : 'Account & Study Tracker'}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--ink-primary)] hairline-all hover:bg-[var(--bg-raised)]"
+            aria-label={isBn ? 'লগইন ও অ্যাকাউন্ট' : 'Sign In & Account'}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            style={
+              activeView === 'auth'
+                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+            }
           >
             {actor.role === 'admin' ? (
-              <Shield className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.65} />
+              <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />
+            ) : actor.role === 'blogger' ? (
+              <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
             ) : (
-              <User className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.65} />
+              <User className="h-3.5 w-3.5" strokeWidth={1.65} />
             )}
             <span className="hidden xl:inline max-w-[84px] truncate">
               {actor.role === 'visitor'
                 ? isBn
-                  ? 'অ্যাকাউন্ট'
+                  ? 'লগইন'
                   : 'Sign In'
                 : actor.name.split(' ')[0]}
             </span>
           </button>
+
+          {(actor.role === 'blogger' || actor.role === 'admin') && (
+            <button
+              type="button"
+              onClick={onOpenBlogger}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              style={
+                activeView === 'blogger'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : {
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--ink-primary)',
+                      border: '1px solid var(--hairline)',
+                    }
+              }
+            >
+              <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
+              <span className="hidden lg:inline">{isBn ? 'ব্লগার' : 'Blogger'}</span>
+            </button>
+          )}
 
           {actor.role === 'admin' && (
             <button

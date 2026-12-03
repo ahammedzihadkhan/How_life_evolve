@@ -17,10 +17,16 @@ export interface AuthContextValue {
   engagements: Record<string, PostEngagement>;
   readingStats: ReadingStats;
   loginWithCredentials: (email: string, password: string) => { ok: boolean; error?: string };
-  registerAccount: (name: string, email: string, password: string) => { ok: boolean; error?: string };
+  registerAccount: (
+    name: string,
+    email: string,
+    password: string,
+    role?: 'member' | 'blogger'
+  ) => { ok: boolean; error?: string };
   quickSwitchRole: (role: UserRole) => void;
   logout: () => void;
   saveCustomPost: (post: BlogPost) => void;
+  updatePostStatus: (postId: string, status: 'approved' | 'pending' | 'rejected') => void;
   deleteCustomPost: (postId: string) => void;
   toggleLikePost: (postId: string) => void;
   toggleStarPost: (postId: string) => void;
@@ -47,6 +53,7 @@ export const AuthContext = createContext<AuthContextValue>({
   quickSwitchRole: () => {},
   logout: () => {},
   saveCustomPost: () => {},
+  updatePostStatus: () => {},
   deleteCustomPost: () => {},
   toggleLikePost: () => {},
   toggleStarPost: () => {},

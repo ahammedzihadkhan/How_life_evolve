@@ -12,7 +12,9 @@ export interface BlogPost {
   paragraphs: string[];
   paragraphsBn: string[];
   blocks?: BlogBlock[];
+  authorId?: string;
   authorName?: string;
+  status?: 'approved' | 'pending' | 'rejected';
   relatedChapterId: string;
   relatedLabel: string;
   relatedLabelBn: string;

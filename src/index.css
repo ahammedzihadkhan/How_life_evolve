@@ -149,6 +149,7 @@ html {
   -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   overflow-x: clip;
 }
 
@@ -457,15 +458,11 @@ input[type="range"]::-moz-range-thumb {
 
 @keyframes langCinematicResolve {
   0% {
-    opacity: 0.28;
-    filter: blur(5px);
-    transform: translate3d(0, 8px, 0) scale(0.994);
+    opacity: 0.45;
   }
 
   100% {
     opacity: 1;
-    filter: blur(0px);
-    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
