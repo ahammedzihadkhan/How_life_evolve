@@ -245,7 +245,6 @@ export function App() {
                 activeChapter={activeChapter}
                 completedChapters={progress.completedChapters}
                 onSelectChapter={handleSelectChapter}
-                onSelectTrack={handleSelectTrack}
                 onOpenRoadmap={() => setViewMode('map')}
                 onOpenBlog={(postId) => {
                   setActiveBlogId(postId ?? null);

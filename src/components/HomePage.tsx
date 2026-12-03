@@ -10,7 +10,6 @@ interface HomePageProps {
   activeChapter: ChapterData;
   completedChapters: string[];
   onSelectChapter: (chapterId: string) => void;
-  onSelectTrack: (trackId: TrackId) => void;
   onOpenRoadmap: () => void;
   onOpenBlog: (postId?: string) => void;
 }
@@ -113,7 +112,6 @@ export function HomePage({
   activeChapter,
   completedChapters,
   onSelectChapter,
-  onSelectTrack,
   onOpenRoadmap,
   onOpenBlog,
 }: HomePageProps) {
@@ -370,96 +368,130 @@ export function HomePage({
       </section>
 
       {/* ============================================================
-          TOPIC OVERVIEW — Pure Macro Thumbnails + Concise Descriptions
+          CURRENTLY READING — Only Show the Book You Are Reading
          ============================================================ */}
-      <section aria-label={isBn ? 'পড়ার বিষয়সমূহ' : 'Study areas'} className="space-y-6 pb-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 hairline-b">
-          <div className="space-y-1">
-            <h2 className="font-display text-[28px] leading-[1.18] text-[var(--ink-primary)] sm:text-[34px]">
-              {isBn ? 'কোন বিষয় দিয়ে শুরু করবে?' : 'Study areas'}
-            </h2>
-            <p className="prose-reading max-w-[60ch] text-[15px] text-[var(--ink-secondary)]">
-              {isBn
-                ? 'নিচের যেকোনো একটি বিষয় বেছে নাও—গল্পের ছলে পড়া, লাইভ সিমুলেশন, পাইথন কোড আর মজার কুইজ সবই আছে, আগে থেকে জীববিজ্ঞান জানার দরকার নেই।'
-                : 'Pick a topic card below to start reading with live visual experiments, Python code, and self-checks—no prior biology needed.'}
-            </p>
-          </div>
+      {(() => {
+        const currentTrack =
+          tracks.find((t) => t.id === activeChapter.trackId) ?? tracks[0];
+        const currentTopic =
+          TOPIC_SHOWCASE.find(
+            (item) =>
+              item.primaryTrack === currentTrack.id ||
+              (currentTrack.id === 'cellbio' && item.primaryTrack === 'molbio')
+          ) ?? TOPIC_SHOWCASE[0];
+        const trackChapters = chapters.filter((c) => c.trackId === currentTrack.id);
+        const trackDone = trackChapters.filter((c) =>
+          completedChapters.includes(c.id)
+        ).length;
+        const trackPct =
+          trackChapters.length > 0
+            ? Math.round((trackDone / trackChapters.length) * 100)
+            : 0;
 
-          <button
-            type="button"
-            onClick={onOpenRoadmap}
-            className="btn-transition inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ink)] hover:underline"
+        return (
+          <section
+            aria-label={isBn ? 'এখন পড়ছ' : 'Currently reading'}
+            className="space-y-4 pb-4"
           >
-            <span>
-              {isBn
-                ? `সবগুলো ${chapters.length}টি অধ্যায় একসাথে দেখো`
-                : `Browse all ${chapters.length} chapters`}
-            </span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-          </button>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          {TOPIC_SHOWCASE.map((topic) => (
-            <article
-              key={topic.id}
-              className="group card-interactive surface-card flex flex-col overflow-hidden rounded-[16px]"
-            >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 hairline-b">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
+                <h2 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
+                  {isBn ? 'এখন যে বইটি পড়ছ' : 'Currently Reading'}
+                </h2>
+              </div>
               <button
                 type="button"
-                onClick={() => onSelectTrack(topic.primaryTrack)}
-                aria-label={isBn ? `${topic.titleBn} খোলো` : `Open ${topic.titleEn}`}
-                className="relative aspect-[16/9] w-full overflow-hidden bg-[#181d17] text-left"
+                onClick={onOpenRoadmap}
+                className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                <span>
+                  {isBn
+                    ? `অন্য বই / সব ${chapters.length}টি অধ্যায়`
+                    : `Switch book / All ${chapters.length} chapters`}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </button>
+            </div>
+
+            <article className="group surface-card grid overflow-hidden rounded-[16px] md:grid-cols-12">
+              <button
+                type="button"
+                onClick={() => onSelectChapter(activeChapter.id)}
+                aria-label={
+                  isBn
+                    ? `${currentTrack.title} খোলো`
+                    : `Continue ${currentTrack.englishTitle}`
+                }
+                className="relative aspect-[16/9] w-full overflow-hidden bg-[#181d17] text-left md:col-span-5 md:aspect-auto md:min-h-[210px]"
               >
                 <img
-                  src={topic.image}
-                  alt={topic.imageAlt}
+                  src={currentTopic.image}
+                  alt={currentTopic.imageAlt}
                   className="m-zoom-img h-full w-full object-cover"
                 />
               </button>
 
-              <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+              <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:col-span-7">
                 <div className="space-y-2">
-                  <div className="text-xs font-medium text-[var(--ink-muted)]">
-                    {isBn ? topic.metaBn : topic.metaEn}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-code text-[var(--ink-muted)]">
+                    <span className="text-[var(--accent-ink)]">
+                      {currentTrack.volumeLabel} · {currentTrack.englishTitle}
+                    </span>
+                    <span>
+                      {trackDone}/{trackChapters.length}{' '}
+                      {isBn ? 'অধ্যায় সম্পন্ন' : 'done'} ({trackPct}%)
+                    </span>
                   </div>
-                  <h3 className="font-display text-2xl text-[var(--ink-primary)]">
-                    {isBn ? topic.titleBn : topic.titleEn}
+
+                  <h3 className="font-display text-xl text-[var(--ink-primary)] sm:text-2xl">
+                    {currentTrack.title}
                   </h3>
-                  <p className="prose-reading max-w-[52ch] text-[15px] text-[var(--ink-secondary)]">
-                    {isBn ? topic.descriptionBn : topic.descriptionEn}
+
+                  <p className="prose-reading text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {currentTrack.description}
                   </p>
+
+                  <div className="pt-1">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${trackPct}%`,
+                          backgroundColor: 'var(--accent)',
+                          transition: 'width 240ms var(--ease-ui)',
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-4 hairline-t">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 hairline-t">
+                  <div className="min-w-0 text-xs text-[var(--ink-muted)]">
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {isBn ? 'চলমান অধ্যায়:' : 'Current chapter:'}
+                    </span>{' '}
+                    <span className="truncate">{activeChapter.shortTitle}</span>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => onSelectTrack(topic.primaryTrack)}
-                    className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
+                    onClick={() => onSelectChapter(activeChapter.id)}
+                    className="btn-transition inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
                     style={{
                       backgroundColor: 'var(--accent)',
                       color: 'var(--on-accent)',
                     }}
                   >
-                    <span>{isBn ? topic.primaryLabelBn : topic.primaryLabelEn}</span>
+                    <span>{isBn ? 'পড়া চালিয়ে যাও' : 'Continue Reading'}</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
-
-                  {topic.secondaryChapter && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectChapter(topic.secondaryChapter!.id)}
-                      className="btn-transition surface-raised inline-flex h-10 items-center rounded-[8px] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-deep)]"
-                    >
-                      {isBn ? topic.secondaryChapter.labelBn : topic.secondaryChapter.labelEn}
-                    </button>
-                  )}
                 </div>
               </div>
             </article>
-          ))}
-        </div>
-      </section>
+          </section>
+        );
+      })()}
         </div>
 
         {/* ============================================================
