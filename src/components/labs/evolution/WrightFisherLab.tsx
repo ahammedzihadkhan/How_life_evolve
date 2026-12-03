@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, Flower2, Leaf, Mountain, Pause, Play, RefreshCw, StepForward, Sun } from 'lucide-react';
+import {
+  BookOpen,
+  Flame,
+  Flower2,
+  Leaf,
+  Mountain,
+  Pause,
+  Play,
+  RefreshCw,
+  StepForward,
+  Sun,
+} from 'lucide-react';
 
 function mulberry32(seed: number) {
   let t = seed + 0x6d2b79f5;
@@ -19,7 +30,6 @@ interface EnvironmentSpec {
   label: string;
   favoredTrait: MorphTrait;
   survivorName: string;
-  groundDesc: string;
   selectionDesc: string;
   pillText: string;
   isDarkSurface: boolean;
@@ -29,37 +39,98 @@ interface MorphSpec {
   id: MorphTrait;
   label: string;
   fill: string;
+  highlight: string;
   stroke: string;
+  speckle: string;
   chartColor: string;
 }
+
+interface ResearchPreset {
+  id: string;
+  citation: string;
+  organism: string;
+  envId: EnvironmentId;
+  oppositeEnv: EnvironmentId;
+  selStrength: number;
+  popSize: number;
+  mutRate: number;
+  finding: string;
+}
+
+const RESEARCH_PRESETS: ResearchPreset[] = [
+  {
+    id: 'cook2012',
+    citation: 'Cook et al. (2012) · Biology Letters',
+    organism: 'Peppered Moth (Biston betularia)',
+    envId: 'leaf',
+    oppositeEnv: 'rock',
+    selStrength: 0.25,
+    popSize: 32,
+    mutRate: 0.04,
+    finding:
+      '4,864 moths released over 6 years near Cambridge; ~26% of missing moths were directly observed eaten by birds, driving a selection coefficient of s ≈ 0.1–0.2 per generation against dark morphs on clean lichen/foliage.',
+  },
+  {
+    id: 'nachman2003',
+    citation: 'Nachman et al. (2003) · PNAS',
+    organism: 'Rock Pocket Mouse (Chaetodipus intermedius)',
+    envId: 'rock',
+    oppositeEnv: 'sand',
+    selStrength: 0.85,
+    popSize: 28,
+    mutRate: 0.05,
+    finding:
+      'On dark Pinacate volcanic basalt lava flows, adaptive melanism via Mc1r mutations lets dark mice blend into stone while light sand-colored mice prevail on adjacent desert granite despite ongoing gene flow.',
+  },
+  {
+    id: 'grant2002',
+    citation: 'Grant & Grant (2002) · Science',
+    organism: 'Medium Ground Finch (Geospiza fortis)',
+    envId: 'sand',
+    oppositeEnv: 'autumn',
+    selStrength: 0.75,
+    popSize: 20,
+    mutRate: 0.04,
+    finding:
+      'During the severe 1977 Daphne Major drought, small soft seeds vanished, leaving hard Tribulus seeds—producing strong directional survival selection that shifted heritable traits in the very next generation.',
+  },
+];
 
 const MORPHS: Record<MorphTrait, MorphSpec> = {
   green: {
     id: 'green',
     label: 'Leaf Green',
-    fill: '#2e8042',
-    stroke: '#164521',
+    fill: '#2b7d42',
+    highlight: '#55b26d',
+    stroke: '#133d1e',
+    speckle: 'rgba(182, 232, 168, 0.32)',
     chartColor: '#369952',
   },
   tan: {
     id: 'tan',
     label: 'Desert Tan',
-    fill: '#e2ac42',
-    stroke: '#7e5410',
+    fill: '#d9a441',
+    highlight: '#f2ca78',
+    stroke: '#6e490d',
+    speckle: 'rgba(120, 78, 16, 0.28)',
     chartColor: '#d99b26',
   },
   slate: {
     id: 'slate',
     label: 'Volcanic Slate',
-    fill: '#474f59',
-    stroke: '#1f242b',
+    fill: '#3c434c',
+    highlight: '#646f7d',
+    stroke: '#171b20',
+    speckle: 'rgba(203, 213, 225, 0.22)',
     chartColor: '#64748b',
   },
   crimson: {
     id: 'crimson',
     label: 'Autumn Crimson',
-    fill: '#c94a3d',
-    stroke: '#6e1e17',
+    fill: '#b83d32',
+    highlight: '#de6b60',
+    stroke: '#5e1812',
+    speckle: 'rgba(254, 215, 170, 0.26)',
     chartColor: '#dc4f41',
   },
 };
@@ -72,8 +143,8 @@ const ENVIRONMENTS: Record<EnvironmentId, EnvironmentSpec> = {
     label: 'Green Leaf',
     favoredTrait: 'green',
     survivorName: 'Leaf Green',
-    groundDesc: 'Veined emerald leaf canopy',
-    selectionDesc: 'Leaf Green beetles blend into chlorophyll veins while Tan, Slate, and Crimson stand out.',
+    selectionDesc:
+      'Leaf Green beetles melt into mottled veins while Tan, Slate, and Crimson contrast starkly.',
     pillText: '#ecfccb',
     isDarkSurface: true,
   },
@@ -82,8 +153,8 @@ const ENVIRONMENTS: Record<EnvironmentId, EnvironmentSpec> = {
     label: 'Dry Sand',
     favoredTrait: 'tan',
     survivorName: 'Desert Tan',
-    groundDesc: 'Sunlit golden desert dunes',
-    selectionDesc: 'Desert Tan beetles vanish into bright sand ripples while Green, Slate, and Crimson stand out.',
+    selectionDesc:
+      'Desert Tan beetles match sunlit silica dunes while darker or greener morphs stand out.',
     pillText: '#1f1b16',
     isDarkSurface: false,
   },
@@ -92,8 +163,8 @@ const ENVIRONMENTS: Record<EnvironmentId, EnvironmentSpec> = {
     label: 'Volcanic Rock',
     favoredTrait: 'slate',
     survivorName: 'Volcanic Slate',
-    groundDesc: 'Dark fractured basalt stone',
-    selectionDesc: 'Volcanic Slate beetles hide along charcoal stone cracks while brighter morphs get spotted.',
+    selectionDesc:
+      'Volcanic Slate beetles blend into fractured basalt rock while brighter morphs get picked off.',
     pillText: '#e2e8f0',
     isDarkSurface: true,
   },
@@ -102,8 +173,8 @@ const ENVIRONMENTS: Record<EnvironmentId, EnvironmentSpec> = {
     label: 'Autumn Canopy',
     favoredTrait: 'crimson',
     survivorName: 'Autumn Crimson',
-    groundDesc: 'Warm russet & crimson foliage',
-    selectionDesc: 'Autumn Crimson beetles blend into fallen red leaves while Green, Tan, and Slate stand out.',
+    selectionDesc:
+      'Autumn Crimson beetles vanish among fallen russet leaves while Green, Tan, and Slate stand out.',
     pillText: '#ffedd5',
     isDarkSurface: true,
   },
@@ -120,6 +191,7 @@ interface BeetleAgent {
   alive: boolean;
   marked: boolean;
   angle: number;
+  gaitPhase: number;
 }
 
 interface GenerationSnapshot {
@@ -144,7 +216,6 @@ function spawnDiverseBeetles(count: number, seedNum: number): BeetleAgent[] {
   return Array.from({ length: count }, (_, i) => {
     const vx = (rng() - 0.5) * 0.13;
     const vy = (rng() - 0.5) * 0.09;
-    // Diverse starting mix across all 4 traits
     const trait = MORPH_ORDER[i % MORPH_ORDER.length];
     return {
       trait,
@@ -155,6 +226,7 @@ function spawnDiverseBeetles(count: number, seedNum: number): BeetleAgent[] {
       alive: true,
       marked: false,
       angle: Math.atan2(vy, vx),
+      gaitPhase: rng() * Math.PI * 2,
     };
   });
 }
@@ -182,11 +254,311 @@ function choosePrey(
   return agents.map((b, idx) => ({ ...b, marked: markedSet.has(idx) }));
 }
 
+function renderOrganicTerrain(
+  off: HTMLCanvasElement,
+  envId: EnvironmentId,
+  w: number,
+  h: number,
+  dpr: number
+) {
+  off.width = Math.max(1, Math.floor(w * dpr));
+  off.height = Math.max(1, Math.floor(h * dpr));
+  const tctx = off.getContext('2d');
+  if (!tctx) return;
+  tctx.scale(dpr, dpr);
+
+  const rng = mulberry32(envId.charCodeAt(0) * 1337 + Math.round(w));
+
+  if (envId === 'leaf') {
+    const grad = tctx.createRadialGradient(w * 0.34, h * 0.32, 24, w * 0.5, h * 0.5, w * 0.82);
+    grad.addColorStop(0, '#3d8e4e');
+    grad.addColorStop(0.45, '#2b7039');
+    grad.addColorStop(0.85, '#1d5228');
+    grad.addColorStop(1, '#14381c');
+    tctx.fillStyle = grad;
+    tctx.fillRect(0, 0, w, h);
+
+    // Soft botanical mottling & chlorophyll patches
+    for (let i = 0; i < 65; i++) {
+      const cx = rng() * w;
+      const cy = rng() * h;
+      const r = 10 + rng() * 34;
+      tctx.fillStyle =
+        rng() > 0.5 ? 'rgba(130, 212, 120, 0.05)' : 'rgba(10, 32, 14, 0.08)';
+      tctx.beginPath();
+      tctx.arc(cx, cy, r, 0, Math.PI * 2);
+      tctx.fill();
+    }
+
+    // Tapered 3D central midrib shadow & sunlit crest
+    tctx.save();
+    tctx.strokeStyle = 'rgba(12, 34, 16, 0.35)';
+    tctx.lineWidth = 6;
+    tctx.beginPath();
+    tctx.moveTo(0, h * 0.57 + 2);
+    tctx.bezierCurveTo(w * 0.35, h * 0.49 + 2, w * 0.7, h * 0.53 + 2, w, h * 0.46 + 2);
+    tctx.stroke();
+
+    tctx.strokeStyle = 'rgba(186, 242, 168, 0.36)';
+    tctx.lineWidth = 3;
+    tctx.beginPath();
+    tctx.moveTo(0, h * 0.57);
+    tctx.bezierCurveTo(w * 0.35, h * 0.49, w * 0.7, h * 0.53, w, h * 0.46);
+    tctx.stroke();
+
+    // Primary & fine tertiary lateral veins
+    for (let i = 0; i < 9; i++) {
+      const sx = w * (0.04 + i * 0.115);
+      const sy = h * (0.56 - i * 0.011);
+      tctx.strokeStyle = 'rgba(182, 238, 164, 0.22)';
+      tctx.lineWidth = 1.6;
+      tctx.beginPath();
+      tctx.moveTo(sx, sy);
+      tctx.quadraticCurveTo(sx + w * 0.07, sy - h * 0.24, sx + w * 0.14, 4);
+      tctx.stroke();
+
+      tctx.beginPath();
+      tctx.moveTo(sx, sy);
+      tctx.quadraticCurveTo(sx + w * 0.07, sy + h * 0.24, sx + w * 0.13, h - 4);
+      tctx.stroke();
+    }
+
+    // Subtle specular dew droplets
+    for (let i = 0; i < 12; i++) {
+      const dx = rng() * w;
+      const dy = rng() * h;
+      const dr = 1.5 + rng() * 2.8;
+      tctx.fillStyle = 'rgba(240, 255, 240, 0.25)';
+      tctx.beginPath();
+      tctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      tctx.fill();
+    }
+    tctx.restore();
+  } else if (envId === 'sand') {
+    const sandGrad = tctx.createLinearGradient(0, 0, w, h);
+    sandGrad.addColorStop(0, '#f2e4c2');
+    sandGrad.addColorStop(0.55, '#e3cea0');
+    sandGrad.addColorStop(1, '#cfb37c');
+    tctx.fillStyle = sandGrad;
+    tctx.fillRect(0, 0, w, h);
+
+    // Sculpted wind-blown sand dunes (shadow face + sunlit crest)
+    for (let r = 18; r < h; r += 34) {
+      tctx.strokeStyle = 'rgba(128, 88, 28, 0.15)';
+      tctx.lineWidth = 4;
+      tctx.beginPath();
+      tctx.moveTo(0, r + 2);
+      tctx.bezierCurveTo(w * 0.3, r - 10, w * 0.7, r + 12, w, r - 2);
+      tctx.stroke();
+
+      tctx.strokeStyle = 'rgba(255, 250, 236, 0.35)';
+      tctx.lineWidth = 1.6;
+      tctx.beginPath();
+      tctx.moveTo(0, r);
+      tctx.bezierCurveTo(w * 0.3, r - 12, w * 0.7, r + 10, w, r - 4);
+      tctx.stroke();
+    }
+
+    // Fine silica & desert quartz grain speckles
+    for (let i = 0; i < 420; i++) {
+      const gx = rng() * w;
+      const gy = rng() * h;
+      const gr = 0.7 + rng() * 1.9;
+      tctx.fillStyle =
+        rng() > 0.45 ? 'rgba(110, 74, 24, 0.22)' : 'rgba(255, 252, 244, 0.35)';
+      tctx.beginPath();
+      tctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      tctx.fill();
+    }
+  } else if (envId === 'rock') {
+    const rockGrad = tctx.createRadialGradient(w * 0.55, h * 0.4, 30, w * 0.5, h * 0.5, w * 0.85);
+    rockGrad.addColorStop(0, '#4c535e');
+    rockGrad.addColorStop(0.55, '#353b44');
+    rockGrad.addColorStop(1, '#20242b');
+    tctx.fillStyle = rockGrad;
+    tctx.fillRect(0, 0, w, h);
+
+    // Basalt mineral plates & vesicular craters
+    for (let i = 0; i < 85; i++) {
+      const rx = rng() * w;
+      const ry = rng() * h;
+      const rr = 3 + rng() * 14;
+      tctx.fillStyle =
+        rng() > 0.5 ? 'rgba(18, 22, 26, 0.28)' : 'rgba(148, 163, 184, 0.08)';
+      tctx.beginPath();
+      tctx.ellipse(rx, ry, rr, rr * 0.7, rng() * Math.PI, 0, Math.PI * 2);
+      tctx.fill();
+    }
+
+    // Sharp fractured basalt fissures
+    for (let i = 0; i < 11; i++) {
+      const x0 = (w / 10) * i + (rng() - 0.5) * 30;
+      tctx.strokeStyle = 'rgba(12, 15, 18, 0.55)';
+      tctx.lineWidth = 1.6;
+      tctx.beginPath();
+      tctx.moveTo(x0, 0);
+      tctx.lineTo(x0 - 24 + rng() * 20, h * 0.48);
+      tctx.lineTo(x0 + 18 - rng() * 20, h);
+      tctx.stroke();
+
+      tctx.strokeStyle = 'rgba(203, 213, 225, 0.12)';
+      tctx.lineWidth = 1;
+      tctx.beginPath();
+      tctx.moveTo(x0 + 1.5, 0);
+      tctx.lineTo(x0 - 22.5, h * 0.48);
+      tctx.lineTo(x0 + 19.5, h);
+      tctx.stroke();
+    }
+  } else {
+    // Fallen autumn forest canopy floor
+    const autGrad = tctx.createRadialGradient(w * 0.4, h * 0.35, 25, w * 0.5, h * 0.5, w * 0.85);
+    autGrad.addColorStop(0, '#c2463a');
+    autGrad.addColorStop(0.55, '#962f26');
+    autGrad.addColorStop(1, '#5e1a15');
+    tctx.fillStyle = autGrad;
+    tctx.fillRect(0, 0, w, h);
+
+    // Overlapping fallen autumn leaves with shadows & center ribs
+    const leafColors = ['#9c2c23', '#bf4536', '#a83c20', '#d16b34', '#7a2019'];
+    for (let i = 0; i < 42; i++) {
+      const lx = rng() * w;
+      const ly = rng() * h;
+      const rot = rng() * Math.PI * 2;
+      const rx = 20 + rng() * 26;
+      const ry = 10 + rng() * 12;
+
+      tctx.save();
+      tctx.translate(lx, ly);
+      tctx.rotate(rot);
+
+      tctx.fillStyle = 'rgba(20, 6, 4, 0.25)';
+      tctx.beginPath();
+      tctx.ellipse(2, 3, rx, ry, 0, 0, Math.PI * 2);
+      tctx.fill();
+
+      tctx.fillStyle = leafColors[i % leafColors.length];
+      tctx.beginPath();
+      tctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      tctx.fill();
+
+      tctx.strokeStyle = 'rgba(254, 215, 170, 0.22)';
+      tctx.lineWidth = 1;
+      tctx.beginPath();
+      tctx.moveTo(-rx * 0.85, 0);
+      tctx.lineTo(rx * 0.85, 0);
+      tctx.stroke();
+      tctx.restore();
+    }
+  }
+}
+
+function drawRealisticBeetle(
+  ctx: CanvasRenderingContext2D,
+  b: BeetleAgent,
+  px: number,
+  py: number,
+  inRepro: boolean,
+  isDarkSurface: boolean,
+  timeSec: number
+) {
+  const spec = MORPHS[b.trait];
+  const walk = Math.sin(timeSec * 11 + b.gaitPhase) * 2.2;
+
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(b.angle);
+
+  if (inRepro) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.strokeStyle = isDarkSurface
+      ? 'rgba(248, 245, 239, 0.42)'
+      : 'rgba(46, 91, 68, 0.48)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // Soft cast ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(2, 3.5, 11.5, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 6 articulated walking legs (alternating tripod gait)
+  ctx.strokeStyle = spec.stroke;
+  ctx.lineWidth = 1.3;
+  ctx.lineCap = 'round';
+  const legAnchors = [-4.5, 0.5, 5];
+  legAnchors.forEach((ax, idx) => {
+    const stride = idx % 2 === 0 ? walk : -walk;
+    // Left leg
+    ctx.beginPath();
+    ctx.moveTo(ax, -5.5);
+    ctx.lineTo(ax + stride * 0.5, -10.5);
+    ctx.lineTo(ax + stride, -12.5);
+    ctx.stroke();
+    // Right leg
+    ctx.beginPath();
+    ctx.moveTo(ax, 5.5);
+    ctx.lineTo(ax - stride * 0.5, 10.5);
+    ctx.lineTo(ax - stride, 12.5);
+    ctx.stroke();
+  });
+
+  // Curved antennae
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(10.5, -2.2);
+  ctx.quadraticCurveTo(15, -5.5, 16.5, -4);
+  ctx.moveTo(10.5, 2.2);
+  ctx.quadraticCurveTo(15, 5.5, 16.5, 4);
+  ctx.stroke();
+
+  // Head + Thorax (Pronotum)
+  ctx.fillStyle = spec.stroke;
+  ctx.beginPath();
+  ctx.ellipse(8.2, 0, 3.8, 4.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3D Glossy Shaded Elytra (Wing cases)
+  const bodyGrad = ctx.createRadialGradient(-2, -2.5, 1, 0, 0, 11);
+  bodyGrad.addColorStop(0, spec.highlight);
+  bodyGrad.addColorStop(0.55, spec.fill);
+  bodyGrad.addColorStop(1, spec.stroke);
+
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 9.8, 6.8, 0, 0, Math.PI * 2);
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = spec.stroke;
+  ctx.stroke();
+
+  // Organic dorsal camouflage speckles
+  ctx.fillStyle = spec.speckle;
+  ctx.beginPath();
+  ctx.arc(-4, -2.2, 1.3, 0, Math.PI * 2);
+  ctx.arc(-2, 2.8, 1.1, 0, Math.PI * 2);
+  ctx.arc(2.5, -1.6, 1.0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Central elytra wing suture line
+  ctx.strokeStyle = spec.stroke;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-10.2, 0);
+  ctx.lineTo(5.8, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 export function WrightFisherLab() {
   const [mode, setMode] = useState<LabMode>('arena');
 
   // === Mode 1: Multi-Environment Natural Selection Simulator ===
   const [envId, setEnvId] = useState<EnvironmentId>('leaf');
+  const [activePresetId, setActivePresetId] = useState<string>('cook2012');
   const [popSize, setPopSize] = useState(28);
   const [predationS, setPredationS] = useState(0.8);
   const [mutRate, setMutRate] = useState(0.06);
@@ -197,6 +569,12 @@ export function WrightFisherLab() {
   ]);
 
   const arenaCanvasRef = useRef<HTMLCanvasElement>(null);
+  const terrainCacheRef = useRef<{
+    canvas: HTMLCanvasElement | null;
+    envId: EnvironmentId | null;
+    w: number;
+  }>({ canvas: null, envId: null, w: 0 });
+
   const agentsRef = useRef<BeetleAgent[]>(
     choosePrey(spawnDiverseBeetles(28, 101), 'leaf', 0.8, 202)
   );
@@ -204,6 +582,8 @@ export function WrightFisherLab() {
   const genRef = useRef(1);
 
   const activeEnv = ENVIRONMENTS[envId];
+  const activePreset =
+    RESEARCH_PRESETS.find((p) => p.id === activePresetId) ?? RESEARCH_PRESETS[0];
 
   const resetArena = (nextEnv = envId, nextN = popSize, nextSel = predationS) => {
     const seeded = spawnDiverseBeetles(nextN, nextN * 17 + nextEnv.length * 31);
@@ -216,7 +596,6 @@ export function WrightFisherLab() {
 
   const handleSwitchEnvironment = (nextEnv: EnvironmentId) => {
     setEnvId(nextEnv);
-    // Keep current beetles alive in the new environment so old winners suddenly face new selective pressure!
     agentsRef.current = choosePrey(
       agentsRef.current.map((b) => ({ ...b, alive: true })),
       nextEnv,
@@ -224,6 +603,15 @@ export function WrightFisherLab() {
       Date.now() % 100000
     );
     phaseRef.current = 0.08;
+  };
+
+  const applyResearchPreset = (preset: ResearchPreset) => {
+    setActivePresetId(preset.id);
+    setEnvId(preset.envId);
+    setPredationS(preset.selStrength);
+    setPopSize(preset.popSize);
+    setMutRate(preset.mutRate);
+    resetArena(preset.envId, preset.popSize, preset.selStrength);
   };
 
   const advanceArenaGeneration = () => {
@@ -250,6 +638,7 @@ export function WrightFisherLab() {
         alive: true,
         marked: false,
         angle: Math.atan2(vy, vx),
+        gaitPhase: rng() * Math.PI * 2,
       });
     }
 
@@ -260,14 +649,14 @@ export function WrightFisherLab() {
     setHistory((prev) => [...prev.slice(-29), snap]);
   };
 
-  // Smooth 60fps Arena loop
+  // Smooth 60fps Realistic Organism & Predator Loop
   useEffect(() => {
     if (mode !== 'arena') return;
     let raf = 0;
     let last = performance.now();
     const CYCLE = 4.6;
 
-    const drawFrame = () => {
+    const drawFrame = (nowMs: number) => {
       const canvas = arenaCanvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -275,103 +664,28 @@ export function WrightFisherLab() {
 
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
-      const h = 300;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      const h = 340;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      ctx.save();
       ctx.scale(dpr, dpr);
 
-      const env = ENVIRONMENTS[envId];
-
-      // Draw distinct procedural habitat textures
-      if (envId === 'leaf') {
-        const grad = ctx.createRadialGradient(w * 0.35, h * 0.35, 22, w * 0.5, h * 0.5, w * 0.78);
-        grad.addColorStop(0, '#368047');
-        grad.addColorStop(0.55, '#256032');
-        grad.addColorStop(1, '#174021');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(196, 244, 184, 0.30)';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.56);
-        ctx.bezierCurveTo(w * 0.35, h * 0.48, w * 0.7, h * 0.52, w, h * 0.45);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(196, 244, 184, 0.16)';
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < 7; i++) {
-          const sx = w * (0.08 + i * 0.14);
-          const sy = h * (0.55 - i * 0.015);
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.quadraticCurveTo(sx + w * 0.08, sy - h * 0.22, sx + w * 0.16, 8);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.quadraticCurveTo(sx + w * 0.08, sy + h * 0.22, sx + w * 0.15, h - 8);
-          ctx.stroke();
-        }
-        ctx.restore();
-      } else if (envId === 'sand') {
-        const sandGrad = ctx.createLinearGradient(0, 0, w, h);
-        sandGrad.addColorStop(0, '#efe2c2');
-        sandGrad.addColorStop(0.55, '#e2cf9e');
-        sandGrad.addColorStop(1, '#d3ba83');
-        ctx.fillStyle = sandGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.strokeStyle = 'rgba(128, 92, 34, 0.14)';
-        ctx.lineWidth = 1.6;
-        for (let r = 24; r < h; r += 32) {
-          ctx.beginPath();
-          ctx.moveTo(0, r);
-          ctx.bezierCurveTo(w * 0.32, r - 10, w * 0.68, r + 10, w, r - 2);
-          ctx.stroke();
-        }
-      } else if (envId === 'rock') {
-        const rockGrad = ctx.createRadialGradient(w * 0.6, h * 0.4, 24, w * 0.5, h * 0.5, w * 0.8);
-        rockGrad.addColorStop(0, '#505863');
-        rockGrad.addColorStop(0.55, '#3b424b');
-        rockGrad.addColorStop(1, '#262b32');
-        ctx.fillStyle = rockGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(203, 213, 225, 0.12)';
-        ctx.lineWidth = 1.4;
-        for (let i = 0; i < 9; i++) {
-          const x0 = (w / 9) * i + 18;
-          ctx.beginPath();
-          ctx.moveTo(x0, 0);
-          ctx.lineTo(x0 - 28, h * 0.45);
-          ctx.lineTo(x0 + 22, h);
-          ctx.stroke();
-        }
-        ctx.restore();
-      } else {
-        // Autumn crimson forest canopy floor
-        const autGrad = ctx.createRadialGradient(w * 0.4, h * 0.4, 20, w * 0.5, h * 0.5, w * 0.8);
-        autGrad.addColorStop(0, '#c84b3e');
-        autGrad.addColorStop(0.55, '#a4362c');
-        autGrad.addColorStop(1, '#73211b');
-        ctx.fillStyle = autGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(254, 215, 170, 0.16)';
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < 6; i++) {
-          const lx = w * (0.1 + i * 0.16);
-          const ly = h * (0.25 + (i % 2) * 0.42);
-          ctx.beginPath();
-          ctx.ellipse(lx, ly, 38, 18, (i % 3) * 0.45 - 0.3, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
+      if (
+        !terrainCacheRef.current.canvas ||
+        terrainCacheRef.current.envId !== envId ||
+        Math.abs(terrainCacheRef.current.w - w) > 2
+      ) {
+        const off = terrainCacheRef.current.canvas ?? document.createElement('canvas');
+        renderOrganicTerrain(off, envId, w, h, dpr);
+        terrainCacheRef.current = { canvas: off, envId, w };
+      }
+      if (terrainCacheRef.current.canvas) {
+        ctx.drawImage(terrainCacheRef.current.canvas, 0, 0, w, h);
       }
 
+      const env = ENVIRONMENTS[envId];
       const norm = phaseRef.current / CYCLE;
       const inVariation = norm < 0.34;
       const inPredation = norm >= 0.34 && norm < 0.75;
@@ -386,46 +700,21 @@ export function WrightFisherLab() {
         (b) => b.alive && b.trait !== env.favoredTrait
       );
 
+      const timeSec = nowMs / 1000;
+
       agentsRef.current.forEach((b) => {
         if (!b.alive) return;
         const px = b.x * w;
         const py = b.y * h;
-        const spec = MORPHS[b.trait];
 
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(b.angle);
-
-        if (inRepro) {
-          ctx.beginPath();
-          ctx.arc(0, 0, 14, 0, Math.PI * 2);
-          ctx.strokeStyle = env.isDarkSurface
-            ? 'rgba(248, 245, 239, 0.38)'
-            : 'rgba(46, 91, 68, 0.42)';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 10, 6.8, 0, 0, Math.PI * 2);
-        ctx.fillStyle = spec.fill;
-        ctx.fill();
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = spec.stroke;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(9.5, 0, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = spec.stroke;
-        ctx.fill();
-        ctx.restore();
+        drawRealisticBeetle(ctx, b, px, py, inRepro, env.isDarkSurface, timeSec);
 
         if (inPredation && b.marked) {
           const mIdx = markedList.indexOf(b);
           const triggerT = (mIdx + 0.3) / Math.max(1, markedList.length);
           if (predT >= triggerT - 0.18 && predT <= triggerT + 0.1) {
             ctx.beginPath();
-            ctx.arc(px, py, 16, 0, Math.PI * 2);
+            ctx.arc(px, py, 18, 0, Math.PI * 2);
             ctx.strokeStyle = envId === 'autumn' ? '#fef08a' : '#ef4444';
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 3]);
@@ -443,7 +732,7 @@ export function WrightFisherLab() {
           ctx.fillText(
             `${MORPHS[camouSample.trait].label} blends in`,
             camouSample.x * w,
-            Math.max(42, camouSample.y * h - 18)
+            Math.max(44, camouSample.y * h - 22)
           );
         }
         if (exposedSample) {
@@ -451,7 +740,7 @@ export function WrightFisherLab() {
           ctx.fillText(
             `${MORPHS[exposedSample.trait].label} stands out`,
             exposedSample.x * w,
-            Math.min(h - 14, exposedSample.y * h + 22)
+            Math.min(h - 14, exposedSample.y * h + 24)
           );
         }
       } else if (inRepro && camouSample) {
@@ -459,34 +748,48 @@ export function WrightFisherLab() {
         ctx.fillText(
           `${env.survivorName} survivor reproduces`,
           camouSample.x * w,
-          Math.max(42, camouSample.y * h - 18)
+          Math.max(44, camouSample.y * h - 22)
         );
       }
 
+      // Realistic Swooping Avian Predator with Ground Shadow & Wingbeat
       if (inPredation && markedList.length > 0) {
         const idx = Math.min(markedList.length - 1, Math.floor(predT * markedList.length));
         const prey = markedList[idx];
         const localT = (predT * markedList.length) % 1;
-        const bx = prey.x * w + (0.5 - localT) * 76;
-        const by = Math.max(24, prey.y * h - 34 - Math.sin(localT * Math.PI) * 16);
+        const bx = prey.x * w + (0.5 - localT) * 92;
+        const by = Math.max(26, prey.y * h - 40 - Math.sin(localT * Math.PI) * 18);
+        const flap = Math.sin(localT * Math.PI * 4) * 10;
 
+        // Ground shadow below bird
+        ctx.save();
+        ctx.translate(bx + 10, Math.min(h - 12, by + 32));
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 6, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Bird silhouette
         ctx.save();
         ctx.translate(bx, by);
-        ctx.fillStyle = env.isDarkSurface ? '#f8f5ef' : '#22261f';
+        ctx.fillStyle = env.isDarkSurface ? '#f1ede4' : '#262922';
         ctx.beginPath();
-        ctx.moveTo(-22, -5);
-        ctx.quadraticCurveTo(-7, -18, 0, -2);
-        ctx.quadraticCurveTo(7, -18, 22, -5);
-        ctx.quadraticCurveTo(7, -7, 0, 5);
-        ctx.quadraticCurveTo(-7, -7, -22, -5);
+        ctx.moveTo(-26, -4 + flap);
+        ctx.quadraticCurveTo(-9, -18 - flap * 0.5, 0, -3);
+        ctx.quadraticCurveTo(9, -18 - flap * 0.5, 26, -4 + flap);
+        ctx.quadraticCurveTo(10, -6, 3, 6);
+        ctx.lineTo(0, 11);
+        ctx.lineTo(-3, 6);
+        ctx.quadraticCurveTo(-10, -6, -26, -4 + flap);
         ctx.fill();
         ctx.restore();
 
         ctx.fillStyle = env.isDarkSurface ? '#fef08a' : '#b91c1c';
         ctx.fillText(
-          `Eats ${MORPHS[prey.trait].label}`,
+          `Predator spots ${MORPHS[prey.trait].label}`,
           prey.x * w,
-          Math.max(18, prey.y * h - 18)
+          Math.max(18, prey.y * h - 20)
         );
       }
 
@@ -495,15 +798,17 @@ export function WrightFisherLab() {
       const stageTxt = inVariation
         ? `Step 1 · Diverse Variation: 4 morphs on ${env.label}`
         : inPredation
-        ? `Step 2 · Selection (s = ${predationS.toFixed(2)}): Bird spots contrasting colors`
-        : `Step 3 · Inheritance: ${env.survivorName} survivors pass genes`;
+        ? `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
+        : `Step 3 · Inheritance: ${env.survivorName} survivors pass alleles`;
       const tw = ctx.measureText(stageTxt).width + 20;
-      ctx.fillStyle = env.isDarkSurface ? 'rgba(18, 22, 19, 0.78)' : 'rgba(248, 245, 239, 0.88)';
+      ctx.fillStyle = env.isDarkSurface ? 'rgba(18, 22, 19, 0.80)' : 'rgba(248, 245, 239, 0.90)';
       ctx.beginPath();
       ctx.roundRect(12, 10, tw, 26, 7);
       ctx.fill();
       ctx.fillStyle = env.pillText;
       ctx.fillText(stageTxt, 22, 27);
+
+      ctx.restore();
     };
 
     const tick = (now: number) => {
@@ -538,7 +843,7 @@ export function WrightFisherLab() {
         }
       }
 
-      drawFrame();
+      drawFrame(now);
       raf = requestAnimationFrame(tick);
     };
 
@@ -769,7 +1074,7 @@ export function WrightFisherLab() {
 
       {mode === 'arena' ? (
         <div className="space-y-4">
-          {/* 4 Distinct Environment Switcher — Each Background Selects a Different Survivor */}
+          {/* 4 Distinct Environment Switcher */}
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {ENV_ORDER.map((id) => {
               const env = ENVIRONMENTS[id];
@@ -805,7 +1110,10 @@ export function WrightFisherLab() {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
-                      <EnvIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                      <EnvIcon
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                        strokeWidth={1.7}
+                      />
                       <span className="truncate">{env.label}</span>
                     </div>
                     <div className="mt-0.5 truncate text-xs text-[var(--ink-muted)]">
@@ -857,7 +1165,7 @@ export function WrightFisherLab() {
             <div>
               <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
                 <span>Population Size (N · Drift)</span>
-                <span className="font-code tabular-nums">{popSize} beetles</span>
+                <span className="font-code tabular-nums">{popSize} organisms</span>
               </div>
               <input
                 type="range"
@@ -896,9 +1204,65 @@ export function WrightFisherLab() {
           {/* Live Habitat Simulation Canvas */}
           <canvas
             ref={arenaCanvasRef}
-            aria-label={`Live Natural Selection ${activeEnv.label} Beetle Simulation`}
-            className="block h-[300px] w-full rounded-[12px]"
+            aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
+            className="block h-[340px] w-full rounded-[12px]"
           />
+
+          {/* Real Published Field Studies Data Bar */}
+          <div className="rounded-[12px] surface-tonal p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
+                <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                <span>Load Real Research Paper Parameters</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchEnvironment(activePreset.oppositeEnv)}
+                className="btn-transition rounded-[6px] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-medium text-[var(--accent-ink)] hairline-all hover:bg-[var(--bg-page)]"
+              >
+                Flip to {ENVIRONMENTS[activePreset.oppositeEnv].label} contrast
+              </button>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-3">
+              {RESEARCH_PRESETS.map((preset) => {
+                const selected = activePresetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => applyResearchPreset(preset)}
+                    className="btn-transition rounded-[8px] border px-3 py-2 text-left"
+                    style={
+                      selected
+                        ? {
+                            backgroundColor: 'var(--bg-card)',
+                            borderColor: 'var(--accent)',
+                          }
+                        : {
+                            backgroundColor: 'transparent',
+                            borderColor: 'var(--hairline)',
+                          }
+                    }
+                  >
+                    <div className="font-code text-xs text-[var(--accent-ink)]">
+                      {preset.citation}
+                    </div>
+                    <div className="mt-0.5 text-xs font-medium text-[var(--ink-primary)]">
+                      {preset.organism}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
+              <strong className="font-medium text-[var(--ink-primary)]">
+                Empirical evidence:
+              </strong>{' '}
+              {activePreset.finding}
+            </p>
+          </div>
 
           {/* Live 3-Step Natural Selection Explainer Strip */}
           <div className="grid gap-3 md:grid-cols-3 text-xs">
@@ -925,7 +1289,7 @@ export function WrightFisherLab() {
                 3. Different Ground = Different Survivor
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                Try switching habitats mid-run: today&apos;s <strong className="font-medium text-[var(--ink-primary)]">{activeEnv.survivorName}</strong> winner becomes an easy target the moment the ground changes.
+                Switch habitats mid-run: today&apos;s <strong className="font-medium text-[var(--ink-primary)]">{activeEnv.survivorName}</strong> winner becomes an easy target the moment the terrain changes.
               </p>
             </div>
           </div>
@@ -939,7 +1303,10 @@ export function WrightFisherLab() {
               </span>
               <div className="flex flex-wrap items-center gap-3 font-code tabular-nums">
                 {MORPH_ORDER.map((m) => (
-                  <span key={m} className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                  <span
+                    key={m}
+                    className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]"
+                  >
                     <span
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: MORPHS[m].chartColor }}
@@ -952,7 +1319,6 @@ export function WrightFisherLab() {
               </div>
             </div>
 
-            {/* Stacked Proportional Share Bar */}
             <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
               {MORPH_ORDER.map((m) => (
                 <div
@@ -966,7 +1332,6 @@ export function WrightFisherLab() {
               ))}
             </div>
 
-            {/* 4-Morph Multi-Line Trajectory Chart */}
             <svg viewBox="0 0 680 84" className="h-[84px] w-full rounded-[8px] surface-tonal">
               <line
                 x1={10}
