@@ -1,0 +1,426 @@
+@import "tailwindcss";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "katex/dist/katex.min.css";
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-sans: "Host Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Host Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Clay & Pine Botanical Monograph Ramp (Light) */
+  --bg-deep: #e2d9cb;
+  --bg-page: #efe9e0;
+  --bg-card: #f8f5ef;
+  --bg-raised: #e6dfd3;
+  --hairline: rgba(34, 38, 31, 0.10);
+  --hairline-strong: rgba(34, 38, 31, 0.19);
+  --ink-primary: #22261f;
+  --ink-secondary: #43483e;
+  --ink-muted: #5a5c53;
+
+  /* Botanical Pine Accent & Accessible Semantics (Light) */
+  --accent: #2e5b44;
+  --accent-ink: #234935;
+  --on-accent: #f8f5ef;
+  --accent-soft: rgba(46, 91, 68, 0.10);
+  --semantic-pos: #1f7a4c;
+  --semantic-neg: #b91c1c;
+  --semantic-warn: #9a5b07;
+
+  /* Inverse Specimen Surface Tokens (Landing Cover & Code Blocks) */
+  --inv-bg: #181d17;
+  --inv-surface: #22261f;
+  --inv-ink: #efe9e0;
+  --inv-muted: #b0b7ac;
+  --inv-hairline: rgba(239, 233, 224, 0.12);
+  --inv-accent: #54b986;
+  --inv-on-accent: #102118;
+
+  /* Elevation & Motion Grammar */
+  --shadow-sm: none;
+  --shadow-hover: 0 12px 26px -12px rgba(34, 38, 31, 0.16);
+  --shadow-popover: 0 16px 36px -10px rgba(34, 38, 31, 0.14);
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-shot: cubic-bezier(0.65, 0, 0.1, 1);
+}
+
+.dark {
+  /* Obsidian Pine Botanical Ramp (Dark) */
+  --bg-deep: #111411;
+  --bg-page: #161915;
+  --bg-card: #1d211b;
+  --bg-raised: #242922;
+  --hairline: rgba(239, 233, 224, 0.09);
+  --hairline-strong: rgba(239, 233, 224, 0.18);
+  --ink-primary: #efe9e0;
+  --ink-secondary: #c5c0b5;
+  --ink-muted: #98948a;
+
+  /* Living Moss Accent & Semantics (Dark) */
+  --accent: #54b986;
+  --accent-ink: #6ed49f;
+  --on-accent: #102118;
+  --accent-soft: rgba(84, 185, 134, 0.13);
+  --semantic-pos: #54b986;
+  --semantic-neg: #f06e6e;
+  --semantic-warn: #e0a63b;
+
+  --shadow-sm: none;
+  --shadow-hover: 0 16px 32px -12px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 18px 40px -8px rgba(0, 0, 0, 0.56);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  margin: 0;
+  line-height: 1.62;
+  font-weight: 400;
+  caret-color: var(--accent);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+a {
+  text-underline-offset: 4px;
+}
+
+.page-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1320px;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .page-wrap {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.032em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.prose-reading {
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.heading-balance {
+  font-family: var(--font-sans);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.font-code {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-sm);
+}
+
+.surface-raised {
+  background-color: var(--bg-raised);
+  border: 1px solid var(--hairline);
+}
+
+.surface-tonal {
+  background-color: var(--bg-raised);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--hairline);
+}
+
+.hairline-all {
+  border: 1px solid var(--hairline);
+}
+
+/* Tactile button step & settle (150ms in / 120ms out / 90ms press) */
+.btn-transition {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-transition:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.btn-transition:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Interactive linked cards: 2px lift, quiet border deepen, hover-only shadow */
+.card-interactive {
+  transition-property: transform, border-color, box-shadow, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Clean photograph frame zoom */
+.m-zoom-img {
+  transition: transform 580ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .m-zoom-img,
+  .card-interactive:hover .m-zoom-img {
+    transform: scale(1.03);
+  }
+}
+
+.btn-transition:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bespoke Botanical Range Slider Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--hairline-strong);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 120ms var(--ease-ui);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes chapterEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chapter-enter {
+  animation: chapterEnter 280ms var(--ease-enter) both;
+}
+
+@keyframes maskLineRise {
+  from {
+    opacity: 0;
+    transform: translateY(104%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+
+@keyframes plateSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-line-reveal {
+  display: inline-block;
+  animation: maskLineRise 720ms var(--ease-in-shot) both;
+}
+
+.hero-line-reveal-delay {
+  display: inline-block;
+  animation: maskLineRise 720ms var(--ease-in-shot) 90ms both;
+}
+
+.hero-plate-settle {
+  animation: plateSettle 900ms var(--ease-enter) both;
+}
+
+/* Custom browser scrollbars matching palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn-transition,
+  .card-interactive,
+  .m-zoom-img {
+    transition-duration: 0ms;
+  }
+
+  .chapter-enter,
+  .hero-line-reveal,
+  .hero-line-reveal-delay,
+  .hero-plate-settle {
+    animation: none;
+  }
+}

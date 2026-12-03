@@ -1,0 +1,529 @@
+import { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  Check,
+  Circle,
+  ExternalLink,
+  PlaySquare,
+} from 'lucide-react';
+import { TRACKS } from '../data/tracks';
+import type { ChapterData, QuizResult } from '../types/textbook';
+import { formatLevelLabel } from '../utils/textbook';
+import { AnalogyDiagram, MechanismDiagram } from './ChapterVisualGraphics';
+import { CodeBlock } from './CodeBlock';
+import { LabFrame } from './LabFrame';
+import { LabRenderer } from './LabRenderer';
+import { MathFormula } from './MathFormula';
+import { QuizSection } from './QuizSection';
+
+interface ChapterViewProps {
+  chapter: ChapterData;
+  isCompleted: boolean;
+  isBookmarked: boolean;
+  fontSize: number;
+  quizResult?: QuizResult;
+  prevChapter?: ChapterData;
+  nextChapter?: ChapterData;
+  onToggleComplete: (chapterId: string) => void;
+  onToggleBookmark: (chapterId: string) => void;
+  onUpdateQuizResult: (chapterId: string, result: QuizResult) => void;
+  onSelectChapter: (chapterId: string) => void;
+}
+
+const SECTION_ANCHORS = [
+  { id: 'step-analogy', label: 'Visual intuition' },
+  { id: 'step-lab', label: 'Interactive lab' },
+  { id: 'step-concept', label: 'Mechanism & math' },
+  { id: 'step-code', label: 'Reference code' },
+  { id: 'step-quiz', label: 'Concept check' },
+];
+
+export function ChapterView({
+  chapter,
+  isCompleted,
+  isBookmarked,
+  fontSize,
+  quizResult,
+  prevChapter,
+  nextChapter,
+  onToggleComplete,
+  onToggleBookmark,
+  onUpdateQuizResult,
+  onSelectChapter,
+}: ChapterViewProps) {
+  const [isLabExpanded, setIsLabExpanded] = useState(false);
+
+  const levelMeta = formatLevelLabel(chapter.level);
+  const trackIndex = Math.max(
+    0,
+    TRACKS.findIndex((t) => t.id === chapter.trackId)
+  );
+  const volLabel = `Vol. ${trackIndex + 1}`;
+
+  return (
+    <article
+      key={chapter.id}
+      className="chapter-enter page-wrap py-8 sm:py-10"
+      style={{ fontSize: `${fontSize}px` }}
+    >
+      {/* Chapter Header */}
+      <header className="mb-10 pb-8 hairline-b">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
+            <span className="font-code tabular-nums">
+              {volLabel} · Ch. {String(chapter.number).padStart(2, '0')}
+            </span>
+            <span className="opacity-40">/</span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: levelMeta.dotColor }}
+              />
+              {levelMeta.label}
+            </span>
+            <span className="opacity-40">/</span>
+            <span className="font-code tabular-nums">
+              {chapter.estimatedMinutes} min read
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(chapter.id)}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              style={
+                isBookmarked
+                  ? { borderColor: 'var(--accent)', color: 'var(--ink-primary)' }
+                  : undefined
+              }
+            >
+              <Bookmark
+                className="h-3.5 w-3.5"
+                strokeWidth={1.6}
+                style={
+                  isBookmarked
+                    ? { fill: 'var(--accent)', color: 'var(--accent)' }
+                    : undefined
+                }
+              />
+              <span>{isBookmarked ? 'Saved' : 'Save chapter'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onToggleComplete(chapter.id)}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3.5 text-xs font-medium"
+              style={
+                isCompleted
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      backgroundColor: 'var(--ink-primary)',
+                      color: 'var(--bg-card)',
+                    }
+              }
+            >
+              {isCompleted ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={1.85} />
+                  <span>Completed</span>
+                </>
+              ) : (
+                <>
+                  <Circle className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Mark complete</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Display Headline First (Zero Eyebrow Above h1) */}
+        <h1 className="font-display max-w-[30ch] text-[30px] leading-[1.12] sm:text-[38px] text-[var(--ink-primary)]">
+          {chapter.title}
+        </h1>
+        <p className="prose-reading mt-3 max-w-[68ch] text-base text-[var(--ink-secondary)]">
+          {chapter.subtitle}
+        </p>
+
+        {/* Unified Input -> Mechanism -> Output Strip */}
+        <div className="mt-6 grid overflow-hidden rounded-[12px] surface-card divide-y divide-[var(--hairline)] sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+          <div className="px-4 py-3">
+            <div className="text-xs text-[var(--ink-muted)]">Input</div>
+            <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
+              {chapter.visualPipeline.input}
+            </div>
+          </div>
+          <div className="px-4 py-3">
+            <div className="text-xs text-[var(--ink-muted)]">Mechanism</div>
+            <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
+              {chapter.visualPipeline.engine}
+            </div>
+          </div>
+          <div className="px-4 py-3">
+            <div className="text-xs text-[var(--ink-muted)]">Output</div>
+            <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
+              {chapter.visualPipeline.output}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          {chapter.sources && chapter.sources.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+              <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+              <span>Grounded in:</span>
+              {chapter.sources.map((src) => (
+                <span
+                  key={src}
+                  className="surface-tonal rounded-[6px] px-2.5 py-0.5 font-code text-xs text-[var(--ink-secondary)]"
+                >
+                  {src}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div />
+          )}
+
+          {/* Section Jump Links */}
+          <nav aria-label="Chapter sections" className="flex flex-wrap gap-1.5">
+            {SECTION_ANCHORS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="btn-transition inline-flex h-8 items-center rounded-[8px] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      {/* ============================================================
+          PRIMARY SPLIT WORKBENCH — Notes & Visuals Left | Live Lab Right
+         ============================================================ */}
+      <div
+        className={
+          isLabExpanded
+            ? 'space-y-12'
+            : 'grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(440px,1.06fr)] xl:items-start xl:gap-8'
+        }
+      >
+        {/* Left Reading Column (Story, Video, Mechanism, Formulas, Breakdown) */}
+        <div className="min-w-0 space-y-12">
+          {/* Story & Visual Intuition */}
+          <section id="step-analogy" className="scroll-mt-20 space-y-5">
+            <h2 className="font-display text-2xl text-[var(--ink-primary)]">
+              Story &amp; visual intuition
+            </h2>
+
+            <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
+              <div>
+                <h3 className="heading-balance text-base font-medium text-[var(--ink-primary)]">
+                  {chapter.analogy.title}
+                </h3>
+                <p className="prose-reading mt-2.5 max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                  {chapter.analogy.story}
+                </p>
+              </div>
+
+              <AnalogyDiagram chapterId={chapter.id} />
+
+              {/* Open Tonal Analogy Mapping Bar */}
+              <div className="grid divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+                {chapter.analogy.sceneItems.map((item, idx) => (
+                  <div key={idx} className="p-3.5">
+                    <div className="font-code text-xs text-[var(--ink-muted)]">
+                      {item.tag}
+                    </div>
+                    <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
+                      {item.label}
+                    </div>
+                    <div className="prose-reading mt-1 text-xs text-[var(--ink-secondary)]">
+                      {item.mapsTo}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-4 hairline-t text-sm text-[var(--ink-secondary)]">
+                <span className="mr-1.5 font-medium text-[var(--ink-primary)]">
+                  Key takeaway:
+                </span>
+                <span className="prose-reading">{chapter.analogy.keyTakeaway}</span>
+              </div>
+            </div>
+
+            {chapter.video && (
+              <div className="surface-card rounded-[16px] p-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <PlaySquare
+                      className="h-4 w-4 shrink-0 text-[var(--accent)]"
+                      strokeWidth={1.65}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-[var(--ink-primary)]">
+                        Video companion: {chapter.video.title}
+                      </div>
+                      <div className="text-xs text-[var(--ink-muted)]">
+                        {chapter.video.channel}
+                      </div>
+                    </div>
+                  </div>
+                  <a
+                    href={chapter.video.watchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium surface-tonal text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  >
+                    <span>Watch on YouTube</span>
+                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  </a>
+                </div>
+
+                <div className="aspect-video w-full overflow-hidden rounded-[10px] bg-black">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${chapter.video.youtubeId}?start=${chapter.video.startSeconds ?? 0}`}
+                    title={chapter.video.title}
+                    className="h-full w-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+
+                <p className="prose-reading text-xs text-[var(--ink-secondary)]">
+                  {chapter.video.summary}
+                </p>
+              </div>
+            )}
+          </section>
+
+          {/* Concept Blueprint & Math */}
+          <section id="step-concept" className="scroll-mt-20 space-y-5">
+            <h2 className="font-display text-2xl text-[var(--ink-primary)]">
+              Mechanism &amp; math blueprint
+            </h2>
+
+            <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
+              <MechanismDiagram chapterId={chapter.id} />
+
+              <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                {chapter.coreConcept.summary}
+              </p>
+
+              {/* Mathematical Models */}
+              {chapter.coreConcept.formulas.length > 0 && (
+                <div className="space-y-3 pt-4 hairline-t">
+                  <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
+                    Mathematical formulation
+                  </h3>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {chapter.coreConcept.formulas.map((f, idx) => (
+                      <div key={idx} className="rounded-[10px] p-4 surface-tonal">
+                        <div className="text-xs font-medium text-[var(--ink-secondary)]">
+                          {f.label}
+                        </div>
+                        <MathFormula latex={f.latex} displayMode />
+                        <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
+                          {f.explanation}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Key Concept Properties */}
+              <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
+                {chapter.coreConcept.breakdowns.map((item, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h4 className="text-sm font-medium text-[var(--ink-primary)]">
+                        {item.title}
+                      </h4>
+                      {item.badge && (
+                        <span className="font-code text-xs text-[var(--ink-muted)]">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="prose-reading text-sm text-[var(--ink-secondary)]">
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Algorithm Sequence */}
+              <div className="pt-4 hairline-t">
+                <h3 className="heading-balance mb-3 text-sm font-medium text-[var(--ink-primary)]">
+                  Step-by-step sequence
+                </h3>
+                <ol className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal">
+                  {chapter.coreConcept.workflowSteps.map((ws) => (
+                    <li
+                      key={ws.step}
+                      className="flex items-start gap-3 px-4 py-3"
+                    >
+                      <span className="mt-0.5 font-code text-xs tabular-nums text-[var(--accent-ink)]">
+                        0{ws.step}
+                      </span>
+                      <div>
+                        <div className="text-sm font-medium text-[var(--ink-primary)]">
+                          {ws.title}
+                        </div>
+                        <p className="prose-reading text-xs text-[var(--ink-secondary)]">
+                          {ws.description}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right Sticky Workbench Column (Interactive Simulation Beside Notes) */}
+        <aside
+          id="step-lab"
+          aria-label="Interactive simulation workbench"
+          className={
+            isLabExpanded
+              ? 'scroll-mt-20'
+              : 'scroll-mt-20 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-5.75rem)] xl:overflow-y-auto xl:pr-1'
+          }
+        >
+          <div className="mb-4 flex items-baseline justify-between gap-2 xl:sr-only">
+            <h2 className="font-display text-2xl text-[var(--ink-primary)]">
+              Interactive simulation lab
+            </h2>
+          </div>
+
+          <LabFrame
+            title={chapter.lab.title}
+            subtitle={chapter.lab.subtitle}
+            instructions={chapter.lab.instructions}
+            isExpanded={isLabExpanded}
+            onToggleExpand={() => setIsLabExpanded((v) => !v)}
+          >
+            <LabRenderer componentId={chapter.lab.componentId} />
+          </LabFrame>
+        </aside>
+      </div>
+
+      {/* ============================================================
+          LOWER STUDIO — Reference Code & Concept Quiz
+         ============================================================ */}
+      <div className="mt-14 space-y-12 pt-10 hairline-t">
+        <section id="step-code" className="scroll-mt-20 space-y-4">
+          <h2 className="font-display text-2xl text-[var(--ink-primary)]">
+            Reference implementation
+          </h2>
+          <CodeBlock example={chapter.practicalExample} />
+        </section>
+
+        <section id="step-quiz" className="scroll-mt-20 space-y-4">
+          <h2 className="font-display text-2xl text-[var(--ink-primary)]">
+            Concept check
+          </h2>
+          <QuizSection
+            chapterId={chapter.id}
+            questions={chapter.quiz}
+            savedResult={quizResult}
+            onUpdateResult={onUpdateQuizResult}
+          />
+        </section>
+      </div>
+
+      {/* Footer Completion + Prev/Next */}
+      <footer className="mt-12 space-y-6 pt-8 hairline-t">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] p-5 surface-card">
+          <div>
+            <div className="text-base font-medium text-[var(--ink-primary)]">
+              Chapter {chapter.number} progress
+            </div>
+            <p className="prose-reading text-sm text-[var(--ink-secondary)]">
+              Saved automatically in your browser alongside your quiz score.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onToggleComplete(chapter.id)}
+            className="btn-transition inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-sm font-medium"
+            style={
+              isCompleted
+                ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                : {
+                    backgroundColor: 'var(--ink-primary)',
+                    color: 'var(--bg-card)',
+                  }
+            }
+          >
+            <Check className="h-4 w-4" strokeWidth={1.85} />
+            <span>{isCompleted ? 'Completed' : 'Mark complete'}</span>
+          </button>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {prevChapter ? (
+            <button
+              type="button"
+              onClick={() => onSelectChapter(prevChapter.id)}
+              className="card-interactive btn-transition flex items-center gap-3 rounded-[12px] p-4 text-left surface-card hover:bg-[var(--bg-raised)]"
+            >
+              <ArrowLeft
+                className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                strokeWidth={1.6}
+              />
+              <div className="min-w-0">
+                <div className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
+                  Previous · Ch. {String(prevChapter.number).padStart(2, '0')}
+                </div>
+                <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
+                  {prevChapter.shortTitle}
+                </div>
+              </div>
+            </button>
+          ) : (
+            <div />
+          )}
+
+          {nextChapter && (
+            <button
+              type="button"
+              onClick={() => onSelectChapter(nextChapter.id)}
+              className="card-interactive btn-transition flex items-center justify-between gap-3 rounded-[12px] p-4 text-right surface-card hover:bg-[var(--bg-raised)]"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
+                  Next · Ch. {String(nextChapter.number).padStart(2, '0')}
+                </div>
+                <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
+                  {nextChapter.shortTitle}
+                </div>
+              </div>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                strokeWidth={1.6}
+              />
+            </button>
+          )}
+        </div>
+      </footer>
+    </article>
+  );
+}

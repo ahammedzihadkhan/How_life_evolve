@@ -1,0 +1,19 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Local reference books (excluded from git)
+books/
+
+# Local UI tooling state
+.impeccable/
+.taste-skill/
+
+# Environment & OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

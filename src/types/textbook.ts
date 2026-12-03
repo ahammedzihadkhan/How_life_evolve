@@ -1,0 +1,119 @@
+export type TrackId = 'bioinformatics' | 'bioinformetrics' | 'molbio' | 'evolution' | 'cellbio';
+
+export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface AnalogySceneItem {
+  tag: string;
+  label: string;
+  mapsTo: string;
+}
+
+export interface FormulaItem {
+  label: string;
+  latex: string;
+  explanation: string;
+}
+
+export interface VisualBreakdownItem {
+  title: string;
+  detail: string;
+  badge?: string;
+  formula?: string;
+}
+
+export interface ConceptStep {
+  step: number;
+  title: string;
+  description: string;
+}
+
+export interface CodeExample {
+  title: string;
+  language: string;
+  description: string;
+  code: string;
+  outputPreview?: string;
+}
+
+export interface VisualPipeline {
+  input: string;
+  engine: string;
+  output: string;
+}
+
+export interface VideoCompanion {
+  title: string;
+  channel: string;
+  youtubeId: string;
+  startSeconds?: number;
+  watchUrl: string;
+  summary: string;
+}
+
+export interface ChapterData {
+  id: string;
+  trackId: TrackId;
+  number: number;
+  level: DifficultyLevel;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  estimatedMinutes: number;
+  keywords: string[];
+  sources?: string[];
+  video?: VideoCompanion;
+  visualPipeline: VisualPipeline;
+  analogy: {
+    title: string;
+    story: string;
+    keyTakeaway: string;
+    sceneItems: AnalogySceneItem[];
+  };
+  lab: {
+    title: string;
+    subtitle: string;
+    instructions: string;
+    componentId: string;
+  };
+  coreConcept: {
+    summary: string;
+    formulas: FormulaItem[];
+    breakdowns: VisualBreakdownItem[];
+    workflowSteps: ConceptStep[];
+  };
+  practicalExample: CodeExample;
+  quiz: QuizQuestion[];
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  selectedAnswers: Record<string, number>;
+}
+
+export interface UserProgress {
+  completedChapters: string[];
+  bookmarks: string[];
+  quizScores: Record<string, QuizResult>;
+  activeTrack: TrackId;
+  activeChapterId: string;
+  theme: 'light' | 'dark';
+  fontSize: number;
+}
+
+export interface TrackMeta {
+  id: TrackId;
+  volumeLabel: string;
+  title: string;
+  englishTitle: string;
+  description: string;
+  badge: string;
+}
