@@ -1,4 +1,5 @@
 import { Check, RotateCcw, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { QuizQuestion, QuizResult } from '../types/textbook';
 
 interface QuizSectionProps {
@@ -14,6 +15,8 @@ export function QuizSection({
   savedResult,
   onUpdateResult,
 }: QuizSectionProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   const selectedAnswers = savedResult?.selectedAnswers ?? {};
 
   function handleSelect(questionId: string, optionIndex: number) {
@@ -47,13 +50,13 @@ export function QuizSection({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] px-5 py-3.5 surface-tonal">
         <div className="flex items-center gap-5 text-sm text-[var(--ink-secondary)]">
           <span>
-            Answered{' '}
+            {isBn ? 'উত্তর দিয়েছ ' : 'Answered '}
             <strong className="font-code font-medium tabular-nums text-[var(--ink-primary)]">
               {answeredCount}/{questions.length}
             </strong>
           </span>
           <span>
-            Score{' '}
+            {isBn ? 'স্কোর ' : 'Score '}
             <strong
               className="font-code font-medium tabular-nums"
               style={{ color: 'var(--accent-ink)' }}
@@ -70,7 +73,7 @@ export function QuizSection({
             className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>Reset quiz</span>
+            <span>{isBn ? 'আবার শুরু করো' : 'Reset quiz'}</span>
           </button>
         )}
       </div>
@@ -160,7 +163,13 @@ export function QuizSection({
                   )}
                   <div className="prose-reading text-[var(--ink-secondary)]">
                     <span className="mr-1.5 font-medium text-[var(--ink-primary)]">
-                      {isCorrect ? 'Correct.' : 'Explanation:'}
+                      {isCorrect
+                        ? isBn
+                          ? 'একদম ঠিক!'
+                          : 'Correct.'
+                        : isBn
+                        ? 'আসল কারণ:'
+                        : 'Explanation:'}
                     </span>
                     <span>{q.explanation}</span>
                   </div>

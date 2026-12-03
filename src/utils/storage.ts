@@ -10,6 +10,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   activeChapterId: 'molbio-ch1',
   theme: 'light',
   fontSize: 17,
+  language: 'en',
 };
 
 export function loadProgress(): UserProgress {
@@ -37,6 +38,7 @@ export function loadProgress(): UserProgress {
           typeof parsed.fontSize === 'number' && parsed.fontSize >= 14 && parsed.fontSize <= 22
             ? parsed.fontSize
             : DEFAULT_PROGRESS.fontSize,
+        language: parsed.language === 'bn' ? 'bn' : 'en',
       };
     }
 
@@ -58,6 +60,7 @@ export function loadProgress(): UserProgress {
         typeof parsed.fontSize === 'number' && parsed.fontSize >= 14 && parsed.fontSize <= 22
           ? parsed.fontSize
           : DEFAULT_PROGRESS.fontSize,
+      language: parsed.language === 'bn' ? 'bn' : 'en',
     };
   } catch {
     return DEFAULT_PROGRESS;

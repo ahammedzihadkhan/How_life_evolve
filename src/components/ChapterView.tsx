@@ -9,6 +9,7 @@ import {
   ExternalLink,
   PlaySquare,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { TRACKS } from '../data/tracks';
 import type { ChapterData, QuizResult } from '../types/textbook';
 import { formatLevelLabel } from '../utils/textbook';
@@ -34,11 +35,11 @@ interface ChapterViewProps {
 }
 
 const SECTION_ANCHORS = [
-  { id: 'step-analogy', label: 'Visual intuition' },
-  { id: 'step-lab', label: 'Interactive lab' },
-  { id: 'step-concept', label: 'Mechanism & math' },
-  { id: 'step-code', label: 'Reference code' },
-  { id: 'step-quiz', label: 'Concept check' },
+  { id: 'step-analogy', labelEn: 'Visual intuition', labelBn: 'গল্পে মূল কথা' },
+  { id: 'step-lab', labelEn: 'Interactive lab', labelBn: 'হাতেকলমে ল্যাব' },
+  { id: 'step-concept', labelEn: 'Mechanism & math', labelBn: 'যুক্তি ও সূত্র' },
+  { id: 'step-code', labelEn: 'Reference code', labelBn: 'পাইথন কোড' },
+  { id: 'step-quiz', labelEn: 'Concept check', labelBn: 'ঝটপট কুইজ' },
 ];
 
 export function ChapterView({
@@ -54,6 +55,8 @@ export function ChapterView({
   onUpdateQuizResult,
   onSelectChapter,
 }: ChapterViewProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   const [isLabExpanded, setIsLabExpanded] = useState(false);
 
   const levelMeta = formatLevelLabel(chapter.level);
@@ -61,7 +64,14 @@ export function ChapterView({
     0,
     TRACKS.findIndex((t) => t.id === chapter.trackId)
   );
-  const volLabel = `Vol. ${trackIndex + 1}`;
+  const volLabel = isBn ? `খণ্ড ${trackIndex + 1}` : `Vol. ${trackIndex + 1}`;
+  const levelLabelText = isBn
+    ? chapter.level === 'beginner'
+      ? 'সহজ ধাপ'
+      : chapter.level === 'intermediate'
+      ? 'মাঝারি ধাপ'
+      : 'উচ্চতর ধাপ'
+    : levelMeta.label;
 
   return (
     <article
@@ -74,7 +84,8 @@ export function ChapterView({
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
             <span className="font-code tabular-nums">
-              {volLabel} · Ch. {String(chapter.number).padStart(2, '0')}
+              {volLabel} · {isBn ? 'অধ্যায় ' : 'Ch. '}
+              {String(chapter.number).padStart(2, '0')}
             </span>
             <span className="opacity-40">/</span>
             <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
@@ -82,11 +93,13 @@ export function ChapterView({
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: levelMeta.dotColor }}
               />
-              {levelMeta.label}
+              {levelLabelText}
             </span>
             <span className="opacity-40">/</span>
             <span className="font-code tabular-nums">
-              {chapter.estimatedMinutes} min read
+              {isBn
+                ? `${chapter.estimatedMinutes} মিনিটের পড়া`
+                : `${chapter.estimatedMinutes} min read`}
             </span>
           </div>
 
@@ -110,7 +123,15 @@ export function ChapterView({
                     : undefined
                 }
               />
-              <span>{isBookmarked ? 'Saved' : 'Save chapter'}</span>
+              <span>
+                {isBookmarked
+                  ? isBn
+                    ? 'সেভ করা আছে'
+                    : 'Saved'
+                  : isBn
+                  ? 'অধ্যায় সেভ করো'
+                  : 'Save chapter'}
+              </span>
             </button>
 
             <button
@@ -132,20 +153,20 @@ export function ChapterView({
               {isCompleted ? (
                 <>
                   <Check className="h-3.5 w-3.5" strokeWidth={1.85} />
-                  <span>Completed</span>
+                  <span>{isBn ? 'পড়া শেষ' : 'Completed'}</span>
                 </>
               ) : (
                 <>
                   <Circle className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Mark complete</span>
+                  <span>{isBn ? 'শেষ হয়েছে চিহ্ন দাও' : 'Mark complete'}</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Display Headline First (Zero Eyebrow Above h1) */}
-        <h1 className="font-display max-w-[30ch] text-[30px] leading-[1.12] sm:text-[38px] text-[var(--ink-primary)]">
+        {/* Display Headline First */}
+        <h1 className="font-display max-w-[30ch] text-[30px] leading-[1.15] sm:text-[38px] text-[var(--ink-primary)]">
           {chapter.title}
         </h1>
         <p className="prose-reading mt-3 max-w-[68ch] text-base text-[var(--ink-secondary)]">
@@ -155,19 +176,25 @@ export function ChapterView({
         {/* Unified Input -> Mechanism -> Output Strip */}
         <div className="mt-6 grid overflow-hidden rounded-[12px] surface-card divide-y divide-[var(--hairline)] sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
           <div className="px-4 py-3">
-            <div className="text-xs text-[var(--ink-muted)]">Input</div>
+            <div className="text-xs text-[var(--ink-muted)]">
+              {isBn ? 'ইনপুট' : 'Input'}
+            </div>
             <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
               {chapter.visualPipeline.input}
             </div>
           </div>
           <div className="px-4 py-3">
-            <div className="text-xs text-[var(--ink-muted)]">Mechanism</div>
+            <div className="text-xs text-[var(--ink-muted)]">
+              {isBn ? 'পদ্ধতি' : 'Mechanism'}
+            </div>
             <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
               {chapter.visualPipeline.engine}
             </div>
           </div>
           <div className="px-4 py-3">
-            <div className="text-xs text-[var(--ink-muted)]">Output</div>
+            <div className="text-xs text-[var(--ink-muted)]">
+              {isBn ? 'আউটপুট' : 'Output'}
+            </div>
             <div className="mt-0.5 text-sm font-medium text-[var(--ink-primary)]">
               {chapter.visualPipeline.output}
             </div>
@@ -178,7 +205,7 @@ export function ChapterView({
           {chapter.sources && chapter.sources.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
               <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-              <span>Grounded in:</span>
+              <span>{isBn ? 'মূল বই ও সূত্র:' : 'Grounded in:'}</span>
               {chapter.sources.map((src) => (
                 <span
                   key={src}
@@ -193,14 +220,17 @@ export function ChapterView({
           )}
 
           {/* Section Jump Links */}
-          <nav aria-label="Chapter sections" className="flex flex-wrap gap-1.5">
+          <nav
+            aria-label={isBn ? 'অধ্যায়ের অংশগুলো' : 'Chapter sections'}
+            className="flex flex-wrap gap-1.5"
+          >
             {SECTION_ANCHORS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 className="btn-transition inline-flex h-8 items-center rounded-[8px] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
               >
-                {item.label}
+                {isBn ? item.labelBn : item.labelEn}
               </a>
             ))}
           </nav>
@@ -217,12 +247,11 @@ export function ChapterView({
             : 'grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(440px,1.06fr)] xl:items-start xl:gap-8'
         }
       >
-        {/* Left Reading Column (Story, Video, Mechanism, Formulas, Breakdown) */}
+        {/* Left Reading Column */}
         <div className="min-w-0 space-y-12">
-          {/* Story & Visual Intuition */}
           <section id="step-analogy" className="scroll-mt-20 space-y-5">
             <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-              Story &amp; visual intuition
+              {isBn ? 'গল্পের ছলে মূল আইডিয়া' : 'Story & visual intuition'}
             </h2>
 
             <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
@@ -237,7 +266,6 @@ export function ChapterView({
 
               <AnalogyDiagram chapterId={chapter.id} />
 
-              {/* Open Tonal Analogy Mapping Bar */}
               <div className="grid divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
                 {chapter.analogy.sceneItems.map((item, idx) => (
                   <div key={idx} className="p-3.5">
@@ -256,7 +284,7 @@ export function ChapterView({
 
               <div className="pt-4 hairline-t text-sm text-[var(--ink-secondary)]">
                 <span className="mr-1.5 font-medium text-[var(--ink-primary)]">
-                  Key takeaway:
+                  {isBn ? 'মূল কথা:' : 'Key takeaway:'}
                 </span>
                 <span className="prose-reading">{chapter.analogy.keyTakeaway}</span>
               </div>
@@ -272,7 +300,8 @@ export function ChapterView({
                     />
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-[var(--ink-primary)]">
-                        Video companion: {chapter.video.title}
+                        {isBn ? 'ভিডিও সঙ্গী: ' : 'Video companion: '}
+                        {chapter.video.title}
                       </div>
                       <div className="text-xs text-[var(--ink-muted)]">
                         {chapter.video.channel}
@@ -285,7 +314,7 @@ export function ChapterView({
                     rel="noopener noreferrer"
                     className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium surface-tonal text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   >
-                    <span>Watch on YouTube</span>
+                    <span>{isBn ? 'ইউটিউবে দেখো' : 'Watch on YouTube'}</span>
                     <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
                   </a>
                 </div>
@@ -311,7 +340,7 @@ export function ChapterView({
           {/* Concept Blueprint & Math */}
           <section id="step-concept" className="scroll-mt-20 space-y-5">
             <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-              Mechanism &amp; math blueprint
+              {isBn ? 'গাণিতিক যুক্তি ও নকশা' : 'Mechanism & math blueprint'}
             </h2>
 
             <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
@@ -321,11 +350,10 @@ export function ChapterView({
                 {chapter.coreConcept.summary}
               </p>
 
-              {/* Mathematical Models */}
               {chapter.coreConcept.formulas.length > 0 && (
                 <div className="space-y-3 pt-4 hairline-t">
                   <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
-                    Mathematical formulation
+                    {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
                   </h3>
                   <div className="grid gap-3 md:grid-cols-2">
                     {chapter.coreConcept.formulas.map((f, idx) => (
@@ -343,7 +371,6 @@ export function ChapterView({
                 </div>
               )}
 
-              {/* Key Concept Properties */}
               <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
                 {chapter.coreConcept.breakdowns.map((item, idx) => (
                   <div key={idx} className="space-y-1">
@@ -364,10 +391,9 @@ export function ChapterView({
                 ))}
               </div>
 
-              {/* Algorithm Sequence */}
               <div className="pt-4 hairline-t">
                 <h3 className="heading-balance mb-3 text-sm font-medium text-[var(--ink-primary)]">
-                  Step-by-step sequence
+                  {isBn ? 'ধাপে ধাপে কাজের ধারা' : 'Step-by-step sequence'}
                 </h3>
                 <ol className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal">
                   {chapter.coreConcept.workflowSteps.map((ws) => (
@@ -394,10 +420,10 @@ export function ChapterView({
           </section>
         </div>
 
-        {/* Right Sticky Workbench Column (Interactive Simulation Beside Notes) */}
+        {/* Right Sticky Workbench Column */}
         <aside
           id="step-lab"
-          aria-label="Interactive simulation workbench"
+          aria-label={isBn ? 'হাতেকলমে ল্যাব ওয়ার্কবেঞ্চ' : 'Interactive simulation workbench'}
           className={
             isLabExpanded
               ? 'scroll-mt-20'
@@ -406,7 +432,7 @@ export function ChapterView({
         >
           <div className="mb-4 flex items-baseline justify-between gap-2 xl:sr-only">
             <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-              Interactive simulation lab
+              {isBn ? 'হাতেকলমে ল্যাব' : 'Interactive simulation lab'}
             </h2>
           </div>
 
@@ -428,14 +454,14 @@ export function ChapterView({
       <div className="mt-14 space-y-12 pt-10 hairline-t">
         <section id="step-code" className="scroll-mt-20 space-y-4">
           <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-            Reference implementation
+            {isBn ? 'পাইথন কোডের নমুনা' : 'Reference implementation'}
           </h2>
           <CodeBlock example={chapter.practicalExample} />
         </section>
 
         <section id="step-quiz" className="scroll-mt-20 space-y-4">
           <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-            Concept check
+            {isBn ? 'ঝটপট পরীক্ষা' : 'Concept check'}
           </h2>
           <QuizSection
             chapterId={chapter.id}
@@ -451,10 +477,12 @@ export function ChapterView({
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] p-5 surface-card">
           <div>
             <div className="text-base font-medium text-[var(--ink-primary)]">
-              Chapter {chapter.number} progress
+              {isBn ? `অধ্যায় ${chapter.number}-এর অগ্রগতি` : `Chapter ${chapter.number} progress`}
             </div>
             <p className="prose-reading text-sm text-[var(--ink-secondary)]">
-              Saved automatically in your browser alongside your quiz score.
+              {isBn
+                ? 'তোমার ব্রাউজারেই কুইজ স্কোরসহ সব পড়া স্বয়ংক্রিয়ভাবে জমা থাকছে।'
+                : 'Saved automatically in your browser alongside your quiz score.'}
             </p>
           </div>
           <button
@@ -474,7 +502,15 @@ export function ChapterView({
             }
           >
             <Check className="h-4 w-4" strokeWidth={1.85} />
-            <span>{isCompleted ? 'Completed' : 'Mark complete'}</span>
+            <span>
+              {isCompleted
+                ? isBn
+                  ? 'পড়া শেষ'
+                  : 'Completed'
+                : isBn
+                ? 'শেষ হয়েছে চিহ্ন দাও'
+                : 'Mark complete'}
+            </span>
           </button>
         </div>
 
@@ -491,7 +527,8 @@ export function ChapterView({
               />
               <div className="min-w-0">
                 <div className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
-                  Previous · Ch. {String(prevChapter.number).padStart(2, '0')}
+                  {isBn ? 'আগের অধ্যায় · ' : 'Previous · Ch. '}
+                  {String(prevChapter.number).padStart(2, '0')}
                 </div>
                 <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
                   {prevChapter.shortTitle}
@@ -510,7 +547,8 @@ export function ChapterView({
             >
               <div className="min-w-0 flex-1">
                 <div className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
-                  Next · Ch. {String(nextChapter.number).padStart(2, '0')}
+                  {isBn ? 'পরের অধ্যায় · ' : 'Next · Ch. '}
+                  {String(nextChapter.number).padStart(2, '0')}
                 </div>
                 <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
                   {nextChapter.shortTitle}

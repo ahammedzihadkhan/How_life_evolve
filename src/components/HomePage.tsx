@@ -1,4 +1,5 @@
 import { ArrowRight, Compass, PlaySquare } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
@@ -14,65 +15,93 @@ interface HomePageProps {
 
 interface TopicCardSpec {
   id: string;
-  title: string;
-  meta: string;
-  description: string;
+  titleEn: string;
+  titleBn: string;
+  metaEn: string;
+  metaBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
   image: string;
   imageAlt: string;
   primaryTrack: TrackId;
-  primaryLabel: string;
-  secondaryChapter?: { id: string; label: string };
+  primaryLabelEn: string;
+  primaryLabelBn: string;
+  secondaryChapter?: { id: string; labelEn: string; labelBn: string };
 }
 
 const TOPIC_SHOWCASE: TopicCardSpec[] = [
   {
     id: 'biology',
-    title: 'Understanding Biology',
-    meta: 'Molecular & cell basics · 10 chapters',
-    description:
+    titleEn: 'Understanding Biology',
+    titleBn: 'জীববিজ্ঞানের হাতেখড়ি',
+    metaEn: 'Molecular & cell basics · 10 chapters',
+    metaBn: 'ডিএনএ ও কোষের মূল কথা · ১০ অধ্যায়',
+    descriptionEn:
       'Start with zero biology background: see how cells store digital traits in DNA, fix copying mistakes, flip bacterial logic gates, and budget cellular ATP energy.',
+    descriptionBn:
+      'জীববিজ্ঞানের কোনো পূর্বজ্ঞান ছাড়াই শুরু করো: দেখো কোষ কীভাবে ডিএনএ-তে কোড জমা রাখে, কপি করার ভুল ঠিক করে, জিনের সুইচ অন-অফ করে আর শক্তির হিসাব সামলায়।',
     image: '/thumb-biology.jpg',
     imageAlt:
       'Macro crystal glass double helix beside a green cellular specimen slide on dark stone',
     primaryTrack: 'molbio',
-    primaryLabel: 'Open Biology Basics',
-    secondaryChapter: { id: 'cellbio-ch1', label: 'Open Cell Energy' },
+    primaryLabelEn: 'Open Biology Basics',
+    primaryLabelBn: 'জীববিজ্ঞান পড়তে শুরু করো',
+    secondaryChapter: {
+      id: 'cell-ch1',
+      labelEn: 'Open Cell Energy',
+      labelBn: 'কোষের শক্তির হিসাব',
+    },
   },
   {
     id: 'evolution',
-    title: 'Understanding Evolution',
-    meta: 'Natural selection, drift & trees · 5 chapters',
-    description:
+    titleEn: 'Understanding Evolution',
+    titleBn: 'বিবর্তন কীভাবে কাজ করে',
+    metaEn: 'Natural selection, drift & trees · 5 chapters',
+    metaBn: 'প্রাকৃতিক নির্বাচন, ভাগ্য ও বংশলতিকা · ৫ অধ্যায়',
+    descriptionEn:
       'Watch camouflage shift survival odds instantaneously, test how pure luck shapes tiny populations, and trace shared ancestors backward through time.',
+    descriptionBn:
+      'দেখো পরিবেশ বদলালেই কীভাবে ছদ্মবেশের হিসাব উল্টে যায়, ছোট দলে স্রেফ ভাগ্যের জোরে কী ঘটে, আর অতীতের পূর্বপুরুষদের গল্প কীভাবে বের করা যায়।',
     image: '/thumb-evolution.jpg',
     imageAlt:
       'Veined green botanical leaf carrying camouflaged green beetle, tan beetle, and optical lens',
     primaryTrack: 'evolution',
-    primaryLabel: 'Open Evolution Guides',
+    primaryLabelEn: 'Open Evolution Guides',
+    primaryLabelBn: 'বিবর্তনের অধ্যায়গুলো খোলো',
   },
   {
     id: 'bioinformetrics',
-    title: 'Bioinformetrics',
-    meta: 'Measuring scientific research · 8 chapters',
-    description:
+    titleEn: 'Bioinformetrics',
+    titleBn: 'বায়োইনফরমেট্রিক্স ও গবেষণা মাপা',
+    metaEn: 'Measuring scientific research · 8 chapters',
+    metaBn: 'গবেষণাপত্র ও সাইটেশনের হিসাব · ৮ অধ্যায়',
+    descriptionEn:
       'Separate from cells—analyze scientific discovery itself: citation networks, h-index math, co-author clusters, and research trend bursts.',
+    descriptionBn:
+      'ডিএনএ বা কোষের বাইরে এসে বিজ্ঞানীদের গবেষণাপত্র নিয়েই খেলা: সাইটেশন নেটওয়ার্ক, h-index অঙ্ক, সহ-লেখকদের জোট আর নতুন আবিষ্কারের ঢেউ।',
     image: '/thumb-bioinformetrics.jpg',
     imageAlt:
       'Optical glass prism and precision calipers resting on an archival citation network chart',
     primaryTrack: 'bioinformetrics',
-    primaryLabel: 'Open Research Metrics',
+    primaryLabelEn: 'Open Research Metrics',
+    primaryLabelBn: 'গবেষণা মেট্রিক্স দেখো',
   },
   {
     id: 'bioinformatics',
-    title: 'Bioinformatics Algorithms',
-    meta: 'DNA sequence software · 10 chapters',
-    description:
+    titleEn: 'Bioinformatics Algorithms',
+    titleBn: 'বায়োইনফরমেটিক্স অ্যালগরিদম',
+    metaEn: 'DNA sequence software · 10 chapters',
+    metaBn: 'ডিএনএ ও প্রোটিনের সফটওয়্যার · ১০ অধ্যায়',
+    descriptionEn:
       'Apply graph and dynamic-programming algorithms directly to life: sequence alignment matrices, BLAST hashing, genome assembly, and protein folding.',
+    descriptionBn:
+      'কম্পিউটার সায়েন্সের মজার অ্যালগরিদম সরাসরি প্রাণবিজ্ঞানে লাগাও: সিকোয়েন্স ম্যাচিং, ব্লাস্ট (BLAST) সার্চ, জিনোম জোড়া দেওয়া আর প্রোটিনের ভাঁজ।',
     image: '/thumb-algorithms.jpg',
     imageAlt:
       'Brushed dark metal matrix grid refracting emerald and amber prism light beams',
     primaryTrack: 'bioinformatics',
-    primaryLabel: 'Open DNA Algorithms',
+    primaryLabelEn: 'Open DNA Algorithms',
+    primaryLabelBn: 'ডিএনএ অ্যালগরিদম খোলো',
   },
 ];
 
@@ -85,13 +114,16 @@ export function HomePage({
   onSelectTrack,
   onOpenRoadmap,
 }: HomePageProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
+
   return (
     <div className="page-wrap py-6 sm:py-8 lg:py-10 space-y-16 chapter-enter">
       {/* ============================================================
           FULL-WIDTH NATURAL SELECTION COVER — Narrative Header + Full Interactive Lab
          ============================================================ */}
       <section
-        aria-label="Natural Selection Cover"
+        aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
         className="relative isolate overflow-hidden rounded-[20px] p-5 sm:p-8 lg:p-9 space-y-7"
         style={{
           backgroundColor: 'var(--inv-bg)',
@@ -119,29 +151,48 @@ export function HomePage({
         {/* Top Full-Span Cover Intro Row */}
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-4">
-            <h1 className="font-display text-[36px] leading-[1.03] tracking-[-0.035em] text-[#f8f5ef] sm:text-[46px] lg:text-[50px]">
+            <h1 className="font-display text-[36px] leading-[1.06] tracking-[-0.03em] text-[#f8f5ef] sm:text-[46px] lg:text-[50px]">
               <span className="block overflow-hidden">
-                <span className="hero-line-reveal">Natural Selection,</span>
+                <span className="hero-line-reveal">
+                  {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
+                </span>
               </span>
               <span className="block overflow-hidden">
-                <span className="hero-line-reveal-delay">Filtered by the Environment.</span>
+                <span className="hero-line-reveal-delay">
+                  {isBn ? 'প্রকৃতির ছাঁকনিতে দেখা।' : 'Filtered by the Environment.'}
+                </span>
               </span>
             </h1>
 
             <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
-              Evolution has no blueprint—different habitats favor different survivors. Switch
-              between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
-              <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
-              <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
-              <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to watch
-              who blends in and who gets spotted.
+              {isBn ? (
+                <>
+                  বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না—যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                  বেঁচে থাকে। নিচের{' '}
+                  <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
+                  <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
+                  চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে!
+                </>
+              ) : (
+                <>
+                  Evolution has no blueprint—different habitats favor different survivors. Switch
+                  between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
+                  watch who blends in and who gets spotted.
+                </>
+              )}
             </p>
           </div>
 
           <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
             <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
-              {tracks.length} volumes · {chapters.length} live simulations ·{' '}
-              {completedChapters.length}/{chapters.length} done
+              {isBn
+                ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
+                : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -155,7 +206,7 @@ export function HomePage({
                 }}
               >
                 <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
-                <span>Open Ch. 01 + Video</span>
+                <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
               </button>
 
               <button
@@ -164,7 +215,9 @@ export function HomePage({
                 className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
                 style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
               >
-                <span>Resume {activeChapter.shortTitle}</span>
+                <span>
+                  {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
 
@@ -174,7 +227,7 @@ export function HomePage({
                 className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
               >
                 <Compass className="h-4 w-4" strokeWidth={1.6} />
-                <span>Syllabus</span>
+                <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
               </button>
             </div>
           </div>
@@ -193,15 +246,16 @@ export function HomePage({
       {/* ============================================================
           TOPIC OVERVIEW — Pure Macro Thumbnails + Concise Descriptions
          ============================================================ */}
-      <section aria-label="Study areas" className="space-y-6 pb-8">
+      <section aria-label={isBn ? 'পড়ার বিষয়সমূহ' : 'Study areas'} className="space-y-6 pb-8">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-4 hairline-b">
           <div className="space-y-1">
-            <h2 className="font-display text-[28px] leading-[1.15] text-[var(--ink-primary)] sm:text-[34px]">
-              Study areas
+            <h2 className="font-display text-[28px] leading-[1.18] text-[var(--ink-primary)] sm:text-[34px]">
+              {isBn ? 'কোন বিষয় দিয়ে শুরু করবে?' : 'Study areas'}
             </h2>
             <p className="prose-reading max-w-[60ch] text-[15px] text-[var(--ink-secondary)]">
-              Pick a topic card below to start reading with live visual experiments, Python code,
-              and self-checks—no prior biology needed.
+              {isBn
+                ? 'নিচের যেকোনো একটি বিষয় বেছে নাও—গল্পের ছলে পড়া, লাইভ সিমুলেশন, পাইথন কোড আর মজার কুইজ সবই আছে, আগে থেকে জীববিজ্ঞান জানার দরকার নেই।'
+                : 'Pick a topic card below to start reading with live visual experiments, Python code, and self-checks—no prior biology needed.'}
             </p>
           </div>
 
@@ -210,7 +264,11 @@ export function HomePage({
             onClick={onOpenRoadmap}
             className="btn-transition inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ink)] hover:underline"
           >
-            <span>Browse all {chapters.length} chapters</span>
+            <span>
+              {isBn
+                ? `সবগুলো ${chapters.length}টি অধ্যায় একসাথে দেখো`
+                : `Browse all ${chapters.length} chapters`}
+            </span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
           </button>
         </div>
@@ -224,7 +282,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onSelectTrack(topic.primaryTrack)}
-                aria-label={`Open ${topic.title}`}
+                aria-label={isBn ? `${topic.titleBn} খোলো` : `Open ${topic.titleEn}`}
                 className="relative aspect-[16/9] w-full overflow-hidden bg-[#181d17] text-left"
               >
                 <img
@@ -237,13 +295,13 @@ export function HomePage({
               <div className="flex flex-1 flex-col justify-between gap-5 p-6">
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[var(--ink-muted)]">
-                    {topic.meta}
+                    {isBn ? topic.metaBn : topic.metaEn}
                   </div>
                   <h3 className="font-display text-2xl text-[var(--ink-primary)]">
-                    {topic.title}
+                    {isBn ? topic.titleBn : topic.titleEn}
                   </h3>
                   <p className="prose-reading max-w-[52ch] text-[15px] text-[var(--ink-secondary)]">
-                    {topic.description}
+                    {isBn ? topic.descriptionBn : topic.descriptionEn}
                   </p>
                 </div>
 
@@ -257,7 +315,7 @@ export function HomePage({
                       color: 'var(--on-accent)',
                     }}
                   >
-                    <span>{topic.primaryLabel}</span>
+                    <span>{isBn ? topic.primaryLabelBn : topic.primaryLabelEn}</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
 
@@ -267,7 +325,7 @@ export function HomePage({
                       onClick={() => onSelectChapter(topic.secondaryChapter!.id)}
                       className="btn-transition surface-raised inline-flex h-10 items-center rounded-[8px] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-deep)]"
                     >
-                      {topic.secondaryChapter.label}
+                      {isBn ? topic.secondaryChapter.labelBn : topic.secondaryChapter.labelEn}
                     </button>
                   )}
                 </div>

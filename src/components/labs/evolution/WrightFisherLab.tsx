@@ -11,6 +11,7 @@ import {
   StepForward,
   Sun,
 } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
 
 function mulberry32(seed: number) {
   let t = seed + 0x6d2b79f5;
@@ -28,9 +29,12 @@ type LabMode = 'arena' | 'drift';
 interface EnvironmentSpec {
   id: EnvironmentId;
   label: string;
+  labelBn: string;
   favoredTrait: MorphTrait;
   survivorName: string;
+  survivorNameBn: string;
   selectionDesc: string;
+  selectionDescBn: string;
   pillText: string;
   isDarkSurface: boolean;
 }
@@ -38,6 +42,8 @@ interface EnvironmentSpec {
 interface MorphSpec {
   id: MorphTrait;
   label: string;
+  labelBn: string;
+  shortBn: string;
   fill: string;
   highlight: string;
   stroke: string;
@@ -49,12 +55,14 @@ interface ResearchPreset {
   id: string;
   citation: string;
   organism: string;
+  organismBn: string;
   envId: EnvironmentId;
   oppositeEnv: EnvironmentId;
   selStrength: number;
   popSize: number;
   mutRate: number;
   finding: string;
+  findingBn: string;
 }
 
 const RESEARCH_PRESETS: ResearchPreset[] = [
@@ -62,6 +70,7 @@ const RESEARCH_PRESETS: ResearchPreset[] = [
     id: 'cook2012',
     citation: 'Cook et al. (2012) · Biology Letters',
     organism: 'Peppered Moth (Biston betularia)',
+    organismBn: 'পেপার্ড মথ (Biston betularia)',
     envId: 'leaf',
     oppositeEnv: 'rock',
     selStrength: 0.25,
@@ -69,11 +78,14 @@ const RESEARCH_PRESETS: ResearchPreset[] = [
     mutRate: 0.04,
     finding:
       '4,864 moths released over 6 years near Cambridge; ~26% of missing moths were directly observed eaten by birds, driving a selection coefficient of s ≈ 0.1–0.2 per generation against dark morphs on clean lichen/foliage.',
+    findingBn:
+      'কেমব্রিজের কাছে ৬ বছরে ৪,৮৬৪টি মথ ছাড়া হয়েছিল; হারিয়ে যাওয়া মথগুলোর প্রায় ২৬% পাখিরা সরাসরি খেয়ে ফেলেছিল বলে চোখে দেখা গেছে। পরিষ্কার গাছে কালচে মথের বিরুদ্ধে প্রজন্মপ্রতি নির্বাচনের চাপ ছিল s ≈ 0.1–0.2।',
   },
   {
     id: 'nachman2003',
     citation: 'Nachman et al. (2003) · PNAS',
     organism: 'Rock Pocket Mouse (Chaetodipus intermedius)',
+    organismBn: 'রক পকেট মাউস (Chaetodipus intermedius)',
     envId: 'rock',
     oppositeEnv: 'sand',
     selStrength: 0.85,
@@ -81,11 +93,14 @@ const RESEARCH_PRESETS: ResearchPreset[] = [
     mutRate: 0.05,
     finding:
       'On dark Pinacate volcanic basalt lava flows, adaptive melanism via Mc1r mutations lets dark mice blend into stone while light sand-colored mice prevail on adjacent desert granite despite ongoing gene flow.',
+    findingBn:
+      'অ্যারিজোনার কালো আগ্নেয়গিরির লাভা পাথরে Mc1r জিনের মিউটেশনের কারণে কালচে ইঁদুরগুলো পাথরের সাথে মিশে যায়, আর পাশের হালকা বালুময় গ্রানাইটে হালকা রঙের ইঁদুররাই টিকে থাকে।',
   },
   {
     id: 'grant2002',
     citation: 'Grant & Grant (2002) · Science',
     organism: 'Medium Ground Finch (Geospiza fortis)',
+    organismBn: 'ডারউইনের ফিঞ্চ পাখি (Geospiza fortis)',
     envId: 'sand',
     oppositeEnv: 'autumn',
     selStrength: 0.75,
@@ -93,6 +108,8 @@ const RESEARCH_PRESETS: ResearchPreset[] = [
     mutRate: 0.04,
     finding:
       'During the severe 1977 Daphne Major drought, small soft seeds vanished, leaving hard Tribulus seeds—producing strong directional survival selection that shifted heritable traits in the very next generation.',
+    findingBn:
+      '১৯৭৭ সালের ভয়াবহ খরায় ড্যাফনি মেজর দ্বীপে ছোট নরম বীজ ফুরিয়ে যায়, টিকে থাকে শুধু শক্ত বড় বীজ—ফলে ঠিক পরের প্রজন্মেই বংশগত বৈশিষ্ট্য দারুণভাবে বদলে যায়।',
   },
 ];
 
@@ -100,6 +117,8 @@ const MORPHS: Record<MorphTrait, MorphSpec> = {
   green: {
     id: 'green',
     label: 'Leaf Green',
+    labelBn: 'পাতার সবুজ',
+    shortBn: 'সবুজ',
     fill: '#2b7d42',
     highlight: '#55b26d',
     stroke: '#133d1e',
@@ -109,6 +128,8 @@ const MORPHS: Record<MorphTrait, MorphSpec> = {
   tan: {
     id: 'tan',
     label: 'Desert Tan',
+    labelBn: 'মরুর সোনালি',
+    shortBn: 'সোনালি',
     fill: '#d9a441',
     highlight: '#f2ca78',
     stroke: '#6e490d',
@@ -118,6 +139,8 @@ const MORPHS: Record<MorphTrait, MorphSpec> = {
   slate: {
     id: 'slate',
     label: 'Volcanic Slate',
+    labelBn: 'পাথুরে ছাই',
+    shortBn: 'ছাই',
     fill: '#3c434c',
     highlight: '#646f7d',
     stroke: '#171b20',
@@ -127,6 +150,8 @@ const MORPHS: Record<MorphTrait, MorphSpec> = {
   crimson: {
     id: 'crimson',
     label: 'Autumn Crimson',
+    labelBn: 'শরতের লাল',
+    shortBn: 'লাল',
     fill: '#b83d32',
     highlight: '#de6b60',
     stroke: '#5e1812',
@@ -141,40 +166,56 @@ const ENVIRONMENTS: Record<EnvironmentId, EnvironmentSpec> = {
   leaf: {
     id: 'leaf',
     label: 'Green Leaf',
+    labelBn: 'সবুজ পাতা',
     favoredTrait: 'green',
     survivorName: 'Leaf Green',
+    survivorNameBn: 'পাতার সবুজ',
     selectionDesc:
       'Leaf Green beetles melt into mottled veins while Tan, Slate, and Crimson contrast starkly.',
+    selectionDescBn:
+      'সবুজ পাতার শিরার সাথে সবুজ পোকা সহজেই মিশে যায়, আর সোনালি, ছাই ও লাল পোকা পরিষ্কার চোখে পড়ে।',
     pillText: '#ecfccb',
     isDarkSurface: true,
   },
   sand: {
     id: 'sand',
     label: 'Dry Sand',
+    labelBn: 'শুকনো বালু',
     favoredTrait: 'tan',
     survivorName: 'Desert Tan',
+    survivorNameBn: 'মরুর সোনালি',
     selectionDesc:
       'Desert Tan beetles match sunlit silica dunes while darker or greener morphs stand out.',
+    selectionDescBn:
+      'রোদে ঝলমলে বালুতে সোনালি পোকা লুকিয়ে পড়ে, কিন্তু সবুজ, ছাই বা লাল পোকা দূর থেকেই ধরা পড়ে।',
     pillText: '#1f1b16',
     isDarkSurface: false,
   },
   rock: {
     id: 'rock',
     label: 'Volcanic Rock',
+    labelBn: 'আগ্নেয়গিরির পাথর',
     favoredTrait: 'slate',
     survivorName: 'Volcanic Slate',
+    survivorNameBn: 'পাথুরে ছাই',
     selectionDesc:
       'Volcanic Slate beetles blend into fractured basalt rock while brighter morphs get picked off.',
+    selectionDescBn:
+      'কালো পাথরের ফাটলে ছাই রঙের পোকা মিশে যায়, আর উজ্জ্বল রঙের পোকাগুলো পাখির শিকারে পরিণত হয়।',
     pillText: '#e2e8f0',
     isDarkSurface: true,
   },
   autumn: {
     id: 'autumn',
     label: 'Autumn Canopy',
+    labelBn: 'শরতের ঝরা পাতা',
     favoredTrait: 'crimson',
     survivorName: 'Autumn Crimson',
+    survivorNameBn: 'শরতের লাল',
     selectionDesc:
       'Autumn Crimson beetles vanish among fallen russet leaves while Green, Tan, and Slate stand out.',
+    selectionDescBn:
+      'শরতের লাল-খয়েরি পাতার ভিড়ে লাল পোকা একদম লুকিয়ে থাকে, বাকি সব রঙ সহজেই চোখে পড়ে।',
     pillText: '#ffedd5',
     isDarkSurface: true,
   },
@@ -573,6 +614,8 @@ function drawRealisticBeetle(
 }
 
 export function WrightFisherLab() {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   const [mode, setMode] = useState<LabMode>('arena');
 
   // === Mode 1: Multi-Environment Natural Selection Simulator ===
@@ -758,13 +801,15 @@ export function WrightFisherLab() {
         }
       });
 
-      ctx.font = '600 12px "Host Grotesk", sans-serif';
+      ctx.font = '600 12px "Host Grotesk", "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       if (inVariation) {
         if (camouSample) {
           ctx.fillStyle = env.isDarkSurface ? '#ecfccb' : '#165947';
           ctx.fillText(
-            `${MORPHS[camouSample.trait].label} blends in`,
+            isBn
+              ? `${MORPHS[camouSample.trait].shortBn} মিশে গেছে`
+              : `${MORPHS[camouSample.trait].label} blends in`,
             camouSample.x * w,
             Math.max(44, camouSample.y * h - 22)
           );
@@ -772,7 +817,9 @@ export function WrightFisherLab() {
         if (exposedSample) {
           ctx.fillStyle = env.isDarkSurface ? '#fde047' : '#991b1b';
           ctx.fillText(
-            `${MORPHS[exposedSample.trait].label} stands out`,
+            isBn
+              ? `${MORPHS[exposedSample.trait].shortBn} চোখে পড়ছে`
+              : `${MORPHS[exposedSample.trait].label} stands out`,
             exposedSample.x * w,
             Math.min(h - 14, exposedSample.y * h + 24)
           );
@@ -780,7 +827,9 @@ export function WrightFisherLab() {
       } else if (inRepro && camouSample) {
         ctx.fillStyle = env.isDarkSurface ? '#ecfccb' : '#165947';
         ctx.fillText(
-          `${env.survivorName} survivor reproduces`,
+          isBn
+            ? `${env.survivorNameBn} বেঁচে বংশবৃদ্ধি করছে`
+            : `${env.survivorName} survivor reproduces`,
           camouSample.x * w,
           Math.max(44, camouSample.y * h - 22)
         );
@@ -821,7 +870,9 @@ export function WrightFisherLab() {
 
         ctx.fillStyle = env.isDarkSurface ? '#fef08a' : '#b91c1c';
         ctx.fillText(
-          `Predator spots ${MORPHS[prey.trait].label}`,
+          isBn
+            ? `পাখি ${MORPHS[prey.trait].shortBn} ধরছে`
+            : `Predator spots ${MORPHS[prey.trait].label}`,
           prey.x * w,
           Math.max(18, prey.y * h - 20)
         );
@@ -830,10 +881,16 @@ export function WrightFisherLab() {
       // Stage pill top-left
       ctx.textAlign = 'left';
       const stageTxt = inVariation
-        ? `Step 1 · Diverse Variation: 4 morphs on ${env.label}`
+        ? isBn
+          ? `ধাপ ১ · মিশ্র দল: ${env.labelBn}-এ ৪ রঙের পোকা`
+          : `Step 1 · Diverse Variation: 4 morphs on ${env.label}`
         : inPredation
-        ? `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
-        : `Step 3 · Inheritance: ${env.survivorName} survivors pass alleles`;
+          ? isBn
+            ? `ধাপ ২ · প্রাকৃতিক নির্বাচন (s = ${predationS.toFixed(2)}): চোখে পড়া শিকার হচ্ছে`
+            : `Step 2 · Natural Selection (s = ${predationS.toFixed(2)}): Contrasting prey eaten`
+          : isBn
+            ? `ধাপ ৩ · বংশগতি: ${env.survivorNameBn} বেঁচে পরের প্রজন্ম গড়ছে`
+            : `Step 3 · Inheritance: ${env.survivorName} survivors pass alleles`;
       const tw = ctx.measureText(stageTxt).width + 20;
       ctx.fillStyle = env.isDarkSurface ? 'rgba(18, 22, 19, 0.80)' : 'rgba(248, 245, 239, 0.90)';
       ctx.beginPath();
@@ -883,7 +940,7 @@ export function WrightFisherLab() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [mode, arenaPlaying, envId, predationS, popSize, mutRate]);
+  }, [mode, arenaPlaying, envId, predationS, popSize, mutRate, isBn]);
 
   // === Mode 2: 12-Lineage Wright-Fisher Algebraic Drift ===
   const [ne, setNe] = useState(60);
@@ -1000,8 +1057,8 @@ export function WrightFisherLab() {
         last >= 0.99
           ? isDark ? '#54b986' : '#2e5b44'
           : last <= 0.01
-          ? isDark ? 'rgba(240,110,110,0.7)' : 'rgba(185,28,28,0.6)'
-          : isDark ? `rgba(224,166,59,${0.5 + (idx % 3) * 0.15})` : `rgba(154,91,7,${0.55 + (idx % 3) * 0.15})`;
+            ? isDark ? 'rgba(240,110,110,0.7)' : 'rgba(185,28,28,0.6)'
+            : isDark ? `rgba(224,166,59,${0.5 + (idx % 3) * 0.15})` : `rgba(154,91,7,${0.55 + (idx % 3) * 0.15})`;
 
       ctx.beginPath();
       slice.forEach((p, g) => {
@@ -1044,24 +1101,22 @@ export function WrightFisherLab() {
           <button
             type="button"
             onClick={() => setMode('arena')}
-            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${
-              mode === 'arena'
-                ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-            }`}
+            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${mode === 'arena'
+              ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
+              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
           >
-            4-Environment Selection Arena
+            {isBn ? '৪-পরিবেশে প্রাকৃতিক নির্বাচন' : '4-Environment Selection Arena'}
           </button>
           <button
             type="button"
             onClick={() => setMode('drift')}
-            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${
-              mode === 'drift'
-                ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-            }`}
+            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${mode === 'drift'
+              ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
+              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
           >
-            12-Lineage Drift Algebra
+            {isBn ? '১২-বংশে জেনেটিক ড্রিফট' : '12-Lineage Drift Algebra'}
           </button>
         </div>
 
@@ -1077,7 +1132,7 @@ export function WrightFisherLab() {
               ) : (
                 <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
               )}
-              <span>{arenaPlaying ? 'Pause' : 'Play'}</span>
+              <span>{arenaPlaying ? (isBn ? 'থামাও' : 'Pause') : (isBn ? 'চালাও' : 'Play')}</span>
             </button>
 
             <button
@@ -1089,18 +1144,18 @@ export function WrightFisherLab() {
               className="btn-transition surface-tonal inline-flex h-9 items-center gap-1 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <StepForward className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>Next gen</span>
+              <span>{isBn ? 'পরের প্রজন্ম' : 'Next gen'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => resetArena()}
-              title="Reset diverse 4-morph population"
-              aria-label="Reset population"
+              title={isBn ? 'শুরুর বিরল মিশ্র দল ফিরিয়ে আনো' : 'Reset diverse 4-morph population'}
+              aria-label={isBn ? 'আবার শুরু করো' : 'Reset population'}
               className="btn-transition surface-tonal inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>Reseed 4 morphs</span>
+              <span>{isBn ? 'নতুন মিশ্র দল' : 'Reseed 4 morphs'}</span>
             </button>
           </div>
         )}
@@ -1118,10 +1173,10 @@ export function WrightFisherLab() {
                 id === 'leaf'
                   ? Leaf
                   : id === 'sand'
-                  ? Sun
-                  : id === 'rock'
-                  ? Mountain
-                  : Flower2;
+                    ? Sun
+                    : id === 'rock'
+                      ? Mountain
+                      : Flower2;
 
               return (
                 <button
@@ -1132,14 +1187,14 @@ export function WrightFisherLab() {
                   style={
                     active
                       ? {
-                          backgroundColor: 'var(--bg-card)',
-                          borderColor: 'var(--accent)',
-                          boxShadow: 'inset 3px 0 0 var(--accent)',
-                        }
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--accent)',
+                        boxShadow: 'inset 3px 0 0 var(--accent)',
+                      }
                       : {
-                          backgroundColor: 'var(--bg-raised)',
-                          borderColor: 'var(--hairline)',
-                        }
+                        backgroundColor: 'var(--bg-raised)',
+                        borderColor: 'var(--hairline)',
+                      }
                   }
                 >
                   <div className="min-w-0">
@@ -1148,10 +1203,10 @@ export function WrightFisherLab() {
                         className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
                         strokeWidth={1.7}
                       />
-                      <span className="truncate">{env.label}</span>
+                      <span className="truncate">{isBn ? env.labelBn : env.label}</span>
                     </div>
                     <div className="mt-0.5 truncate text-xs text-[var(--ink-muted)]">
-                      Survivor: {env.survivorName}
+                      {isBn ? `টিকে থাকে: ${env.survivorNameBn}` : `Survivor: ${env.survivorName}`}
                     </div>
                   </div>
                   <span
@@ -1171,7 +1226,7 @@ export function WrightFisherLab() {
           <div className="surface-tonal grid gap-4 rounded-[12px] p-4 sm:grid-cols-3">
             <div>
               <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Predation Selection (s)</span>
+                <span>{isBn ? 'শিকারের চাপ (s)' : 'Predation Selection (s)'}</span>
                 <span className="font-code text-[var(--accent)] tabular-nums">
                   {predationS.toFixed(2)}
                 </span>
@@ -1198,8 +1253,10 @@ export function WrightFisherLab() {
 
             <div>
               <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Population Size (N · Drift)</span>
-                <span className="font-code tabular-nums">{popSize} organisms</span>
+                <span>{isBn ? 'দলের আকার (N · ড্রিফট)' : 'Population Size (N · Drift)'}</span>
+                <span className="font-code tabular-nums">
+                  {popSize} {isBn ? 'টি প্রাণী' : 'organisms'}
+                </span>
               </div>
               <input
                 type="range"
@@ -1218,7 +1275,7 @@ export function WrightFisherLab() {
 
             <div>
               <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Random Mutation Rate</span>
+                <span>{isBn ? 'হঠাৎ মিউটেশন হার' : 'Random Mutation Rate'}</span>
                 <span className="font-code text-[var(--semantic-warn)] tabular-nums">
                   {Math.round(mutRate * 100)}%
                 </span>
@@ -1247,14 +1304,20 @@ export function WrightFisherLab() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
                 <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-                <span>Load Real Research Paper Parameters</span>
+                <span>
+                  {isBn
+                    ? 'আসল গবেষণাপত্রের তথ্য বসিয়ে পরীক্ষা করো'
+                    : 'Load Real Research Paper Parameters'}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleSwitchEnvironment(activePreset.oppositeEnv)}
                 className="btn-transition rounded-[6px] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-medium text-[var(--accent-ink)] hairline-all hover:bg-[var(--bg-page)]"
               >
-                Flip to {ENVIRONMENTS[activePreset.oppositeEnv].label} contrast
+                {isBn
+                  ? `উল্টো পরিবেশ (${ENVIRONMENTS[activePreset.oppositeEnv].labelBn}) দেখো`
+                  : `Flip to ${ENVIRONMENTS[activePreset.oppositeEnv].label} contrast`}
               </button>
             </div>
 
@@ -1270,20 +1333,20 @@ export function WrightFisherLab() {
                     style={
                       selected
                         ? {
-                            backgroundColor: 'var(--bg-card)',
-                            borderColor: 'var(--accent)',
-                          }
+                          backgroundColor: 'var(--bg-card)',
+                          borderColor: 'var(--accent)',
+                        }
                         : {
-                            backgroundColor: 'transparent',
-                            borderColor: 'var(--hairline)',
-                          }
+                          backgroundColor: 'transparent',
+                          borderColor: 'var(--hairline)',
+                        }
                     }
                   >
                     <div className="font-code text-xs text-[var(--accent-ink)]">
                       {preset.citation}
                     </div>
                     <div className="mt-0.5 text-xs font-medium text-[var(--ink-primary)]">
-                      {preset.organism}
+                      {isBn ? preset.organismBn : preset.organism}
                     </div>
                   </button>
                 );
@@ -1292,9 +1355,9 @@ export function WrightFisherLab() {
 
             <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
               <strong className="font-medium text-[var(--ink-primary)]">
-                Empirical evidence:
+                {isBn ? 'গবেষণার বাস্তব তথ্য:' : 'Empirical evidence:'}
               </strong>{' '}
-              {activePreset.finding}
+              {isBn ? activePreset.findingBn : activePreset.finding}
             </p>
           </div>
 
@@ -1302,28 +1365,50 @@ export function WrightFisherLab() {
           <div className="grid gap-3 md:grid-cols-3 text-xs">
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                1. Rare Survivor in Initial Mix
+                {isBn ? '১. শুরুর দলে বিরল টিকে থাকা রঙ' : '1. Rare Survivor in Initial Mix'}
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                Generation 1 starts as a mixed crowd where the future survivor ({activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.
+                {isBn
+                  ? `প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে, যেখানে টিকে থাকা রঙটি (${activeEnv.survivorNameBn}) থাকে খুবই কম—মাত্র ২–৩টি (~৭%)!`
+                  : `Generation 1 starts as a mixed crowd where the future survivor (${activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.`}
               </p>
             </div>
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                2. Contrasting Variants Eaten
+                {isBn ? '২. বেমানান রঙগুলো শিকার হচ্ছে' : '2. Contrasting Variants Eaten'}
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {predationS < 0.1
-                  ? 'Selection is near zero—predators catch prey purely by luck (Genetic Drift).'
-                  : activeEnv.selectionDesc}
+                  ? isBn
+                    ? 'শিকারের চাপ প্রায় শূন্য—পাখি একদম আন্দাজে ধরছে (একেই বলে জেনেটিক ড্রিফট)।'
+                    : 'Selection is near zero—predators catch prey purely by luck (Genetic Drift).'
+                  : isBn
+                    ? activeEnv.selectionDescBn
+                    : activeEnv.selectionDesc}
               </p>
             </div>
             <div className="surface-tonal rounded-[10px] p-3.5">
               <div className="font-medium text-[var(--ink-primary)]">
-                3. Takeover &amp; Extinction
+                {isBn ? '৩. বংশবৃদ্ধি ও অন্য রঙ বিলুপ্তি' : '3. Takeover & Extinction'}
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                Over a few generations, the rare <strong className="font-medium text-[var(--ink-primary)]">{activeEnv.survivorName}</strong> line multiplies to 100% while unprotected variants go extinct (0%).
+                {isBn ? (
+                  <>
+                    কয়েক প্রজন্মের মধ্যেই বিরল{' '}
+                    <strong className="font-medium text-[var(--ink-primary)]">
+                      {activeEnv.survivorNameBn}
+                    </strong>{' '}
+                    পোকাগুলো ১০০% জায়গা দখল করে নেয়, আর বেমানান রঙগুলো পুরোপুরি বিলুপ্ত (০%) হয়ে যায়।
+                  </>
+                ) : (
+                  <>
+                    Over a few generations, the rare{' '}
+                    <strong className="font-medium text-[var(--ink-primary)]">
+                      {activeEnv.survivorName}
+                    </strong>{' '}
+                    line multiplies to 100% while unprotected variants go extinct (0%).
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -1332,8 +1417,9 @@ export function WrightFisherLab() {
           <div className="space-y-3 pt-2 hairline-t text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-[var(--ink-primary)]">
-                Generation {arenaGen} · Live population share ({activeEnv.label} favors{' '}
-                {activeEnv.survivorName})
+                {isBn
+                  ? `প্রজন্ম ${arenaGen} · দলে কোন রঙ কত % (${activeEnv.labelBn}-এ ${activeEnv.survivorNameBn} সুবিধাজনক)`
+                  : `Generation ${arenaGen} · Live population share (${activeEnv.label} favors ${activeEnv.survivorName})`}
               </span>
               <div className="flex flex-wrap items-center gap-3 font-code tabular-nums">
                 {MORPH_ORDER.map((m) => {
@@ -1342,9 +1428,8 @@ export function WrightFisherLab() {
                   return (
                     <span
                       key={m}
-                      className={`inline-flex items-center gap-1.5 ${
-                        isExtinct ? 'text-[var(--semantic-neg)] opacity-80' : 'text-[var(--ink-secondary)]'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 ${isExtinct ? 'text-[var(--semantic-neg)] opacity-80' : 'text-[var(--ink-secondary)]'
+                        }`}
                     >
                       <span
                         className="h-2.5 w-2.5 rounded-full"
@@ -1354,7 +1439,8 @@ export function WrightFisherLab() {
                         }}
                       />
                       <span>
-                        {MORPHS[m].label.split(' ')[1]} {pct}%{isExtinct ? ' (Extinct)' : ''}
+                        {isBn ? MORPHS[m].shortBn : MORPHS[m].label.split(' ')[1]} {pct}%
+                        {isExtinct ? (isBn ? ' (বিলুপ্ত)' : ' (Extinct)') : ''}
                       </span>
                     </span>
                   );

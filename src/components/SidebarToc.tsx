@@ -12,6 +12,7 @@ import {
   Network,
   X,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, QuizResult, TrackId, TrackMeta } from '../types/textbook';
 
 interface SidebarTocProps {
@@ -33,10 +34,14 @@ interface SidebarTocProps {
 
 type FilterMode = 'all' | 'saved';
 
-const TIER_GROUPS: Array<{ level: ChapterData['level']; title: string }> = [
-  { level: 'beginner', title: 'Foundations' },
-  { level: 'intermediate', title: 'Intermediate' },
-  { level: 'advanced', title: 'Advanced' },
+const TIER_GROUPS: Array<{
+  level: ChapterData['level'];
+  titleEn: string;
+  titleBn: string;
+}> = [
+  { level: 'beginner', titleEn: 'Foundations', titleBn: 'শুরুর ধাপ' },
+  { level: 'intermediate', titleEn: 'Intermediate', titleBn: 'মাঝারি ধাপ' },
+  { level: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
 ];
 
 export function SidebarToc({
@@ -55,6 +60,8 @@ export function SidebarToc({
   onCollapseDesktop,
   onGoHome,
 }: SidebarTocProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
 
   const trackChapters = useMemo(
@@ -92,16 +99,16 @@ export function SidebarToc({
             onCloseMobile();
           }}
           className="btn-transition flex min-w-0 items-center gap-2 rounded-[8px] px-1.5 py-1 text-left text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-          title="Back to Home Cover"
+          title={isBn ? 'প্রচ্ছদে ফিরে যাও' : 'Back to Home Cover'}
         >
           <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-          <span className="truncate">Cover &amp; Topics</span>
+          <span className="truncate">{isBn ? 'প্রচ্ছদ ও বিষয়' : 'Cover & Topics'}</span>
         </button>
 
         <button
           type="button"
           onClick={onCollapseDesktop}
-          aria-label="Collapse table of contents"
+          aria-label={isBn ? 'সূচিপত্র গুটিয়ে রাখো' : 'Collapse table of contents'}
           className="btn-transition hidden h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] lg:inline-flex"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
@@ -110,7 +117,7 @@ export function SidebarToc({
         <button
           type="button"
           onClick={onCloseMobile}
-          aria-label="Close table of contents"
+          aria-label={isBn ? 'সূচিপত্র বন্ধ করো' : 'Close table of contents'}
           className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:hidden"
         >
           <X className="h-4 w-4" strokeWidth={1.6} />
@@ -160,7 +167,7 @@ export function SidebarToc({
                 style={active ? { color: 'var(--accent)' } : undefined}
               />
               <span className="font-code text-xs tabular-nums opacity-75">
-                V{tIdx + 1}
+                {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
               </span>
               <span
                 className={`min-w-0 flex-1 truncate ${
@@ -181,7 +188,7 @@ export function SidebarToc({
       <div className="px-4 pt-3 hairline-b space-y-2.5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)]">
-            <span>Volume progress</span>
+            <span>{isBn ? 'খণ্ডের অগ্রগতি' : 'Volume progress'}</span>
             <span className="font-code tabular-nums text-[var(--ink-primary)]">
               {completedCount}/{trackChapters.length}
             </span>
@@ -215,7 +222,7 @@ export function SidebarToc({
                   }
             }
           >
-            All ({trackChapters.length})
+            {isBn ? `সব (${trackChapters.length})` : `All (${trackChapters.length})`}
           </button>
           <button
             type="button"
@@ -234,16 +241,18 @@ export function SidebarToc({
             }
           >
             <Bookmark className="h-3 w-3" strokeWidth={1.6} />
-            <span>Saved ({savedCount})</span>
+            <span>{isBn ? `সেভ করা (${savedCount})` : `Saved (${savedCount})`}</span>
           </button>
         </div>
       </div>
 
       {/* Chapters List */}
-      <nav aria-label="Chapters" className="flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label={isBn ? 'অধ্যায় তালিকা' : 'Chapters'} className="flex-1 overflow-y-auto px-3 py-4">
         {visibleChapters.length === 0 ? (
           <div className="px-3 py-6 text-center text-xs text-[var(--ink-muted)]">
-            No saved chapters yet in this volume. Bookmark any chapter while reading to keep it here.
+            {isBn
+              ? 'এই খণ্ডে এখনো কোনো অধ্যায় সেভ করোনি। পড়ার সময় বুকমার্ক করে রাখো।'
+              : 'No saved chapters yet in this volume. Bookmark any chapter while reading to keep it here.'}
           </div>
         ) : (
           <div className="space-y-5">
@@ -256,7 +265,7 @@ export function SidebarToc({
               return (
                 <div key={group.level}>
                   <div className="mb-1.5 px-2.5 text-xs font-medium text-[var(--ink-muted)]">
-                    {group.title}
+                    {isBn ? group.titleBn : group.titleEn}
                   </div>
                   <div className="space-y-0.5">
                     {groupList.map((ch) => {

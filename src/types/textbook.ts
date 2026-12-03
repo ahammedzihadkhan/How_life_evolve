@@ -93,6 +93,45 @@ export interface ChapterData {
   quiz: QuizQuestion[];
 }
 
+export type Language = 'en' | 'bn';
+
+export interface ChapterTranslation {
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  visualPipeline?: VisualPipeline;
+  video?: {
+    title: string;
+    summary: string;
+  };
+  analogy: {
+    title: string;
+    story: string;
+    keyTakeaway: string;
+    sceneItems: AnalogySceneItem[];
+  };
+  lab: {
+    title: string;
+    subtitle: string;
+    instructions: string;
+  };
+  coreConcept: {
+    summary: string;
+    formulas: Array<{ label: string; explanation: string }>;
+    breakdowns: Array<{ title: string; detail: string }>;
+    workflowSteps: Array<{ title: string; description: string }>;
+  };
+  practicalExample: {
+    title: string;
+    description: string;
+  };
+  quiz: Array<{
+    question: string;
+    options: [string, string, string, string];
+    explanation: string;
+  }>;
+}
+
 export interface QuizResult {
   score: number;
   total: number;
@@ -107,6 +146,7 @@ export interface UserProgress {
   activeChapterId: string;
   theme: 'light' | 'dark';
   fontSize: number;
+  language?: Language;
 }
 
 export interface TrackMeta {

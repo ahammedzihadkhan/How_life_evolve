@@ -1,4 +1,5 @@
 import { ArrowRight, Check, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackMeta } from '../types/textbook';
 import { formatLevelLabel } from '../utils/textbook';
 
@@ -19,12 +20,19 @@ export function CourseVisualMap({
   onSelectChapter,
   onClose,
 }: CourseVisualMapProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
+
   const renderTrackGraph = (track: TrackMeta) => {
     const list = chapters.filter((c) => c.trackId === track.id);
-    const tiers: Array<{ key: ChapterData['level']; title: string }> = [
-      { key: 'beginner', title: 'Foundations' },
-      { key: 'intermediate', title: 'Intermediate' },
-      { key: 'advanced', title: 'Advanced' },
+    const tiers: Array<{
+      key: ChapterData['level'];
+      titleEn: string;
+      titleBn: string;
+    }> = [
+      { key: 'beginner', titleEn: 'Foundations', titleBn: 'শুরুর ধাপ' },
+      { key: 'intermediate', titleEn: 'Intermediate', titleBn: 'মাঝারি ধাপ' },
+      { key: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
     ];
 
     const svgWidth = Math.max(760, list.length * 86);
@@ -45,11 +53,11 @@ export function CourseVisualMap({
             </p>
           </div>
           <span className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
-            {doneInTrack}/{list.length} complete
+            {doneInTrack}/{list.length} {isBn ? 'সম্পন্ন' : 'complete'}
           </span>
         </div>
 
-        {/* Open Tonal SVG Node Chain (No Nested Border Box) */}
+        {/* Open Tonal SVG Node Chain */}
         <div className="overflow-x-auto rounded-[12px] surface-tonal px-4 py-4">
           <svg
             viewBox={`0 0 ${svgWidth} 96`}
@@ -136,7 +144,7 @@ export function CourseVisualMap({
             return (
               <div key={tier.key} className="space-y-2.5">
                 <div className="text-xs font-medium text-[var(--ink-muted)]">
-                  {tier.title}
+                  {isBn ? tier.titleBn : tier.titleEn}
                 </div>
                 <div className="space-y-2">
                   {tierChapters.map((ch) => {
@@ -167,7 +175,8 @@ export function CourseVisualMap({
                               className="h-1.5 w-1.5 rounded-full"
                               style={{ backgroundColor: lvl.dotColor }}
                             />
-                            Ch. {String(ch.number).padStart(2, '0')}
+                            {isBn ? 'অধ্যায় ' : 'Ch. '}
+                            {String(ch.number).padStart(2, '0')}
                           </span>
                           {done && (
                             <Check
@@ -201,12 +210,13 @@ export function CourseVisualMap({
     <div className="page-wrap py-8 sm:py-10 space-y-8 chapter-enter">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-5 hairline-b">
         <div className="space-y-1">
-          <h1 className="font-display text-[32px] leading-[1.12] text-[var(--ink-primary)] sm:text-[38px]">
-            Course roadmap
+          <h1 className="font-display text-[32px] leading-[1.15] text-[var(--ink-primary)] sm:text-[38px]">
+            {isBn ? 'পুরো কোর্সের রোডম্যাপ' : 'Course roadmap'}
           </h1>
           <p className="prose-reading text-sm text-[var(--ink-secondary)]">
-            Jump into any chapter across all {tracks.length} volumes ({chapters.length}{' '}
-            interactive chapters total).
+            {isBn
+              ? `${tracks.length}টি খণ্ডের ${chapters.length}টি ইন্টার‍্যাক্টিভ অধ্যায়ের যেকোনোটিতে সরাসরি ঢুকে পড়ো।`
+              : `Jump into any chapter across all ${tracks.length} volumes (${chapters.length} interactive chapters total).`}
           </p>
         </div>
         <button
@@ -215,7 +225,7 @@ export function CourseVisualMap({
           className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium surface-card text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.6} />
-          <span>Close roadmap</span>
+          <span>{isBn ? 'রোডম্যাপ বন্ধ করো' : 'Close roadmap'}</span>
         </button>
       </div>
 

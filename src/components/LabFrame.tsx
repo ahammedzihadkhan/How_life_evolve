@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { FlaskConical, Maximize2, Minimize2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LabFrameProps {
   title: string;
@@ -18,6 +19,9 @@ export function LabFrame({
   onToggleExpand,
   children,
 }: LabFrameProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
+
   return (
     <div className="surface-card overflow-hidden rounded-[16px]">
       <div className="px-5 py-4 hairline-b">
@@ -46,21 +50,33 @@ export function LabFrame({
               onClick={onToggleExpand}
               title={
                 isExpanded
-                  ? 'Return simulation to split workbench side column'
+                  ? isBn
+                    ? 'পাশাপাশি লেখার কলামের পাশে ফেরাও'
+                    : 'Return simulation to split workbench side column'
+                  : isBn
+                  ? 'ল্যাবটি পুরো স্ক্রিন জুড়ে বড় করো'
                   : 'Expand simulation to full page width'
               }
-              aria-label={isExpanded ? 'Dock simulation beside notes' : 'Expand simulation full width'}
+              aria-label={
+                isExpanded
+                  ? isBn
+                    ? 'পাশাপাশি ভিউ'
+                    : 'Dock simulation beside notes'
+                  : isBn
+                  ? 'বড় ভিউ'
+                  : 'Expand simulation full width'
+              }
               className="btn-transition hidden shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] surface-tonal hover:text-[var(--ink-primary)] xl:inline-flex"
             >
               {isExpanded ? (
                 <>
                   <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Split view</span>
+                  <span>{isBn ? 'পাশাপাশি ভিউ' : 'Split view'}</span>
                 </>
               ) : (
                 <>
                   <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Expand lab</span>
+                  <span>{isBn ? 'বড় করে দেখো' : 'Expand lab'}</span>
                 </>
               )}
             </button>

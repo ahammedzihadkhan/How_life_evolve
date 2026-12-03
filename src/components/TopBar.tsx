@@ -10,6 +10,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
 
@@ -52,6 +53,7 @@ export function TopBar({
   showVisualMap,
   onToggleVisualMap,
 }: TopBarProps) {
+  const { lang, setLang } = useLanguage();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -96,21 +98,22 @@ export function TopBar({
   }, [allChapters, query]);
 
   const isHome = activeView === 'home';
+  const isBn = lang === 'bn';
 
   return (
     <header
       className="sticky top-0 z-30 h-[60px] shrink-0 hairline-b"
       style={{ backgroundColor: 'var(--bg-page)' }}
     >
-      <div className="page-wrap flex h-full items-center justify-between gap-3">
+      <div className="page-wrap flex h-full items-center justify-between gap-2 sm:gap-3">
         {/* Left Navigation & Brand */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           {!isHome && (
             <>
               <button
                 type="button"
                 onClick={onOpenMobileSidebar}
-                aria-label="Open table of contents"
+                aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
                 className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:hidden"
               >
                 <Menu className="h-4 w-4" strokeWidth={1.6} />
@@ -120,7 +123,7 @@ export function TopBar({
                 <button
                   type="button"
                   onClick={onOpenDesktopSidebar}
-                  aria-label="Expand table of contents"
+                  aria-label={isBn ? 'সূচিপত্র বড় করুন' : 'Expand table of contents'}
                   className="btn-transition hidden h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:inline-flex"
                 >
                   <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
@@ -132,7 +135,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onGoHome}
-            title="Return to How Life Evolves cover"
+            title={isBn ? 'প্রচ্ছদে ফিরে যাও' : 'Return to How Life Evolves cover'}
             className="btn-transition inline-flex h-9 items-center gap-2 rounded-[8px] px-1.5 text-left hover:bg-[var(--bg-raised)]"
           >
             <svg
@@ -149,14 +152,18 @@ export function TopBar({
               <path d="M8 8h8M8 16h8" opacity="0.65" />
             </svg>
             <span className="font-display text-[17px] font-medium tracking-[-0.025em] text-[var(--ink-primary)] whitespace-nowrap">
-              How Life Evolves
+              {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
             </span>
           </button>
 
           {!isHome && (
-            <div className="hidden items-center gap-2.5 pl-2 md:flex hairline-l border-l border-[var(--hairline)]">
+            <div className="hidden items-center gap-2.5 pl-2 md:flex border-l border-[var(--hairline)]">
               <span className="truncate text-sm font-medium text-[var(--ink-secondary)]">
-                {showVisualMap ? 'Course Roadmap' : activeTrackMeta.englishTitle}
+                {showVisualMap
+                  ? isBn
+                    ? 'পুরো কোর্স ম্যাপ'
+                    : 'Course Roadmap'
+                  : activeTrackMeta.englishTitle}
               </span>
               <span className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
                 {completedCountTotal}/{totalChapterCount}
@@ -166,7 +173,7 @@ export function TopBar({
         </div>
 
         {/* Right Utility Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Chapter Search Popover */}
           <div ref={containerRef} className="relative">
             <div className="relative flex items-center">
@@ -183,9 +190,9 @@ export function TopBar({
                   setQuery(e.target.value);
                   setSearchFocused(true);
                 }}
-                placeholder="Search chapters..."
-                aria-label="Search chapters"
-                className="h-9 w-36 rounded-[8px] bg-[var(--bg-card)] pl-8 pr-10 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] sm:w-56 hairline-all focus:border-[var(--accent)]"
+                placeholder={isBn ? 'অধ্যায় খুঁজুন...' : 'Search chapters...'}
+                aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
+                className="h-9 w-28 rounded-[8px] bg-[var(--bg-card)] pl-8 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] sm:w-48 lg:w-56 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button
@@ -194,7 +201,7 @@ export function TopBar({
                     setQuery('');
                     inputRef.current?.focus();
                   }}
-                  aria-label="Clear search"
+                  aria-label={isBn ? 'সার্চ মুছুন' : 'Clear search'}
                   className="absolute right-2 flex h-5 w-5 items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -213,7 +220,9 @@ export function TopBar({
               >
                 {searchResults.length === 0 ? (
                   <div className="px-4 py-5 text-center text-xs text-[var(--ink-muted)]">
-                    No chapters match &ldquo;{query}&rdquo;
+                    {isBn
+                      ? `"${query}" নামে কোনো অধ্যায় পাওয়া যায়নি`
+                      : `No chapters match "${query}"`}
                   </div>
                 ) : (
                   <div className="max-h-80 overflow-y-auto divide-y divide-[var(--hairline)]">
@@ -239,7 +248,8 @@ export function TopBar({
                             </div>
                           </div>
                           <span className="shrink-0 pt-0.5 font-code text-xs tabular-nums text-[var(--ink-muted)]">
-                            Ch. {String(ch.number).padStart(2, '0')}
+                            {isBn ? 'অধ্যায় ' : 'Ch. '}
+                            {String(ch.number).padStart(2, '0')}
                           </span>
                         </button>
                       );
@@ -248,6 +258,40 @@ export function TopBar({
                 )}
               </div>
             )}
+          </div>
+
+          {/* Language Switcher (EN | বাংলা) */}
+          <div
+            role="group"
+            aria-label={isBn ? 'ভাষা নির্বাচন' : 'Language selection'}
+            className="inline-flex h-9 items-center rounded-[8px] bg-[var(--bg-card)] p-0.5 hairline-all"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className="btn-transition h-full rounded-[6px] px-2 text-xs font-medium"
+              style={
+                lang === 'en'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : { color: 'var(--ink-muted)' }
+              }
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('bn')}
+              aria-pressed={lang === 'bn'}
+              className="btn-transition h-full rounded-[6px] px-2.5 text-xs font-medium"
+              style={
+                lang === 'bn'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : { color: 'var(--ink-muted)' }
+              }
+            >
+              বাংলা
+            </button>
           </div>
 
           {/* Roadmap Toggle */}
@@ -259,40 +303,40 @@ export function TopBar({
             style={
               showVisualMap
                 ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--on-accent)',
+                }
                 : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
             }
           >
             <Map className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden sm:inline">Roadmap</span>
+            <span className="hidden sm:inline">{isBn ? 'রোডম্যাপ' : 'Roadmap'}</span>
           </button>
 
           {/* Reading Size Stepper */}
           {activeView === 'chapter' && (
-            <div className="hidden h-9 items-center overflow-hidden rounded-[8px] bg-[var(--bg-card)] hairline-all sm:flex">
+            <div className="hidden h-9 items-center overflow-hidden rounded-[8px] bg-[var(--bg-card)] hairline-all md:flex">
               <button
                 type="button"
                 onClick={() => onChangeFontSize(-1)}
                 disabled={fontSize <= 14}
-                aria-label="Decrease reading size"
+                aria-label={isBn ? 'লেখা ছোট করো' : 'Decrease reading size'}
                 className="flex h-full w-8 items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
               >
                 <Minus className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
-              <span className="px-2 font-code text-xs tabular-nums text-[var(--ink-muted)] hairline-r hairline-l border-x border-[var(--hairline)]">
+              <span className="px-2 font-code text-xs tabular-nums text-[var(--ink-muted)] border-x border-[var(--hairline)]">
                 {fontSize}
               </span>
               <button
                 type="button"
                 onClick={() => onChangeFontSize(1)}
                 disabled={fontSize >= 22}
-                aria-label="Increase reading size"
+                aria-label={isBn ? 'লেখা বড় করো' : 'Increase reading size'}
                 className="flex h-full w-8 items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -305,7 +349,13 @@ export function TopBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={
-              theme === 'dark' ? 'Switch to daylight linen mode' : 'Switch to dark specimen mode'
+              theme === 'dark'
+                ? isBn
+                  ? 'হালকা থিমে যাও'
+                  : 'Switch to daylight linen mode'
+                : isBn
+                  ? 'ডার্ক থিমে যাও'
+                  : 'Switch to dark specimen mode'
             }
             className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--bg-card)] text-[var(--ink-secondary)] hairline-all hover:text-[var(--ink-primary)]"
           >

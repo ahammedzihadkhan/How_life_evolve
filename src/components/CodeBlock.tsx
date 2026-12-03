@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Terminal } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { CodeExample } from '../types/textbook';
 
 interface CodeBlockProps {
@@ -7,6 +8,8 @@ interface CodeBlockProps {
 }
 
 export function CodeBlock({ example }: CodeBlockProps) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -42,7 +45,7 @@ export function CodeBlock({ example }: CodeBlockProps) {
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={isBn ? 'কোড কপি করো' : 'Copy code'}
           className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium surface-tonal text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
         >
           {copied ? (
@@ -52,12 +55,14 @@ export function CodeBlock({ example }: CodeBlockProps) {
                 strokeWidth={1.75}
                 style={{ color: 'var(--semantic-pos)' }}
               />
-              <span style={{ color: 'var(--semantic-pos)' }}>Copied</span>
+              <span style={{ color: 'var(--semantic-pos)' }}>
+                {isBn ? 'কপি হয়েছে' : 'Copied'}
+              </span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>Copy code</span>
+              <span>{isBn ? 'কোড কপি করো' : 'Copy code'}</span>
             </>
           )}
         </button>
@@ -84,7 +89,7 @@ export function CodeBlock({ example }: CodeBlockProps) {
         >
           <div className="mb-1.5 flex items-center gap-2 text-xs text-[#b0b7ac]">
             <Terminal className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>Sample output</span>
+            <span>{isBn ? 'নমুনা আউটপুট' : 'Sample output'}</span>
           </div>
           <pre
             className="font-code overflow-x-auto text-xs leading-relaxed"
