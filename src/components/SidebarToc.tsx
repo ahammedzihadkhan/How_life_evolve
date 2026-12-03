@@ -4,7 +4,6 @@ import {
   Bookmark,
   Check,
   ChevronLeft,
-  Circle,
   Dna,
   FlaskConical,
   GitBranch,
@@ -306,26 +305,6 @@ export function SidebarToc({
                                 }
                           }
                         >
-                          <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                            {isDone ? (
-                              <Check
-                                className="h-3.5 w-3.5"
-                                strokeWidth={1.85}
-                                style={{ color: 'var(--semantic-pos)' }}
-                              />
-                            ) : isActive ? (
-                              <span
-                                className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: 'var(--accent)' }}
-                              />
-                            ) : (
-                              <Circle
-                                className="h-3 w-3 text-[var(--ink-muted)] opacity-45"
-                                strokeWidth={1.5}
-                              />
-                            )}
-                          </span>
-
                           <span className="w-5 shrink-0 font-code text-xs tabular-nums text-[var(--ink-muted)]">
                             {String(ch.number).padStart(2, '0')}
                           </span>
@@ -339,6 +318,14 @@ export function SidebarToc({
                           >
                             {ch.shortTitle}
                           </span>
+
+                          {isDone && (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0"
+                              strokeWidth={1.85}
+                              style={{ color: 'var(--semantic-pos)' }}
+                            />
+                          )}
 
                           {isBookmarked && (
                             <Bookmark
