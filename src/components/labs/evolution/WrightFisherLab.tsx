@@ -1014,7 +1014,7 @@ export function WrightFisherLab() {
       // Callout labels for DNA Mutants & Blind Genetic Drift
       const mutantSamples = agentsRef.current.filter((b) => b.alive && b.isMutant).slice(0, 2);
       if (mutantSamples.length > 0) {
-        ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+        ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
         ctx.textAlign = 'center';
         mutantSamples.forEach((m) => {
           const mx = m.x * w;
@@ -1043,7 +1043,7 @@ export function WrightFisherLab() {
         if (driftSample) {
           const dx = driftSample.x * w;
           const dy = Math.min(h - 14, driftSample.y * h + 26);
-          ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+          ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
           ctx.textAlign = 'center';
           const dTxt = isBn ? 'অন্ধ ভাগ্যের খেলা (জেনেটিক ড্রিফট)' : 'Blind Chance (Genetic Drift)';
           const dtw = ctx.measureText(dTxt).width + 12;
@@ -1056,7 +1056,7 @@ export function WrightFisherLab() {
         }
       }
 
-      ctx.font = '600 12px "Host Grotesk", "Hind Siliguri", sans-serif';
+      ctx.font = '600 12px "Host Grotesk", "Kalpurush", sans-serif';
       ctx.textAlign = 'center';
       if (inVariation) {
         if (camouSample) {
@@ -1249,7 +1249,7 @@ export function WrightFisherLab() {
           : `N·s = ${nsVal} · Selection Dominates`;
       const fullRightTxt =
         activeMutants > 0 ? `${regimeTxt}  |  DNA +${activeMutants}` : regimeTxt;
-      ctx.font = '600 11px "Host Grotesk", "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Host Grotesk", "Kalpurush", sans-serif';
       const rw = ctx.measureText(fullRightTxt).width + 18;
       if (w - tw - 34 > rw) {
         ctx.fillStyle = driftDominates
