@@ -444,187 +444,187 @@ export function App() {
       }}
     >
       <LanguageContext.Provider value={{ lang, setLang, toggleLang }}>
-      <div
-        className="min-h-screen flex flex-col"
-        style={{
-          backgroundColor: 'var(--bg-page)',
-          color: 'var(--ink-primary)',
-        }}
-      >
-        <TopBar
-          allChapters={localizedChapters}
-          tracks={localizedTracks}
-          activeTrackMeta={activeTrackMeta}
-          onSelectTrack={handleSelectTrack}
-          completedCountTotal={progress.completedChapters.length}
-          totalChapterCount={ALL_CHAPTERS.length}
-          theme={progress.theme}
-          onToggleTheme={handleToggleTheme}
-          fontSize={progress.fontSize}
-          onChangeFontSize={handleChangeFontSize}
-          onSetFontSize={handleSetFontSize}
-          graphicsScale={progress.graphicsScale ?? 0.85}
-          onSetGraphicsScale={handleSetGraphicsScale}
-          isDesktopSidebarOpen={isDesktopSidebarOpen}
-          onOpenDesktopSidebar={() => setIsDesktopSidebarOpen(true)}
-          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
-          onJumpToChapter={handleSelectChapter}
-          activeView={viewMode}
-          onGoHome={() => {
-            setViewMode('home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        <div
+          className="min-h-screen flex flex-col"
+          style={{
+            backgroundColor: 'var(--bg-page)',
+            color: 'var(--ink-primary)',
           }}
-          showVisualMap={viewMode === 'map'}
-          onToggleVisualMap={() =>
-            setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
-          }
-          showBlog={viewMode === 'blog'}
-          onToggleBlog={() => {
-            setActiveBlogId(null);
-            setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
-          }}
-          onOpenAccount={() => {
-            setViewMode('auth');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onOpenBlogger={() => {
-            setViewMode('blogger');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onOpenAdmin={() => {
-            setViewMode('admin');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
+        >
+          <TopBar
+            allChapters={localizedChapters}
+            tracks={localizedTracks}
+            activeTrackMeta={activeTrackMeta}
+            onSelectTrack={handleSelectTrack}
+            completedCountTotal={progress.completedChapters.length}
+            totalChapterCount={ALL_CHAPTERS.length}
+            theme={progress.theme}
+            onToggleTheme={handleToggleTheme}
+            fontSize={progress.fontSize}
+            onChangeFontSize={handleChangeFontSize}
+            onSetFontSize={handleSetFontSize}
+            graphicsScale={progress.graphicsScale ?? 0.85}
+            onSetGraphicsScale={handleSetGraphicsScale}
+            isDesktopSidebarOpen={isDesktopSidebarOpen}
+            onOpenDesktopSidebar={() => setIsDesktopSidebarOpen(true)}
+            onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+            onJumpToChapter={handleSelectChapter}
+            activeView={viewMode}
+            onGoHome={() => {
+              setViewMode('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            showVisualMap={viewMode === 'map'}
+            onToggleVisualMap={() =>
+              setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
+            }
+            showBlog={viewMode === 'blog'}
+            onToggleBlog={() => {
+              setActiveBlogId(null);
+              setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
+            }}
+            onOpenAccount={() => {
+              setViewMode('auth');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenBlogger={() => {
+              setViewMode('blogger');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenAdmin={() => {
+              setViewMode('admin');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
 
-        <div className="flex min-w-0 flex-1">
-          {viewMode === 'chapter' && (
-            <SidebarToc
-              tracks={localizedTracks}
-              activeTrack={activeTrackMeta.id}
-              onSelectTrack={handleSelectTrack}
-              chapters={localizedChapters}
-              activeChapterId={activeChapter.id}
-              onSelectChapter={handleSelectChapter}
-              completedChapters={progress.completedChapters}
-              bookmarks={progress.bookmarks}
-              quizScores={progress.quizScores}
-              isOpenDesktop={isDesktopSidebarOpen}
-              isOpenMobile={isMobileSidebarOpen}
-              onCloseMobile={() => setIsMobileSidebarOpen(false)}
-              onCollapseDesktop={() => setIsDesktopSidebarOpen(false)}
-              onGoHome={() => {
-                setViewMode('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
-
-          <main className="min-w-0 flex-1">
-            {viewMode === 'home' ? (
-              <HomePage
+          <div className="flex min-w-0 flex-1">
+            {viewMode === 'chapter' && (
+              <SidebarToc
                 tracks={localizedTracks}
-                chapters={localizedChapters}
-                activeChapter={activeChapter}
-                completedChapters={progress.completedChapters}
-                onSelectChapter={handleSelectChapter}
+                activeTrack={activeTrackMeta.id}
                 onSelectTrack={handleSelectTrack}
-                onOpenRoadmap={() => setViewMode('map')}
-                onOpenBlog={(postId) => {
-                  setActiveBlogId(postId ?? null);
-                  setViewMode('blog');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            ) : viewMode === 'auth' ? (
-              <AuthPage
-                tracks={localizedTracks}
-                chapters={localizedChapters}
-                completedChapters={progress.completedChapters}
-                onGoHome={() => {
-                  setViewMode('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenAdmin={() => {
-                  setViewMode('admin');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenBlogger={() => {
-                  setViewMode('blogger');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onSelectChapter={handleSelectChapter}
-              />
-            ) : viewMode === 'blogger' ? (
-              <AdminPanelView
-                mode="blogger"
-                chapters={localizedChapters}
-                onGoHome={() => {
-                  setViewMode('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenBlogPost={(postId) => {
-                  setActiveBlogId(postId);
-                  setViewMode('blog');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            ) : viewMode === 'admin' ? (
-              <AdminPanelView
-                mode="admin"
-                chapters={localizedChapters}
-                onGoHome={() => {
-                  setViewMode('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenBlogPost={(postId) => {
-                  setActiveBlogId(postId);
-                  setViewMode('blog');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            ) : viewMode === 'blog' ? (
-              <BlogArchiveView
-                initialPostId={activeBlogId}
-                onSelectChapter={handleSelectChapter}
-                onGoHome={() => {
-                  setViewMode('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenAdmin={() => {
-                  setViewMode('admin');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            ) : viewMode === 'map' ? (
-              <CourseVisualMap
-                tracks={localizedTracks}
                 chapters={localizedChapters}
                 activeChapterId={activeChapter.id}
+                onSelectChapter={handleSelectChapter}
                 completedChapters={progress.completedChapters}
-                onSelectChapter={handleSelectChapter}
-                onClose={() => setViewMode('chapter')}
-              />
-            ) : (
-              <ChapterView
-                key={`${activeChapter.id}-${lang}`}
-                chapter={activeChapter}
-                isCompleted={progress.completedChapters.includes(activeChapter.id)}
-                isBookmarked={progress.bookmarks.includes(activeChapter.id)}
-                fontSize={progress.fontSize}
-                quizResult={progress.quizScores[activeChapter.id]}
-                prevChapter={prevChapter}
-                nextChapter={nextChapter}
-                onToggleComplete={handleToggleComplete}
-                onToggleBookmark={handleToggleBookmark}
-                onUpdateQuizResult={handleUpdateQuizResult}
-                onSelectChapter={handleSelectChapter}
+                bookmarks={progress.bookmarks}
+                quizScores={progress.quizScores}
+                isOpenDesktop={isDesktopSidebarOpen}
+                isOpenMobile={isMobileSidebarOpen}
+                onCloseMobile={() => setIsMobileSidebarOpen(false)}
+                onCollapseDesktop={() => setIsDesktopSidebarOpen(false)}
+                onGoHome={() => {
+                  setViewMode('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
-          </main>
+
+            <main className="min-w-0 flex-1">
+              {viewMode === 'home' ? (
+                <HomePage
+                  tracks={localizedTracks}
+                  chapters={localizedChapters}
+                  activeChapter={activeChapter}
+                  completedChapters={progress.completedChapters}
+                  onSelectChapter={handleSelectChapter}
+                  onSelectTrack={handleSelectTrack}
+                  onOpenRoadmap={() => setViewMode('map')}
+                  onOpenBlog={(postId) => {
+                    setActiveBlogId(postId ?? null);
+                    setViewMode('blog');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              ) : viewMode === 'auth' ? (
+                <AuthPage
+                  tracks={localizedTracks}
+                  chapters={localizedChapters}
+                  completedChapters={progress.completedChapters}
+                  onGoHome={() => {
+                    setViewMode('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenAdmin={() => {
+                    setViewMode('admin');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenBlogger={() => {
+                    setViewMode('blogger');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onSelectChapter={handleSelectChapter}
+                />
+              ) : viewMode === 'blogger' ? (
+                <AdminPanelView
+                  mode="blogger"
+                  chapters={localizedChapters}
+                  onGoHome={() => {
+                    setViewMode('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenBlogPost={(postId) => {
+                    setActiveBlogId(postId);
+                    setViewMode('blog');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              ) : viewMode === 'admin' ? (
+                <AdminPanelView
+                  mode="admin"
+                  chapters={localizedChapters}
+                  onGoHome={() => {
+                    setViewMode('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenBlogPost={(postId) => {
+                    setActiveBlogId(postId);
+                    setViewMode('blog');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              ) : viewMode === 'blog' ? (
+                <BlogArchiveView
+                  initialPostId={activeBlogId}
+                  onSelectChapter={handleSelectChapter}
+                  onGoHome={() => {
+                    setViewMode('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenAdmin={() => {
+                    setViewMode('admin');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              ) : viewMode === 'map' ? (
+                <CourseVisualMap
+                  tracks={localizedTracks}
+                  chapters={localizedChapters}
+                  activeChapterId={activeChapter.id}
+                  completedChapters={progress.completedChapters}
+                  onSelectChapter={handleSelectChapter}
+                  onClose={() => setViewMode('chapter')}
+                />
+              ) : (
+                <ChapterView
+                  key={`${activeChapter.id}-${lang}`}
+                  chapter={activeChapter}
+                  isCompleted={progress.completedChapters.includes(activeChapter.id)}
+                  isBookmarked={progress.bookmarks.includes(activeChapter.id)}
+                  fontSize={progress.fontSize}
+                  quizResult={progress.quizScores[activeChapter.id]}
+                  prevChapter={prevChapter}
+                  nextChapter={nextChapter}
+                  onToggleComplete={handleToggleComplete}
+                  onToggleBookmark={handleToggleBookmark}
+                  onUpdateQuizResult={handleUpdateQuizResult}
+                  onSelectChapter={handleSelectChapter}
+                />
+              )}
+            </main>
+          </div>
         </div>
-      </div>
-    </LanguageContext.Provider>
+      </LanguageContext.Provider>
     </AuthContext.Provider>
   );
 }
