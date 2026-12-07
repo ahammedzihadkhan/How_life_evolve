@@ -6,12 +6,16 @@ import {
   BookOpen,
   Check,
   Circle,
+  Copy,
   ExternalLink,
+  Link2,
   PlaySquare,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { TRACKS } from '../data/tracks';
 import type { ChapterData, DepthMode, QuizResult } from '../types/textbook';
+import { copyToClipboard, formatChapterApa, formatChapterBibtex } from '../utils/citations';
+import { getShareableUrl } from '../utils/router';
 import { formatLevelLabel } from '../utils/textbook';
 import { AnalogyDiagram, MechanismDiagram } from './ChapterVisualGraphics';
 import { CodeBlock } from './CodeBlock';
@@ -60,6 +64,22 @@ export function ChapterView({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [isLabExpanded, setIsLabExpanded] = useState(false);
+  const [copiedKind, setCopiedKind] = useState<'apa' | 'bib' | 'link' | null>(null);
+
+  const trackMeta = TRACKS.find((t) => t.id === chapter.trackId);
+
+  const handleCopy = async (kind: 'apa' | 'bib' | 'link') => {
+    const payload =
+      kind === 'apa'
+        ? formatChapterApa(chapter, trackMeta)
+        : kind === 'bib'
+          ? formatChapterBibtex(chapter, trackMeta)
+          : getShareableUrl({ viewMode: 'chapter', chapterId: chapter.id });
+    if (await copyToClipboard(payload)) {
+      setCopiedKind(kind);
+      setTimeout(() => setCopiedKind(null), 2000);
+    }
+  };
 
   const levelMeta = formatLevelLabel(chapter.level);
   const trackIndex = Math.max(
@@ -105,7 +125,34 @@ export function ChapterView({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleCopy('apa')}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy APA citation"
+            >
+              <Copy className="h-3 w-3" strokeWidth={1.6} />
+              <span>{copiedKind === 'apa' ? (isBn ? 'কপি হয়েছে' : 'APA Copied') : 'APA'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy('bib')}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy BibTeX entry"
+            >
+              <Copy className="h-3 w-3" strokeWidth={1.6} />
+              <span>{copiedKind === 'bib' ? (isBn ? 'কপি হয়েছে' : 'BibTeX Copied') : 'BibTeX'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy('link')}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium surface-card text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy direct share link"
+            >
+              <Link2 className="h-3 w-3" strokeWidth={1.6} />
+              <span>{copiedKind === 'link' ? (isBn ? 'লিঙ্ক কপি হয়েছে' : 'Copied') : isBn ? 'শেয়ার' : 'Share'}</span>
+            </button>
             <button
               type="button"
               onClick={() => onToggleBookmark(chapter.id)}

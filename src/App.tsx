@@ -1,10 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AdminPanelView } from './components/AdminPanelView';
-import { AuthPage } from './components/AuthPage';
-import { BlogArchiveView } from './components/BlogArchiveView';
-import { ChapterView } from './components/ChapterView';
-import { CourseVisualMap } from './components/CourseVisualMap';
-import { EvolutionProofView, type ProofSectionTab } from './components/EvolutionProofView';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { type ProofSectionTab } from './components/EvolutionProofView';
 import { HomePage } from './components/HomePage';
 import { SidebarToc } from './components/SidebarToc';
 import { TopBar } from './components/TopBar';
@@ -12,21 +7,52 @@ import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContex
 import { LanguageContext } from './context/LanguageContext';
 import { BLOG_POSTS, type BlogPost } from './data/blogPosts';
 import { useCinematicScroll } from './hooks/useCinematicScroll';
-import { getLocalizedChapter } from './data/bn';
-import { getLocalizedTrack } from './data/bn/tracks';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
 import type {
+  ChapterData,
   DepthMode,
   Language,
   PostEngagement,
   QuizResult,
   ReadingStats,
   TrackId,
+  TrackMeta,
   UserAccount,
   UserProgress,
   UserRole,
 } from './types/textbook';
+import {
+  buildRouteHash,
+  parseHashRoute,
+  readInitialRoute,
+  type AppViewMode,
+  type ParsedRoute,
+} from './utils/router';
+
+const AdminPanelView = lazy(() =>
+  import('./components/AdminPanelView').then((m) => ({ default: m.AdminPanelView }))
+);
+const AuthPage = lazy(() =>
+  import('./components/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const BlogArchiveView = lazy(() =>
+  import('./components/BlogArchiveView').then((m) => ({ default: m.BlogArchiveView }))
+);
+const ChapterView = lazy(() =>
+  import('./components/ChapterView').then((m) => ({ default: m.ChapterView }))
+);
+const CourseVisualMap = lazy(() =>
+  import('./components/CourseVisualMap').then((m) => ({ default: m.CourseVisualMap }))
+);
+const EvolutionProofView = lazy(() =>
+  import('./components/EvolutionProofView').then((m) => ({ default: m.EvolutionProofView }))
+);
+
+interface BnLocalizationBundle {
+  getLocalizedChapter: (chapter: ChapterData, lang: Language) => ChapterData;
+  getLocalizedTrack: (track: TrackMeta, lang: Language) => TrackMeta;
+}
 import {
   loadAccounts,
   loadActiveUserId,
@@ -58,19 +84,28 @@ export function App() {
     return { id: found.id, name: found.name, email: found.email, role: found.role };
   }, [accounts, activeUserId]);
 
-  const [progress, setProgress] = useState<UserProgress>(() =>
-    activeUserId ? loadUserProgress(activeUserId) : loadProgress()
-  );
+  const initialRoute = useMemo(() => readInitialRoute(), []);
+
+  const [progress, setProgress] = useState<UserProgress>(() => {
+    const base = activeUserId ? loadUserProgress(activeUserId) : loadProgress();
+    if (initialRoute?.chapterId) {
+      const target = ALL_CHAPTERS.find((c) => c.id === initialRoute.chapterId);
+      if (target) {
+        return { ...base, activeChapterId: target.id, activeTrack: target.trackId };
+      }
+    }
+    return base;
+  });
   const [readingStats, setReadingStats] = useState<ReadingStats>(() =>
     loadReadingStats(activeUserId ?? 'visitor')
   );
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<
-    'home' | 'chapter' | 'map' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin'
-  >('home');
-  const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
-  const [proofTab, setProofTab] = useState<ProofSectionTab>('stage0');
+  const [viewMode, setViewMode] = useState<AppViewMode>(() => initialRoute?.viewMode ?? 'home');
+  const [activeBlogId, setActiveBlogId] = useState<string | null>(() => initialRoute?.blogId ?? null);
+  const [proofTab, setProofTab] = useState<ProofSectionTab>(() => initialRoute?.proofTab ?? 'stage0');
+  const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
+  const skipHashPushRef = useRef(false);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
   useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
@@ -108,6 +143,74 @@ export function App() {
   }, [viewMode, progress.activeChapterId, activeBlogId, allPosts, actor.id]);
 
   useEffect(() => {
+    if (lang !== 'bn' || bnBundle) return;
+    let cancelled = false;
+    Promise.all([import('./data/bn'), import('./data/bn/tracks')]).then(([chMod, trMod]) => {
+      if (!cancelled) {
+        setBnBundle({
+          getLocalizedChapter: chMod.getLocalizedChapter,
+          getLocalizedTrack: trMod.getLocalizedTrack,
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, bnBundle]);
+
+  // Sync React state -> shareable hash URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (skipHashPushRef.current) {
+      skipHashPushRef.current = false;
+      return;
+    }
+    const route: ParsedRoute =
+      viewMode === 'chapter'
+        ? { viewMode: 'chapter', chapterId: progress.activeChapterId }
+        : viewMode === 'blog'
+          ? { viewMode: 'blog', blogId: activeBlogId ?? allPosts[0]?.id ?? null }
+          : viewMode === 'proof'
+            ? { viewMode: 'proof', proofTab }
+            : { viewMode };
+    const nextHash = buildRouteHash(route);
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+  }, [viewMode, progress.activeChapterId, activeBlogId, proofTab, allPosts]);
+
+  // Sync browser Back/Forward hash navigation -> React state
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      const parsed = parseHashRoute(window.location.hash);
+      if (!parsed) {
+        skipHashPushRef.current = true;
+        setViewMode('home');
+        return;
+      }
+      skipHashPushRef.current = true;
+      setViewMode(parsed.viewMode);
+      if (parsed.viewMode === 'chapter' && parsed.chapterId) {
+        const target = ALL_CHAPTERS.find((c) => c.id === parsed.chapterId);
+        if (target) {
+          setProgress((prev) => ({
+            ...prev,
+            activeChapterId: target.id,
+            activeTrack: target.trackId,
+          }));
+        }
+      } else if (parsed.viewMode === 'blog') {
+        setActiveBlogId(parsed.blogId ?? null);
+      } else if (parsed.viewMode === 'proof' && parsed.proofTab) {
+        setProofTab(parsed.proofTab);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (progress.theme === 'dark') {
       root.classList.add('dark');
@@ -117,16 +220,24 @@ export function App() {
     root.lang = lang;
     root.style.fontSize = `${progress.fontSize}px`;
     root.style.setProperty('--graphics-scale', String(progress.graphicsScale ?? 0.85));
+    const currentCh = ALL_CHAPTERS.find((c) => c.id === progress.activeChapterId);
+    const currentPost = allPosts.find((p) => p.id === (activeBlogId ?? allPosts[0]?.id));
     document.title =
-      lang === 'bn'
-        ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
-        : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
+      viewMode === 'chapter' && currentCh
+        ? `${currentCh.title} | How Life Evolves`
+        : viewMode === 'blog' && currentPost
+          ? `${currentPost.title} | Evolution Blog`
+          : viewMode === 'proof'
+            ? 'Why Evolution Is True & 10 Myths Debunked | How Life Evolves'
+            : lang === 'bn'
+              ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
+              : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
       saveUserProgress(actor.id, progress);
     }
-  }, [progress, lang, actor.id, actor.role]);
+  }, [progress, lang, actor.id, actor.role, viewMode, activeBlogId, allPosts]);
 
   const switchActorSession = (nextUserId: string | null) => {
     setActiveUserId(nextUserId);
@@ -303,13 +414,19 @@ export function App() {
   }
 
   const localizedTracks = useMemo(
-    () => TRACKS.map((t) => getLocalizedTrack(t, lang)),
-    [lang]
+    () =>
+      lang === 'bn' && bnBundle
+        ? TRACKS.map((t) => bnBundle.getLocalizedTrack(t, lang))
+        : TRACKS,
+    [lang, bnBundle]
   );
 
   const localizedChapters = useMemo(
-    () => ALL_CHAPTERS.map((c) => getLocalizedChapter(c, lang)),
-    [lang]
+    () =>
+      lang === 'bn' && bnBundle
+        ? ALL_CHAPTERS.map((c) => bnBundle.getLocalizedChapter(c, lang))
+        : ALL_CHAPTERS,
+    [lang, bnBundle]
   );
 
   const activeTrackMeta = useMemo(
@@ -559,104 +676,115 @@ export function App() {
                   }}
                   onOpenProof={handleOpenProof}
                 />
-              ) : viewMode === 'proof' ? (
-                <EvolutionProofView
-                  initialTab={proofTab}
-                  onGoHome={() => {
-                    setViewMode('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onSelectChapter={handleSelectChapter}
-                  onOpenRoadmap={() => {
-                    setViewMode('map');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              ) : viewMode === 'auth' ? (
-                <AuthPage
-                  tracks={localizedTracks}
-                  chapters={localizedChapters}
-                  completedChapters={progress.completedChapters}
-                  onGoHome={() => {
-                    setViewMode('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenAdmin={() => {
-                    setViewMode('admin');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenBlogger={() => {
-                    setViewMode('blogger');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onSelectChapter={handleSelectChapter}
-                />
-              ) : viewMode === 'blogger' ? (
-                <AdminPanelView
-                  mode="blogger"
-                  chapters={localizedChapters}
-                  onGoHome={() => {
-                    setViewMode('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenBlogPost={(postId) => {
-                    setActiveBlogId(postId);
-                    setViewMode('blog');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              ) : viewMode === 'admin' ? (
-                <AdminPanelView
-                  mode="admin"
-                  chapters={localizedChapters}
-                  onGoHome={() => {
-                    setViewMode('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenBlogPost={(postId) => {
-                    setActiveBlogId(postId);
-                    setViewMode('blog');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              ) : viewMode === 'blog' ? (
-                <BlogArchiveView
-                  initialPostId={activeBlogId}
-                  onSelectChapter={handleSelectChapter}
-                  onGoHome={() => {
-                    setViewMode('home');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onOpenAdmin={() => {
-                    setViewMode('admin');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              ) : viewMode === 'map' ? (
-                <CourseVisualMap
-                  tracks={localizedTracks}
-                  chapters={localizedChapters}
-                  activeChapterId={activeChapter.id}
-                  completedChapters={progress.completedChapters}
-                  onSelectChapter={handleSelectChapter}
-                  onClose={() => setViewMode('chapter')}
-                />
               ) : (
-                <ChapterView
-                  key={`${activeChapter.id}-${lang}`}
-                  chapter={activeChapter}
-                  isCompleted={progress.completedChapters.includes(activeChapter.id)}
-                  isBookmarked={progress.bookmarks.includes(activeChapter.id)}
-                  fontSize={progress.fontSize}
-                  quizResult={progress.quizScores[activeChapter.id]}
-                  depthMode={progress.depthMode ?? 'student'}
-                  prevChapter={prevChapter}
-                  nextChapter={nextChapter}
-                  onToggleComplete={handleToggleComplete}
-                  onToggleBookmark={handleToggleBookmark}
-                  onUpdateQuizResult={handleUpdateQuizResult}
-                  onSelectChapter={handleSelectChapter}
-                />
+                <Suspense
+                  fallback={
+                    <div className="mx-auto max-w-[960px] px-6 py-12 text-center text-xs text-[var(--ink-muted)]">
+                      {lang === 'bn' ? 'অংশটি লোড হচ্ছে...' : 'Loading section...'}
+                    </div>
+                  }
+                >
+                  {viewMode === 'proof' ? (
+                    <EvolutionProofView
+                      initialTab={proofTab}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenRoadmap={() => {
+                        setViewMode('map');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'auth' ? (
+                    <AuthPage
+                      tracks={localizedTracks}
+                      chapters={localizedChapters}
+                      completedChapters={progress.completedChapters}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenAdmin={() => {
+                        setViewMode('admin');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenBlogger={() => {
+                        setViewMode('blogger');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                    />
+                  ) : viewMode === 'blogger' ? (
+                    <AdminPanelView
+                      mode="blogger"
+                      chapters={localizedChapters}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenBlogPost={(postId) => {
+                        setActiveBlogId(postId);
+                        setViewMode('blog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'admin' ? (
+                    <AdminPanelView
+                      mode="admin"
+                      chapters={localizedChapters}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenBlogPost={(postId) => {
+                        setActiveBlogId(postId);
+                        setViewMode('blog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'blog' ? (
+                    <BlogArchiveView
+                      initialPostId={activeBlogId}
+                      onSelectPost={(postId) => setActiveBlogId(postId)}
+                      onSelectChapter={handleSelectChapter}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenAdmin={() => {
+                        setViewMode('admin');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'map' ? (
+                    <CourseVisualMap
+                      tracks={localizedTracks}
+                      chapters={localizedChapters}
+                      activeChapterId={activeChapter.id}
+                      completedChapters={progress.completedChapters}
+                      onSelectChapter={handleSelectChapter}
+                      onClose={() => setViewMode('chapter')}
+                    />
+                  ) : (
+                    <ChapterView
+                      key={`${activeChapter.id}-${lang}`}
+                      chapter={activeChapter}
+                      isCompleted={progress.completedChapters.includes(activeChapter.id)}
+                      isBookmarked={progress.bookmarks.includes(activeChapter.id)}
+                      fontSize={progress.fontSize}
+                      quizResult={progress.quizScores[activeChapter.id]}
+                      depthMode={progress.depthMode ?? 'student'}
+                      prevChapter={prevChapter}
+                      nextChapter={nextChapter}
+                      onToggleComplete={handleToggleComplete}
+                      onToggleBookmark={handleToggleBookmark}
+                      onUpdateQuizResult={handleUpdateQuizResult}
+                      onSelectChapter={handleSelectChapter}
+                    />
+                  )}
+                </Suspense>
               )}
             </main>
           </div>

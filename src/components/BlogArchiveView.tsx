@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Clock,
+  Copy,
   Database,
   FileText,
   Link2,
@@ -17,9 +18,12 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
+import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
+import { getShareableUrl } from '../utils/router';
 
 interface BlogArchiveViewProps {
   initialPostId?: string | null;
+  onSelectPost?: (postId: string) => void;
   onSelectChapter: (chapterId: string) => void;
   onGoHome: () => void;
   onOpenAdmin?: () => void;
@@ -44,6 +48,7 @@ function toYouTubeEmbed(url: string): string | null {
 
 export function BlogArchiveView({
   initialPostId,
+  onSelectPost,
   onSelectChapter,
   onGoHome,
   onOpenAdmin,
@@ -65,6 +70,11 @@ export function BlogArchiveView({
     initialPostId ?? allPosts[0]?.id ?? 'blind-watchmaker-habitats'
   );
   const [commentText, setCommentText] = useState('');
+  const [copiedCite, setCopiedCite] = useState<'apa' | 'bib' | 'link' | null>(null);
+
+  useEffect(() => {
+    if (initialPostId) setSelectedId(initialPostId);
+  }, [initialPostId]);
 
   const visiblePosts =
     filter === 'all'
@@ -204,6 +214,51 @@ export function BlogArchiveView({
               />
               <span>{isBn ? 'স্টার' : 'Star'}</span>
               <span className="font-code tabular-nums">{eng.stars}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                if (await copyToClipboard(formatBlogApa(activePost))) {
+                  setCopiedCite('apa');
+                  setTimeout(() => setCopiedCite(null), 2000);
+                }
+              }}
+              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy APA citation"
+            >
+              <Copy className="h-3 w-3" />
+              <span>{copiedCite === 'apa' ? (isBn ? 'কপি হয়েছে' : 'APA Copied') : 'APA'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                if (await copyToClipboard(formatBlogBibtex(activePost))) {
+                  setCopiedCite('bib');
+                  setTimeout(() => setCopiedCite(null), 2000);
+                }
+              }}
+              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy BibTeX"
+            >
+              <Copy className="h-3 w-3" />
+              <span>{copiedCite === 'bib' ? (isBn ? 'কপি হয়েছে' : 'BibTeX Copied') : 'BibTeX'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                if (await copyToClipboard(getShareableUrl({ viewMode: 'blog', blogId: activePost.id }))) {
+                  setCopiedCite('link');
+                  setTimeout(() => setCopiedCite(null), 2000);
+                }
+              }}
+              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              title="Copy share link"
+            >
+              <Link2 className="h-3 w-3" />
+              <span>{copiedCite === 'link' ? (isBn ? 'কপি হয়েছে' : 'Link Copied') : isBn ? 'লিঙ্ক' : 'Share'}</span>
             </button>
 
             <button
@@ -488,6 +543,7 @@ export function BlogArchiveView({
                 type="button"
                 onClick={() => {
                   setSelectedId(post.id);
+                  onSelectPost?.(post.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="btn-transition card-interactive flex flex-col justify-between gap-2 rounded-[12px] border p-4 text-left"

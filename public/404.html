@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting - How Life Evolves</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var parts = loc.pathname.split('/').filter(Boolean);
+        // Preserve repository base on GitHub Pages (/How_life_evolve/) when forwarding unknown deep paths.
+        var isGhPages = loc.hostname.endsWith('github.io') && parts.length > 0;
+        var base = isGhPages ? '/' + parts[0] + '/' : '/';
+        var routeParts = isGhPages ? parts.slice(1) : parts;
+        var targetRoute = routeParts.join('/');
+        loc.replace(base + (targetRoute ? '?route=' + encodeURIComponent(targetRoute) : ''));
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
