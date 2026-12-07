@@ -1,0 +1,182 @@
+[
+  {
+    "id": "cell",
+    "term": "Cell",
+    "plainMeaning": "The smallest self-contained building unit of any living organism.",
+    "analogy": "A single room holding its own kitchen, power supply, and instruction manual."
+  },
+  {
+    "id": "dna",
+    "term": "DNA",
+    "plainMeaning": "The four-letter molecular instruction book (A, T, C, G) stored inside cells.",
+    "analogy": "A recipe text written in four letters instead of binary 0 and 1."
+  },
+  {
+    "id": "gene",
+    "term": "Gene",
+    "plainMeaning": "A specific stretch of DNA holding the recipe for one protein or biological switch.",
+    "analogy": "One single function inside a larger software program."
+  },
+  {
+    "id": "mutation",
+    "term": "Mutation",
+    "plainMeaning": "A spontaneous change or copying typo in a DNA letter.",
+    "analogy": "A keyboard typo made while retyping a multi-billion-character file."
+  },
+  {
+    "id": "allele",
+    "term": "Allele",
+    "plainMeaning": "One specific version of the same gene sitting at the same address on a chromosome.",
+    "analogy": "Green paint vs. dark paint saved in the same beetle color configuration variable."
+  },
+  {
+    "id": "natural-selection",
+    "term": "Natural Selection",
+    "plainMeaning": "The process where individuals whose traits fit local conditions survive and reproduce more often.",
+    "analogy": "An automatic sieve that drops mismatched shapes and passes matching ones."
+  },
+  {
+    "id": "fitness",
+    "term": "Biological Fitness",
+    "plainMeaning": "The average number of surviving offspring an individual leaves behind in its environment.",
+    "analogy": "Market fit for an app in a specific city, not physical muscle strength."
+  },
+  {
+    "id": "genetic-drift",
+    "term": "Genetic Drift",
+    "plainMeaning": "Random shifts in gene frequencies caused purely by chance luck in small populations.",
+    "analogy": "Flipping a coin ten times and getting seven heads purely by sampling luck."
+  },
+  {
+    "id": "speciation",
+    "term": "Speciation",
+    "plainMeaning": "One ancestral lineage splitting into two separate populations that no longer interbreed.",
+    "analogy": "One parent language branching into Spanish and French after communities separate."
+  },
+  {
+    "id": "common-ancestor",
+    "term": "Common Ancestor",
+    "plainMeaning": "An older shared species whose descendants branched into two or more living species.",
+    "analogy": "A shared grandparent connecting two living cousins."
+  },
+  {
+    "id": "fossil",
+    "term": "Transitional Fossil",
+    "plainMeaning": "A dated rock impression preserving body traits between an ancestral group and its descendants.",
+    "analogy": "An archived middle release in version history connecting v1.0 to v2.0."
+  },
+  {
+    "id": "pseudogene",
+    "term": "Pseudogene",
+    "plainMeaning": "A broken leftover copy of a once-working gene that stays inside DNA without functioning.",
+    "analogy": "Commented-out legacy code still sitting inside an updated source file."
+  },
+  {
+    "id": "antibiotic-resistance",
+    "term": "Antibiotic Resistance",
+    "plainMeaning": "Bacteria surviving drug treatment because a DNA change blocks or pumps out the medicine.",
+    "analogy": "Hackers patching around a firewall rule so the old blocker stops working."
+  },
+  {
+    "id": "phylogeny",
+    "term": "Phylogenetic Tree",
+    "plainMeaning": "A branching family diagram showing how closely different species or genes are related.",
+    "analogy": "A Git branch graph reconstructed from shared DNA diffs."
+  },
+  {
+    "id": "coalescent",
+    "term": "Coalescent Theory",
+    "plainMeaning": "Looking backward in time from present DNA copies until two lineages meet at one parent copy.",
+    "analogy": "Walking up two Git commits until you hit their common merge base."
+  },
+  {
+    "id": "tajima-d",
+    "term": "Tajima's D",
+    "plainMeaning": "A statistical test spotting whether DNA variation grew by chance or fast selection.",
+    "analogy": "An anomaly detector comparing expected random noise against actual mutation spikes."
+  },
+  {
+    "id": "blast",
+    "term": "BLAST Search",
+    "plainMeaning": "A fast seed-and-extend algorithm for finding matching DNA or protein sequences in huge databases.",
+    "analogy": "Indexed keyword hashing before running a fine-grained string comparison."
+  },
+  {
+    "id": "alignment",
+    "term": "Sequence Alignment",
+    "plainMeaning": "Lining up two DNA or protein strings to uncover matching letters, swaps, and gaps.",
+    "analogy": "Running a side-by-side text diff tool on two edited essays."
+  },
+  {
+    "id": "bioinformetrics",
+    "term": "Bioinformetrics",
+    "plainMeaning": "Quantitative measurement of biological research literature, citations, and discovery trends.",
+    "analogy": "Applying search analytics and network science to scientific biology papers rather than cells."
+  },
+  {
+    "id": "h-index",
+    "term": "h-index",
+    "plainMeaning": "A scientist has index h when h of their published papers each received at least h citations.",
+    "analogy": "Balanced consistency: having both deep impact and multiple well-used projects."
+  },
+  {
+    "id": "bradford-law",
+    "term": "Bradford's Law",
+    "plainMeaning": "A handful of core journals hold most top articles on a topic, followed by wider zones.",
+    "analogy": "An exponential long tail where a few flagship hubs attract most links."
+  },
+  {
+    "id": "lotka-law",
+    "term": "Lotka's Law",
+    "plainMeaning": "Most authors publish once or twice on a subject while a tiny group publishes heavily.",
+    "analogy": "An inverse-square power law similar to open-source commit frequency."
+  },
+  {
+    "id": "citation-burst",
+    "term": "Citation Burst",
+    "plainMeaning": "A sudden multi-year jump in papers or keywords signaling a fresh scientific breakthrough.",
+    "analogy": "Kleinberg state-machine spike detection for breakout research waves like CRISPR."
+  },
+  {
+    "id": "codon",
+    "term": "Codon",
+    "plainMeaning": "A three-letter DNA or RNA word that specifies one amino acid building block.",
+    "analogy": "A 3-bit opcode telling the cell factory which part to weld next."
+  },
+  {
+    "id": "ribosome",
+    "term": "Ribosome",
+    "plainMeaning": "The molecular factory inside every cell that reads genetic code and assembles proteins.",
+    "analogy": "A 3D printer reading digital instructions letter by letter to build real parts."
+  },
+  {
+    "id": "protein",
+    "term": "Protein",
+    "plainMeaning": "Folded molecular tools built from amino acids that carry out nearly every task in a cell.",
+    "analogy": "Tiny origami robots and hinges folded from coded ribbons."
+  },
+  {
+    "id": "chromosome",
+    "term": "Chromosome",
+    "plainMeaning": "A tightly packaged thread of DNA holding thousands of genes inside the cell.",
+    "analogy": "An individual volume shelf storing sorted files in the cell's library."
+  },
+  {
+    "id": "erv",
+    "term": "Endogenous Retrovirus (ERV)",
+    "plainMeaning": "An ancient viral DNA scar locked into an ancestor's reproductive cells and inherited for millions of years.",
+    "analogy": "A historical water-stain mark preserved on the exact same page across reprinted books."
+  },
+  {
+    "id": "homologous",
+    "term": "Homologous Structures",
+    "plainMeaning": "Different organs built from the same ancestral bone blueprint, such as a whale flipper and human hand.",
+    "analogy": "Two vehicles built on the same chassis modified for swimming versus grasping."
+  },
+  {
+    "id": "vestigial",
+    "term": "Vestigial Trait",
+    "plainMeaning": "A shrunken anatomical or behavioral remnant inherited from ancestors that used it fully.",
+    "analogy": "Unused hardware brackets left inside a newer laptop casing from an earlier model."
+  }
+]

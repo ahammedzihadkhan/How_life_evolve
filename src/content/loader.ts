@@ -1,0 +1,89 @@
+import stage0En from '../../content/en/stage0-basics.json';
+import stage0Bn from '../../content/bn/stage0-basics.json';
+import proofEn from '../../content/en/evolution-proof.json';
+import proofBn from '../../content/bn/evolution-proof.json';
+import glossaryEn from '../../content/en/glossary.json';
+import glossaryBn from '../../content/bn/glossary.json';
+import type { Language } from '../types/textbook';
+
+export interface CitationRef {
+  num: number;
+  text: string;
+  url: string;
+}
+
+export interface Stage0Lesson {
+  id: string;
+  step: number;
+  title: string;
+  analogyLabel: string;
+  summary: string;
+  everydayExample: string;
+  takeaway: string;
+  visualType: string;
+}
+
+export interface EvidencePillar {
+  id: string;
+  title: string;
+  headlineFact: string;
+  explanation: string;
+  whyItMatters: string;
+  citations: CitationRef[];
+}
+
+export interface EvolutionMyth {
+  id: string;
+  myth: string;
+  shortAnswer: string;
+  evidenceStory: string;
+  citations: CitationRef[];
+}
+
+export interface GlossaryEntry {
+  id: string;
+  term: string;
+  plainMeaning: string;
+  analogy: string;
+}
+
+export function getStage0Lessons(lang: Language): Stage0Lesson[] {
+  const list = lang === 'bn' ? stage0Bn : stage0En;
+  return list as Stage0Lesson[];
+}
+
+export function getEvolutionProof(lang: Language): {
+  evidencePillars: EvidencePillar[];
+  myths: EvolutionMyth[];
+} {
+  // Always keep scholarly citations from content/en/ untranslated across both EN and বাংলা.
+  const citByPillar = new globalThis.Map(
+    proofEn.evidencePillars.map((item) => [item.id, item.citations as CitationRef[]])
+  );
+  const citByMyth = new globalThis.Map(
+    proofEn.myths.map((item) => [item.id, item.citations as CitationRef[]])
+  );
+
+  if (lang === 'bn') {
+    return {
+      evidencePillars: proofBn.evidencePillars.map((item) => ({
+        ...item,
+        citations: citByPillar.get(item.id) ?? [],
+      })),
+      myths: proofBn.myths.map((item) => ({
+        ...item,
+        citations: citByMyth.get(item.id) ?? [],
+      })),
+    };
+  }
+
+  return {
+    evidencePillars: proofEn.evidencePillars as EvidencePillar[],
+    myths: proofEn.myths as EvolutionMyth[],
+  };
+}
+
+export function getGlossary(lang: Language): GlossaryEntry[] {
+  const list = lang === 'bn' ? glossaryBn : glossaryEn;
+  return list as GlossaryEntry[];
+}

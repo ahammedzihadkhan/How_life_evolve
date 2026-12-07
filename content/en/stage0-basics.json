@@ -1,0 +1,52 @@
+[
+  {
+    "id": "cells",
+    "step": 1,
+    "title": "Living Bricks: What Every Body Is Built From",
+    "analogyLabel": "Bricks -> Houses | Cells -> Organisms",
+    "summary": "A mushroom, a rice plant, a mosquito, and a human all share one construction rule: every living thing is made of tiny self-contained units called cells. A single bacterium is one tiny room. Your body holds roughly 37 trillion rooms working together.",
+    "everydayExample": "Think of Lego bricks. One red brick on its own can still hold a simple shape, much like a single-celled bacterium. Snap trillions of specialized bricks together and you can build a bridge, a bird wing, or a brain.",
+    "takeaway": "Before evolution changes an oak tree or a whale, changes first happen inside a single living cell.",
+    "visualType": "cells"
+  },
+  {
+    "id": "dna-recipe",
+    "step": 2,
+    "title": "The Four-Letter Recipe Book Inside Each Cell",
+    "analogyLabel": "Cookbook Text -> Meal | DNA -> Body",
+    "summary": "Every cell carries an instruction manual written in a four-letter chemical alphabet: A, T, C, and G. Those letters do not hold a miniature sculpture of a bird or a fish. Instead, they write step-by-step recipes for building proteins, eyes, leaves, and bone.",
+    "everydayExample": "English books use 26 letters and computer code uses 0 and 1. Life writes every living trait using just four molecular letters arranged in long strings called genes.",
+    "takeaway": "Parents pass copies of this recipe book to their children. Shared traits exist because of shared recipes.",
+    "visualType": "dna"
+  },
+  {
+    "id": "copy-typos",
+    "step": 3,
+    "title": "Random Copying Typos Create Raw Variation",
+    "analogyLabel": "Keyboard Slip -> DNA Mutation",
+    "summary": "Your DNA book contains around three billion letters. Every time a cell divides, molecular copiers retype the whole book. Proofreading enzymes fix most mistakes, yet a handful of random spelling errors still slip through in every generation.",
+    "everydayExample": "Retype a three-hundred-page novel by hand twice. Even a careful typist swaps a letter here or drops a word there. In DNA, most copying slips change nothing, a few break a recipe, and occasionally one shifts wing color or enzyme speed.",
+    "takeaway": "Animals do not try to mutate on purpose when the weather shifts. Random copying typos happen first, long before any predator arrives.",
+    "visualType": "mutation"
+  },
+  {
+    "id": "natures-filter",
+    "step": 4,
+    "title": "Nature Filters the Typos That Help Individuals Survive",
+    "analogyLabel": "Random Typos + Strict Environment Filter = Adaptation",
+    "summary": "Typos are random, but survival is strict. Imagine four differently colored beetles living on green leaves. Birds spot bright orange beetles first and miss the green ones. The green beetles survive longer and leave more babies carrying green-color recipes.",
+    "everydayExample": "Try the live Natural Selection simulator at the top of the Home Page. Switch the background from Green Leaf to Volcanic Rock and watch the exact same birds turn the winning color into a target.",
+    "takeaway": "Natural selection has no brain and no future plan. Local predators, climate, and food supply filter whichever recipes work best right here and now.",
+    "visualType": "selection"
+  },
+  {
+    "id": "language-drift",
+    "step": 5,
+    "title": "How Isolated Populations Split Into New Species",
+    "analogyLabel": "One Old Language -> Spanish, French & Italian",
+    "summary": "Put speakers of ancient Latin in Spain, France, and Italy with slow travel for 1,500 years. Regional slang, accent shifts, and spelling changes accumulate in each group until neighbors can no longer understand one another.",
+    "everydayExample": "Species split the exact same way. When rivers, mountains, or oceans divide one animal population into two isolated groups, different DNA typos build up on each side until the two branches can no longer interbreed.",
+    "takeaway": "Spanish did not erase Italian, and humans did not erase monkeys. Both share an older extinct ancestor whose descendants branched apart over time.",
+    "visualType": "branching"
+  }
+]

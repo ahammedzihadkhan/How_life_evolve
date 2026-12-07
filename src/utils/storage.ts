@@ -12,6 +12,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   fontSize: 15,
   graphicsScale: 0.85,
   language: 'en',
+  depthMode: 'student',
 };
 
 const clampFont = (v: unknown, fallback: number) =>
@@ -44,6 +45,10 @@ export function loadProgress(): UserProgress {
         fontSize: clampFont(parsed.fontSize, DEFAULT_PROGRESS.fontSize),
         graphicsScale: clampGraphics(parsed.graphicsScale, DEFAULT_PROGRESS.graphicsScale ?? 0.85),
         language: parsed.language === 'bn' ? 'bn' : 'en',
+        depthMode:
+          parsed.depthMode === 'beginner' || parsed.depthMode === 'researcher'
+            ? parsed.depthMode
+            : 'student',
       };
     }
 
@@ -64,6 +69,10 @@ export function loadProgress(): UserProgress {
       fontSize: clampFont(parsed.fontSize, DEFAULT_PROGRESS.fontSize),
       graphicsScale: clampGraphics(parsed.graphicsScale, DEFAULT_PROGRESS.graphicsScale ?? 0.85),
       language: parsed.language === 'bn' ? 'bn' : 'en',
+      depthMode:
+        parsed.depthMode === 'beginner' || parsed.depthMode === 'researcher'
+          ? parsed.depthMode
+          : 'student',
     };
   } catch {
     return DEFAULT_PROGRESS;

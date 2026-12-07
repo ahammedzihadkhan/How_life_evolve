@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { TRACKS } from '../data/tracks';
-import type { ChapterData, QuizResult } from '../types/textbook';
+import type { ChapterData, DepthMode, QuizResult } from '../types/textbook';
 import { formatLevelLabel } from '../utils/textbook';
 import { AnalogyDiagram, MechanismDiagram } from './ChapterVisualGraphics';
 import { CodeBlock } from './CodeBlock';
@@ -26,6 +26,7 @@ interface ChapterViewProps {
   isBookmarked: boolean;
   fontSize: number;
   quizResult?: QuizResult;
+  depthMode?: DepthMode;
   prevChapter?: ChapterData;
   nextChapter?: ChapterData;
   onToggleComplete: (chapterId: string) => void;
@@ -48,6 +49,7 @@ export function ChapterView({
   isBookmarked,
   fontSize,
   quizResult,
+  depthMode = 'student',
   prevChapter,
   nextChapter,
   onToggleComplete,
@@ -343,80 +345,164 @@ export function ChapterView({
               {isBn ? 'গাণিতিক যুক্তি ও নকশা' : 'Mechanism & math blueprint'}
             </h2>
 
-            <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
-              <MechanismDiagram chapterId={chapter.id} />
+            {depthMode === 'beginner' ? (
+              <details className="surface-card rounded-[16px] p-5 sm:p-6">
+                <summary className="cursor-pointer select-none text-sm font-medium text-[var(--accent-ink)]">
+                  {isBn
+                    ? 'গভীরের গণিত ও যুক্তি দেখো (ঐচ্ছিক)'
+                    : 'Peek under the hood: Mechanism & Math (optional)'}
+                </summary>
+                <div className="mt-5 space-y-6">
+                  <MechanismDiagram chapterId={chapter.id} />
 
-              <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
-                {chapter.coreConcept.summary}
-              </p>
+                  <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                    {chapter.coreConcept.summary}
+                  </p>
 
-              {chapter.coreConcept.formulas.length > 0 && (
-                <div className="space-y-3 pt-4 hairline-t">
-                  <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
-                    {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
-                  </h3>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {chapter.coreConcept.formulas.map((f, idx) => (
-                      <div key={idx} className="rounded-[10px] p-4 surface-tonal">
-                        <div className="text-xs font-medium text-[var(--ink-secondary)]">
-                          {f.label}
+                  {chapter.coreConcept.formulas.length > 0 && (
+                    <div className="space-y-3 pt-4 hairline-t">
+                      <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
+                        {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
+                      </h3>
+                      <div className="grid gap-3 md:grid-cols-2">
+                        {chapter.coreConcept.formulas.map((f, idx) => (
+                          <div key={idx} className="rounded-[10px] p-4 surface-tonal">
+                            <div className="text-xs font-medium text-[var(--ink-secondary)]">
+                              {f.label}
+                            </div>
+                            <MathFormula latex={f.latex} displayMode />
+                            <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
+                              {f.explanation}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
+                    {chapter.coreConcept.breakdowns.map((item, idx) => (
+                      <div key={idx} className="space-y-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h4 className="text-sm font-medium text-[var(--ink-primary)]">
+                            {item.title}
+                          </h4>
+                          {item.badge && (
+                            <span className="font-code text-xs text-[var(--ink-muted)]">
+                              {item.badge}
+                            </span>
+                          )}
                         </div>
-                        <MathFormula latex={f.latex} displayMode />
-                        <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
-                          {f.explanation}
+                        <p className="prose-reading text-sm text-[var(--ink-secondary)]">
+                          {item.detail}
                         </p>
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
 
-              <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
-                {chapter.coreConcept.breakdowns.map((item, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h4 className="text-sm font-medium text-[var(--ink-primary)]">
-                        {item.title}
-                      </h4>
-                      {item.badge && (
-                        <span className="font-code text-xs text-[var(--ink-muted)]">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="prose-reading text-sm text-[var(--ink-secondary)]">
-                      {item.detail}
-                    </p>
+                  <div className="pt-4 hairline-t">
+                    <h3 className="heading-balance mb-3 text-sm font-medium text-[var(--ink-primary)]">
+                      {isBn ? 'ধাপে ধাপে কাজের ধারা' : 'Step-by-step sequence'}
+                    </h3>
+                    <ol className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal">
+                      {chapter.coreConcept.workflowSteps.map((ws) => (
+                        <li
+                          key={ws.step}
+                          className="flex items-start gap-3 px-4 py-3"
+                        >
+                          <span className="mt-0.5 font-code text-xs tabular-nums text-[var(--accent-ink)]">
+                            0{ws.step}
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium text-[var(--ink-primary)]">
+                              {ws.title}
+                            </div>
+                            <p className="prose-reading text-xs text-[var(--ink-secondary)]">
+                              {ws.description}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
-                ))}
-              </div>
+                </div>
+              </details>
+            ) : (
+              <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
+                <MechanismDiagram chapterId={chapter.id} />
 
-              <div className="pt-4 hairline-t">
-                <h3 className="heading-balance mb-3 text-sm font-medium text-[var(--ink-primary)]">
-                  {isBn ? 'ধাপে ধাপে কাজের ধারা' : 'Step-by-step sequence'}
-                </h3>
-                <ol className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal">
-                  {chapter.coreConcept.workflowSteps.map((ws) => (
-                    <li
-                      key={ws.step}
-                      className="flex items-start gap-3 px-4 py-3"
-                    >
-                      <span className="mt-0.5 font-code text-xs tabular-nums text-[var(--accent-ink)]">
-                        0{ws.step}
-                      </span>
-                      <div>
-                        <div className="text-sm font-medium text-[var(--ink-primary)]">
-                          {ws.title}
+                <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                  {chapter.coreConcept.summary}
+                </p>
+
+                {chapter.coreConcept.formulas.length > 0 && (
+                  <div className="space-y-3 pt-4 hairline-t">
+                    <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
+                      {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
+                    </h3>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {chapter.coreConcept.formulas.map((f, idx) => (
+                        <div key={idx} className="rounded-[10px] p-4 surface-tonal">
+                          <div className="text-xs font-medium text-[var(--ink-secondary)]">
+                            {f.label}
+                          </div>
+                          <MathFormula latex={f.latex} displayMode />
+                          <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
+                            {f.explanation}
+                          </p>
                         </div>
-                        <p className="prose-reading text-xs text-[var(--ink-secondary)]">
-                          {ws.description}
-                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
+                  {chapter.coreConcept.breakdowns.map((item, idx) => (
+                    <div key={idx} className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4 className="text-sm font-medium text-[var(--ink-primary)]">
+                          {item.title}
+                        </h4>
+                        {item.badge && (
+                          <span className="font-code text-xs text-[var(--ink-muted)]">
+                            {item.badge}
+                          </span>
+                        )}
                       </div>
-                    </li>
+                      <p className="prose-reading text-sm text-[var(--ink-secondary)]">
+                        {item.detail}
+                      </p>
+                    </div>
                   ))}
-                </ol>
+                </div>
+
+                <div className="pt-4 hairline-t">
+                  <h3 className="heading-balance mb-3 text-sm font-medium text-[var(--ink-primary)]">
+                    {isBn ? 'ধাপে ধাপে কাজের ধারা' : 'Step-by-step sequence'}
+                  </h3>
+                  <ol className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[10px] surface-tonal">
+                    {chapter.coreConcept.workflowSteps.map((ws) => (
+                      <li
+                        key={ws.step}
+                        className="flex items-start gap-3 px-4 py-3"
+                      >
+                        <span className="mt-0.5 font-code text-xs tabular-nums text-[var(--accent-ink)]">
+                          0{ws.step}
+                        </span>
+                        <div>
+                          <div className="text-sm font-medium text-[var(--ink-primary)]">
+                            {ws.title}
+                          </div>
+                          <p className="prose-reading text-xs text-[var(--ink-secondary)]">
+                            {ws.description}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
-            </div>
+            )}
           </section>
         </div>
 
@@ -456,7 +542,18 @@ export function ChapterView({
           <h2 className="font-display text-2xl text-[var(--ink-primary)]">
             {isBn ? 'পাইথন কোডের নমুনা' : 'Reference implementation'}
           </h2>
-          <CodeBlock example={chapter.practicalExample} />
+          {depthMode === 'beginner' ? (
+            <details className="surface-card rounded-[16px] p-5">
+              <summary className="cursor-pointer select-none text-sm font-medium text-[var(--accent-ink)]">
+                {isBn ? 'পাইথন কোড দেখো (ঐচ্ছিক)' : 'Peek under the hood: Python Code (optional)'}
+              </summary>
+              <div className="mt-4">
+                <CodeBlock example={chapter.practicalExample} />
+              </div>
+            </details>
+          ) : (
+            <CodeBlock example={chapter.practicalExample} />
+          )}
         </section>
 
         <section id="step-quiz" className="scroll-mt-20 space-y-4">

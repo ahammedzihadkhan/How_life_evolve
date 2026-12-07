@@ -4,6 +4,7 @@ import { AuthPage } from './components/AuthPage';
 import { BlogArchiveView } from './components/BlogArchiveView';
 import { ChapterView } from './components/ChapterView';
 import { CourseVisualMap } from './components/CourseVisualMap';
+import { EvolutionProofView, type ProofSectionTab } from './components/EvolutionProofView';
 import { HomePage } from './components/HomePage';
 import { SidebarToc } from './components/SidebarToc';
 import { TopBar } from './components/TopBar';
@@ -16,6 +17,7 @@ import { getLocalizedTrack } from './data/bn/tracks';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
 import type {
+  DepthMode,
   Language,
   PostEngagement,
   QuizResult,
@@ -65,9 +67,10 @@ export function App() {
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<
-    'home' | 'chapter' | 'map' | 'blog' | 'auth' | 'blogger' | 'admin'
+    'home' | 'chapter' | 'map' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin'
   >('home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(null);
+  const [proofTab, setProofTab] = useState<ProofSectionTab>('stage0');
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
   useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
@@ -421,6 +424,19 @@ export function App() {
     }));
   }
 
+  function handleSetDepthMode(depthMode: DepthMode) {
+    setProgress((prev) => ({
+      ...prev,
+      depthMode,
+    }));
+  }
+
+  function handleOpenProof(tab: ProofSectionTab = 'stage0') {
+    setProofTab(tab);
+    setViewMode('proof');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -483,6 +499,12 @@ export function App() {
               setActiveBlogId(null);
               setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
             }}
+            showProof={viewMode === 'proof'}
+            onToggleProof={() =>
+              setViewMode((v) => (v === 'proof' ? 'home' : 'proof'))
+            }
+            depthMode={progress.depthMode ?? 'student'}
+            onSetDepthMode={handleSetDepthMode}
             onOpenAccount={() => {
               setViewMode('auth');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -533,6 +555,20 @@ export function App() {
                   onOpenBlog={(postId) => {
                     setActiveBlogId(postId ?? null);
                     setViewMode('blog');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenProof={handleOpenProof}
+                />
+              ) : viewMode === 'proof' ? (
+                <EvolutionProofView
+                  initialTab={proofTab}
+                  onGoHome={() => {
+                    setViewMode('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onSelectChapter={handleSelectChapter}
+                  onOpenRoadmap={() => {
+                    setViewMode('map');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 />
@@ -613,6 +649,7 @@ export function App() {
                   isBookmarked={progress.bookmarks.includes(activeChapter.id)}
                   fontSize={progress.fontSize}
                   quizResult={progress.quizScores[activeChapter.id]}
+                  depthMode={progress.depthMode ?? 'student'}
                   prevChapter={prevChapter}
                   nextChapter={nextChapter}
                   onToggleComplete={handleToggleComplete}

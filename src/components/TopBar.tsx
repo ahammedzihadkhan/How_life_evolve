@@ -18,6 +18,7 @@ import {
   Plus,
   Search,
   Shield,
+  ShieldCheck,
   SlidersHorizontal,
   Sun,
   User,
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
+import type { ChapterData, DepthMode, TrackId, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
 
 interface TopBarProps {
@@ -46,12 +47,16 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'auth' | 'blogger' | 'admin';
+  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin';
   onGoHome: () => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
+  showProof: boolean;
+  onToggleProof: () => void;
+  depthMode: DepthMode;
+  onSetDepthMode: (mode: DepthMode) => void;
   onOpenAccount: () => void;
   onOpenBlogger: () => void;
   onOpenAdmin: () => void;
@@ -81,6 +86,10 @@ export function TopBar({
   onToggleVisualMap,
   showBlog,
   onToggleBlog,
+  showProof,
+  onToggleProof,
+  depthMode,
+  onSetDepthMode,
   onOpenAccount,
   onOpenBlogger,
   onOpenAdmin,
@@ -239,6 +248,29 @@ export function TopBar({
           aria-label={isBn ? 'মূল নেভিগেশন' : 'Primary navigation'}
           className="flex items-center gap-1 sm:gap-1.5"
         >
+          {/* Evolution Proof & Myths Toggle */}
+          <button
+            type="button"
+            onClick={onToggleProof}
+            aria-pressed={showProof}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            style={
+              showProof
+                ? {
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--on-accent)',
+                }
+                : {
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
+            }
+          >
+            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span className="hidden md:inline">{isBn ? 'প্রমাণ ও মিথ' : 'Proof & Myths'}</span>
+          </button>
+
           {/* Evolution Blog Toggle */}
           <button
             type="button"
@@ -734,6 +766,48 @@ export function TopBar({
                         }
                       >
                         {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3-Tier Learner Depth Switcher */}
+                <div className="space-y-2 border-t border-[var(--hairline)] pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--ink-secondary)]">
+                      {isBn ? 'পাঠের গভীরতা' : 'Reading Depth'}
+                    </span>
+                    <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                      {depthMode}
+                    </span>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {(
+                      [
+                        { id: 'beginner', labelEn: 'Beginner', labelBn: 'নতুন শিক্ষার্থী' },
+                        { id: 'student', labelEn: 'Student', labelBn: 'শিক্ষার্থী' },
+                        { id: 'researcher', labelEn: 'Researcher', labelBn: 'গবেষক' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onSetDepthMode(opt.id)}
+                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
+                        style={
+                          depthMode === opt.id
+                            ? {
+                                backgroundColor: 'var(--accent-soft)',
+                                borderColor: 'var(--accent)',
+                                color: 'var(--accent-ink)',
+                              }
+                            : {
+                                borderColor: 'var(--hairline)',
+                                color: 'var(--ink-muted)',
+                              }
+                        }
+                      >
+                        {isBn ? opt.labelBn : opt.labelEn}
                       </button>
                     ))}
                   </div>

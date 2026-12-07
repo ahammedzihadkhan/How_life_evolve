@@ -1,9 +1,10 @@
-import { ArrowRight, Atom, BookOpen, Clock, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, Clock, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
+import type { ProofSectionTab } from './EvolutionProofView';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 
@@ -16,6 +17,7 @@ interface HomePageProps {
   onSelectTrack: (trackId: TrackId) => void;
   onOpenRoadmap: () => void;
   onOpenBlog: (postId?: string) => void;
+  onOpenProof?: (tab?: ProofSectionTab) => void;
 }
 
 interface TopicCardSpec {
@@ -119,6 +121,7 @@ export function HomePage({
   onSelectTrack,
   onOpenRoadmap,
   onOpenBlog,
+  onOpenProof,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -395,6 +398,75 @@ export function HomePage({
               <WrightFisherLab />
             </div>
           </section>
+
+          {/* ============================================================
+              ZERO-BIOLOGY & EVOLUTION PROOF DOORWAYS (Below Natural Selection)
+             ============================================================ */}
+          {onOpenProof && (
+            <section
+              aria-label={isBn ? 'বিবর্তন শেখার সহজ পথ' : 'Start learning evolution without biology jargon'}
+              className="grid gap-3 md:grid-cols-3"
+            >
+              {[
+                {
+                  tab: 'stage0' as ProofSectionTab,
+                  icon: Sparkles,
+                  tagEn: 'Zero Bio Needed · 5 Min',
+                  tagBn: 'পূর্বজ্ঞান ছাড়াই · ৫ মিনিট',
+                  titleEn: 'Biology Basics in 5 Everyday Ideas',
+                  titleBn: 'জীববিজ্ঞানের ৫টি মূল কথা সহজ উদাহরণে',
+                  descEn: 'Cells as bricks, DNA as a recipe book, and copy typos before diving deeper.',
+                  descBn: 'ইট, রান্নার বই ও টাইপিং ভুলের উপমা দিয়ে বিবর্তন বোঝার প্রথম ধাপ।',
+                },
+                {
+                  tab: 'myths' as ProofSectionTab,
+                  icon: ShieldCheck,
+                  tagEn: 'Evidence-First · Citations',
+                  tagBn: 'গবেষণাপত্র-সহ প্রমাণ',
+                  titleEn: 'Why Evolution Is True & 10 Myths Debunked',
+                  titleBn: 'কেন বিবর্তন সত্য ও ১০টি ভুল ধারণার জবাব',
+                  descEn: 'Clear answers on monkeys, fossils, the eye, and peer-reviewed proof.',
+                  descBn: 'বানর, জীবাশ্ম ও চোখ নিয়ে প্রচলিত ভুল ধারণার স্পষ্ট বৈজ্ঞানিক উত্তর।',
+                },
+                {
+                  tab: 'experiments' as ProofSectionTab,
+                  icon: FlaskConical,
+                  tagEn: 'Live Interactive Proof',
+                  tagBn: 'হাতেকলমে লাইভ পরীক্ষা',
+                  titleEn: 'Antibiotic Resistance & DNA Typo Tree',
+                  titleBn: 'অ্যান্টিবায়োটিক সুপারবাগ ও ডিএনএ টাইপো ল্যাব',
+                  descEn: 'Test why stopping medicine early breeds superbugs and how shared DNA scars work.',
+                  descBn: 'দেখো ওষুধ মাঝপথে থামালে কী হয় এবং ডিএনএ ভুল কীভাবে পূর্বপুরুষ প্রমাণ করে।',
+                },
+              ].map((card) => {
+                const Icon = card.icon;
+                return (
+                  <button
+                    key={card.tab}
+                    type="button"
+                    onClick={() => onOpenProof(card.tab)}
+                    className="surface-card btn-transition group flex flex-col justify-between gap-2 rounded-[14px] p-4 text-left hover:border-[var(--accent)]"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-code text-[var(--accent-ink)]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon className="h-3.5 w-3.5" strokeWidth={1.7} />
+                          <span>{isBn ? card.tagBn : card.tagEn}</span>
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5" />
+                      </div>
+                      <h3 className="font-display text-base text-[var(--ink-primary)]">
+                        {isBn ? card.titleBn : card.titleEn}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                        {isBn ? card.descBn : card.descEn}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </section>
+          )}
 
           {/* ============================================================
           CURRENTLY READING, Only Show the Book You Are Reading

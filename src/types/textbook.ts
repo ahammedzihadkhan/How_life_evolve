@@ -95,6 +95,8 @@ export interface ChapterData {
 
 export type Language = 'en' | 'bn';
 
+export type DepthMode = 'beginner' | 'student' | 'researcher';
+
 export interface ChapterTranslation {
   title: string;
   shortTitle: string;
@@ -148,6 +150,7 @@ export interface UserProgress {
   fontSize: number;
   graphicsScale?: number;
   language?: Language;
+  depthMode?: DepthMode;
 }
 
 export interface TrackMeta {
