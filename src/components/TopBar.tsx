@@ -47,10 +47,12 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin';
+  activeView: 'home' | 'chapter' | 'map' | 'workbench' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin';
   onGoHome: () => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
+  showWorkbench: boolean;
+  onToggleWorkbench: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
@@ -84,6 +86,8 @@ export function TopBar({
   onGoHome,
   showVisualMap,
   onToggleVisualMap,
+  showWorkbench,
+  onToggleWorkbench,
   showBlog,
   onToggleBlog,
   showProof,
@@ -462,6 +466,29 @@ export function TopBar({
           >
             <Map className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span className="hidden lg:inline">{isBn ? 'রোডম্যাপ' : 'Roadmap'}</span>
+          </button>
+
+          {/* Live Bioinformetrics Workbench Toggle */}
+          <button
+            type="button"
+            onClick={onToggleWorkbench}
+            aria-pressed={showWorkbench}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            style={
+              showWorkbench
+                ? {
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--on-accent)',
+                }
+                : {
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
+            }
+          >
+            <Network className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span className="hidden xl:inline">{isBn ? 'ওয়ার্কবেঞ্চ' : 'Workbench'}</span>
           </button>
         </nav>
 

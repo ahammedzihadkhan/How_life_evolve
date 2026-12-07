@@ -4,6 +4,7 @@ export type AppViewMode =
   | 'home'
   | 'chapter'
   | 'map'
+  | 'workbench'
   | 'blog'
   | 'proof'
   | 'auth'
@@ -46,6 +47,8 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
       };
     case 'roadmap':
       return { viewMode: 'map' };
+    case 'workbench':
+      return { viewMode: 'workbench' };
     case 'auth':
       return { viewMode: 'auth' };
     case 'write':
@@ -69,6 +72,8 @@ export function buildRouteHash(route: ParsedRoute): string {
       return `#/proof/${route.proofTab ?? 'stage0'}`;
     case 'map':
       return '#/roadmap';
+    case 'workbench':
+      return '#/workbench';
     case 'auth':
       return '#/auth';
     case 'blogger':

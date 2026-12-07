@@ -1,6 +1,6 @@
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, Cpu, Database, FlaskConical, ShieldCheck, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import type { ChapterData, TrackMeta } from '../types/textbook';
+import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { formatLevelLabel } from '../utils/textbook';
 
 interface CourseVisualMapProps {
@@ -10,7 +10,32 @@ interface CourseVisualMapProps {
   completedChapters: string[];
   onSelectChapter: (chapterId: string) => void;
   onClose: () => void;
+  onOpenProof?: () => void;
+  onOpenWorkbench?: () => void;
 }
+
+const CS_LENS_BY_TRACK: Record<TrackId, { en: string; bn: string }> = {
+  molbio: {
+    en: 'CS Lens: 4-letter digital encoding, ECC proofreading, boolean operons',
+    bn: 'CS উপমা: ৪-অক্ষরের ডিজিটাল কোড, প্রুফরিডিং ও বুলিয়ান সুইচ',
+  },
+  evolution: {
+    en: 'CS Lens: Markov chains, Wright-Fisher sampling, backward coalescent DAGs',
+    bn: 'CS উপমা: মার্কভ চেইন, রাইট-ফিশার স্যাম্পলিং ও ব্যাকওয়ার্ড ট্রি',
+  },
+  cellbio: {
+    en: 'CS Lens: ATP power budgets, hardware noise vs. Drift-Barrier optimization',
+    bn: 'CS উপমা: হার্ডওয়্যার শক্তি বাজেট ও ড্রিফট-ব্যারিয়ার অপ্টিমাইজেশন',
+  },
+  bioinformatics: {
+    en: 'CS Lens: Dynamic programming, k-mer hashing, De Bruijn graphs, Viterbi HMMs',
+    bn: 'CS উপমা: ডাইনামিক প্রোগ্রামিং, k-mer হ্যাশিং, গ্রাফ ও HMM',
+  },
+  bioinformetrics: {
+    en: 'CS Lens: Search IR (BM25/TF-IDF), co-author networks, power laws, burst state machines',
+    bn: 'CS উপমা: সার্চ র‍্যাংকিং, লেখক নেটওয়ার্ক, পাওয়ার-ল ও বার্স্ট ডিটেকশন',
+  },
+};
 
 export function CourseVisualMap({
   tracks,
@@ -19,6 +44,8 @@ export function CourseVisualMap({
   completedChapters,
   onSelectChapter,
   onClose,
+  onOpenProof,
+  onOpenWorkbench,
 }: CourseVisualMapProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -51,6 +78,10 @@ export function CourseVisualMap({
             <p className="prose-reading max-w-[68ch] text-sm text-[var(--ink-secondary)]">
               {track.description}
             </p>
+            <div className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-1 font-code text-[11px] text-[var(--accent-ink)]">
+              <Cpu className="h-3 w-3 shrink-0" />
+              <span>{isBn ? CS_LENS_BY_TRACK[track.id].bn : CS_LENS_BY_TRACK[track.id].en}</span>
+            </div>
           </div>
           <span className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
             {doneInTrack}/{list.length} {isBn ? 'সম্পন্ন' : 'complete'}
@@ -228,6 +259,82 @@ export function CourseVisualMap({
           <span>{isBn ? 'রোডম্যাপ বন্ধ করো' : 'Close roadmap'}</span>
         </button>
       </div>
+
+      {/* CS-to-Deep-Evolution-to-Bioinformetrics Master Pipeline Strip */}
+      <section
+        aria-label={isBn ? 'CS থেকে বায়োইনফরমেট্রিক্স রোডম্যাপ ধাপ' : 'CS to Bioinformetrics Pipeline'}
+        className="grid gap-3 md:grid-cols-5"
+      >
+        {[
+          {
+            stage: 'Stage 0-1',
+            icon: ShieldCheck,
+            titleEn: 'Evolution Proof Hub',
+            titleBn: 'বিবর্তন প্রমাণ হাব',
+            subEn: 'Zero bio needed -> 10 myths',
+            subBn: 'পূর্বজ্ঞান ছাড়াই ১০টি মিথ খণ্ডন',
+            action: onOpenProof,
+          },
+          {
+            stage: 'Stage 2',
+            icon: FlaskConical,
+            titleEn: 'Deep Evolution (V1-V3)',
+            titleBn: 'গভীর বিবর্তন (V1-V3)',
+            subEn: 'DNA typos, drift, ATP hardware',
+            subBn: 'ডিএনএ, ড্রিফট ও কোষের বাজেট',
+            action: () => onSelectChapter('evo-ch1'),
+          },
+          {
+            stage: 'Stage 3',
+            icon: Cpu,
+            titleEn: 'Bioinfo Algorithms (V4)',
+            titleBn: 'বায়োইনফো অ্যালগরিদম (V4)',
+            subEn: 'DP, BLAST, De Bruijn, HMMs',
+            subBn: 'DP, ব্লাস্ট, গ্রাফ ও HMM',
+            action: () => onSelectChapter('bioinfo-ch1'),
+          },
+          {
+            stage: 'Stage 4',
+            icon: Database,
+            titleEn: 'Bioinformetrics (V5)',
+            titleBn: 'বায়োইনফরমেট্রিক্স (V5)',
+            subEn: 'BM25, Bradford, h-index, bursts',
+            subBn: 'BM25, ব্র্যাডফোর্ড ও বার্স্ট',
+            action: () => onSelectChapter('met-ch1'),
+          },
+          {
+            stage: 'Stage 5',
+            icon: Database,
+            titleEn: 'Live Research Workbench',
+            titleBn: 'লাইভ রিসার্চ ওয়ার্কবেঞ্চ',
+            subEn: 'Real OpenAlex citation analytics',
+            subBn: 'OpenAlex লাইভ পেপার বিশ্লেষণ',
+            action: onOpenWorkbench,
+          },
+        ].map((step) => {
+          const Icon = step.icon;
+          return (
+            <button
+              key={step.stage}
+              type="button"
+              disabled={!step.action}
+              onClick={() => step.action?.()}
+              className="surface-card btn-transition rounded-[12px] p-3.5 text-left hover:border-[var(--accent)] disabled:opacity-75"
+            >
+              <div className="flex items-center justify-between text-[10px] font-code text-[var(--accent-ink)]">
+                <span>{step.stage}</span>
+                <Icon className="h-3.5 w-3.5" />
+              </div>
+              <div className="mt-1.5 text-xs font-medium text-[var(--ink-primary)]">
+                {isBn ? step.titleBn : step.titleEn}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                {isBn ? step.subBn : step.subEn}
+              </div>
+            </button>
+          );
+        })}
+      </section>
 
       <div className="space-y-6">{tracks.map(renderTrackGraph)}</div>
     </div>

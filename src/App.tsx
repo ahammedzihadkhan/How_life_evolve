@@ -45,6 +45,11 @@ const ChapterView = lazy(() =>
 const CourseVisualMap = lazy(() =>
   import('./components/CourseVisualMap').then((m) => ({ default: m.CourseVisualMap }))
 );
+const BioinformetricsWorkbench = lazy(() =>
+  import('./components/BioinformetricsWorkbench').then((m) => ({
+    default: m.BioinformetricsWorkbench,
+  }))
+);
 const EvolutionProofView = lazy(() =>
   import('./components/EvolutionProofView').then((m) => ({ default: m.EvolutionProofView }))
 );
@@ -229,7 +234,9 @@ export function App() {
           ? `${currentPost.title} | Evolution Blog`
           : viewMode === 'proof'
             ? 'Why Evolution Is True & 10 Myths Debunked | How Life Evolves'
-            : lang === 'bn'
+            : viewMode === 'workbench'
+              ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
+              : lang === 'bn'
               ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
               : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
     if (actor.role === 'visitor') {
@@ -611,6 +618,10 @@ export function App() {
             onToggleVisualMap={() =>
               setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
             }
+            showWorkbench={viewMode === 'workbench'}
+            onToggleWorkbench={() =>
+              setViewMode((v) => (v === 'workbench' ? 'home' : 'workbench'))
+            }
             showBlog={viewMode === 'blog'}
             onToggleBlog={() => {
               setActiveBlogId(null);
@@ -758,6 +769,18 @@ export function App() {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     />
+                  ) : viewMode === 'workbench' ? (
+                    <BioinformetricsWorkbench
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenRoadmap={() => {
+                        setViewMode('map');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                    />
                   ) : viewMode === 'map' ? (
                     <CourseVisualMap
                       tracks={localizedTracks}
@@ -766,6 +789,11 @@ export function App() {
                       completedChapters={progress.completedChapters}
                       onSelectChapter={handleSelectChapter}
                       onClose={() => setViewMode('chapter')}
+                      onOpenProof={() => handleOpenProof('stage0')}
+                      onOpenWorkbench={() => {
+                        setViewMode('workbench');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                     />
                   ) : (
                     <ChapterView

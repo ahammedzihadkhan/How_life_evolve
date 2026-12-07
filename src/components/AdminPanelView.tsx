@@ -21,6 +21,7 @@ import {
   Plus,
   Redo2,
   Shield,
+  Sparkles,
   Star,
   Strikethrough,
   ThumbsUp,
@@ -71,6 +72,63 @@ function stripTagsToText(html: string): string {
     .trim();
 }
 
+async function lookupReferenceCitation(
+  rawUrl: string,
+  rawText: string
+): Promise<{ citation: string; url: string } | null> {
+  const combined = `${rawUrl} ${rawText}`.trim();
+  const doiMatch = combined.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+  try {
+    const endpoint = doiMatch
+      ? `https://api.crossref.org/works/${encodeURIComponent(doiMatch[0])}`
+      : `https://api.crossref.org/works?query=${encodeURIComponent(rawText.trim() || rawUrl.trim())}&rows=1`;
+    const res = await fetch(endpoint);
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      message?: {
+        items?: Array<Record<string, unknown>>;
+        DOI?: string;
+        title?: string[];
+        'container-title'?: string[];
+        volume?: string;
+        issue?: string;
+        page?: string;
+        author?: Array<{ family?: string; given?: string }>;
+        'published-print'?: { 'date-parts'?: number[][] };
+        'published-online'?: { 'date-parts'?: number[][] };
+      };
+    };
+    const msg = doiMatch
+      ? json.message
+      : (json.message?.items?.[0] as typeof json.message | undefined);
+    if (!msg?.title?.[0]) return null;
+    const firstAuthors = (msg.author ?? [])
+      .slice(0, 4)
+      .map((a) => `${a.family ?? ''}${a.given ? `, ${a.given[0]}.` : ''}`.trim())
+      .filter(Boolean);
+    const authorStr =
+      firstAuthors.length > 0
+        ? (msg.author?.length ?? 0) > 4
+          ? `${firstAuthors[0]} et al.`
+          : firstAuthors.join(', ')
+        : 'Author Unknown';
+    const yr =
+      msg['published-print']?.['date-parts']?.[0]?.[0] ??
+      msg['published-online']?.['date-parts']?.[0]?.[0] ??
+      'n.d.';
+    const journal = msg['container-title']?.[0] ? ` ${msg['container-title'][0]}.` : '';
+    const vol = msg.volume ? ` ${msg.volume}${msg.issue ? `(${msg.issue})` : ''}` : '';
+    const pp = msg.page ? `, ${msg.page}.` : '';
+    const doiUrl = msg.DOI ? `https://doi.org/${msg.DOI}` : rawUrl.trim();
+    return {
+      citation: `${authorStr} (${yr}). ${msg.title[0]}.${journal}${vol}${pp}`.replace(/\s+/g, ' ').trim(),
+      url: doiUrl,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function AdminPanelView({
   mode,
   chapters,
@@ -107,6 +165,7 @@ export function AdminPanelView({
   ]);
   const [savedNotice, setSavedNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
+  const [autoFillingIdx, setAutoFillingIdx] = useState<number | null>(null);
 
   // Inline Google Docs insert popovers
   const [insertMode, setInsertMode] = useState<'none' | 'link' | 'image' | 'video'>('none');
@@ -881,6 +940,37 @@ export function AdminPanelView({
                           />
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={autoFillingIdx === idx || (!row.url.trim() && !row.text.trim())}
+                            onClick={async () => {
+                              setAutoFillingIdx(idx);
+                              const found = await lookupReferenceCitation(row.url, row.text);
+                              setAutoFillingIdx(null);
+                              if (found) {
+                                setReferenceRows((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx
+                                      ? { text: found.citation, url: found.url || item.url }
+                                      : item
+                                  )
+                                );
+                                setErrorNotice('');
+                              } else {
+                                setErrorNotice(
+                                  isBn
+                                    ? 'DOI বা শিরোনাম থেকে তথ্যসূত্র পাওয়া যায়নি; হাতে লিখে যোগ করুন।'
+                                    : 'Could not auto-fill from that DOI or title; enter citation text manually.'
+                                );
+                                setTimeout(() => setErrorNotice(''), 4000);
+                              }
+                            }}
+                            title="Paste a DOI or paper title and auto-fill English citation via Crossref"
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] disabled:opacity-40"
+                          >
+                            <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+                            <span>{autoFillingIdx === idx ? '...' : 'Auto-Fill'}</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
