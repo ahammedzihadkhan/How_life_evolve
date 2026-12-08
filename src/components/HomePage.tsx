@@ -22,6 +22,7 @@ import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
+import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 
@@ -426,46 +427,82 @@ export function HomePage({
               <WrightFisherLab />
             </div>
 
-            {onOpenProof && (
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#cfd6ce]">
-                <span className="font-code text-[11px] text-[#9fd1b3]">
-                  {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    {
-                      icon: GitBranch,
-                      labelEn: 'Primate Ancestry Tree',
-                      labelBn: 'প্রাইমেট বৃক্ষ (৪০ Ma)',
-                    },
-                    {
-                      icon: FlaskConical,
-                      labelEn: '75,000-Gen LTEE',
-                      labelBn: '৭৫,০০০ প্রজন্মের LTEE',
-                    },
-                    {
-                      icon: Dna,
-                      labelEn: 'Antibiotic & DNA Labs',
-                      labelBn: 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব',
-                    },
-                  ].map((item) => {
-                    const LabIcon = item.icon;
-                    return (
-                      <button
-                        key={item.labelEn}
-                        type="button"
-                        onClick={() => onOpenProof('experiments')}
-                        className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                      >
-                        <LabIcon className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                        <span>{isBn ? item.labelBn : item.labelEn}</span>
-                        <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#cfd6ce]">
+              <span className="font-code text-[11px] text-[#9fd1b3]">
+                {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById('evolutionary-tree-live')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                >
+                  <GitBranch className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                  <span>{isBn ? 'প্রাইমেট বৃক্ষ (৪০ Ma)' : 'Primate Ancestry Tree'}</span>
+                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                </button>
+                {onOpenProof && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onOpenProof('experiments')}
+                      className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                    >
+                      <FlaskConical className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                      <span>{isBn ? '৭৫,০০০ প্রজন্মের LTEE' : '75,000-Gen LTEE'}</span>
+                      <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenProof('experiments')}
+                      className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                    >
+                      <Dna className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                      <span>{isBn ? 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব' : 'Antibiotic & DNA Labs'}</span>
+                      <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                    </button>
+                  </>
+                )}
               </div>
-            )}
+            </div>
+          </section>
+
+          {/* ============================================================
+              LIVE 40 MA PRIMATE EVOLUTIONARY TREE ON HOME PAGE
+             ============================================================ */}
+          <section
+            id="evolutionary-tree-live"
+            data-cinematic=""
+            aria-label={isBn ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন' : 'Interactive Primate Evolutionary Tree'}
+            className="surface-card-lifted rounded-[16px] p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
+              <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
+                <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[var(--accent)]" />
+                <GitBranch className="h-3.5 w-3.5" strokeWidth={1.7} />
+                <span>
+                  {isBn
+                    ? '০২ · সাধারণ পূর্বপুরুষের বিবর্তন বৃক্ষ (৪০ মিলিয়ন বছর)'
+                    : '02 · Common Ancestry Tree (40 Ma)'}
+                </span>
+              </div>
+              {onOpenProof && (
+                <button
+                  type="button"
+                  onClick={() => onOpenProof('experiments')}
+                  className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                >
+                  <span>{isBn ? 'সব ৪টি প্রমাণ ল্যাব দেখো' : 'All 4 Proof Labs'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </button>
+              )}
+            </div>
+
+            <PrimateTreeLab />
           </section>
 
           {/* ============================================================
