@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { type ProofSectionTab } from './components/EvolutionProofView';
 import { HomePage } from './components/HomePage';
+import { OneZoomExplorer } from './components/OneZoomExplorer';
 import { SidebarToc } from './components/SidebarToc';
 import { TopBar } from './components/TopBar';
 import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContext';
@@ -109,6 +110,7 @@ export function App() {
   const [viewMode, setViewMode] = useState<AppViewMode>(() => initialRoute?.viewMode ?? 'home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(() => initialRoute?.blogId ?? null);
   const [proofTab, setProofTab] = useState<ProofSectionTab>(() => initialRoute?.proofTab ?? 'stage0');
+  const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
   const skipHashPushRef = useRef(false);
 
@@ -237,8 +239,8 @@ export function App() {
             : viewMode === 'workbench'
               ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
               : lang === 'bn'
-              ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
-              : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
+                ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
+                : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
@@ -319,10 +321,10 @@ export function App() {
       const next = prev.map((p) =>
         p.id === postId
           ? {
-              ...p,
-              status,
-              reviewNote: reviewNote !== undefined ? reviewNote : p.reviewNote,
-            }
+            ...p,
+            status,
+            reviewNote: reviewNote !== undefined ? reviewNote : p.reviewNote,
+          }
           : p
       );
       saveCustomPosts(next);
@@ -643,6 +645,8 @@ export function App() {
             onToggleProof={() =>
               setViewMode((v) => (v === 'proof' ? 'home' : 'proof'))
             }
+            showOneZoom={showOneZoomModal}
+            onToggleOneZoom={() => setShowOneZoomModal((v) => !v)}
             depthMode={progress.depthMode ?? 'student'}
             onSetDepthMode={handleSetDepthMode}
             onOpenAccount={() => {
@@ -828,6 +832,12 @@ export function App() {
               )}
             </main>
           </div>
+          {showOneZoomModal && (
+            <OneZoomExplorer
+              variant="modal"
+              onClose={() => setShowOneZoomModal(false)}
+            />
+          )}
         </div>
       </LanguageContext.Provider>
     </AuthContext.Provider>

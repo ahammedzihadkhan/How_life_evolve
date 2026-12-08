@@ -9,6 +9,7 @@ import {
   FileText,
   FlaskConical,
   GitBranch,
+  Globe,
   Heart,
   Layers,
   Network,
@@ -25,6 +26,7 @@ import type { ProofSectionTab } from './EvolutionProofView';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
+import { OneZoomExplorer } from './OneZoomExplorer';
 
 interface HomePageProps {
   tracks: TrackMeta[];
@@ -445,6 +447,19 @@ export function HomePage({
                   <span>{isBn ? 'প্রাইমেট বৃক্ষ (৪০ Ma)' : 'Primate Ancestry Tree'}</span>
                   <ArrowRight className="h-2.5 w-2.5 opacity-60" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById('onezoom-life-tree')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                >
+                  <Globe className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                  <span>{isBn ? 'OneZoom প্রাণবৃক্ষ' : 'OneZoom Life Tree'}</span>
+                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                </button>
                 {onOpenProof && (
                   <>
                     <button
@@ -503,6 +518,18 @@ export function HomePage({
             </div>
 
             <PrimateTreeLab />
+          </section>
+
+          {/* ============================================================
+              ONEZOOM LIVE TREE OF LIFE WINDOW (2.2M+ SPECIES)
+             ============================================================ */}
+          <section
+            id="onezoom-life-tree"
+            data-cinematic=""
+            aria-label={isBn ? 'OneZoom প্রাণবৃক্ষ উইন্ডো' : 'OneZoom Tree of Life Interactive Window'}
+            className="surface-card-lifted rounded-[16px] p-4 sm:p-6 scroll-mt-[76px]"
+          >
+            <OneZoomExplorer variant="embedded" />
           </section>
 
           {/* ============================================================

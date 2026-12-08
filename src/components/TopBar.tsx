@@ -7,6 +7,7 @@ import {
   FileText,
   FlaskConical,
   GitBranch,
+  Globe,
   Layers,
   Map,
   Menu,
@@ -57,6 +58,8 @@ interface TopBarProps {
   onToggleBlog: () => void;
   showProof: boolean;
   onToggleProof: () => void;
+  showOneZoom?: boolean;
+  onToggleOneZoom?: () => void;
   depthMode: DepthMode;
   onSetDepthMode: (mode: DepthMode) => void;
   onOpenAccount: () => void;
@@ -92,6 +95,8 @@ export function TopBar({
   onToggleBlog,
   showProof,
   onToggleProof,
+  showOneZoom = false,
+  onToggleOneZoom,
   depthMode,
   onSetDepthMode,
   onOpenAccount,
@@ -475,6 +480,30 @@ export function TopBar({
             <Network className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span className="hidden xl:inline">{isBn ? 'ওয়ার্কবেঞ্চ' : 'Workbench'}</span>
           </button>
+
+          {/* Direct OneZoom Tree of Life Window Trigger */}
+          {onToggleOneZoom && (
+            <button
+              type="button"
+              onClick={onToggleOneZoom}
+              aria-pressed={showOneZoom}
+              title={isBn ? 'OneZoom প্রাণবৃক্ষ সরাসরি উইন্ডোতে খোলো' : 'Open interactive OneZoom Tree of Life window'}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              style={
+                showOneZoom
+                  ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                  : {
+                    color: 'var(--ink-secondary)',
+                  }
+              }
+            >
+              <Globe className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden xl:inline">{isBn ? 'প্রাণবৃক্ষ' : 'Life Tree'}</span>
+            </button>
+          )}
         </nav>
 
         {/* Right Utility Controls */}
