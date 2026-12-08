@@ -1,0 +1,426 @@
+{
+  "evo101Units": [
+    {
+      "id": "intro",
+      "number": "01",
+      "title": "An Introduction to Evolution",
+      "subtitle": "Descent with modification and why all life shares one grand family tree",
+      "summary": "Biological evolution is not simply animals changing size over one lifetime; it is descent with shared inheritance and gradual genetic modification across generations, uniting microbes, plants, fungi, and animals along a branching tree.",
+      "keyIdea": "Every species alive today descends from earlier ancestral populations through inherited DNA changes sculpted over geological time.",
+      "topics": [
+        {
+          "title": "Descent with Modification",
+          "detail": "Parents pass DNA recipes to offspring with small copying differences, so allele frequencies in a population shift from one generation to the next."
+        },
+        {
+          "title": "Shared Deep Ancestry",
+          "detail": "Universal genetic codons, ATP energy currency, and conserved ribosomal RNA sequences show that every lineage traces back to common roots."
+        },
+        {
+          "title": "What Evolution Is Not",
+          "detail": "Evolution is neither a ladder climbing toward perfection nor a conscious struggle by an individual organism to will new traits into its DNA."
+        }
+      ],
+      "chapterIds": ["molbio-ch1", "evo-ch1", "cell-ch1"],
+      "labTarget": "home",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Darwin, C. (1859). On the Origin of Species by Means of Natural Selection. John Murray.",
+          "url": "https://darwin-online.org.uk/"
+        },
+        {
+          "num": 2,
+          "text": "Futuyma, D. J., & Kirkpatrick, M. (2017). Evolution (4th ed.). Sinauer Associates.",
+          "url": "https://evolution.berkeley.edu/evolution-101/an-introduction-to-evolution/"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "number": "02",
+      "title": "The History of Life: Looking at the Patterns",
+      "subtitle": "Phylogenetic trees, homologies, fossil chronology, and deep evolutionary time",
+      "summary": "Reading life's 3.8-billion-year record requires reading branching phylogenies rather than linear ladders. Nested anatomical homologies, shared DNA mutations, and radiometric rock strata confirm when lineages diverged.",
+      "keyIdea": "Shared derived traits (synapomorphies) and molecular clocks place fossils and living species onto one verifiable chronology.",
+      "topics": [
+        {
+          "title": "Trees, Not Ladders",
+          "detail": "Living cousins such as humans and chimpanzees split from extinct common ancestors; neither sits beneath the other on a ladder of progress."
+        },
+        {
+          "title": "Homology vs Analogy",
+          "detail": "Bat wings and human arms share ancestral tetrapod bones (homology), whereas bird and insect wings evolved flight independently (analogy)."
+        },
+        {
+          "title": "Reading Rock Strata & Clocks",
+          "detail": "Radiometric decay in volcanic ash layers bracketing fossils calibrates the rate of molecular substitutions in DNA."
+        }
+      ],
+      "chapterIds": ["evo-ch4", "bioinfo-ch9", "bioinfo-ch10"],
+      "labTarget": "primate",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Gregory, T. R. (2008). Understanding Evolutionary Trees. Evolution: Education and Outreach, 1, 121-137.",
+          "url": "https://doi.org/10.1007/s12052-008-0035-x"
+        },
+        {
+          "num": 2,
+          "text": "Rosindell, J., & Harmon, L. J. (2012). OneZoom: A Fractal Explorer for the Tree of Life. PLoS Biology, 10(10), e1001406.",
+          "url": "https://doi.org/10.1371/journal.pbio.1001406"
+        }
+      ]
+    },
+    {
+      "id": "mechanisms",
+      "number": "03",
+      "title": "Mechanisms: The Processes of Evolution",
+      "subtitle": "Mutation, gene flow, genetic drift, natural selection, sexual selection, and coevolution",
+      "summary": "Evolutionary change happens whenever genetic variation enters a population and filters shift allele proportions across generations. While DNA mutation arises randomly relative to need, selection is a non-random sieve tuned to local environments.",
+      "keyIdea": "Random copying errors generate raw variation; natural selection and genetic drift reshape that variation into adaptation or neutral divergence.",
+      "topics": [
+        {
+          "title": "Mutation & Genetic Shuffling",
+          "detail": "Point substitutions, indels, and meiotic recombination continuously generate fresh heritable combinations without foresight of future challenges."
+        },
+        {
+          "title": "Natural & Sexual Selection",
+          "detail": "Variants that improve camouflage, antibiotic survival, or mating success leave more fertile copies in the next generation."
+        },
+        {
+          "title": "Gene Flow & Coevolution",
+          "detail": "Migration connects nearby populations, while predators, prey, and pathogens lock into reciprocal evolutionary arms races."
+        }
+      ],
+      "chapterIds": ["molbio-ch2", "evo-ch1", "evo-ch2"],
+      "labTarget": "antibiotic",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Endler, J. A. (1986). Natural Selection in the Wild. Princeton University Press.",
+          "url": "https://press.princeton.edu/"
+        },
+        {
+          "num": 2,
+          "text": "Baym, M., et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. Science, 353(6304), 1147-1151.",
+          "url": "https://doi.org/10.1126/science.aag0822"
+        }
+      ]
+    },
+    {
+      "id": "microevolution",
+      "number": "04",
+      "title": "Microevolution: Evolution Within a Population",
+      "subtitle": "Detecting allele-frequency shifts in real time across laboratory and wild populations",
+      "summary": "Microevolution tracks genetic change inside a single gene pool over observable timescales, from seasonal coat color shifts in desert mice to 75,000 generations of E. coli evolving citrate metabolism in controlled flasks.",
+      "keyIdea": "Evolution is directly observable and measurable in real time whenever a population's allele percentages shift between generations.",
+      "topics": [
+        {
+          "title": "Measuring Gene Pools",
+          "detail": "Population genetics compares observed genotype ratios against Hardy-Weinberg expectations to spot selection, drift, or non-random mating."
+        },
+        {
+          "title": "Lenski Long-Term Evolution Experiment",
+          "detail": "Twelve E. coli lines grown daily since 1988 show replicable cell enlargement, parallel beneficial mutations, and rare potentiated innovations."
+        },
+        {
+          "title": "Clinical Superbug Selection",
+          "detail": "Low-dose or interrupted antibiotic regimens select multi-step resistance alleles inside bacterial colonies within days."
+        }
+      ],
+      "chapterIds": ["evo-ch2", "evo-ch3", "cell-ch4"],
+      "labTarget": "ltee",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Lenski, R. E., Rose, M. R., Simpson, S. C., & Tadler, S. C. (1991). Long-term experimental evolution in Escherichia coli. American Naturalist, 138(6), 1315-1341.",
+          "url": "https://doi.org/10.1086/285289"
+        },
+        {
+          "num": 2,
+          "text": "Wiser, M. J., Ribeck, N., & Lenski, R. E. (2013). Long-term dynamics of adaptation in asexual populations. Science, 342(6164), 1364-1367.",
+          "url": "https://doi.org/10.1126/science.1243357"
+        }
+      ]
+    },
+    {
+      "id": "speciation",
+      "number": "05",
+      "title": "Speciation: How New Species Arise",
+      "subtitle": "Reproductive isolation, geographic splits, chromosome rearrangements, and lineage branching",
+      "summary": "When interbreeding stops between two subgroups of one species, their mutations accumulate independently. Geographic barriers, habitat shifts, polyploidy, and structural genome rearrangements turn one parent lineage into two distinct sister species.",
+      "keyIdea": "Speciation begins with reduced gene flow and completes when reproductive barriers keep sister populations on independent genetic paths.",
+      "topics": [
+        {
+          "title": "Geographic & Ecological Splits",
+          "detail": "Rivers, shrinking habitats, or new food niches physically or behaviorally separate subsets of a parent population."
+        },
+        {
+          "title": "Reproductive Isolation",
+          "detail": "Courtship signals, seasonal breeding clocks, or hybrid sterility prevent divergent lineages from merging back into one pool."
+        },
+        {
+          "title": "Chromosome Fusion Signatures",
+          "detail": "Human chromosome 2 preserves head-to-head telomere repeats and a vestigial centromere where two ancestral ape chromosomes joined."
+        }
+      ],
+      "chapterIds": ["evo-ch5", "molbio-ch4", "bioinfo-ch6"],
+      "labTarget": "primate",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Coyne, J. A., & Orr, H. A. (2004). Speciation. Sinauer Associates.",
+          "url": "https://global.oup.com/"
+        },
+        {
+          "num": 2,
+          "text": "IJdo, J. W., et al. (1991). Origin of human chromosome 2: an ancestral telomere-telomere fusion. PNAS, 88(20), 9051-9055.",
+          "url": "https://doi.org/10.1073/pnas.88.20.9051"
+        }
+      ]
+    },
+    {
+      "id": "macroevolution",
+      "number": "06",
+      "title": "Macroevolution: Above the Species Level",
+      "subtitle": "Cumulative microevolution, gene duplication, adaptive radiations, and mass extinctions",
+      "summary": "Repeated speciation events compounded across millions of years produce large-scale patterns visible in fossils and comparative genomics: mammalian radiations after meteorite impact, genome duplications creating new eyes and limbs, and global extinction filtering.",
+      "keyIdea": "Macroevolution is microevolution and speciation compounded over deep geological time, reshaped by ecological opportunity and global catastrophes.",
+      "topics": [
+        {
+          "title": "Gene Duplication & Exaptation",
+          "detail": "Extra gene copies free one copy to specialize without losing the organism's vital baseline biochemical function."
+        },
+        {
+          "title": "Adaptive Radiations",
+          "detail": "Following the end-Cretaceous extinction 66 Ma ago, surviving early mammals diversified rapidly into bats, whales, carnivores, and primates."
+        },
+        {
+          "title": "Mass Extinctions as Reset Gates",
+          "detail": "Five major global extinctions pruned dominant clades and opened ecological room for previously marginal lineages."
+        }
+      ],
+      "chapterIds": ["evo-ch4", "evo-ch5", "bioinfo-ch7"],
+      "labTarget": "onezoom",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Carroll, S. B. (2005). Endless Forms Most Beautiful: The New Science of Evo Devo. W. W. Norton.",
+          "url": "https://wwnorton.com/"
+        },
+        {
+          "num": 2,
+          "text": "Erwin, D. H. (2000). Macroevolution is more than repeated rounds of microevolution. Evolution & Development, 2(2), 78-84.",
+          "url": "https://doi.org/10.1046/j.1525-142x.2000.00045.x"
+        }
+      ]
+    },
+    {
+      "id": "big-issues",
+      "number": "07",
+      "title": "The Big Issues: Pacing, Diversity & Complexity",
+      "subtitle": "How fast evolution moves, why novelty emerges in steps, and how research measures it today",
+      "summary": "Modern evolutionary biology studies whether diversification unfolds smoothly or in ecological bursts, how stepwise intermediate structures like compound and camera eyes remain useful at every stage, and how citation networks map emerging genomic discoveries.",
+      "keyIdea": "Complex biological organs arise through useful intermediate steps, while quantitative bioinformetrics tracks how modern genomics tests those hypotheses.",
+      "topics": [
+        {
+          "title": "Gradualism & Punctuated Equilibrium",
+          "detail": "Fossil lineages often display long periods of morphological stability punctuated by geologically rapid speciation in small frontier groups."
+        },
+        {
+          "title": "Stepwise Origins of Complex Eyes",
+          "detail": "Every living intermediate from light-sensitive patches to cupped pits, pinhole cameras, and lens eyes still functions cleanly in nature today."
+        },
+        {
+          "title": "Measuring Science via Bioinformetrics",
+          "detail": "OpenAlex publication graphs and Bradford core journals reveal how CRISPR, ancient DNA, and phylogenomics accelerate evolutionary medicine."
+        }
+      ],
+      "chapterIds": ["bioinfm-ch1", "bioinfm-ch5", "bioinfo-ch8"],
+      "labTarget": "workbench",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Nilsson, D. E., & Pelger, S. (1994). A pessimistic estimate of the time required for an eye to evolve. Proc. R. Soc. Lond. B, 256(1345), 53-58.",
+          "url": "https://doi.org/10.1098/rspb.1994.0048"
+        },
+        {
+          "num": 2,
+          "text": "Eldredge, N., & Gould, S. J. (1972). Punctuated equilibria. In Models in Paleobiology (pp. 82-115). Freeman, Cooper & Co.",
+          "url": "https://paleobiology.org/"
+        }
+      ]
+    }
+  ],
+  "treeRoom": {
+    "primerSteps": [
+      {
+        "id": "anatomy",
+        "title": "Anatomy of a Tree: Root, Nodes & Tips",
+        "detail": "The base root represents an ancient ancestral population. Each internal branching point (node) marks the Most Recent Common Ancestor (MRCA) before two lineages split, and outer tips are sampled living or extinct species."
+      },
+      {
+        "id": "reading-mrca",
+        "title": "Relatedness Means Recent Shared Ancestor",
+        "detail": "Never read closeness by counting tips side by side from left to right. Trace backward along the branches until two species meet at their first shared node; fewer nodes is not closeness, a younger MRCA is."
+      },
+      {
+        "id": "clades",
+        "title": "Clades Within Clades (Monophyletic Groups)",
+        "detail": "Every single snip of a branch encloses one ancestor together with all of its descendants, forming a nested clade (like Primates inside Mammalia, and Mammalia inside Amniota)."
+      },
+      {
+        "id": "branch-rotation",
+        "title": "Free Node Rotation Rule",
+        "detail": "Just like hanging a ceiling mobile, twisting any internal node swaps the left and right sister subtrees visually without altering a single evolutionary relationship."
+      }
+    ],
+    "misinterpretations": [
+      {
+        "id": "ladder-progress",
+        "title": "Misreading Trees as Ladders of Progress",
+        "wrongIdea": "Assuming species printed on the right or top (like humans) are 'higher' or more evolved than worms, frogs, or chimpanzees.",
+        "correction": "Every living tip has spent the exact same total time evolving from our shared ancient ancestor and is cleanly adapted to its own ecological niche."
+      },
+      {
+        "id": "tip-proximity",
+        "title": "Judging Closeness by Tip Order",
+        "wrongIdea": "Thinking two adjacent species printed next to each other across the top row must be closest cousins.",
+        "correction": "Rotating a node changes which tips touch visually across the margin while keeping the exact shared ancestor node unchanged."
+      },
+      {
+        "id": "time-axis",
+        "title": "Misreading the Time Axis on Cladograms",
+        "wrongIdea": "Reading slanted diagonal trunks from left to right as if earlier-branching groups turned into later-branching groups.",
+        "correction": "Time flows solely from the ancestral root toward the tips; a salamander on a side branch never turns into a lizard, bird, or human."
+      },
+      {
+        "id": "change-rate",
+        "title": "Assuming Internal Nodes Never Changed",
+        "wrongIdea": "Believing living chimpanzees or coelacanths are identical frozen copies of extinct ancestors.",
+        "correction": "Living outgroup species keep many ancestral traits but also accumulated their own millions of years of molecular evolution since diverging."
+      }
+    ],
+    "fieldGuideStyles": [
+      {
+        "id": "rectangular",
+        "name": "Rectangular (Squarish-Corner) Tree",
+        "bestFor": "Aligned time scales (millions of years) and clear side-by-side tip labels.",
+        "readingTip": "Check whether horizontal branch lengths represent real geological time / DNA substitutions or simply align tips evenly."
+      },
+      {
+        "id": "diagonal",
+        "name": "Diagonal (Slanted Cladogram)",
+        "bestFor": "Teaching nested clades and shared derived innovations cleanly.",
+        "readingTip": "Do not mistake the continuous main diagonal backbone for a 'main trunk' of progress; sister nodes swivel freely."
+      },
+      {
+        "id": "circular",
+        "name": "Circular (Radial) Tree",
+        "bestFor": "Fitting hundreds of genomes or bacterial strains onto one compact canvas.",
+        "readingTip": "Time flows radially outward from the center root to the outer circumference."
+      },
+      {
+        "id": "fractal",
+        "name": "Fractal Tree of Life (OneZoom)",
+        "bestFor": "Zooming seamlessly from LUCA across 2.2 million living species.",
+        "readingTip": "Pinch or scroll into any leaf-node cluster to move continuously across taxonomic scales without flipping pages."
+      }
+    ]
+  },
+  "teachLearn": {
+    "levelGuides": [
+      {
+        "id": "zero-bio",
+        "audience": "Complete Beginners (No Biology Needed)",
+        "duration": "15 min starter path",
+        "goal": "Grasp cells, DNA letters, copy typos, and why common ancestry explains biodiversity without heavy terminology.",
+        "actionLabel": "Open Stage 0 Starter + 10 Myths",
+        "actionTarget": "proof-stage0"
+      },
+      {
+        "id": "high-school",
+        "audience": "Secondary & High School (Grades 9-12)",
+        "duration": "4 interactive labs",
+        "goal": "Practice natural selection, genetic drift, antibiotic resistance dynamics, and phylogenetic tree reading.",
+        "actionLabel": "Open Evolution 101 Units 1-5",
+        "actionTarget": "evo101-mechanisms"
+      },
+      {
+        "id": "undergrad-cs",
+        "audience": "Undergraduate Biology & CS Students",
+        "duration": "Volumes 1-4 (25 chapters)",
+        "goal": "Bridge string matching, dynamic programming, Needleman-Wunsch, BLAST, and Wright-Fisher differential equations with Python.",
+        "actionLabel": "Open CS -> Bioinformetrics Roadmap",
+        "actionTarget": "roadmap"
+      },
+      {
+        "id": "research-metrics",
+        "audience": "Graduate & Bioinformetrics Researchers",
+        "duration": "Volume 5 + Live OpenAlex API",
+        "goal": "Analyze live citation velocity, Bradford core journals, h-index / g-index profiles, and primary evolutionary literature.",
+        "actionLabel": "Launch Live OpenAlex Workbench",
+        "actionTarget": "workbench"
+      }
+    ],
+    "conceptualFramework": [
+      {
+        "num": "I",
+        "title": "Life Evolves Through Mechanisms of Descent",
+        "detail": "Mutation, recombination, selection, migration, and drift alter allele frequencies inside populations over generations.",
+        "chapterId": "evo-ch1"
+      },
+      {
+        "num": "II",
+        "title": "Common Ancestry Unites All Organisms",
+        "detail": "Fossils, anatomical homologies, and shared pseudogene typos establish nested evolutionary branching from shared roots.",
+        "chapterId": "evo-ch4"
+      },
+      {
+        "num": "III",
+        "title": "Genomes Record Deep Evolutionary History",
+        "detail": "Chromosomal fusions, tandem gene duplications, and molecular clocks make DNA an empirical historical archive.",
+        "chapterId": "molbio-ch2"
+      },
+      {
+        "num": "IV",
+        "title": "Algorithms Turn Sequence Data into Trees",
+        "detail": "Dynamic programming, k-mer hashing, and UPGMA/Neighbor-Joining reconstruct evolutionary trees computationally.",
+        "chapterId": "bioinfo-ch9"
+      },
+      {
+        "num": "V",
+        "title": "Evolutionary Discovery Drives Medicine & Policy",
+        "detail": "Understanding pathogen adaptation prevents antibiotic failure, guides vaccine strain matching, and informs conservation.",
+        "chapterId": "bioinfm-ch6"
+      }
+    ],
+    "diggingDataActivities": [
+      {
+        "id": "dd-ltee",
+        "title": "Digging Data 1: Replaying 75,000 Bacterial Generations",
+        "metric": "6 lines Cit+ / Ara- vs Ara+",
+        "question": "Why did citrate growth appear in only one flask around Gen 31,500 after ancestral potentiating mutations?",
+        "actionLabel": "Inspect LTEE Flask Simulation",
+        "target": "proof-experiments"
+      },
+      {
+        "id": "dd-primate",
+        "title": "Digging Data 2: Comparing Primate Genomes & Chr 2 Fusion",
+        "metric": "98.8% Human-Chimp DNA · Chr 2",
+        "question": "How do merged ape telomere signatures at 2q13-2q14 prove humans and chimpanzees share an extinct ancestor?",
+        "actionLabel": "Open Tree Room Misinterpretations",
+        "target": "treeroom-misinterpretations"
+      },
+      {
+        "id": "dd-openalex",
+        "title": "Digging Data 3: Live Citation Bursts in Evolutionary Genomics",
+        "metric": "OpenAlex Real-Time API",
+        "question": "Compare 15-year publication velocity for 'CRISPR evolution', 'ancient DNA', or 'phylogenetics' directly against Bradford journals.",
+        "actionLabel": "Open Live OpenAlex Workbench",
+        "target": "workbench"
+      }
+    ]
+  }
+}

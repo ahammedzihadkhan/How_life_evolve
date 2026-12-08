@@ -1,7 +1,11 @@
 import type { ProofSectionTab } from '../components/EvolutionProofView';
+import type { TreeRoomTab } from '../components/TreeRoomView';
 
 export type AppViewMode =
   | 'home'
+  | 'evo101'
+  | 'treeroom'
+  | 'teach'
   | 'chapter'
   | 'map'
   | 'workbench'
@@ -16,6 +20,8 @@ export interface ParsedRoute {
   chapterId?: string;
   blogId?: string | null;
   proofTab?: ProofSectionTab;
+  evo101Unit?: string;
+  treeRoomTab?: TreeRoomTab;
 }
 
 const VALID_PROOF_TABS = new Set<ProofSectionTab>([
@@ -24,6 +30,12 @@ const VALID_PROOF_TABS = new Set<ProofSectionTab>([
   'evidence',
   'myths',
   'glossary',
+]);
+
+const VALID_TREEROOM_TABS = new Set<TreeRoomTab>([
+  'primer',
+  'misinterpretations',
+  'field-guide',
 ]);
 
 export function parseHashRoute(rawHash: string): ParsedRoute | null {
@@ -36,6 +48,20 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
   switch (segment) {
     case 'home':
       return { viewMode: 'home' };
+    case 'evo101':
+      return {
+        viewMode: 'evo101',
+        evo101Unit: arg ? decodeURIComponent(arg) : 'intro',
+      };
+    case 'treeroom':
+      return {
+        viewMode: 'treeroom',
+        treeRoomTab: VALID_TREEROOM_TABS.has(arg as TreeRoomTab)
+          ? (arg as TreeRoomTab)
+          : 'primer',
+      };
+    case 'teach':
+      return { viewMode: 'teach' };
     case 'chapter':
       return arg ? { viewMode: 'chapter', chapterId: decodeURIComponent(arg) } : { viewMode: 'chapter' };
     case 'blog':
@@ -64,6 +90,12 @@ export function buildRouteHash(route: ParsedRoute): string {
   switch (route.viewMode) {
     case 'home':
       return '#/';
+    case 'evo101':
+      return `#/evo101/${encodeURIComponent(route.evo101Unit ?? 'intro')}`;
+    case 'treeroom':
+      return `#/treeroom/${route.treeRoomTab ?? 'primer'}`;
+    case 'teach':
+      return '#/teach';
     case 'chapter':
       return route.chapterId ? `#/chapter/${encodeURIComponent(route.chapterId)}` : '#/chapter';
     case 'blog':

@@ -8,6 +8,7 @@ import {
   FlaskConical,
   GitBranch,
   Globe,
+  GraduationCap,
   Layers,
   Map,
   Menu,
@@ -29,6 +30,8 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, DepthMode, TrackId, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
+import type { ProofSectionTab } from './EvolutionProofView';
+import type { TreeRoomTab } from './TreeRoomView';
 
 interface TopBarProps {
   allChapters: ChapterData[];
@@ -48,8 +51,24 @@ interface TopBarProps {
   onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView: 'home' | 'chapter' | 'map' | 'workbench' | 'blog' | 'proof' | 'auth' | 'blogger' | 'admin';
+  activeView:
+    | 'home'
+    | 'evo101'
+    | 'treeroom'
+    | 'teach'
+    | 'chapter'
+    | 'map'
+    | 'workbench'
+    | 'blog'
+    | 'proof'
+    | 'auth'
+    | 'blogger'
+    | 'admin';
   onGoHome: () => void;
+  onOpenEvo101: (unitId?: string) => void;
+  onOpenTreeRoom: (tab?: TreeRoomTab) => void;
+  onOpenTeachLearn: () => void;
+  onOpenProofTab: (tab: ProofSectionTab) => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showWorkbench: boolean;
@@ -57,7 +76,6 @@ interface TopBarProps {
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
-  onToggleProof: () => void;
   showOneZoom?: boolean;
   onToggleOneZoom?: () => void;
   depthMode: DepthMode;
@@ -87,6 +105,10 @@ export function TopBar({
   onJumpToChapter,
   activeView,
   onGoHome,
+  onOpenEvo101,
+  onOpenTreeRoom,
+  onOpenTeachLearn,
+  onOpenProofTab,
   showVisualMap,
   onToggleVisualMap,
   showWorkbench,
@@ -94,7 +116,6 @@ export function TopBar({
   showBlog,
   onToggleBlog,
   showProof,
-  onToggleProof,
   showOneZoom = false,
   onToggleOneZoom,
   depthMode,
@@ -108,13 +129,13 @@ export function TopBar({
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
-  const [booksMenuOpen, setBooksMenuOpen] = useState(false);
-  const [subjectMenuOpen, setSubjectMenuOpen] = useState(false);
+  const [evo101MenuOpen, setEvo101MenuOpen] = useState(false);
+  const [teachMenuOpen, setTeachMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
-  const booksMenuRef = useRef<HTMLDivElement>(null);
-  const subjectMenuRef = useRef<HTMLDivElement>(null);
+  const evo101MenuRef = useRef<HTMLDivElement>(null);
+  const teachMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -152,16 +173,16 @@ export function TopBar({
         setSizeMenuOpen(false);
       }
       if (
-        booksMenuRef.current &&
-        !booksMenuRef.current.contains(e.target as Node)
+        evo101MenuRef.current &&
+        !evo101MenuRef.current.contains(e.target as Node)
       ) {
-        setBooksMenuOpen(false);
+        setEvo101MenuOpen(false);
       }
       if (
-        subjectMenuRef.current &&
-        !subjectMenuRef.current.contains(e.target as Node)
+        teachMenuRef.current &&
+        !teachMenuRef.current.contains(e.target as Node)
       ) {
-        setSubjectMenuOpen(false);
+        setTeachMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -249,87 +270,180 @@ export function TopBar({
           )}
         </div>
 
-        {/* Center Primary Navigation: Blog, Books, Subject, Roadmap */}
+        {/* Center Primary Navigation: Berkeley Architecture (Evo 101, Tree Room, Teach & Learn, Evo News, Data Lab, Life Tree) */}
         <nav
           aria-label={isBn ? 'মূল নেভিগেশন' : 'Primary navigation'}
           className="flex items-center gap-1 sm:gap-1.5"
         >
-          {/* Evolution Proof & Myths Toggle */}
-          <button
-            type="button"
-            onClick={onToggleProof}
-            aria-pressed={showProof}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-            style={
-              showProof
-                ? {
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }
-                : {
-                  color: 'var(--ink-secondary)',
-                }
-            }
-          >
-            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden md:inline">{isBn ? 'প্রমাণ ও মিথ' : 'Proof & Myths'}</span>
-          </button>
-
-          {/* Evolution Blog Toggle */}
-          <button
-            type="button"
-            onClick={onToggleBlog}
-            aria-pressed={showBlog}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-            style={
-              showBlog
-                ? {
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }
-                : {
-                  color: 'var(--ink-secondary)',
-                }
-            }
-          >
-            <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden md:inline">{isBn ? 'ব্লগ' : 'Blog'}</span>
-          </button>
-
-          {/* Books Dropdown (V1–V5) */}
-          <div ref={booksMenuRef} className="relative">
+          {/* Evolution 101 Dropdown */}
+          <div ref={evo101MenuRef} className="relative">
             <button
               type="button"
               onClick={() => {
-                setBooksMenuOpen((o) => !o);
-                setSubjectMenuOpen(false);
+                setEvo101MenuOpen((o) => !o);
+                setTeachMenuOpen(false);
                 setSizeMenuOpen(false);
               }}
-              aria-expanded={booksMenuOpen}
-              aria-label={isBn ? 'বইসমূহ' : 'Books'}
+              aria-expanded={evo101MenuOpen}
+              aria-label={isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
               className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
               style={
-                booksMenuOpen
+                activeView === 'evo101' || evo101MenuOpen
                   ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
                   : {
-                    color: 'var(--ink-secondary)',
-                  }
+                      color: 'var(--ink-secondary)',
+                    }
               }
             >
-              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden md:inline">{isBn ? 'বইসমূহ' : 'Books'}</span>
+              <Layers className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden md:inline">{isBn ? 'বিবর্তন ১০১' : 'Evo 101'}</span>
               <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
             </button>
 
-            {booksMenuOpen && (
+            {evo101MenuOpen && (
               <div
                 className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-72"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                  {isBn ? 'বিবর্তন ১০১ (৭টি মূল ধাপ)' : 'Evolution 101 Curriculum'}
+                </div>
+                {[
+                  { id: 'intro', num: '01', en: 'An Introduction to Evolution', bn: 'বিবর্তনের সূচনা' },
+                  { id: 'history', num: '02', en: 'The History of Life', bn: 'প্রাণের ইতিহাস ও নকশা' },
+                  { id: 'mechanisms', num: '03', en: 'Mechanisms of Evolution', bn: 'বিবর্তনের প্রক্রিয়া' },
+                  { id: 'microevolution', num: '04', en: 'Microevolution', bn: 'মাইক্রো-ইভোলিউশন' },
+                  { id: 'speciation', num: '05', en: 'Speciation', bn: 'নতুন প্রজাতি সৃষ্টি' },
+                  { id: 'macroevolution', num: '06', en: 'Macroevolution', bn: 'ম্যাক্রো-ইভোলিউশন' },
+                  { id: 'big-issues', num: '07', en: 'The Big Issues', bn: 'গভীর প্রশ্ন ও ডেটা' },
+                ].map((unit) => (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => {
+                      onOpenEvo101(unit.id);
+                      setEvo101MenuOpen(false);
+                    }}
+                    className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    <span className="font-code text-[11px] text-[var(--accent-ink)] tabular-nums">
+                      {unit.num}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium">
+                      {isBn ? unit.bn : unit.en}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* The Tree Room */}
+          <button
+            type="button"
+            onClick={() => onOpenTreeRoom('primer')}
+            aria-pressed={activeView === 'treeroom'}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+            style={
+              activeView === 'treeroom'
+                ? {
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                : {
+                    color: 'var(--ink-secondary)',
+                  }
+            }
+          >
+            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span className="hidden md:inline">{isBn ? 'ট্রি রুম' : 'Tree Room'}</span>
+          </button>
+
+          {/* Teach & Learn + Resource Library + Books Dropdown */}
+          <div ref={teachMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setTeachMenuOpen((o) => !o);
+                setEvo101MenuOpen(false);
+                setSizeMenuOpen(false);
+              }}
+              aria-expanded={teachMenuOpen}
+              aria-label={isBn ? 'শেখানো ও গ্রন্থাগার' : 'Teach & Learn'}
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              style={
+                activeView === 'teach' || showProof || showVisualMap || teachMenuOpen
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      color: 'var(--ink-secondary)',
+                    }
+              }
+            >
+              <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden md:inline">{isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}</span>
+              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
+            </button>
+
+            {teachMenuOpen && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-80"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
+              >
+                <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                  {isBn ? 'শিক্ষা ও রিসোর্স হাব' : 'Teach & Learn Resources'}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenTeachLearn();
+                    setTeachMenuOpen(false);
+                  }}
+                  className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                >
+                  <GraduationCap className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>{isBn ? 'টিচ ও লার্ন হাব (গাইড ও ডেটা)' : 'Teach & Learn Hub'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenProofTab('myths');
+                    setTeachMenuOpen(false);
+                  }}
+                  className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>{isBn ? 'ভুল ধারণা ও ১০টি মিথের জবাব' : 'Misconceptions & 10 Myths'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenProofTab('glossary');
+                    setTeachMenuOpen(false);
+                  }}
+                  className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>{isBn ? 'সহজ শব্দকোষ (Glossary)' : 'Zero-Jargon Glossary'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleVisualMap();
+                    setTeachMenuOpen(false);
+                  }}
+                  className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                >
+                  <Map className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>{isBn ? 'পুরো কোর্স রোডম্যাপ' : 'CS -> Bioinformetrics Roadmap'}</span>
+                </button>
+
+                <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-[var(--ink-muted)] border-t border-[var(--hairline)]">
                   {isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}
                 </div>
                 {tracks.map((track, tIdx) => {
@@ -351,15 +465,15 @@ export function TopBar({
                       type="button"
                       onClick={() => {
                         onSelectTrack(track.id);
-                        setBooksMenuOpen(false);
+                        setTeachMenuOpen(false);
                       }}
-                      className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-raised)]"
+                      className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-raised)]"
                       style={
                         active
                           ? {
-                            backgroundColor: 'var(--accent-soft)',
-                            color: 'var(--accent-ink)',
-                          }
+                              backgroundColor: 'var(--accent-soft)',
+                              color: 'var(--accent-ink)',
+                            }
                           : { color: 'var(--ink-primary)' }
                       }
                     >
@@ -380,87 +494,28 @@ export function TopBar({
             )}
           </div>
 
-          {/* Subject Dropdown */}
-          <div ref={subjectMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setSubjectMenuOpen((o) => !o);
-                setBooksMenuOpen(false);
-                setSizeMenuOpen(false);
-              }}
-              aria-expanded={subjectMenuOpen}
-              aria-label={isBn ? 'বিষয়সমূহ' : 'Subjects'}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-              style={
-                subjectMenuOpen
-                  ? {
+          {/* Evo News & Essays Toggle */}
+          <button
+            type="button"
+            onClick={onToggleBlog}
+            aria-pressed={showBlog}
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+            style={
+              showBlog
+                ? {
                     backgroundColor: 'var(--accent)',
                     color: 'var(--on-accent)',
                   }
-                  : {
+                : {
                     color: 'var(--ink-secondary)',
                   }
-              }
-            >
-              <Layers className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden md:inline">{isBn ? 'বিষয়' : 'Subject'}</span>
-              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
-            </button>
-
-            {subjectMenuOpen && (
-              <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-64"
-                style={{ boxShadow: 'var(--shadow-popover)' }}
-              >
-                <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
-                  {isBn ? 'বিষয় বেছে নাও' : 'Browse by Subject'}
-                </div>
-                {[
-                  { id: 'evolution' as const, en: 'Evolution & Natural Selection', bn: 'বিবর্তন ও প্রাকৃতিক নির্বাচন' },
-                  { id: 'molbio' as const, en: 'Molecular Biology & DNA', bn: 'আণবিক জীববিজ্ঞান ও ডিএনএ' },
-                  { id: 'cellbio' as const, en: 'Cell & Bioenergetics', bn: 'কোষ ও জৈবশক্তি' },
-                  { id: 'bioinformatics' as const, en: 'Bioinformatics Algorithms', bn: 'বায়োইনফরমেটিক্স অ্যালগরিদম' },
-                  { id: 'bioinformetrics' as const, en: 'Bioinformetrics & Citation Metrics', bn: 'বায়োইনফরমেট্রিক্স ও সাইটেশন' },
-                ].map((sub) => (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectTrack(sub.id);
-                      setSubjectMenuOpen(false);
-                    }}
-                    className="btn-transition block w-full rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
-                  >
-                    {isBn ? sub.bn : sub.en}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Roadmap Toggle */}
-          <button
-            type="button"
-            onClick={onToggleVisualMap}
-            aria-pressed={showVisualMap}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-            style={
-              showVisualMap
-                ? {
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }
-                : {
-                  color: 'var(--ink-secondary)',
-                }
             }
           >
-            <Map className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden lg:inline">{isBn ? 'রোডম্যাপ' : 'Roadmap'}</span>
+            <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span className="hidden lg:inline">{isBn ? 'ইভো নিউজ' : 'Evo News'}</span>
           </button>
 
-          {/* Live Bioinformetrics Workbench Toggle */}
+          {/* Digging Data / Live Bioinformetrics Workbench Toggle */}
           <button
             type="button"
             onClick={onToggleWorkbench}
@@ -469,16 +524,16 @@ export function TopBar({
             style={
               showWorkbench
                 ? {
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
                 : {
-                  color: 'var(--ink-secondary)',
-                }
+                    color: 'var(--ink-secondary)',
+                  }
             }
           >
             <Network className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden xl:inline">{isBn ? 'ওয়ার্কবেঞ্চ' : 'Workbench'}</span>
+            <span className="hidden xl:inline">{isBn ? 'ডেটা ল্যাব' : 'Data Lab'}</span>
           </button>
 
           {/* Direct OneZoom Tree of Life Window Trigger */}
@@ -492,12 +547,12 @@ export function TopBar({
               style={
                 showOneZoom
                   ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
                   : {
-                    color: 'var(--ink-secondary)',
-                  }
+                      color: 'var(--ink-secondary)',
+                    }
               }
             >
               <Globe className="h-3.5 w-3.5" strokeWidth={1.6} />

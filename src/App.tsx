@@ -1,8 +1,10 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { type ProofSectionTab } from './components/EvolutionProofView';
+import { type TreeRoomTab } from './components/TreeRoomView';
 import { HomePage } from './components/HomePage';
 import { OneZoomExplorer } from './components/OneZoomExplorer';
 import { SidebarToc } from './components/SidebarToc';
+import { SiteFooter } from './components/SiteFooter';
 import { TopBar } from './components/TopBar';
 import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContext';
 import { LanguageContext } from './context/LanguageContext';
@@ -53,6 +55,15 @@ const BioinformetricsWorkbench = lazy(() =>
 );
 const EvolutionProofView = lazy(() =>
   import('./components/EvolutionProofView').then((m) => ({ default: m.EvolutionProofView }))
+);
+const Evolution101View = lazy(() =>
+  import('./components/Evolution101View').then((m) => ({ default: m.Evolution101View }))
+);
+const TreeRoomView = lazy(() =>
+  import('./components/TreeRoomView').then((m) => ({ default: m.TreeRoomView }))
+);
+const TeachLearnView = lazy(() =>
+  import('./components/TeachLearnView').then((m) => ({ default: m.TeachLearnView }))
 );
 
 interface BnLocalizationBundle {
@@ -110,6 +121,8 @@ export function App() {
   const [viewMode, setViewMode] = useState<AppViewMode>(() => initialRoute?.viewMode ?? 'home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(() => initialRoute?.blogId ?? null);
   const [proofTab, setProofTab] = useState<ProofSectionTab>(() => initialRoute?.proofTab ?? 'stage0');
+  const [evo101Unit, setEvo101Unit] = useState<string>(() => initialRoute?.evo101Unit ?? 'intro');
+  const [treeRoomTab, setTreeRoomTab] = useState<TreeRoomTab>(() => initialRoute?.treeRoomTab ?? 'primer');
   const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
   const skipHashPushRef = useRef(false);
@@ -179,12 +192,16 @@ export function App() {
           ? { viewMode: 'blog', blogId: activeBlogId ?? allPosts[0]?.id ?? null }
           : viewMode === 'proof'
             ? { viewMode: 'proof', proofTab }
-            : { viewMode };
+            : viewMode === 'evo101'
+              ? { viewMode: 'evo101', evo101Unit }
+              : viewMode === 'treeroom'
+                ? { viewMode: 'treeroom', treeRoomTab }
+                : { viewMode };
     const nextHash = buildRouteHash(route);
     if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
     }
-  }, [viewMode, progress.activeChapterId, activeBlogId, proofTab, allPosts]);
+  }, [viewMode, progress.activeChapterId, activeBlogId, proofTab, evo101Unit, treeRoomTab, allPosts]);
 
   // Sync browser Back/Forward hash navigation -> React state
   useEffect(() => {
@@ -211,6 +228,10 @@ export function App() {
         setActiveBlogId(parsed.blogId ?? null);
       } else if (parsed.viewMode === 'proof' && parsed.proofTab) {
         setProofTab(parsed.proofTab);
+      } else if (parsed.viewMode === 'evo101' && parsed.evo101Unit) {
+        setEvo101Unit(parsed.evo101Unit);
+      } else if (parsed.viewMode === 'treeroom' && parsed.treeRoomTab) {
+        setTreeRoomTab(parsed.treeRoomTab);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -236,11 +257,17 @@ export function App() {
           ? `${currentPost.title} | Evolution Blog`
           : viewMode === 'proof'
             ? 'Why Evolution Is True & 10 Myths Debunked | How Life Evolves'
-            : viewMode === 'workbench'
-              ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
-              : lang === 'bn'
-                ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
-                : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
+            : viewMode === 'evo101'
+              ? 'Evolution 101 Curriculum | How Life Evolves'
+              : viewMode === 'treeroom'
+                ? 'The Tree Room · Phylogenetic Trees | How Life Evolves'
+                : viewMode === 'teach'
+                  ? 'Teach & Learn Evolution | How Life Evolves'
+                  : viewMode === 'workbench'
+                    ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
+                    : lang === 'bn'
+                      ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
+                      : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
@@ -575,6 +602,23 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleOpenEvo101(unitId = 'intro') {
+    setEvo101Unit(unitId);
+    setViewMode('evo101');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenTreeRoom(tab: TreeRoomTab = 'primer') {
+    setTreeRoomTab(tab);
+    setViewMode('treeroom');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenTeachLearn() {
+    setViewMode('teach');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -628,6 +672,10 @@ export function App() {
               setViewMode('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onOpenEvo101={handleOpenEvo101}
+            onOpenTreeRoom={handleOpenTreeRoom}
+            onOpenTeachLearn={handleOpenTeachLearn}
+            onOpenProofTab={handleOpenProof}
             showVisualMap={viewMode === 'map'}
             onToggleVisualMap={() =>
               setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
@@ -642,9 +690,6 @@ export function App() {
               setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
             }}
             showProof={viewMode === 'proof'}
-            onToggleProof={() =>
-              setViewMode((v) => (v === 'proof' ? 'home' : 'proof'))
-            }
             showOneZoom={showOneZoomModal}
             onToggleOneZoom={() => setShowOneZoomModal((v) => !v)}
             depthMode={progress.depthMode ?? 'student'}
@@ -711,7 +756,65 @@ export function App() {
                     </div>
                   }
                 >
-                  {viewMode === 'proof' ? (
+                  {viewMode === 'evo101' ? (
+                    <Evolution101View
+                      initialUnitId={evo101Unit}
+                      onSelectUnit={(id) => setEvo101Unit(id)}
+                      chapters={localizedChapters}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenTreeRoom={handleOpenTreeRoom}
+                      onOpenProof={handleOpenProof}
+                      onOpenWorkbench={() => {
+                        setViewMode('workbench');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenOneZoom={() => setShowOneZoomModal(true)}
+                      onOpenTeachLearn={handleOpenTeachLearn}
+                    />
+                  ) : viewMode === 'treeroom' ? (
+                    <TreeRoomView
+                      initialTab={treeRoomTab}
+                      onSelectTab={(t) => setTreeRoomTab(t)}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenEvo101={handleOpenEvo101}
+                      onOpenProof={() => handleOpenProof('experiments')}
+                    />
+                  ) : viewMode === 'teach' ? (
+                    <TeachLearnView
+                      tracks={localizedTracks}
+                      chapters={localizedChapters}
+                      completedChapters={progress.completedChapters}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectTrack={handleSelectTrack}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenEvo101={handleOpenEvo101}
+                      onOpenTreeRoom={handleOpenTreeRoom}
+                      onOpenProof={handleOpenProof}
+                      onOpenRoadmap={() => {
+                        setViewMode('map');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenWorkbench={() => {
+                        setViewMode('workbench');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenBlog={() => {
+                        setActiveBlogId(null);
+                        setViewMode('blog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'proof' ? (
                     <EvolutionProofView
                       initialTab={proofTab}
                       onGoHome={() => {
@@ -832,6 +935,30 @@ export function App() {
               )}
             </main>
           </div>
+          <SiteFooter
+            onGoHome={() => {
+              setViewMode('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenEvo101={handleOpenEvo101}
+            onOpenTreeRoom={handleOpenTreeRoom}
+            onOpenTeachLearn={handleOpenTeachLearn}
+            onOpenProof={handleOpenProof}
+            onOpenRoadmap={() => {
+              setViewMode('map');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenBlog={() => {
+              setActiveBlogId(null);
+              setViewMode('blog');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenWorkbench={() => {
+              setViewMode('workbench');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenOneZoom={() => setShowOneZoomModal(true)}
+          />
           {showOneZoomModal && (
             <OneZoomExplorer
               variant="modal"

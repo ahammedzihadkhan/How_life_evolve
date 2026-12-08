@@ -8,6 +8,8 @@ import primateTreeEn from '../../content/en/primate-tree.json';
 import primateTreeBn from '../../content/bn/primate-tree.json';
 import lteeEn from '../../content/en/ltee-experiment.json';
 import lteeBn from '../../content/bn/ltee-experiment.json';
+import berkeleyEn from '../../content/en/berkeley-structure.json';
+import berkeleyBn from '../../content/bn/berkeley-structure.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -124,6 +126,83 @@ export interface LteeExperimentData {
   citations: CitationRef[];
 }
 
+export interface Evo101Topic {
+  title: string;
+  detail: string;
+}
+
+export interface Evo101Unit {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  keyIdea: string;
+  topics: Evo101Topic[];
+  chapterIds: string[];
+  labTarget: 'home' | 'primate' | 'ltee' | 'antibiotic' | 'typo' | 'onezoom' | 'workbench';
+  citations: CitationRef[];
+}
+
+export interface TreePrimerStep {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export interface TreeMisinterpretation {
+  id: string;
+  title: string;
+  wrongIdea: string;
+  correction: string;
+}
+
+export interface TreeFieldGuideStyle {
+  id: string;
+  name: string;
+  bestFor: string;
+  readingTip: string;
+}
+
+export interface TeachLevelGuide {
+  id: string;
+  audience: string;
+  duration: string;
+  goal: string;
+  actionLabel: string;
+  actionTarget: string;
+}
+
+export interface ConceptualFrameworkPillar {
+  num: string;
+  title: string;
+  detail: string;
+  chapterId: string;
+}
+
+export interface DiggingDataActivity {
+  id: string;
+  title: string;
+  metric: string;
+  question: string;
+  actionLabel: string;
+  target: string;
+}
+
+export interface BerkeleyStructureData {
+  evo101Units: Evo101Unit[];
+  treeRoom: {
+    primerSteps: TreePrimerStep[];
+    misinterpretations: TreeMisinterpretation[];
+    fieldGuideStyles: TreeFieldGuideStyle[];
+  };
+  teachLearn: {
+    levelGuides: TeachLevelGuide[];
+    conceptualFramework: ConceptualFrameworkPillar[];
+    diggingDataActivities: DiggingDataActivity[];
+  };
+}
+
 export function getStage0Lessons(lang: Language): Stage0Lesson[] {
   const list = lang === 'bn' ? stage0Bn : stage0En;
   return list as Stage0Lesson[];
@@ -199,4 +278,25 @@ export function getLteeData(lang: Language): LteeExperimentData {
     replayScenarios: lteeEn.replayScenarios as LteeReplayScenario[],
     citations,
   };
+}
+
+export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
+  // Always keep academic citations in original English from content/en/berkeley-structure.json.
+  const citationsByUnit = new globalThis.Map(
+    berkeleyEn.evo101Units.map((u) => [u.id, u.citations as CitationRef[]])
+  );
+
+  if (lang === 'bn') {
+    return {
+      evo101Units: berkeleyBn.evo101Units.map((u) => ({
+        ...u,
+        labTarget: u.labTarget as Evo101Unit['labTarget'],
+        citations: citationsByUnit.get(u.id) ?? [],
+      })),
+      treeRoom: berkeleyBn.treeRoom as BerkeleyStructureData['treeRoom'],
+      teachLearn: berkeleyBn.teachLearn as BerkeleyStructureData['teachLearn'],
+    };
+  }
+
+  return berkeleyEn as BerkeleyStructureData;
 }
