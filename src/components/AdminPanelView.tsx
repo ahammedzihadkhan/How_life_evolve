@@ -257,8 +257,7 @@ export function AdminPanelView({
     } else if (insertMode === 'image') {
       const cap = insertLabel.trim();
       insertHtmlAtCursor(
-        `<figure><img src="${url.replace(/"/g, '&quot;')}" alt="${cap.replace(/"/g, '&quot;') || 'Article photo'}" />${
-          cap ? `<figcaption>${cap}</figcaption>` : ''
+        `<figure><img src="${url.replace(/"/g, '&quot;')}" alt="${cap.replace(/"/g, '&quot;') || 'Article photo'}" />${cap ? `<figcaption>${cap}</figcaption>` : ''
         }</figure><p><br></p>`
       );
     } else if (insertMode === 'video') {
@@ -266,8 +265,7 @@ export function AdminPanelView({
       const label = insertLabel.trim();
       if (embed) {
         insertHtmlAtCursor(
-          `<figure><iframe src="${embed}" allowfullscreen="true"></iframe>${
-            label ? `<figcaption>${label}</figcaption>` : ''
+          `<figure><iframe src="${embed}" allowfullscreen="true"></iframe>${label ? `<figcaption>${label}</figcaption>` : ''
           }</figure><p><br></p>`
         );
       } else {
@@ -288,8 +286,7 @@ export function AdminPanelView({
       if (typeof reader.result === 'string') {
         const cap = insertLabel.trim();
         insertHtmlAtCursor(
-          `<figure><img src="${reader.result}" alt="${cap || file.name}" />${
-            cap ? `<figcaption>${cap}</figcaption>` : ''
+          `<figure><img src="${reader.result}" alt="${cap || file.name}" />${cap ? `<figcaption>${cap}</figcaption>` : ''
           }</figure><p><br></p>`
         );
         setInsertUrl('');
@@ -395,9 +392,9 @@ export function AdminPanelView({
     setReferenceRows(
       post.references && post.references.length > 0
         ? post.references.map((txt, idx) => ({
-            text: txt,
-            url: post.referenceUrls?.[idx] ?? '',
-          }))
+          text: txt,
+          url: post.referenceUrls?.[idx] ?? '',
+        }))
         : [{ text: '', url: '' }]
     );
     setErrorNotice('');
@@ -781,6 +778,7 @@ export function AdminPanelView({
                 </span>
                 {[
                   { key: 'primate-tree', label: 'Primate Common Ancestor Tree' },
+                  { key: 'ltee', label: 'Lenski LTEE (75,000 Gen)' },
                   { key: 'wright-fisher', label: 'Natural Selection & Drift' },
                   { key: 'antibiotic-resistance', label: 'Antibiotic Resistance' },
                   { key: 'dna-typos', label: 'DNA Typo Tree' },
@@ -1096,8 +1094,8 @@ export function AdminPanelView({
                 actor.role === 'admin'
                   ? customPosts
                   : customPosts.filter(
-                      (p) => p.authorId === actor.id || p.authorName === actor.name
-                    );
+                    (p) => p.authorId === actor.id || p.authorName === actor.name
+                  );
               if (list.length === 0) {
                 return (
                   <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
@@ -1125,18 +1123,18 @@ export function AdminPanelView({
                             style={
                               st === 'approved'
                                 ? {
-                                    backgroundColor: 'var(--accent-soft)',
-                                    color: 'var(--accent-ink)',
-                                  }
+                                  backgroundColor: 'var(--accent-soft)',
+                                  color: 'var(--accent-ink)',
+                                }
                                 : st === 'pending' || st === 'revision_requested'
                                   ? {
-                                      backgroundColor: 'rgba(217, 164, 65, 0.18)',
-                                      color: 'var(--semantic-warn)',
-                                    }
+                                    backgroundColor: 'rgba(217, 164, 65, 0.18)',
+                                    color: 'var(--semantic-warn)',
+                                  }
                                   : {
-                                      backgroundColor: 'rgba(185, 28, 28, 0.14)',
-                                      color: 'var(--semantic-neg)',
-                                    }
+                                    backgroundColor: 'rgba(185, 28, 28, 0.14)',
+                                    color: 'var(--semantic-neg)',
+                                  }
                             }
                           >
                             {st === 'approved'

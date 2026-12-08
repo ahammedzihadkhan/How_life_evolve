@@ -16,6 +16,7 @@ import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loa
 import { useLanguage } from '../context/LanguageContext';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
+import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 
 export type ProofSectionTab = 'stage0' | 'experiments' | 'evidence' | 'myths' | 'glossary';
@@ -380,6 +381,9 @@ export function EvolutionProofView({
             <PrimateTreeLab />
           </div>
           <div className="surface-card rounded-[16px] p-5 sm:p-6">
+            <LteeSimulationLab />
+          </div>
+          <div className="surface-card rounded-[16px] p-5 sm:p-6">
             <AntibioticResistanceLab />
           </div>
           <div className="surface-card rounded-[16px] p-5 sm:p-6">
@@ -426,6 +430,22 @@ export function EvolutionProofView({
                   </strong>
                   {pillar.whyItMatters}
                 </p>
+                {pillar.id === 'real-time-evolution' && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('experiments')}
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    <span>
+                      {isBn
+                        ? '৭৫,০০০ প্রজন্মের LTEE সিমুলেশন চালাও'
+                        : 'Run 75,000-Gen LTEE Simulation'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
 
               <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
@@ -497,6 +517,25 @@ export function EvolutionProofView({
                       {isBn
                         ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন চালাও'
                         : 'Run Interactive Primate Family Tree Simulation'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {item.id === 'never-observed' && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setTab('experiments')}
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    <span>
+                      {isBn
+                        ? '৭৫,০০০ প্রজন্মের LTEE পরীক্ষা চালাও'
+                        : 'Run 75,000-Generation LTEE Lab'}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>

@@ -6,6 +6,8 @@ import glossaryEn from '../../content/en/glossary.json';
 import glossaryBn from '../../content/bn/glossary.json';
 import primateTreeEn from '../../content/en/primate-tree.json';
 import primateTreeBn from '../../content/bn/primate-tree.json';
+import lteeEn from '../../content/en/ltee-experiment.json';
+import lteeBn from '../../content/bn/ltee-experiment.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -91,6 +93,37 @@ export interface PrimateTreeData {
   citations: CitationRef[];
 }
 
+export interface LteeMilestone {
+  id: string;
+  gen: number;
+  year: number;
+  title: string;
+  summary: string;
+  mechanism: string;
+  proofTakeaway: string;
+}
+
+export interface LteeFlaskMeta {
+  id: string;
+  mutatorGen: number | null;
+  citPlusGen: number | null;
+  note: string;
+}
+
+export interface LteeReplayScenario {
+  id: string;
+  label: string;
+  citPlusWells: number;
+  summary: string;
+}
+
+export interface LteeExperimentData {
+  milestones: LteeMilestone[];
+  flasks: LteeFlaskMeta[];
+  replayScenarios: LteeReplayScenario[];
+  citations: CitationRef[];
+}
+
 export function getStage0Lessons(lang: Language): Stage0Lesson[] {
   const list = lang === 'bn' ? stage0Bn : stage0En;
   return list as Stage0Lesson[];
@@ -146,6 +179,24 @@ export function getPrimateTreeData(lang: Language): PrimateTreeData {
     ancestors: primateTreeEn.ancestors as PrimateAncestor[],
     species: primateTreeEn.species as PrimateSpecies[],
     fossils: primateTreeEn.fossils as PrimateFossil[],
+    citations,
+  };
+}
+
+export function getLteeData(lang: Language): LteeExperimentData {
+  const citations = lteeEn.citations as CitationRef[];
+  if (lang === 'bn') {
+    return {
+      milestones: lteeBn.milestones as LteeMilestone[],
+      flasks: lteeBn.flasks as LteeFlaskMeta[],
+      replayScenarios: lteeBn.replayScenarios as LteeReplayScenario[],
+      citations,
+    };
+  }
+  return {
+    milestones: lteeEn.milestones as LteeMilestone[],
+    flasks: lteeEn.flasks as LteeFlaskMeta[],
+    replayScenarios: lteeEn.replayScenarios as LteeReplayScenario[],
     citations,
   };
 }

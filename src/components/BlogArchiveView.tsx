@@ -27,6 +27,7 @@ import { getShareableUrl } from '../utils/router';
 import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
+import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
@@ -51,6 +52,7 @@ function renderEmbeddedLabWidget(labKey: string) {
   else if (labKey === 'antibiotic-resistance') widget = <AntibioticResistanceLab />;
   else if (labKey === 'dna-typos') widget = <DnaTypoTreeLab />;
   else if (labKey === 'primate-tree') widget = <PrimateTreeLab />;
+  else if (labKey === 'ltee') widget = <LteeSimulationLab />;
   else if (labKey === 'h-index') widget = <HIndexSimulatorLab />;
   if (!widget) return null;
   return (
@@ -193,9 +195,9 @@ export function BlogArchiveView({
               style={
                 filter === tab.id
                   ? {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                    }
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                  }
                   : { color: 'var(--ink-muted)' }
               }
             >
@@ -268,8 +270,8 @@ export function BlogArchiveView({
                 const bodyText = rawHtml
                   ? rawHtml.replace(/<[^>]+>/g, ' ').replace(/\[lab:[^\]]+\]/g, ' ')
                   : (isBn ? activePost.paragraphsBn : activePost.paragraphs)
-                      .filter((p) => !p.trim().startsWith('[lab:'))
-                      .join(' ');
+                    .filter((p) => !p.trim().startsWith('[lab:'))
+                    .join(' ');
                 const utter = new SpeechSynthesisUtterance(
                   `${isBn ? activePost.titleBn : activePost.title}. ${bodyText}`
                 );
@@ -292,15 +294,15 @@ export function BlogArchiveView({
               style={
                 isStarred
                   ? {
-                      backgroundColor: 'var(--accent-soft)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent-ink)',
+                  }
                   : {
-                      backgroundColor: 'var(--bg-raised)',
-                      borderColor: 'var(--hairline)',
-                      color: 'var(--ink-secondary)',
-                    }
+                    backgroundColor: 'var(--bg-raised)',
+                    borderColor: 'var(--hairline)',
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <Star
@@ -365,15 +367,15 @@ export function BlogArchiveView({
               style={
                 isLiked
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }
+                    backgroundColor: 'var(--accent)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
                   : {
-                      backgroundColor: 'var(--bg-raised)',
-                      borderColor: 'var(--hairline)',
-                      color: 'var(--ink-secondary)',
-                    }
+                    backgroundColor: 'var(--bg-raised)',
+                    borderColor: 'var(--hairline)',
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -406,7 +408,7 @@ export function BlogArchiveView({
               {((isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ?? '')
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
                 .replace(/\son\w+="[^"]*"/gi, '')
-                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|h-index)\])/g)
+                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|ltee|h-index)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
                   if (labMatch) {
@@ -425,94 +427,94 @@ export function BlogArchiveView({
           ) : activePost.blocks && activePost.blocks.length > 0 ? (
             activePost.blocks.map((blk) => {
               const txt = isBn
-                  ? blk.contentBn || blk.contentEn
-                  : blk.contentEn || blk.contentBn;
-                if (blk.type === 'heading') {
-                  return (
-                    <h3 key={blk.id} className="font-display text-xl text-[var(--ink-primary)] pt-2">
-                      {txt}
-                    </h3>
-                  );
-                }
-                if (blk.type === 'image' && blk.url) {
-                  return (
-                    <figure key={blk.id} className="space-y-1.5">
-                      <img
-                        src={blk.url}
-                        alt={txt || 'Article illustration'}
-                        className="max-h-96 w-full rounded-[12px] object-cover border border-[var(--hairline)]"
+                ? blk.contentBn || blk.contentEn
+                : blk.contentEn || blk.contentBn;
+              if (blk.type === 'heading') {
+                return (
+                  <h3 key={blk.id} className="font-display text-xl text-[var(--ink-primary)] pt-2">
+                    {txt}
+                  </h3>
+                );
+              }
+              if (blk.type === 'image' && blk.url) {
+                return (
+                  <figure key={blk.id} className="space-y-1.5">
+                    <img
+                      src={blk.url}
+                      alt={txt || 'Article illustration'}
+                      className="max-h-96 w-full rounded-[12px] object-cover border border-[var(--hairline)]"
+                    />
+                    {txt && (
+                      <figcaption className="text-xs text-[var(--ink-muted)]">{txt}</figcaption>
+                    )}
+                  </figure>
+                );
+              }
+              if (blk.type === 'video' && blk.url) {
+                const embed = toYouTubeEmbed(blk.url);
+                return embed ? (
+                  <div key={blk.id} className="space-y-1.5">
+                    <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
+                      <iframe
+                        src={embed}
+                        title={txt || 'Embedded video'}
+                        className="h-full w-full"
+                        allowFullScreen
                       />
-                      {txt && (
-                        <figcaption className="text-xs text-[var(--ink-muted)]">{txt}</figcaption>
-                      )}
-                    </figure>
-                  );
-                }
-                if (blk.type === 'video' && blk.url) {
-                  const embed = toYouTubeEmbed(blk.url);
-                  return embed ? (
-                    <div key={blk.id} className="space-y-1.5">
-                      <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
-                        <iframe
-                          src={embed}
-                          title={txt || 'Embedded video'}
-                          className="h-full w-full"
-                          allowFullScreen
-                        />
-                      </div>
-                      {txt && <p className="text-xs text-[var(--ink-muted)]">{txt}</p>}
                     </div>
-                  ) : (
+                    {txt && <p className="text-xs text-[var(--ink-muted)]">{txt}</p>}
+                  </div>
+                ) : (
+                  <a
+                    key={blk.id}
+                    href={blk.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)] underline"
+                  >
+                    <Link2 className="h-3.5 w-3.5" />
+                    {txt || blk.url}
+                  </a>
+                );
+              }
+              if (blk.type === 'link' && blk.url) {
+                return (
+                  <div key={blk.id}>
                     <a
-                      key={blk.id}
                       href={blk.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)] underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ink)] underline"
                     >
                       <Link2 className="h-3.5 w-3.5" />
                       {txt || blk.url}
                     </a>
-                  );
-                }
-                if (blk.type === 'link' && blk.url) {
-                  return (
-                    <div key={blk.id}>
-                      <a
-                        href={blk.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ink)] underline"
-                      >
-                        <Link2 className="h-3.5 w-3.5" />
-                        {txt || blk.url}
-                      </a>
-                    </div>
-                  );
-                }
-                return (
-                  <p
-                    key={blk.id}
-                    className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
-                  >
-                    {txt}
-                  </p>
+                  </div>
                 );
-              })
-            ) : (isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => {
-                const labMatch = para.trim().match(/^\[lab:([a-z-]+)\]$/);
-                if (labMatch) {
-                  return <div key={i}>{renderEmbeddedLabWidget(labMatch[1])}</div>;
-                }
-                return (
-                  <p
-                    key={i}
-                    className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
-                  >
-                    {para}
-                  </p>
-                );
-              })}
+              }
+              return (
+                <p
+                  key={blk.id}
+                  className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                >
+                  {txt}
+                </p>
+              );
+            })
+          ) : (isBn ? activePost.paragraphsBn : activePost.paragraphs).map((para, i) => {
+            const labMatch = para.trim().match(/^\[lab:([a-z-]+)\]$/);
+            if (labMatch) {
+              return <div key={i}>{renderEmbeddedLabWidget(labMatch[1])}</div>;
+            }
+            return (
+              <p
+                key={i}
+                className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+              >
+                {para}
+              </p>
+            );
+          })}
         </div>
 
         {/* Numbered & Hyperlinked References (Kept in original English / citation language) */}
@@ -673,15 +675,15 @@ export function BlogArchiveView({
                 style={
                   seriesFilter === s.id
                     ? {
-                        backgroundColor: 'var(--accent)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--on-accent)',
-                      }
+                      backgroundColor: 'var(--accent)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
                     : {
-                        backgroundColor: 'var(--bg-raised)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-secondary)',
-                      }
+                      backgroundColor: 'var(--bg-raised)',
+                      borderColor: 'var(--hairline)',
+                      color: 'var(--ink-secondary)',
+                    }
                 }
               >
                 {isBn ? s.bn : s.en}
@@ -706,14 +708,14 @@ export function BlogArchiveView({
                 style={
                   active
                     ? {
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--hairline-strong)',
-                        boxShadow: '0 8px 20px -10px rgba(0, 0, 0, 0.22)',
-                      }
+                      backgroundColor: 'var(--bg-card)',
+                      borderColor: 'var(--hairline-strong)',
+                      boxShadow: '0 8px 20px -10px rgba(0, 0, 0, 0.22)',
+                    }
                     : {
-                        backgroundColor: 'var(--bg-raised)',
-                        borderColor: 'var(--hairline)',
-                      }
+                      backgroundColor: 'var(--bg-raised)',
+                      borderColor: 'var(--hairline)',
+                    }
                 }
               >
                 <div className="space-y-1.5">
