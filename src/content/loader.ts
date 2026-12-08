@@ -14,6 +14,8 @@ import socialFeedEn from '../../content/en/social-feed.json';
 import socialFeedBn from '../../content/bn/social-feed.json';
 import memeCommonsEn from '../../content/en/meme-commons.json';
 import memeCommonsBn from '../../content/bn/meme-commons.json';
+import neanderthal3dEn from '../../content/en/neanderthal-3d.json';
+import neanderthal3dBn from '../../content/bn/neanderthal-3d.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -400,6 +402,58 @@ export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
 
 export function getSocialFeedData(lang: Language): SocialFeedData {
   return (lang === 'bn' ? socialFeedBn : socialFeedEn) as SocialFeedData;
+}
+
+export interface NeanderthalRegion {
+  id: 'skull' | 'thorax' | 'spine' | 'pelvis' | 'arms' | 'legs';
+  label: string;
+  yawDeg: number;
+  pitchDeg: number;
+  zoom: number;
+  neanderthalStat: string;
+  sapiensStat: string;
+  biomechanics: string;
+  reference: string;
+}
+
+export interface NeanderthalMetricRow {
+  trait: string;
+  neanderthal: string;
+  sapiens: string;
+  source: string;
+}
+
+export interface NeanderthalSpecimenFigure {
+  id: string;
+  title: string;
+  image: string;
+  caption: string;
+  credit: string;
+}
+
+export interface Neanderthal3DData {
+  regions: NeanderthalRegion[];
+  metrics: NeanderthalMetricRow[];
+  specimens: NeanderthalSpecimenFigure[];
+  citations: CitationRef[];
+}
+
+export function getNeanderthal3DData(lang: Language): Neanderthal3DData {
+  const citations = neanderthal3dEn.citations as CitationRef[];
+  if (lang === 'bn') {
+    return {
+      regions: neanderthal3dBn.regions as NeanderthalRegion[],
+      metrics: neanderthal3dBn.metrics as NeanderthalMetricRow[],
+      specimens: neanderthal3dBn.specimens as NeanderthalSpecimenFigure[],
+      citations,
+    };
+  }
+  return {
+    regions: neanderthal3dEn.regions as NeanderthalRegion[],
+    metrics: neanderthal3dEn.metrics as NeanderthalMetricRow[],
+    specimens: neanderthal3dEn.specimens as NeanderthalSpecimenFigure[],
+    citations,
+  };
 }
 
 export function getMemeCommonsSeed(lang: Language): CommonsPost[] {

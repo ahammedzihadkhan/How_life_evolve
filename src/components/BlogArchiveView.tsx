@@ -29,6 +29,7 @@ import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
+import { Neanderthal3DLab } from './labs/evolution/Neanderthal3DLab';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
@@ -53,6 +54,7 @@ function renderEmbeddedLabWidget(labKey: string) {
   else if (labKey === 'antibiotic-resistance') widget = <AntibioticResistanceLab />;
   else if (labKey === 'dna-typos') widget = <DnaTypoTreeLab />;
   else if (labKey === 'primate-tree') widget = <PrimateTreeLab />;
+  else if (labKey === 'neanderthal-3d') widget = <Neanderthal3DLab />;
   else if (labKey === 'ltee') widget = <LteeSimulationLab />;
   else if (labKey === 'h-index') widget = <HIndexSimulatorLab />;
   if (!widget) return null;
@@ -406,7 +408,7 @@ export function BlogArchiveView({
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
                 .replace(/\son\w+="[^"]*"/gi, '')
                 .replace(/<iframe(?![^>]*referrerpolicy)/gi, '<iframe referrerpolicy="strict-origin-when-cross-origin"')
-                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|ltee|h-index)\])/g)
+                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|neanderthal-3d|ltee|h-index)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
                   if (labMatch) {

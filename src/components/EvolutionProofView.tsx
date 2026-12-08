@@ -19,6 +19,7 @@ import { YouTubeEmbed } from './YouTubeEmbed';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
+import { Neanderthal3DLab } from './labs/evolution/Neanderthal3DLab';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 
 export type ProofSectionTab = 'stage0' | 'experiments' | 'evidence' | 'myths' | 'glossary';
@@ -142,7 +143,7 @@ export function EvolutionProofView({
 
   const [tab, setTab] = useState<ProofSectionTab>(initialTab);
   const [activeLabFocus, setActiveLabFocus] = useState<
-    'all' | 'primate' | 'ltee' | 'antibiotic' | 'typo'
+    'all' | 'primate' | 'neanderthal' | 'ltee' | 'antibiotic' | 'typo'
   >('all');
   const [activeStep, setActiveStep] = useState(0);
   const [typoSimulated, setTypoSimulated] = useState(true);
@@ -391,8 +392,9 @@ export function EvolutionProofView({
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  { id: 'all', en: 'All 4 Labs', bn: 'সব ৪টি ল্যাব' },
+                  { id: 'all', en: 'All 5 Labs', bn: 'সব ৫টি ল্যাব' },
                   { id: 'primate', en: 'Primate Tree (40 Ma)', bn: 'প্রাইমেট বৃক্ষ' },
+                  { id: 'neanderthal', en: '3D Neanderthal vs Sapiens', bn: '৩ডি নিয়ান্ডারথাল বনাম মানুষ' },
                   { id: 'ltee', en: 'LTEE (75,000 Gen)', bn: 'LTEE (৭৫,০০০ প্রজন্ম)' },
                   { id: 'antibiotic', en: 'Antibiotic Resistance', bn: 'অ্যান্টিবায়োটিক' },
                   { id: 'typo', en: 'DNA Copy-Typos', bn: 'ডিএনএ টাইপো বৃক্ষ' },
@@ -422,6 +424,11 @@ export function EvolutionProofView({
           {(activeLabFocus === 'all' || activeLabFocus === 'primate') && (
             <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
               <PrimateTreeLab />
+            </div>
+          )}
+          {(activeLabFocus === 'all' || activeLabFocus === 'neanderthal') && (
+            <div className="surface-card-lifted rounded-[16px] p-3.5 sm:p-6">
+              <Neanderthal3DLab />
             </div>
           )}
           {(activeLabFocus === 'all' || activeLabFocus === 'ltee') && (

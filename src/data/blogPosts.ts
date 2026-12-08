@@ -176,6 +176,53 @@ export const BLOG_POSTS: BlogPost[] = [
     tagsBn: ['ফ্যাক্ট বনাম তত্ত্ব', 'হাইপোথিসিস', 'বৈজ্ঞানিক পদ্ধতি', 'সহজ বিবর্তন'],
   },
   {
+    id: 'neanderthal-vs-sapiens-3d-skeleton',
+    date: '2026-12-07',
+    readMinutes: 6,
+    category: 'evolution',
+    series: 'paper-breakdowns',
+    status: 'approved',
+    authorName: 'Zihad Khan · Osteology Lab',
+    coverImage: './specimens/neanderthal-vs-sapiens-skeletons.jpg',
+    coverCaptionEn:
+      'Mounted skeleton comparison of Homo sapiens (left) vs. Homo neanderthalensis composite (right), Photo: Wapondaponda via Wikimedia Commons (CC BY-SA 3.0).',
+    coverCaptionBn:
+      'Homo sapiens (বামে) ও Homo neanderthalensis (ডানে) পূর্ণাঙ্গ কঙ্কাল প্রদর্শনী · আলোকচিত্র: Wapondaponda (CC BY-SA 3.0)।',
+    title: '3D Kebara 2 Reconstruction: How Neanderthal Skeletons Compare With Homo sapiens',
+    titleBn: '৩ডি কেবারা ২ ও নিয়ান্ডারথাল কঙ্কাল: মানুষের সাথে কোথায় মিল ও কোথায় অমিল?',
+    excerpt:
+      'CT reconstructions of the Kebara 2 thorax overturn old hunched stereotypes: spin a 3D interactive comparator showing why Neanderthals had wider bell-shaped ribcages, compact limbs, and larger average brains.',
+    excerptBn:
+      '২০১৮ সালের ৩ডি সিটি স্ক্যান গবেষণা পুরোনো কুঁজো ভুল ধারণা বদলে দিয়েছে: লাইভ ৩ডি কঙ্কালে ঘুরিয়ে দেখুন নিয়ান্ডারথালদের প্রশস্ত বক্ষপিঞ্জর, খাটো হাত-পা এবং বড় মস্তিষ্ক-খোল।',
+    paragraphs: [
+      'For decades after early fossil discoveries, popular illustrations mistakenly depicted Homo neanderthalensis as hunched and stooped. High-resolution 3D virtual CT reconstruction of the Kebara 2 thorax (Gomez-Olivencia et al., 2018) demonstrated that Neanderthals stood completely upright with their upper spine set deeper inside a wider, bell-shaped lower ribcage.',
+      'This expansive lower chest and horizontal rib orientation favored deep diaphragmatic breathing, supplying high oxygen volume for a muscular, high-energy ~78 kg cold-adapted build (Bergmann and Allen ecogeographic rules). Notice their shorter forearms (brachial index ~73.5%) and shorter shins (crural index ~78.5%) alongside bowed, thick-walled femora.',
+      '[lab:neanderthal-3d]',
+      'Genomic sequencing reveals that Homo neanderthalensis and Homo sapiens diverged roughly 550 to 765 thousand years ago yet share 99.7% DNA identity, with Eurasian admixture events around 50 to 60 thousand years ago leaving 1 to 4% Neanderthal ancestry in non-African people today.',
+    ],
+    paragraphsBn: [
+      'আধুনিক ৩ডি সিটি স্ক্যানের আগে অনেকে নিয়ান্ডারথালদের ভুল করে কুঁজো হিসেবে আঁকতেন। কিন্তু ২০১৮ সালে কেবারা ২ (Kebara 2) জীবাশ্মের ৩ডি পুনর্গঠন প্রমাণ করেছে যে নিয়ান্ডারথালরা সোজা হয়েই দাঁড়াত এবং তাদের মেরুদণ্ড বক্ষপিঞ্জরের ভেতরের দিকে ঢোকানো ছিল।',
+      'নিচের দিক চওড়া বক্ষপিঞ্জর ডায়াফ্রামের মাধ্যমে গভীর শ্বাস নিতে সাহায্য করত, যা তাদের ভারী (~৭৮ কেজি) শীতপ্রধান দেহের বিপুল অক্সিজেন চাহিদা মেটাত। অ্যালেন ও বার্গম্যানের নিয়ম অনুযায়ী তাদের হাত-পায়ের নিচের অংশ ছিল ছোট ও মজবুত এবং ফিমার হাড় ছিল সামান্য বাঁকানো।',
+      '[lab:neanderthal-3d]',
+      'জিনোম গবেষণায় দেখা গেছে হোমো নিয়ান্ডারথালেনসিস ও হোমো স্যাপিয়েন্সের DNA-তে ৯৯.৭% মিল রয়েছে এবং আজকের অ-আফ্রিকান মানুষের জিনোমেও প্রায় ১ থেকে ৪% নিয়ান্ডারথাল ডিএনএ টিকে আছে।',
+    ],
+    references: [
+      'Gomez-Olivencia, A., et al. (2018). 3D virtual reconstruction of the Kebara 2 Neandertal thorax. Nature Communications, 9, 4387.',
+      'Sawyer, G. J., & Maley, B. (2005). Neanderthal reconstructed. The Anatomical Record Part B, 283B(1), 23-31.',
+      'Green, R. E., et al. (2010). A draft sequence of the Neandertal genome. Science, 328(5979), 710-722.',
+    ],
+    referenceUrls: [
+      'https://www.nature.com/articles/s41467-018-06803-z',
+      'https://anatomypubs.onlinelibrary.wiley.com/doi/10.1002/ar.b.20057',
+      'https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis',
+    ],
+    relatedChapterId: 'evo-ch4',
+    relatedLabel: 'Ch 04: Phylogenetic Trees',
+    relatedLabelBn: 'অধ্যায় ০৪: বিবর্তন বৃক্ষ',
+    tags: ['Homo neanderthalensis', 'Kebara 2', '3D Anatomy', 'Osteology'],
+    tagsBn: ['নিয়ান্ডারথাল', 'কেবারা ২', '৩ডি কঙ্কাল', 'মানব বিবর্তন'],
+  },
+  {
     id: 'ecoli-long-term-evolution-experiment',
     date: '2026-12-08',
     readMinutes: 9,

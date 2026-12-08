@@ -30,6 +30,7 @@ import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
+import { Neanderthal3DLab } from './labs/evolution/Neanderthal3DLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 import { EvolutionStoriesBar } from './EvolutionStoriesBar';
@@ -479,6 +480,19 @@ export function HomePage({
           {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
         </span>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('neanderthal-3d-lab')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+          >
+            <Compass className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+            <span>{isBn ? '৩ডি নিয়ান্ডারথাল কঙ্কাল' : '3D Neanderthal Skeleton'}</span>
+            <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1082,6 +1096,22 @@ export function HomePage({
               </section>
             }
           />
+
+          {/* ============================================================
+              3D HOMO NEANDERTHALENSIS VS HOMO SAPIENS SKELETON LAB
+             ============================================================ */}
+          <section
+            id="neanderthal-3d-lab"
+            data-cinematic=""
+            aria-label={
+              isBn
+                ? '৩ডি হোমো নিয়ান্ডারথালেনসিস বনাম হোমো স্যাপিয়েন্স কঙ্কাল'
+                : '3D Homo neanderthalensis vs Homo sapiens Skeleton Lab'
+            }
+            className="feed-card p-3 sm:p-5 space-y-3 scroll-mt-[76px]"
+          >
+            <Neanderthal3DLab />
+          </section>
 
           {/* ============================================================
               FEATURED DOCUMENTARY VIDEO: DAVID ATTENBOROUGH (4K)

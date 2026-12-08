@@ -1,0 +1,180 @@
+{
+  "regions": [
+    {
+      "id": "skull",
+      "label": "Cranium & Jaw",
+      "yawDeg": 62,
+      "pitchDeg": -6,
+      "zoom": 1.35,
+      "neanderthalStat": "1,200 to 1,750 cc (mean ~1,480 cc)",
+      "sapiensStat": "1,200 to 1,500 cc (mean ~1,350 cc)",
+      "biomechanics": "Neanderthals had a long, low platycephalic braincase with a pronounced posterior occipital bun, double-arched supraorbital brow ridges, forward midfacial projection with wide nasal aperture (~34 mm), a retromolar space behind the 3rd molar, and no protruding chin. Modern Homo sapiens evolved a high globular braincase, vertical forehead, minimal brow ridge, tucked face, and true protruding chin.",
+      "reference": "Smithsonian Human Origins Program; Harvati (2010)"
+    },
+    {
+      "id": "thorax",
+      "label": "Thorax (Kebara 2)",
+      "yawDeg": 24,
+      "pitchDeg": 4,
+      "zoom": 1.15,
+      "neanderthalStat": "Wide, deep lower bell-shaped chest",
+      "sapiensStat": "Narrower, tapered oval ribcage",
+      "biomechanics": "The 2018 3D virtual CT reconstruction of Kebara 2 revealed a substantially wider, deeper lower ribcage with horizontally oriented lower ribs built for high-volume diaphragmatic breathing to fuel ~4,000+ kcal/day cold-climate and hunting energy expenditure.",
+      "reference": "Gomez-Olivencia et al. (2018), Nature Communications"
+    },
+    {
+      "id": "spine",
+      "label": "Spine & Posture",
+      "yawDeg": 88,
+      "pitchDeg": -2,
+      "zoom": 1.05,
+      "neanderthalStat": "Invaginated thoracic spine, less lordosis",
+      "sapiensStat": "Pronounced lumbar S-curve lordosis",
+      "biomechanics": "Contrary to outdated stooped caricatures, Kebara 2 stood fully upright. Its vertebral column sat deeper inside the ribcage ('thoracic invagination') with a straighter lumbar segment, stabilizing a heavy upper trunk.",
+      "reference": "Gomez-Olivencia et al. (2018), Nature Communications; Been et al. (2012)"
+    },
+    {
+      "id": "pelvis",
+      "label": "Pelvis & Trunk Width",
+      "yawDeg": 12,
+      "pitchDeg": 6,
+      "zoom": 1.1,
+      "neanderthalStat": "Wide bi-iliac breadth (~313 mm)",
+      "sapiensStat": "Narrower bi-iliac breadth (~268 mm)",
+      "biomechanics": "Under Bergmann's rule, a wide flared pelvis and elongated superior pubic ramus widen the core trunk cylinder, minimizing surface-area-to-volume heat loss while anchoring thick thigh and gluteal musculature.",
+      "reference": "Sawyer & Maley (2005); Ruff (1994), American Journal of Physical Anthropology"
+    },
+    {
+      "id": "arms",
+      "label": "Arms (Brachial Index)",
+      "yawDeg": 28,
+      "pitchDeg": 0,
+      "zoom": 1.05,
+      "neanderthalStat": "Brachial index ~73.5 (compact forearm)",
+      "sapiensStat": "Brachial index ~77.5 (longer forearm)",
+      "biomechanics": "Following Allen's rule for cold conservation, Neanderthals show shorter distal forearm bones (radius/ulna) relative to thick, muscular humeri with enlarged deltoid and radial tuberosities built for high-force leverage.",
+      "reference": "Trinkaus (1981); Holliday (1997), Journal of Human Evolution"
+    },
+    {
+      "id": "legs",
+      "label": "Legs (Crural Index)",
+      "yawDeg": -24,
+      "pitchDeg": -4,
+      "zoom": 1.0,
+      "neanderthalStat": "Crural index ~78.5 (compact shin, bowed femur)",
+      "sapiensStat": "Crural index ~83.5 (longer shin, straight femur)",
+      "biomechanics": "Neanderthal femora have thick cortical walls and pronounced anterior-posterior bowing with a short tibia (low tibia-to-femur ratio). Modern Homo sapiens evolved longer distal shins suited for endurance cursorial walking and running.",
+      "reference": "Trinkaus (1981); Ruff (1994); Shaw & Stock (2013)"
+    }
+  ],
+  "metrics": [
+    {
+      "trait": "Endocranial Volume",
+      "neanderthal": "1,200 to 1,750 cm3 (mean ~1,480 cc)",
+      "sapiens": "1,200 to 1,500 cm3 (mean ~1,350 cc)",
+      "source": "Smithsonian; Hawks (2013)"
+    },
+    {
+      "trait": "Cranial Vault & Forehead",
+      "neanderthal": "Low, elongated skull with sloping forehead & double-arched brow ridge",
+      "sapiens": "High globular vault, vertical forehead & minimal brow ridge",
+      "source": "Harvati (2010)"
+    },
+    {
+      "trait": "Occipital & Mandible",
+      "neanderthal": "Occipital bun at rear; retromolar gap behind M3; no protruding chin",
+      "sapiens": "Smooth rounded rear occiput; no retromolar gap; true protruding chin",
+      "source": "Smithsonian Human Origins"
+    },
+    {
+      "trait": "Mean Stature (Male)",
+      "neanderthal": "~164 to 170 cm (Kebara 2 ~170 cm; Sawyer & Maley 166 cm)",
+      "sapiens": "~172 to 178 cm (globally variable, taller average)",
+      "source": "Carretero et al. (2012); Ruff (1994)"
+    },
+    {
+      "trait": "Estimated Body Mass",
+      "neanderthal": "~76 to 80 kg (high lean muscle + dense bone)",
+      "sapiens": "~64 to 70 kg (more gracile build)",
+      "source": "Ruff et al. (1997); Churchill (2014)"
+    },
+    {
+      "trait": "Thorax & Breathing (Kebara 2)",
+      "neanderthal": "Wide lower bell ribcage; invaginated spine; diaphragmatic breathing",
+      "sapiens": "Narrower barrel ribcage; combined costal & diaphragmatic breathing",
+      "source": "Gomez-Olivencia et al. (2018)"
+    },
+    {
+      "trait": "Spine Alignment",
+      "neanderthal": "Fully upright posture, straighter lower back (reduced lumbar lordosis)",
+      "sapiens": "Upright with pronounced lumbar S-curve (lordosis)",
+      "source": "Gomez-Olivencia et al. (2018); Been et al. (2012)"
+    },
+    {
+      "trait": "Brachial Index (Radius / Humerus)",
+      "neanderthal": "~73.5% (shortened cold-adapted forearm, high mechanical force)",
+      "sapiens": "~77.5% (longer distal forearm)",
+      "source": "Trinkaus (1981); Holliday (1997)"
+    },
+    {
+      "trait": "Crural Index (Tibia / Femur)",
+      "neanderthal": "~78.5% (compact shin, bowed thick-walled femur)",
+      "sapiens": "~83.5% (elongated endurance-striding tibia, straight femur)",
+      "source": "Trinkaus (1981); Ruff (1994)"
+    },
+    {
+      "trait": "Divergence & Admixture",
+      "neanderthal": "Split ~550 to 765 ka; contributed 1 to 4% DNA to non-Africans",
+      "sapiens": "Share 99.7% DNA identity; interbred ~50 to 60 ka in Eurasia",
+      "source": "Green et al. (2010); Prufer et al. (2014)"
+    }
+  ],
+  "specimens": [
+    {
+      "id": "skeleton-pair",
+      "title": "Museum Mounted Skeletons: Homo sapiens (left) vs. Homo neanderthalensis (right)",
+      "image": "./specimens/neanderthal-vs-sapiens-skeletons.jpg",
+      "caption": "Side-by-side museum composite skeletons based on Sawyer & Maley (2005): note the Neanderthal's wider lower ribcage, flared pelvis, robust clavicles, bowed femora, and shorter forearms/shins compared with modern Homo sapiens.",
+      "credit": "Photo by Wapondaponda via Wikimedia Commons (CC BY-SA 3.0)"
+    },
+    {
+      "id": "skull-pair",
+      "title": "Museum Cranial Morphology: Homo sapiens (left) vs. Homo neanderthalensis (right)",
+      "image": "./specimens/neanderthal-vs-sapiens-skulls.png",
+      "caption": "Annotated anatomical comparison of braincase shape, vertical vs. sloping forehead, double-arched browridge, projecting nasal aperture, swept zygomatics, true chin vs. chinless mandible, and occipital bun.",
+      "credit": "Photo by hairymuseummatt / Labels by KaterBegemot via Wikimedia Commons (CC BY-SA 2.0)"
+    }
+  ],
+  "citations": [
+    {
+      "num": 1,
+      "text": "Gomez-Olivencia, A., Barash, A., Garcia-Martinez, D., et al. (2018). 3D virtual reconstruction of the Kebara 2 Neandertal thorax. Nature Communications, 9, 4387.",
+      "url": "https://www.nature.com/articles/s41467-018-06803-z"
+    },
+    {
+      "num": 2,
+      "text": "Sawyer, G. J., & Maley, B. (2005). Neanderthal reconstructed. The Anatomical Record Part B: The New Anatomist, 283B(1), 23-31.",
+      "url": "https://anatomypubs.onlinelibrary.wiley.com/doi/10.1002/ar.b.20057"
+    },
+    {
+      "num": 3,
+      "text": "Trinkaus, E. (1981). Neanderthal limb proportions and cold adaptation. In C. B. Stringer (Ed.), Aspects of Human Evolution (pp. 187-224). Taylor & Francis.",
+      "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis"
+    },
+    {
+      "num": 4,
+      "text": "Ruff, C. B. (1994). Morphological adaptation to climate in modern and fossil hominids. American Journal of Physical Anthropology, 37(S19), 65-107.",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/ajpa.1330370605"
+    },
+    {
+      "num": 5,
+      "text": "Green, R. E., Krause, J., Briggs, A. W., et al. (2010). A draft sequence of the Neandertal genome. Science, 328(5979), 710-722.",
+      "url": "https://www.science.org/doi/10.1126/science.1188021"
+    },
+    {
+      "num": 6,
+      "text": "Smithsonian National Museum of Natural History (Human Origins). Homo neanderthalensis comparative fossil evidence.",
+      "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis"
+    }
+  ]
+}
