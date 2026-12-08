@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clapperboard,
+  ExternalLink,
   Flame,
   Hash,
   Heart,
@@ -38,11 +39,13 @@ const COMMONS_FOLLOWING_KEY = 'hle_commons_following_v1';
 const COMMONS_BRAIN_KEY = 'hle_commons_brain_v1';
 
 const MEME_TEMPLATES = [
+  { id: 'always-has-been', label: 'Always Has Been', src: './memes/tpl-always-has-been.png' },
+  { id: 'drake', label: 'Drake Approve/Reject', src: './memes/tpl-drake.jpg' },
+  { id: 'distracted', label: 'Distracted Look', src: './memes/tpl-distracted.jpg' },
+  { id: 'two-buttons', label: 'Two Buttons', src: './memes/tpl-two-buttons.jpg' },
+  { id: 'anakin-padme', label: 'Anakin & Padme', src: './memes/tpl-anakin-padme.png' },
   { id: 'evo', label: 'Camouflage Leaf', src: './thumb-evolution.jpg' },
   { id: 'ape', label: 'Specimen Fossil', src: './hero-specimen.jpg' },
-  { id: 'dna', label: 'DNA Glass', src: './thumb-biology.jpg' },
-  { id: 'algo', label: 'Lab Matrix', src: './thumb-algorithms.jpg' },
-  { id: 'bib', label: 'Citation Web', src: './thumb-bioinformetrics.jpg' },
 ];
 
 const TOPIC_TAGS = [
@@ -1104,31 +1107,58 @@ export function EvolutionCommonsView({
 
                     {/* Visual Payload: MEME */}
                     {post.kind === 'meme' && (
-                      <div
-                        onDoubleClick={() => triggerHeartBurst(post.id, true)}
-                        className="relative aspect-[16/10] w-full select-none overflow-hidden rounded-[14px] bg-[#11181c] cursor-pointer"
-                      >
-                        <img
-                          src={post.image ?? './thumb-evolution.jpg'}
-                          alt={post.caption}
-                          className="h-full w-full object-cover opacity-82"
-                        />
-                        {post.topText && (
-                          <div className="absolute inset-x-3 top-3 rounded-[10px] bg-black/78 px-3 py-1.5 text-center text-xs sm:text-sm font-medium text-white shadow">
-                            {post.topText}
-                          </div>
-                        )}
-                        {post.bottomText && (
-                          <div className="absolute inset-x-3 bottom-3 rounded-[10px] bg-black/82 px-3 py-2 text-center text-xs sm:text-sm font-medium text-amber-200 shadow">
-                            {post.bottomText}
-                          </div>
-                        )}
-                        {heartBurstId === post.id && (
-                          <Heart
-                            aria-hidden="true"
-                            className="heart-burst pointer-events-none absolute left-1/2 top-1/2 h-16 w-16"
-                            style={{ fill: '#fb7185', color: '#fb7185' }}
+                      <div className="space-y-2">
+                        <div
+                          onDoubleClick={() => triggerHeartBurst(post.id, true)}
+                          className={
+                            post.isFullMemeImage
+                              ? 'relative w-full select-none overflow-hidden rounded-[14px] border border-[var(--hairline-strong)] bg-[#0f1418] cursor-pointer'
+                              : 'relative aspect-[16/10] w-full select-none overflow-hidden rounded-[14px] bg-[#11181c] cursor-pointer'
+                          }
+                        >
+                          <img
+                            src={post.image ?? './thumb-evolution.jpg'}
+                            alt={post.caption}
+                            loading="lazy"
+                            className={
+                              post.isFullMemeImage
+                                ? 'mx-auto block max-h-[560px] w-full object-contain'
+                                : 'h-full w-full object-cover opacity-82'
+                            }
                           />
+                          {!post.isFullMemeImage && post.topText && (
+                            <div className="absolute inset-x-3 top-3 rounded-[10px] bg-black/78 px-3 py-1.5 text-center text-xs sm:text-sm font-medium text-white shadow">
+                              {post.topText}
+                            </div>
+                          )}
+                          {!post.isFullMemeImage && post.bottomText && (
+                            <div className="absolute inset-x-3 bottom-3 rounded-[10px] bg-black/82 px-3 py-2 text-center text-xs sm:text-sm font-medium text-amber-200 shadow">
+                              {post.bottomText}
+                            </div>
+                          )}
+                          {heartBurstId === post.id && (
+                            <Heart
+                              aria-hidden="true"
+                              className="heart-burst pointer-events-none absolute left-1/2 top-1/2 h-16 w-16"
+                              style={{ fill: '#fb7185', color: '#fb7185' }}
+                            />
+                          )}
+                        </div>
+                        {post.sourceCredit && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--ink-muted)]">
+                            <span className="font-code">{post.sourceCredit}</span>
+                            {post.sourceUrl && (
+                              <a
+                                href={post.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+                              >
+                                <span>{isBn ? 'মূল পোস্ট দেখো' : 'View original'}</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
                         )}
                       </div>
                     )}

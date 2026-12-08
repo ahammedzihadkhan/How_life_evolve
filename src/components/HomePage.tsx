@@ -48,6 +48,7 @@ interface HomePageProps {
   onOpenEvo101?: (unitId?: string) => void;
   onOpenTreeRoom?: (tab?: 'primer' | 'misinterpretations' | 'field-guide') => void;
   onOpenOneZoom?: () => void;
+  onOpenCommons?: () => void;
 }
 
 interface TopicCardSpec {
@@ -155,6 +156,7 @@ export function HomePage({
   onOpenEvo101,
   onOpenTreeRoom,
   onOpenOneZoom,
+  onOpenCommons,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -638,6 +640,7 @@ export function HomePage({
             onNavigateTarget={handleStoryNavTarget}
             onSelectChapter={onSelectChapter}
             onOpenBlog={onOpenBlog}
+            onOpenCommons={onOpenCommons}
             onPollVotesChange={setVotedPollsCount}
             primateTreeSlot={
               <section

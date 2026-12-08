@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
+  Flame,
   Heart,
   MessageCircle,
   Send,
@@ -13,7 +15,9 @@ import {
   Star,
 } from 'lucide-react';
 import {
+  getMemeCommonsSeed,
   getSocialFeedData,
+  type CommonsPost,
   type FeedPollItem,
   type VisualFeedPost,
 } from '../content/loader';
@@ -31,6 +35,7 @@ interface SocialDiscoveryFeedProps {
   onNavigateTarget: (target: string) => void;
   onSelectChapter: (chapterId: string) => void;
   onOpenBlog: (postId?: string) => void;
+  onOpenCommons?: () => void;
   onPollVotesChange?: (count: number) => void;
   primateTreeSlot: ReactNode;
   oneZoomSlot: ReactNode;
@@ -52,6 +57,7 @@ export function SocialDiscoveryFeed({
   onNavigateTarget,
   onSelectChapter,
   onOpenBlog,
+  onOpenCommons,
   onPollVotesChange,
   primateTreeSlot,
   oneZoomSlot,
@@ -67,6 +73,7 @@ export function SocialDiscoveryFeed({
   } = useAuth();
 
   const { polls, visualCards } = getSocialFeedData(lang);
+  const featuredMemes = getMemeCommonsSeed(lang).filter((p) => p.isFullMemeImage);
 
   const [feedTab, setFeedTab] = useState<FeedTab>('for-you');
   const [votedPolls, setVotedPolls] = useState<Record<string, string>>({});
@@ -622,6 +629,110 @@ export function SocialDiscoveryFeed({
     );
   };
 
+  const renderMemeHighlightCard = (meme: CommonsPost) => (
+    <article key={meme.id} className="feed-card p-4 sm:p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+            <Flame className="h-4 w-4" strokeWidth={1.7} />
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+              <span>{meme.authorName}</span>
+              <BadgeCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                @{meme.authorHandle}
+              </span>
+            </div>
+            <div className="text-[11px] text-[var(--ink-muted)]">
+              {meme.tag} · {meme.createdAt}
+            </div>
+          </div>
+        </div>
+
+        {onOpenCommons && (
+          <button
+            type="button"
+            onClick={onOpenCommons}
+            className="btn-transition inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-ink)] hover:opacity-90"
+          >
+            <span>{isBn ? 'সব মিম ও রিলস' : 'All Memes & Reels'}</span>
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        )}
+      </div>
+
+      <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-primary)]">
+        {meme.caption}
+      </p>
+
+      <div
+        onDoubleClick={() => triggerHeartBurst(meme.id, true)}
+        className="relative w-full select-none overflow-hidden rounded-[12px] border border-[var(--hairline-strong)] bg-[#0f1418] cursor-pointer"
+      >
+        <img
+          src={meme.image ?? './memes/gene-joke.png'}
+          alt={meme.caption}
+          loading="lazy"
+          className="mx-auto block max-h-[500px] w-full object-contain"
+        />
+        {heartBurstId === meme.id && (
+          <Heart
+            aria-hidden="true"
+            className="heart-burst pointer-events-none absolute left-1/2 top-1/2 h-14 w-14"
+            style={{ fill: '#fb7185', color: '#fb7185' }}
+          />
+        )}
+      </div>
+
+      {meme.scienceBreakdown && (
+        <div className="rounded-[10px] bg-[var(--bg-subtle)] px-3 py-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+          <span className="font-semibold text-[var(--accent-ink)] mr-1">
+            {isBn ? 'আসল বিজ্ঞান:' : 'Real Science:'}
+          </span>
+          {meme.scienceBreakdown}
+        </div>
+      )}
+
+      {meme.sourceCredit && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+          <span className="font-code">{meme.sourceCredit}</span>
+          {meme.sourceUrl && (
+            <a
+              href={meme.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+            >
+              <span>{isBn ? 'মূল সূত্র' : 'Source thread'}</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {renderSocialActionBar(
+        meme.id,
+        meme.likeSeed,
+        meme.chapterId
+          ? isBn
+            ? 'অধ্যায়ে পড়ো'
+            : 'Read Chapter'
+          : isBn
+            ? 'কমনসে দেখো'
+            : 'Open EvoCommons',
+        () => {
+          if (meme.chapterId) {
+            onSelectChapter(meme.chapterId);
+          } else {
+            onOpenCommons?.();
+          }
+        },
+        '#/commons'
+      )}
+    </article>
+  );
+
   const savedVisualCards = visualCards.filter((c) =>
     getEngagement(c.id).starredByUserIds.includes(actor.id)
   );
@@ -677,13 +788,15 @@ export function SocialDiscoveryFeed({
         </span>
       </div>
 
-      {/* FOR YOU: Rich Mixed Social Stream (Polls + Interactive Primate Tree + Visual Carousels + OneZoom + Essays) */}
+      {/* FOR YOU: Rich Mixed Social Stream (Polls + Downloaded Memes + Interactive Primate Tree + Visual Carousels + OneZoom + Essays) */}
       {feedTab === 'for-you' && (
         <div className="space-y-5">
           {polls[0] && renderPollCard(polls[0])}
+          {featuredMemes[0] && renderMemeHighlightCard(featuredMemes[0])}
           {primateTreeSlot}
           {visualCards[0] && renderVisualCarouselCard(visualCards[0])}
           {polls[1] && renderPollCard(polls[1])}
+          {featuredMemes[1] && renderMemeHighlightCard(featuredMemes[1])}
           {oneZoomSlot}
           {polls[2] && renderPollCard(polls[2])}
           {visualCards[1] && renderVisualCarouselCard(visualCards[1])}

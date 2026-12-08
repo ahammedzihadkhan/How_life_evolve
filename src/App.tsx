@@ -783,6 +783,7 @@ export function App() {
                   onOpenEvo101={handleOpenEvo101}
                   onOpenTreeRoom={handleOpenTreeRoom}
                   onOpenOneZoom={() => setShowOneZoomModal(true)}
+                  onOpenCommons={handleOpenCommons}
                 />
               ) : (
                 <Suspense

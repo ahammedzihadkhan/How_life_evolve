@@ -285,6 +285,9 @@ export interface CommonsPost {
   createdAt: string;
   tag: string;
   image?: string;
+  isFullMemeImage?: boolean;
+  sourceCredit?: string;
+  sourceUrl?: string;
   videoEmbedUrl?: string;
   topText?: string;
   bottomText?: string;
