@@ -235,7 +235,7 @@ export function CoalescentTreeLab() {
         </svg>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 text-xs">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 text-xs">
         <div className="surface-raised rounded-[12px] p-3">
           <div className="text-[var(--ink-muted)]">T_MRCA height</div>
           <div className="mt-0.5 text-base font-medium text-[var(--ink-primary)] tabular-nums">{tree.root.t.toFixed(2)} (2Ne)</div>

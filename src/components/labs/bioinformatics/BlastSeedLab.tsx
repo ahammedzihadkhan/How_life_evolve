@@ -150,7 +150,7 @@ export function BlastSeedLab() {
           />
         </div>
 
-        <div className="surface-raised grid grid-cols-3 gap-2.5 rounded-[12px] p-3">
+        <div className="surface-raised grid grid-cols-1 gap-2.5 rounded-[12px] p-3 sm:grid-cols-3">
           <div>
             <div className="text-xs font-medium text-[var(--ink-secondary)] tabular-nums">
               Word k={kSize}
@@ -183,7 +183,7 @@ export function BlastSeedLab() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {[
           { id: 1 as const, label: 'Stage 1: k-mer seeds' },
           { id: 2 as const, label: 'Stage 2: HSP extend' },

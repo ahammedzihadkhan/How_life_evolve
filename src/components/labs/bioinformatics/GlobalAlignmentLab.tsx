@@ -145,7 +145,7 @@ export function GlobalAlignmentLab() {
           </div>
         </div>
 
-        <div className="surface-raised grid grid-cols-3 gap-2.5 rounded-[12px] p-3">
+        <div className="surface-raised grid grid-cols-1 gap-2.5 rounded-[12px] p-3 sm:grid-cols-3">
           <div>
             <div className="text-xs font-medium text-[var(--ink-secondary)] tabular-nums">
               Match: +{matchScore}

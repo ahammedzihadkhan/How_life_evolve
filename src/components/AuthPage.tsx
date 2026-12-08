@@ -90,7 +90,7 @@ export function AuthPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[920px] px-4 py-8 sm:px-6 space-y-6">
+    <div className="mx-auto w-full max-w-[920px] px-2.5 py-4 sm:px-6 sm:py-8 space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 hairline-b">
         <div>
           <button

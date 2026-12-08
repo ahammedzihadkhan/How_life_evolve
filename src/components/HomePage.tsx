@@ -339,7 +339,7 @@ export function HomePage({
         e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
         e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
       }}
-      className="surface-specimen relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
+      className="surface-specimen relative isolate overflow-hidden rounded-[16px] p-3 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-3.5 sm:space-y-5"
     >
       <picture>
         <img
@@ -376,7 +376,7 @@ export function HomePage({
               <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
               <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
             </div>
-            <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
+            <h1 className="font-display text-[22px] leading-[1.15] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
               <span className="block overflow-hidden">
                 <span className="hero-line-reveal">
                   {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
@@ -389,7 +389,7 @@ export function HomePage({
               </span>
             </h1>
 
-            <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+            <p className="prose-reading max-w-[68ch] text-[13.5px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
               {isBn ? (
                 <>
                   বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
@@ -413,18 +413,18 @@ export function HomePage({
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
+          <div className="flex w-full flex-col items-start gap-2.5 lg:w-auto lg:items-end shrink-0">
             <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
               {isBn
                 ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
                 : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => onSelectChapter('evo-ch1')}
-                className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
+                className="btn-transition inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
                 style={{
                   backgroundColor: 'var(--inv-accent)',
                   color: 'var(--inv-on-accent)',
@@ -437,7 +437,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onSelectChapter(activeChapter.id)}
-                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
+                className="btn-transition inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
                 style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
               >
                 <span>
@@ -449,7 +449,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={onOpenRoadmap}
-                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
+                className="btn-transition inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
               >
                 <Compass className="h-4 w-4" strokeWidth={1.6} />
                 <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
@@ -465,7 +465,7 @@ export function HomePage({
       {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
       <div
         id="natural-selection-live"
-        className="relative z-10 w-full rounded-[14px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
+        className="relative z-10 w-full rounded-[14px] bg-[var(--bg-card)] p-2.5 sm:p-5 text-[var(--ink-primary)]"
         style={{
           border: '1px solid var(--hairline-strong)',
           boxShadow: 'inset 0 1px 0 var(--specular)',
@@ -549,7 +549,7 @@ export function HomePage({
     <section
       id="latest-blog-articles"
       aria-label={isBn ? 'নতুন ব্লগ ও প্রবন্ধ' : 'Latest Blog Posts and Articles'}
-      className="feed-card p-4 sm:p-5 space-y-4 scroll-mt-[76px]"
+      className="feed-card p-3 sm:p-5 space-y-3.5 sm:space-y-4 scroll-mt-[76px]"
     >
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
@@ -605,7 +605,7 @@ export function HomePage({
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
         {(
           [
             { id: 'all', en: 'All', bn: 'সব' },
@@ -620,7 +620,7 @@ export function HomePage({
               type="button"
               onClick={() => setArticleCategory(cat.id)}
               aria-pressed={active}
-              className="btn-transition rounded-full px-3 py-1 text-xs font-medium"
+              className="btn-transition shrink-0 rounded-full px-3 py-1 text-xs font-medium"
               style={
                 active
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -638,7 +638,7 @@ export function HomePage({
         const leadEng = getEngagement(leadArticle.id);
         const leadTags = isBn ? leadArticle.tagsBn : leadArticle.tags;
         return (
-          <article className="group grid overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] md:grid-cols-12">
+          <article className="group grid grid-cols-1 overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] md:grid-cols-12">
             <button
               type="button"
               onClick={() => onOpenBlog(leadArticle.id)}
@@ -670,7 +670,7 @@ export function HomePage({
               </div>
             </button>
 
-            <div className="flex flex-col justify-between gap-3 p-4 sm:p-5 md:col-span-7">
+            <div className="flex flex-col justify-between gap-3 p-3.5 sm:p-5 md:col-span-7">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-code text-[var(--ink-muted)]">
                   <span className="text-[var(--accent-ink)]">
@@ -840,11 +840,11 @@ export function HomePage({
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
-      <div className="grid gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
             LEFT RAIL, Streak XP + Learn Evolution + Bioinformetrics Student Archive
            ============================================================ */}
-        <aside className="rail-scroll order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
+        <aside className="rail-scroll order-2 min-w-0 space-y-4 lg:order-1 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           {/* Daily Discovery XP & Level Progress Card */}
           <div className="feed-card p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -1028,7 +1028,7 @@ export function HomePage({
                 aria-label={
                   isBn ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন' : 'Interactive Primate Evolutionary Tree'
                 }
-                className="feed-card p-3.5 sm:p-4 space-y-2.5 scroll-mt-[76px]"
+                className="feed-card p-3 sm:p-4 space-y-2.5 scroll-mt-[76px]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 hairline-b">
                   <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
@@ -1076,7 +1076,7 @@ export function HomePage({
                 aria-label={
                   isBn ? 'OneZoom প্রাণবৃক্ষ উইন্ডো' : 'OneZoom Tree of Life Interactive Window'
                 }
-                className="feed-card p-4 sm:p-6 scroll-mt-[76px]"
+                className="feed-card p-3 sm:p-5 scroll-mt-[76px]"
               >
                 <OneZoomExplorer variant="embedded" />
               </section>
@@ -1090,7 +1090,7 @@ export function HomePage({
             id="featured-documentary"
             data-cinematic=""
             aria-label={isBn ? 'নির্বাচিত বিবর্তন প্রামাণ্যচিত্র' : 'Featured Evolution Documentary'}
-            className="feed-card p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
+            className="feed-card p-3 sm:p-5 space-y-3.5 sm:space-y-4 scroll-mt-[76px]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
               <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
@@ -1138,7 +1138,7 @@ export function HomePage({
           {onOpenProof && (
             <section
               aria-label={isBn ? 'বিবর্তন শেখার সহজ পথ' : 'Start learning evolution without biology jargon'}
-              className="grid gap-3 md:grid-cols-3"
+              className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-3"
             >
               {[
                 {
@@ -1188,7 +1188,7 @@ export function HomePage({
                       e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
                       e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
                     }}
-                    className="surface-card card-interactive specimen-spotlight group flex flex-col justify-between gap-3 rounded-[14px] p-5 text-left"
+                    className="surface-card card-interactive specimen-spotlight group flex flex-col justify-between gap-3 rounded-[14px] p-3.5 sm:p-5 text-left"
                   >
                     <div className="relative z-10 space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-code text-[var(--accent-ink)]">
@@ -1260,7 +1260,7 @@ export function HomePage({
                   </button>
                 </div>
 
-                <article className="group surface-card-lifted grid overflow-hidden rounded-[16px] md:grid-cols-12">
+                <article className="group surface-card-lifted grid grid-cols-1 overflow-hidden rounded-[16px] md:grid-cols-12">
                   <button
                     type="button"
                     onClick={() => onSelectChapter(activeChapter.id)}
@@ -1289,7 +1289,7 @@ export function HomePage({
                     </span>
                   </button>
 
-                  <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:col-span-7">
+                  <div className="flex flex-col justify-between gap-4 p-3.5 sm:p-6 md:col-span-7">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-code text-[var(--ink-muted)]">
                         <span className="text-[var(--accent-ink)]">
@@ -1353,7 +1353,7 @@ export function HomePage({
                     <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
                     <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
                   </div>
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {tracks.map((track, tIdx) => {
                       const isCurrent = track.id === activeChapter.trackId;
                       const list = chapters.filter((c) => c.trackId === track.id);
@@ -1428,7 +1428,7 @@ export function HomePage({
         {/* ============================================================
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
-        <aside className="rail-scroll order-3 space-y-4 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
+        <aside className="rail-scroll order-3 min-w-0 space-y-4 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">

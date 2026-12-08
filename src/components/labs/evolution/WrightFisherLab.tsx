@@ -1541,11 +1541,11 @@ export function WrightFisherLab() {
     <div className="space-y-4">
       {/* Top Mode & Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-[8px] border border-[var(--hairline)] p-0.5 surface-tonal">
+        <div className="grid w-full grid-cols-2 rounded-[8px] border border-[var(--hairline)] p-0.5 surface-tonal sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => setMode('arena')}
-            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${mode === 'arena'
+            className={`btn-transition rounded-[6px] px-2 py-1.5 text-center text-[11px] font-medium leading-tight sm:px-3 sm:text-xs ${mode === 'arena'
               ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
               : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
@@ -1555,7 +1555,7 @@ export function WrightFisherLab() {
           <button
             type="button"
             onClick={() => setMode('drift')}
-            className={`btn-transition rounded-[6px] px-3 py-1.5 text-xs font-medium ${mode === 'drift'
+            className={`btn-transition rounded-[6px] px-2 py-1.5 text-center text-[11px] font-medium leading-tight sm:px-3 sm:text-xs ${mode === 'drift'
               ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
               : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
@@ -1565,18 +1565,18 @@ export function WrightFisherLab() {
         </div>
 
         {mode === 'arena' && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2">
             <button
               type="button"
               onClick={() => setArenaPlaying((p) => !p)}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3.5 text-xs font-medium text-[var(--on-accent)]"
+              className="btn-transition inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-2 text-xs font-medium text-[var(--on-accent)] sm:px-3.5"
             >
               {arenaPlaying ? (
                 <Pause className="h-3.5 w-3.5" strokeWidth={1.6} />
               ) : (
                 <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
               )}
-              <span>{arenaPlaying ? (isBn ? 'থামাও' : 'Pause') : (isBn ? 'চালাও' : 'Play')}</span>
+              <span className="truncate">{arenaPlaying ? (isBn ? 'থামাও' : 'Pause') : (isBn ? 'চালাও' : 'Play')}</span>
             </button>
 
             <button
@@ -1585,10 +1585,10 @@ export function WrightFisherLab() {
                 advanceArenaGeneration();
                 phaseRef.current = 0.08;
               }}
-              className="btn-transition surface-tonal inline-flex h-9 items-center gap-1 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="btn-transition surface-tonal inline-flex h-9 items-center justify-center gap-1 rounded-[8px] px-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:px-3"
             >
-              <StepForward className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{isBn ? 'পরের প্রজন্ম' : 'Next gen'}</span>
+              <StepForward className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+              <span className="truncate">{isBn ? 'পরের প্রজন্ম' : 'Next gen'}</span>
             </button>
 
             <button
@@ -1596,10 +1596,10 @@ export function WrightFisherLab() {
               onClick={() => resetArena()}
               title={isBn ? 'শুরুর বিরল মিশ্র দল ফিরিয়ে আনো' : 'Reset diverse 4-morph population'}
               aria-label={isBn ? 'আবার শুরু করো' : 'Reset population'}
-              className="btn-transition surface-tonal inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="btn-transition surface-tonal inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:px-3"
             >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{isBn ? 'নতুন মিশ্র দল' : 'Reseed 4 morphs'}</span>
+              <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+              <span className="truncate">{isBn ? 'নতুন মিশ্র দল' : 'Reseed 4 morphs'}</span>
             </button>
           </div>
         )}
@@ -1608,7 +1608,7 @@ export function WrightFisherLab() {
       {mode === 'arena' ? (
         <div className="space-y-4">
           {/* Predators & Environmental Hazards Selector */}
-          <div className="surface-tonal grid gap-4 rounded-[12px] p-4 md:grid-cols-2">
+          <div className="surface-tonal grid grid-cols-1 gap-3 rounded-[12px] p-3 sm:gap-4 sm:p-4 md:grid-cols-2">
             <div className="space-y-2">
               <div className="text-xs font-medium text-[var(--ink-secondary)]">
                 {isBn ? 'শিকারি প্রাণী (Predators)' : 'Active Predators'}
@@ -1715,7 +1715,7 @@ export function WrightFisherLab() {
           </div>
 
           {/* Control Sliders */}
-          <div className="surface-tonal grid gap-4 rounded-[12px] p-4 sm:grid-cols-3">
+          <div className="surface-tonal grid grid-cols-1 gap-3 rounded-[12px] p-3 sm:gap-4 sm:p-4 sm:grid-cols-3">
             <div>
               <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
                 <span>{isBn ? 'শিকারের চাপ (s)' : 'Predation Selection (s)'}</span>
@@ -1826,8 +1826,8 @@ export function WrightFisherLab() {
           </div>
 
           {/* Live Habitat Simulation Canvas + Side Frequency Chart */}
-          <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
-            <div className="lg:col-span-8">
+          <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12 lg:items-stretch">
+            <div className="min-w-0 lg:col-span-8">
               <canvas
                 ref={arenaCanvasRef}
                 aria-label={`Live Realistic Natural Selection ${activeEnv.label} Simulation`}
@@ -1840,7 +1840,7 @@ export function WrightFisherLab() {
             </div>
 
             {/* Side Panel: Expandable Environment Menu + Live Trait Shares & Curves */}
-            <div className="surface-tonal flex flex-col justify-between gap-3 rounded-[12px] p-4 text-xs lg:col-span-4 lg:min-h-[340px]">
+            <div className="surface-tonal min-w-0 flex flex-col justify-between gap-3 rounded-[12px] p-3 sm:p-4 text-xs lg:col-span-4 lg:min-h-[340px]">
               {/* Expandable Habitat / Environment Menu */}
               <div className="rounded-[10px] bg-[var(--bg-card)] hairline-all overflow-hidden">
                 <button
@@ -2323,7 +2323,7 @@ export function WrightFisherLab() {
             <canvas ref={canvasRef} className="block h-[240px] w-full" />
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 text-xs">
             <div className="rounded-[10px] bg-[var(--accent-soft)] p-3">
               <div className="text-[var(--accent-ink)]">Kimura P_fix analytical</div>
               <div className="mt-0.5 text-base font-medium text-[var(--ink-primary)] tabular-nums">

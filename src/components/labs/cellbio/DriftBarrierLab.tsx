@@ -108,7 +108,7 @@ export function DriftBarrierLab() {
         <canvas ref={canvasRef} className="block h-[220px] w-full" />
       </div>
 
-      <div className="grid grid-cols-3 gap-3 text-xs">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 text-xs">
         <div className="surface-raised rounded-[12px] p-3">
           <div className="text-[var(--ink-muted)]">Drift threshold 1 / (2Ne)</div>
           <div className="mt-0.5 font-code text-base font-medium text-[var(--ink-primary)] tabular-nums">{eqMetrics.barrierDeltaS.toExponential(1)}</div>

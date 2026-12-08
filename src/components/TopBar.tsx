@@ -135,11 +135,13 @@ export function TopBar({
   const { actor } = useAuth();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
   const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
   const [evo101MenuOpen, setEvo101MenuOpen] = useState(false);
   const [teachMenuOpen, setTeachMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
   const voiceMenuRef = useRef<HTMLDivElement>(null);
@@ -160,7 +162,9 @@ export function TopBar({
         inputRef.current?.focus();
       } else if (e.key === 'Escape') {
         setSearchFocused(false);
+        setMobileSearchOpen(false);
         inputRef.current?.blur();
+        mobileInputRef.current?.blur();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -287,8 +291,17 @@ export function TopBar({
             </span>
           </button>
 
-          {/* Chapter Search Popover */}
-          <div ref={containerRef} className="relative min-w-0 flex-1 max-w-[210px] sm:max-w-[240px] lg:flex-none lg:max-w-none">
+          {/* Mobile Compact Brand Title (< sm) */}
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="min-w-0 truncate text-left font-display text-[13.5px] tracking-[-0.02em] text-[var(--ink-primary)] sm:hidden"
+          >
+            {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
+          </button>
+
+          {/* Desktop/Tablet Inline Chapter Search Popover (sm+) */}
+          <div ref={containerRef} className="relative hidden min-w-0 flex-1 max-w-[240px] sm:block lg:flex-none lg:max-w-none">
             <div className="relative flex items-center">
               <Search
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
@@ -793,6 +806,35 @@ export function TopBar({
 
         {/* Right Utility Controls */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:justify-self-end">
+          {/* Mobile Search Toggle (< sm) */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSearchOpen((o) => {
+                const next = !o;
+                if (next) {
+                  setSizeMenuOpen(false);
+                  setTimeout(() => mobileInputRef.current?.focus(), 40);
+                }
+                return next;
+              });
+            }}
+            aria-expanded={mobileSearchOpen}
+            aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
+            className="btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:hidden"
+            style={
+              mobileSearchOpen
+                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+            }
+          >
+            <Search className="h-3.5 w-3.5" strokeWidth={1.7} />
+          </button>
+
           {/* Language Switcher (EN | বাংলা) */}
           <div
             role="group"
@@ -843,14 +885,14 @@ export function TopBar({
               style={
                 voiceMenuOpen
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
                   : {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline)',
-                    }
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
               }
             >
               <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -1223,6 +1265,86 @@ export function TopBar({
           </button>
         </div>
       </div>
+
+      {/* Expandable Full-Width Mobile Search Drawer (< sm) */}
+      {mobileSearchOpen && (
+        <div
+          className="fixed inset-x-0 top-[54px] z-40 border-b border-[var(--hairline)] bg-[var(--bg-card)] px-3 py-2.5 sm:hidden"
+          style={{ boxShadow: 'var(--shadow-popover)' }}
+        >
+          <div className="relative flex items-center">
+            <Search
+              className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--ink-muted)]"
+              strokeWidth={1.6}
+            />
+            <input
+              ref={mobileInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={isBn ? 'যেকোনো অধ্যায় বা বিষয় খুঁজুন...' : 'Search chapters, labs, or topics...'}
+              aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
+              className="h-10 w-full rounded-full bg-[var(--bg-raised)] pl-9 pr-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] hairline-all focus:border-[var(--accent)]"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (query) {
+                  setQuery('');
+                  mobileInputRef.current?.focus();
+                } else {
+                  setMobileSearchOpen(false);
+                }
+              }}
+              aria-label={isBn ? 'সার্চ বন্ধ করুন' : 'Close search'}
+              className="absolute right-2.5 flex h-6 w-6 items-center justify-center rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-4 w-4" strokeWidth={1.7} />
+            </button>
+          </div>
+
+          {query.trim().length > 0 && (
+            <div className="mt-2 max-h-[calc(100dvh-170px)] overflow-y-auto divide-y divide-[var(--hairline)] rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)]">
+              {searchResults.length === 0 ? (
+                <div className="px-4 py-4 text-center text-xs text-[var(--ink-muted)]">
+                  {isBn
+                    ? `"${query}" নামে কোনো অধ্যায় পাওয়া যায়নি`
+                    : `No chapters match "${query}"`}
+                </div>
+              ) : (
+                searchResults.map(({ chapter: ch, matchedIn }) => {
+                  const track = tracks.find((t) => t.id === ch.trackId);
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => {
+                        onJumpToChapter(ch.id);
+                        setQuery('');
+                        setMobileSearchOpen(false);
+                      }}
+                      className="btn-transition flex w-full items-start justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-[var(--bg-card)]"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
+                          {ch.title}
+                        </div>
+                        <div className="truncate text-xs text-[var(--ink-muted)]">
+                          {track?.englishTitle} · {matchedIn}
+                        </div>
+                      </div>
+                      <span className="shrink-0 pt-0.5 font-code text-xs tabular-nums text-[var(--ink-muted)]">
+                        {isBn ? 'অধ্যায় ' : 'Ch. '}
+                        {String(ch.number).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }

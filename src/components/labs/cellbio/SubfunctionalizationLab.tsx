@@ -118,7 +118,7 @@ export function SubfunctionalizationLab() {
                 Exon CDS: {cp.coding ? 'Intact' : 'Nonsense Null'}
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {TISSUES.map((t, idx) => (
                 <button
                   key={t}

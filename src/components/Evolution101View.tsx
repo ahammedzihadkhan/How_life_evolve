@@ -135,9 +135,9 @@ export function Evolution101View({
   const ActiveLabIcon = labButtonMeta[activeUnit.labTarget].icon;
 
   return (
-    <div className="mx-auto w-full max-w-[1220px] px-4 py-6 sm:px-6 sm:py-8 space-y-6 chapter-enter">
+    <div className="mx-auto w-full max-w-[1220px] px-2.5 py-3.5 sm:px-6 sm:py-8 space-y-5 sm:space-y-6 chapter-enter">
       {/* Top Breadcrumb & Header */}
-      <header className="surface-card rounded-[16px] p-5 sm:p-6 space-y-4">
+      <header className="surface-card rounded-[16px] p-3.5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
@@ -192,9 +192,9 @@ export function Evolution101View({
       </header>
 
       {/* Berkeley Two-Column Unit Layout */}
-      <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         {/* Left Sidebar: 7-Unit Outline */}
-        <aside className="surface-card rounded-[16px] p-3 space-y-1 lg:col-span-4 lg:sticky lg:top-[76px]">
+        <aside className="surface-card min-w-0 rounded-[16px] p-3 space-y-1 lg:col-span-4 lg:sticky lg:top-[76px]">
           <div className="px-2.5 py-2 text-xs font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
             {isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1–7)'}
           </div>
@@ -243,7 +243,7 @@ export function Evolution101View({
         </aside>
 
         {/* Right Main Learning Panel */}
-        <section className="surface-card-lifted rounded-[16px] p-5 sm:p-6 space-y-6 lg:col-span-8">
+        <section className="surface-card-lifted min-w-0 rounded-[16px] p-3.5 sm:p-6 space-y-5 sm:space-y-6 lg:col-span-8">
           <div className="space-y-3 pb-4 border-b border-[var(--hairline)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-code text-xs text-[var(--accent-ink)]">

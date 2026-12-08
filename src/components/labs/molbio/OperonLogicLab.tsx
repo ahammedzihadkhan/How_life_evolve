@@ -148,7 +148,7 @@ export function OperonLogicLab() {
             </svg>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 text-xs">
             <div className="surface-raised rounded-[12px] p-3">
               <div className="text-[var(--ink-muted)]">Operator state</div>
               <div className="mt-0.5 font-medium text-[var(--ink-primary)]">{lacIBound ? 'Blocked by LacI' : 'Open (!LacI)'}</div>

@@ -339,7 +339,7 @@ export function SocialDiscoveryFeed({
       poll.options.reduce((sum, o) => sum + o.seedVotes, 0) + (hasVoted ? 1 : 0);
 
     return (
-      <article key={poll.id} className="feed-card p-4 sm:p-5 space-y-3.5">
+      <article key={poll.id} className="feed-card p-3.5 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <img
@@ -448,7 +448,7 @@ export function SocialDiscoveryFeed({
     const slide = card.slides[activeSlide] ?? card.slides[0];
 
     return (
-      <article key={card.id} className="feed-card p-4 sm:p-5 space-y-3">
+      <article key={card.id} className="feed-card p-3.5 sm:p-5 space-y-3">
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -590,7 +590,7 @@ export function SocialDiscoveryFeed({
     const thumb = getEssayThumbnail(post, idx);
     const seedLikes = 84 + idx * 29;
     return (
-      <article key={post.id} className="feed-card overflow-hidden p-4 sm:p-5 space-y-3">
+      <article key={post.id} className="feed-card overflow-hidden p-3.5 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <img
@@ -669,7 +669,7 @@ export function SocialDiscoveryFeed({
   };
 
   const renderMemeHighlightCard = (meme: CommonsPost) => (
-    <article key={meme.id} className="feed-card p-4 sm:p-5 space-y-3">
+    <article key={meme.id} className="feed-card p-3.5 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
@@ -792,9 +792,9 @@ export function SocialDiscoveryFeed({
       aria-label={isBn ? 'ডিসকভারি ফিড' : 'Social Science Discovery Feed'}
       className="space-y-4"
     >
-      {/* Feed Filter Bar (Sticky-clean pill row) */}
-      <div className="feed-card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Feed Filter Bar (Single-row smooth touch scroll on mobile, wraps cleanly on sm+) */}
+      <div className="feed-card flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-3.5">
+        <div className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap">
           {tabs.map((item) => {
             const active = feedTab === item.id;
             return (
@@ -803,7 +803,7 @@ export function SocialDiscoveryFeed({
                 type="button"
                 onClick={() => setFeedTab(item.id)}
                 aria-pressed={active}
-                className="btn-transition rounded-full px-3.5 py-1.5 text-xs font-medium"
+                className="btn-transition shrink-0 rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-medium"
                 style={
                   active
                     ? {

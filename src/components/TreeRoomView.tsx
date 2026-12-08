@@ -290,8 +290,8 @@ export function TreeRoomView({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8 space-y-6 chapter-enter">
-      <header className="surface-card rounded-[16px] p-5 sm:p-6 space-y-4">
+    <div className="mx-auto w-full max-w-[1180px] px-2.5 py-3.5 sm:px-6 sm:py-8 space-y-5 sm:space-y-6 chapter-enter">
+      <header className="surface-card rounded-[16px] p-3.5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"

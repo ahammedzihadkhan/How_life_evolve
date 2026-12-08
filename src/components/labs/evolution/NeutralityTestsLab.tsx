@@ -125,7 +125,7 @@ export function NeutralityTestsLab() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 text-xs">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 text-xs">
         <div className="surface-raised rounded-[12px] p-3">
           <div className="text-[var(--ink-muted)]">Watterson thetaW</div>
           <div className="mt-0.5 text-base font-medium text-[var(--ink-primary)] tabular-nums">{stats.thetaW.toFixed(2)}</div>

@@ -857,7 +857,7 @@ export function PrimateTreeLab() {
                   handleSelectSpecies(v.slice(8));
                 }
               }}
-              className="h-7 max-w-[215px] rounded-[7px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-2 text-[11px] font-medium text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
+              className="h-8 w-full sm:h-7 sm:w-auto sm:max-w-[215px] rounded-[7px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-2 text-[11px] font-medium text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
             >
               <optgroup label={isBn ? 'জীবিত প্রাইমেট শাখা' : 'Living Primate Lineages'}>
                 {data.species.map((sp) => (
@@ -981,7 +981,7 @@ export function PrimateTreeLab() {
                     </div>
 
                     {/* 4 Compact Metric Chips */}
-                    <div className="grid grid-cols-4 gap-1 text-center">
+                    <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 text-center">
                       <div className="rounded-[7px] border border-white/10 bg-white/[0.05] px-1 py-1">
                         <div className="text-[9px] text-slate-400">DNA</div>
                         <div className="font-code text-[11px] font-semibold text-teal-300 tabular-nums">

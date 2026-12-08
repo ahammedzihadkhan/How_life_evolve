@@ -520,7 +520,7 @@ export function MobileBottomNav({
         aria-label={isBn ? 'মোবাইল নেভিগেশন' : 'Mobile bottom navigation'}
         className="mobile-bottom-nav hairline-t fixed inset-x-0 bottom-0 z-40 lg:hidden"
       >
-        <div className="grid grid-cols-5 items-stretch px-1 pt-1 pb-1">
+        <div className="mx-auto grid max-w-[540px] grid-cols-5 items-stretch px-1 pt-1 pb-1">
           {/* 1. Home */}
           <button
             type="button"

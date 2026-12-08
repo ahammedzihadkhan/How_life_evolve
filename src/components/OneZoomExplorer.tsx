@@ -412,7 +412,7 @@ export function OneZoomExplorer({
         className={`onezoom-frame relative overflow-hidden bg-[#141712] ${
           isOverlay
             ? 'min-h-0 flex-1'
-            : 'h-[560px] w-full rounded-[12px] border sm:h-[640px]'
+            : 'h-[380px] w-full rounded-[12px] border sm:h-[540px] lg:h-[640px]'
         }`}
         style={{
           borderColor:

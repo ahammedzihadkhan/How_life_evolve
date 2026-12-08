@@ -247,7 +247,7 @@ export function LteeSimulationLab() {
             </button>
           </div>
 
-          <div className="flex flex-1 min-w-[220px] max-w-lg items-center gap-2.5 text-xs">
+          <div className="flex w-full flex-1 sm:min-w-[220px] max-w-lg items-center gap-2.5 text-xs">
             <span className="font-code text-[11px] text-[var(--ink-muted)] shrink-0">0</span>
             <input
               type="range"
@@ -1086,7 +1086,7 @@ export function LteeSimulationLab() {
           </div>
 
           {/* 12 Microtiter Plate Wells */}
-          <div className="grid grid-cols-6 gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] p-3">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] p-2.5 sm:p-3">
             {replayWells.map((state, wIdx) => {
               const isPos = state === 'cit+';
               const isCoexist = state === 'coexist';

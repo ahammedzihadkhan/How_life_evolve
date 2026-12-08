@@ -123,7 +123,7 @@ export function BlogArchiveView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 space-y-10 chapter-enter">
+    <div className="mx-auto w-full max-w-[1280px] px-2.5 py-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-10 chapter-enter">
       {/* Header & Category Filter */}
       <div className="flex flex-wrap items-end justify-between gap-4 pb-5 hairline-b">
         <div className="space-y-1.5">
@@ -159,7 +159,7 @@ export function BlogArchiveView({
           </p>
         </div>
 
-        <div className="inline-flex rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all">
+        <div className="grid w-full grid-cols-3 rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all sm:inline-flex sm:w-auto">
           {(
             [
               { id: 'all', en: 'All', bn: 'সবগুলো' },
@@ -188,7 +188,7 @@ export function BlogArchiveView({
       </div>
 
       {/* Rearranged Editorial Magazine Layout: Featured Essay Full Width Above Story Cards */}
-      <article className="surface-card rounded-[16px] p-6 sm:p-8 lg:p-10 space-y-6">
+      <article className="surface-card rounded-[16px] p-3.5 sm:p-8 lg:p-10 space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
             <span className="rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-ink)]">
@@ -349,7 +349,7 @@ export function BlogArchiveView({
           </div>
         </div>
 
-        <h2 className="font-display max-w-[34ch] text-2xl sm:text-3xl leading-snug text-[var(--ink-primary)]">
+        <h2 className="font-display max-w-[34ch] text-xl sm:text-3xl leading-snug text-[var(--ink-primary)]">
           {isBn ? activePost.titleBn : activePost.title}
         </h2>
 
