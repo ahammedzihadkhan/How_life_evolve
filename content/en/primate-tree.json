@@ -1,112 +1,224 @@
 {
   "ancestors": [
     {
+      "id": "simian-40ma",
+      "ma": 40,
+      "name": "Extinct Eocene Simian Ancestor (~40 Ma)",
+      "habitatSplit": "During the warm Eocene, early anthropoid primates rafted or dispersed across narrowing Atlantic channels into South America (New World monkeys) while African-Eurasian populations continued evolving separately.",
+      "extinctNote": "This early anthropoid ancestor lived 40 million years ago and left two huge primate hemispheres: platyrrhines in the Americas and catarrhines in Africa and Asia.",
+      "keyTrait": "Flat-nosed sideways nostrils and prehensile tails later evolved in American branches vs. downward-facing nostrils in Afro-Eurasia"
+    },
+    {
       "id": "catarrhine-25ma",
       "ma": 25,
-      "name": "Extinct Old World Catarrhine Ancestor (~25 Ma)",
-      "habitatSplit": "Early Afro-Arabian forest populations split as savanna gaps widened. One branch kept balancing tails for fast canopy running; the ape stem lost external tails and gained mobile shoulder joints for hanging.",
-      "extinctNote": "This ancestor population no longer walks Earth today. Only its fossil bones and two descendant branches remain.",
-      "keyTrait": "Tail loss in the ape branch vs. retained tail in baboons and macaques"
+      "name": "Extinct Oligocene Catarrhine Ancestor (~25 Ma)",
+      "habitatSplit": "African woodlands and early savannas opened new ecological niches. One branch kept balancing tails for leaping across branches (Old World monkeys); the ape stem lost external tails and gained wide, mobile shoulders.",
+      "extinctNote": "Neither modern baboons nor modern humans existed yet. Only fossils like Aegyptopithecus and Proconsul-era apes preserve this divergence.",
+      "keyTrait": "External tail lost across all apes vs. balancing tail kept in macaques and baboons"
     },
     {
       "id": "hominoid-18ma",
       "ma": 18,
       "name": "Extinct Early Ape Ancestor (~18 Ma)",
-      "habitatSplit": "Groups migrating into dense Southeast Asian canopies evolved elongated arms and lightweight bodies (gibbon lineage), while heavier forest apes continued diversifying.",
-      "extinctNote": "Neither modern gibbons nor modern humans existed yet; both inherited tailless chests from this extinct ancestor.",
-      "keyTrait": "Ball-and-socket shoulder mobility and tailless ribcage"
+      "habitatSplit": "Smaller agile apes dispersed into dense Southeast Asian rain-forest canopies, elongating forelimbs for high-speed swinging (gibbons), while larger African apes grew heavier jaws for fruit and foliage.",
+      "extinctNote": "This early Miocene ape ancestor went extinct millions of years ago, leaving lesser apes in Asia and great apes branching separately.",
+      "keyTrait": "Rotational ball-and-socket shoulder joint and tailless lower spine"
     },
     {
       "id": "great-ape-14ma",
       "ma": 14,
       "name": "Extinct Great Ape Ancestor (~14 Ma)",
-      "habitatSplit": "Ancestral great apes spread across Eurasia and Southeast Asia (leading to Bornean and Sumatran orangutans) while African populations remained in central forests.",
-      "extinctNote": "This ancestor lived 14 million years ago and branched separately into Asian great apes and African great apes.",
-      "keyTrait": "Enlarged brain-to-body ratio and slow juvenile learning period"
+      "habitatSplit": "Miocene great apes expanded out of Africa into humid Asian forests (giving rise to orangutans across Borneo and Sumatra), while relatives stayed in equatorial African woodlands.",
+      "extinctNote": "All living great apes (orangutans, gorillas, chimps, bonobos, and humans) carry 24 ancestral chromosome equivalents from this common ancestor (fused to 23 pairs later in humans).",
+      "keyTrait": "Expanded brain size, slow infant maturation, and complex tool-capable hands"
     },
     {
       "id": "african-ape-9ma",
       "ma": 9,
       "name": "Extinct African Great Ape Ancestor (~9 Ma)",
-      "habitatSplit": "A split across central African forests produced the massive leaf-eating gorilla branch on one side and the common ancestor of humans, chimpanzees, and bonobos on the other.",
-      "extinctNote": "About 15% to 30% of the human genome still tracks closer to gorilla at some genetic loci due to incomplete lineage sorting inside this ancestral population.",
-      "keyTrait": "African forest knuckle-walking anatomy prior to hominin bipedalism"
+      "habitatSplit": "Rain-forest fragmentation in central Africa separated massive highland leaf-eaters (gorillas) from a smaller knuckle-walking omnivorous ape ancestor shared by humans, chimps, and bonobos.",
+      "extinctNote": "Because ancestral African populations stayed large, around 15% of human genetic regions actually resemble gorilla more closely than chimpanzee.",
+      "keyTrait": "Thickened molar enamel and African forest knuckle-walking anatomy"
     },
     {
       "id": "human-chimp-lca-6-5ma",
       "ma": 6.5,
-      "name": "Extinct Human-Chimp Common Ancestor (~6 to 7 Ma)",
-      "habitatSplit": "Eastern African woodlands fragmented into mosaic savanna corridors. One isolated branch adapted to upright walking (hominins leading to humans); western rainforest groups stayed adapted to climbing (chimps and bonobos).",
-      "extinctNote": "Humans never evolved from modern chimpanzees. Chimps kept evolving for 6.5 million years along their own forest branch too.",
-      "keyTrait": "Bipedal pelvis & Chromosome 2 fusion later in hominins vs. forest climbing in Pan"
+      "name": "Extinct Human-Chimp-Bonobo Common Ancestor (~6.5 Ma)",
+      "habitatSplit": "Cooling climate broke eastern African forests into patchy woodland savannas while western basins stayed forested. Eastern populations adapted toward upright two-legged walking (hominins); western forest populations refined forest climbing (Pan).",
+      "extinctNote": "Humans never evolved from modern chimpanzees. For the past 6.5 million years, chimpanzees evolved along their own branch just as long as humans evolved along ours.",
+      "keyTrait": "Two separate twigs: bipedal hominin pelvis vs. rain-forest climbing in Pan"
+    },
+    {
+      "id": "pan-lca-2ma",
+      "ma": 2,
+      "name": "Extinct Pan Ancestor Split by the Congo River (~2.0 Ma)",
+      "habitatSplit": "Formation of the wide Congo River trapped chimpanzee-like ancestors north of the river (becoming common chimpanzees) and smaller ancestral populations south of the river without gorillas (evolving into bonobos).",
+      "extinctNote": "Even after splitting from humans, the Pan branch continued dividing into distinct living cousin species across a physical river barrier.",
+      "keyTrait": "Allopatric speciation across the Congo River dividing Pan troglodytes and Pan paniscus"
     }
   ],
   "species": [
+    {
+      "id": "new-world-monkey",
+      "name": "Capuchins & Spider Monkeys",
+      "groupLabel": "New World Monkeys · 0 Ma",
+      "dnaSimilarity": "~90.0% DNA shared with humans",
+      "dnaPercent": 90.0,
+      "chromosomes": "27 pairs (54 chr, Capuchin)",
+      "tail": "Prehensile fifth-hand tail",
+      "locomotion": "Arboreal quadruped & tail-grasping",
+      "brainCc": 70,
+      "divergedMa": 40,
+      "ancestorId": "simian-40ma",
+      "livingHabitat": "Central & South American rainforests",
+      "whyStillExists": "Their ancestors colonized an entire continent of fruit canopies 40 million years ago and flourished across 170+ living species without ever needing to turn into apes.",
+      "cousinAnalogy": "Distant cousins whose great-great-grandparents sailed to South America generations ago: both families thrive independently today."
+    },
     {
       "id": "baboon-monkey",
       "name": "Baboons & Macaques",
       "groupLabel": "Old World Monkeys · 0 Ma",
       "dnaSimilarity": "~93.5% DNA shared with humans",
+      "dnaPercent": 93.5,
+      "chromosomes": "21 pairs (42 chr)",
+      "tail": "Non-prehensile balancing tail",
+      "locomotion": "Terrestrial & arboreal quadruped",
+      "brainCc": 140,
       "divergedMa": 25,
       "ancestorId": "catarrhine-25ma",
-      "livingHabitat": "African savannas and Asian woodlands",
-      "whyStillExists": "Baboons and macaques thrived in their own savanna and forest niches after splitting from our shared ancestor 25 million years ago. Our human branch never erased their parallel branch.",
-      "cousinAnalogy": "Like your distant third cousin from your great-great-grandparent: you both walk the same planet today without one turning into the other."
+      "livingHabitat": "African savannas & Asian cliffs/forests",
+      "whyStillExists": "After diverging 25 million years ago, baboons and macaques became some of Africa and Asia's most adaptable savanna monkeys. Human origins on another branch left their niche untouched.",
+      "cousinAnalogy": "Like your distant cousin sharing a great-great-grandparent: you both live in the present year side by side."
     },
     {
       "id": "gibbon",
       "name": "Gibbons (Lesser Apes)",
       "groupLabel": "Hylobatidae · 0 Ma",
       "dnaSimilarity": "~96.0% DNA shared with humans",
+      "dnaPercent": 96.0,
+      "chromosomes": "22 pairs (44 chr, Hylobates)",
+      "tail": "No tail (tailless ape)",
+      "locomotion": "55 km/h canopy brachiation",
+      "brainCc": 105,
       "divergedMa": 18,
       "ancestorId": "hominoid-18ma",
-      "livingHabitat": "Southeast Asian rainforest canopies",
-      "whyStillExists": "After branching off 18 million years ago, gibbons mastered high-speed arm swinging in treetops, an ecological lifestyle where human upright feet would fail.",
-      "cousinAnalogy": "Two brothers learn different trades in separate cities; neither brother disappears because the other opened a bakery."
+      "livingHabitat": "Southeast Asian rainforest treetops",
+      "whyStillExists": "Gibbons evolved unmatched wrist-and-shoulder flexibility after branching off 18 million years ago, dominating high canopy treetops where ground apes could never follow.",
+      "cousinAnalogy": "Two siblings enter completely different careers in separate cities; neither disappears when the other gets promoted."
     },
     {
       "id": "orangutan",
       "name": "Orangutans",
       "groupLabel": "Pongo (Asian Great Apes) · 0 Ma",
       "dnaSimilarity": "~96.9% DNA shared with humans",
+      "dnaPercent": 96.9,
+      "chromosomes": "24 pairs (48 chr)",
+      "tail": "No tail",
+      "locomotion": "Four-handed canopy climber",
+      "brainCc": 400,
       "divergedMa": 14,
       "ancestorId": "great-ape-14ma",
-      "livingHabitat": "Borneo & Sumatra swamp rainforests",
-      "whyStillExists": "Asian great apes kept adapting to Sumatra and Borneo fruit canopies for 14 million years independently of African apes and humans.",
-      "cousinAnalogy": "English, German, and Dutch all trace back to Proto-Germanic. Dutch still exists today alongside English."
+      "livingHabitat": "Borneo & Sumatra peat swamps",
+      "whyStillExists": "Asian great apes specialized in solitary canopy foraging across Southeast Asia for 14 million years independently of African lineages.",
+      "cousinAnalogy": "English and Dutch both evolved from Proto-Germanic; English speakers never replaced Dutch speakers."
     },
     {
       "id": "gorilla",
       "name": "Gorillas",
       "groupLabel": "Gorilla (African Great Apes) · 0 Ma",
       "dnaSimilarity": "~98.4% DNA shared with humans",
+      "dnaPercent": 98.4,
+      "chromosomes": "24 pairs (48 chr)",
+      "tail": "No tail",
+      "locomotion": "Heavy knuckle-walker",
+      "brainCc": 500,
       "divergedMa": 9,
       "ancestorId": "african-ape-9ma",
-      "livingHabitat": "Central African mountain & lowland forests",
-      "whyStillExists": "Gorillas specialized in dense highland foliage across central Africa after diverging 9 million years ago, evolving powerful jaws while our lineage went another way.",
-      "cousinAnalogy": "First cousins once removed: different homes, different careers, same ancestral grandparents."
+      "livingHabitat": "Central African highland & lowland forests",
+      "whyStillExists": "Splitting 9 million years ago sent gorillas toward massive leaf-digesting bodies built for dense forest mountains, while hominins went another way.",
+      "cousinAnalogy": "First cousins once removed from one family root: different homes, overlapping DNA heritage."
     },
     {
-      "id": "chimp-bonobo",
-      "name": "Chimpanzees & Bonobos",
-      "groupLabel": "Pan (Closest Living Cousins) · 0 Ma",
+      "id": "chimp",
+      "name": "Chimpanzees (Pan troglodytes)",
+      "groupLabel": "Pan (Closest Cousin) · 0 Ma",
       "dnaSimilarity": "~98.8% DNA shared with humans",
+      "dnaPercent": 98.8,
+      "chromosomes": "24 pairs (48 chr)",
+      "tail": "No tail",
+      "locomotion": "Knuckle-walker & tree climber",
+      "brainCc": 390,
       "divergedMa": 6.5,
       "ancestorId": "human-chimp-lca-6-5ma",
-      "livingHabitat": "Equatorial African rainforests & Congo Basin",
-      "whyStillExists": "Chimpanzees are our evolutionary siblings, not our parents. Around 6.5 million years ago, our shared ancestor forked into two separate branches. Chimps kept evolving for rainforest life right alongside humans evolving for open savanna walking.",
-      "cousinAnalogy": "If you move to London and your sister stays in Dhaka, people in 50 years will not ask: why is your sister still alive if you came from Dhaka?"
+      "livingHabitat": "North of Congo River forests",
+      "whyStillExists": "Chimps are our closest living evolutionary cousins, not our ancestors. Since our shared ancestor split 6.5 million years ago, chimps kept adapting to African forest life along their own branch.",
+      "cousinAnalogy": "If you move to London and your twin sibling stays in Dhaka, both remain alive at age 40 because neither person turned out of the other."
+    },
+    {
+      "id": "bonobo",
+      "name": "Bonobos (Pan paniscus)",
+      "groupLabel": "Pan (Equally Close Cousin) · 0 Ma",
+      "dnaSimilarity": "~98.8% DNA shared with humans",
+      "dnaPercent": 98.8,
+      "chromosomes": "24 pairs (48 chr)",
+      "tail": "No tail",
+      "locomotion": "Knuckle-walker & frequent biped",
+      "brainCc": 350,
+      "divergedMa": 6.5,
+      "ancestorId": "pan-lca-2ma",
+      "livingHabitat": "South of Congo River Basin",
+      "whyStillExists": "Bonobos share the exact same evolutionary distance from humans as chimpanzees (6.5 Ma split) because Pan itself forked into chimpanzees and bonobos around 2 million years ago.",
+      "cousinAnalogy": "Like two sisters born on the same branch who both stand equally close as cousins to you."
     },
     {
       "id": "human",
       "name": "Humans (Homo sapiens)",
       "groupLabel": "Hominini (Sole Surviving Hominin) · 0 Ma",
-      "dnaSimilarity": "100% reference genome (23 chr pairs)",
+      "dnaSimilarity": "100% reference genome",
+      "dnaPercent": 100.0,
+      "chromosomes": "23 pairs (46 chr, Chr 2 fused)",
+      "tail": "No tail (coccyx remnant)",
+      "locomotion": "Obligate upright biped",
+      "brainCc": 1350,
       "divergedMa": 6.5,
       "ancestorId": "human-chimp-lca-6-5ma",
       "livingHabitat": "Worldwide (originated in Africa)",
-      "whyStillExists": "Humans are the only surviving twig of the hominin branch, carrying fused Chromosome 2 weld marks and upright pelvic bones shared with fossil hominins like Ardipithecus and Australopithecus.",
-      "cousinAnalogy": "Every living primate at 0 Ma sits at the exact same tip edge of time; no living species is primitive or older in absolute age."
+      "whyStillExists": "More than a dozen extinct human cousins (Ardipithecus, Australopithecus, Homo erectus, Neanderthals) lived along our hominin twig. Only Homo sapiens survived to 0 Ma.",
+      "cousinAnalogy": "Every living primate at 0 Ma stands on the exact same modern tip edge of time; no living monkey or ape is an unfinished ancestor."
+    }
+  ],
+  "fossils": [
+    {
+      "id": "ardipithecus",
+      "ma": 4.4,
+      "extinctMa": 4.1,
+      "name": "Ardipithecus ramidus (~4.4 Ma)",
+      "brainCc": 325,
+      "significance": "Ethiopia fossil combining an upright bipedal upper pelvis with an opposable big toe for tree climbing, showing early mosaic walking right after the 6.5 Ma split."
+    },
+    {
+      "id": "australopithecus",
+      "ma": 3.2,
+      "extinctMa": 2.1,
+      "name": "Australopithecus afarensis 'Lucy' (~3.2 Ma)",
+      "brainCc": 430,
+      "significance": "Laetoli footprints and knee anatomy confirm habitual upright striding across East African ash plains while brain size remained ~430 cc."
+    },
+    {
+      "id": "homo-erectus",
+      "ma": 1.9,
+      "extinctMa": 0.11,
+      "name": "Homo erectus (~1.9 Ma to 0.11 Ma)",
+      "brainCc": 950,
+      "significance": "Long endurance-running legs, teardrop hand axes, fire use, and expansion out of Africa across Eurasia."
+    },
+    {
+      "id": "neanderthal",
+      "ma": 0.6,
+      "extinctMa": 0.04,
+      "name": "Homo neanderthalensis (~0.6 Ma to 40 ka)",
+      "brainCc": 1450,
+      "significance": "Cold-adapted Eurasian sister species with large brains, burial rituals, and ~1% to 2% interbred DNA carried inside modern non-African human genomes."
     }
   ],
   "citations": [

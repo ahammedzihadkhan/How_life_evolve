@@ -63,6 +63,11 @@ export interface PrimateSpecies {
   name: string;
   groupLabel: string;
   dnaSimilarity: string;
+  dnaPercent: number;
+  chromosomes: string;
+  tail: string;
+  locomotion: string;
+  brainCc: number;
   divergedMa: number;
   ancestorId: string;
   livingHabitat: string;
@@ -70,9 +75,19 @@ export interface PrimateSpecies {
   cousinAnalogy: string;
 }
 
+export interface PrimateFossil {
+  id: string;
+  ma: number;
+  extinctMa: number;
+  name: string;
+  brainCc: number;
+  significance: string;
+}
+
 export interface PrimateTreeData {
   ancestors: PrimateAncestor[];
   species: PrimateSpecies[];
+  fossils: PrimateFossil[];
   citations: CitationRef[];
 }
 
@@ -123,12 +138,14 @@ export function getPrimateTreeData(lang: Language): PrimateTreeData {
     return {
       ancestors: primateTreeBn.ancestors as PrimateAncestor[],
       species: primateTreeBn.species as PrimateSpecies[],
+      fossils: primateTreeBn.fossils as PrimateFossil[],
       citations,
     };
   }
   return {
     ancestors: primateTreeEn.ancestors as PrimateAncestor[],
     species: primateTreeEn.species as PrimateSpecies[],
+    fossils: primateTreeEn.fossils as PrimateFossil[],
     citations,
   };
 }
