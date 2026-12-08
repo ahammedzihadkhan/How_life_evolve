@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, type BlogSeries } from '../data/blogPosts';
+import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS, type BlogSeries } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
@@ -364,6 +364,30 @@ export function BlogArchiveView({
             </span>
           ))}
         </div>
+
+        {/* Editorial Blog Cover Page */}
+        {(() => {
+          const fallbackPost = BLOG_POSTS.find((b) => b.id === activePost.id);
+          const activeCoverImage = activePost.coverImage ?? fallbackPost?.coverImage;
+          const activeCoverCaption = isBn
+            ? activePost.coverCaptionBn ?? fallbackPost?.coverCaptionBn
+            : activePost.coverCaptionEn ?? fallbackPost?.coverCaptionEn;
+          if (!activeCoverImage) return null;
+          return (
+            <figure className="overflow-hidden rounded-[14px] border border-[var(--hairline-strong)] bg-[#0c0f12]">
+              <img
+                src={activeCoverImage}
+                alt={isBn ? activePost.titleBn : activePost.title}
+                className="aspect-[16/9] max-h-[420px] w-full object-cover"
+              />
+              {activeCoverCaption && (
+                <figcaption className="border-t border-[var(--inv-hairline)] px-4 py-2 text-xs text-[#cbd5e1]">
+                  {activeCoverCaption}
+                </figcaption>
+              )}
+            </figure>
+          );
+        })()}
 
         {/* Rich Google Docs HTML (with inline [lab:...]), Blocks, or Standard Paragraphs */}
         <div

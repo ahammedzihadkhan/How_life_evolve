@@ -23,7 +23,7 @@ import {
 } from '../content/loader';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import type { BlogPost } from '../data/blogPosts';
+import { BLOG_POSTS, type BlogPost } from '../data/blogPosts';
 import { apiFetchPollVotes, apiSavePollVote } from '../db/apiClient';
 import { dbFetchPollVotes, dbSavePollVote, isUuid } from '../db/repository';
 import { isSupabaseConfigured } from '../db/supabaseClient';
@@ -45,6 +45,8 @@ interface SocialDiscoveryFeedProps {
 }
 
 function getEssayThumbnail(post: BlogPost, idx: number): string {
+  const customCover = post.coverImage ?? BLOG_POSTS.find((b) => b.id === post.id)?.coverImage;
+  if (customCover) return customCover;
   if (post.category === 'bioinformetrics') return './thumb-bioinformetrics.jpg';
   const pool = [
     './hero-specimen.jpg',

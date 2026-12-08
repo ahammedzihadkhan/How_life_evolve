@@ -21,6 +21,9 @@ export interface BlogPost {
   htmlEn?: string;
   htmlBn?: string;
   blocks?: BlogBlock[];
+  coverImage?: string;
+  coverCaptionEn?: string;
+  coverCaptionBn?: string;
   authorId?: string;
   authorName?: string;
   status?: 'approved' | 'pending' | 'revision_requested' | 'rejected';
@@ -53,6 +56,11 @@ export const BLOG_POSTS: BlogPost[] = [
     series: 'myth-vs-science',
     status: 'approved',
     authorName: 'Zihad Khan',
+    coverImage: './blog-kolkata-mystery.jpg',
+    coverCaptionEn:
+      'A heritage Kolkata hotel evening mystery illustrating how evidence separates Fact, Hypothesis, and Theory.',
+    coverCaptionBn:
+      'কলকাতার হোটেল রহস্যের প্রচ্ছদ: প্রমাণ কীভাবে ফ্যাক্ট, হাইপোথিসিস ও তত্ত্বকে আলাদা করে।',
     title: 'A Detective Mystery in a Kolkata Hotel That Explains Facts, Hypotheses, and Evolutionary Theory',
     titleBn: 'কলকাতার হোটেলে এক সুন্দরীর মৃত্যু এবং বিজ্ঞান কীভাবে ফ্যাক্ট থেকে তত্ত্ব বানায়',
     excerpt:

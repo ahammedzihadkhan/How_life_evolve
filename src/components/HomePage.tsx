@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, type BlogPost } from '../data/blogPosts';
+import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS, type BlogPost } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
@@ -58,6 +58,8 @@ interface HomePageProps {
 const VISITOR_SEEN_KEY = 'hle_visitor_seen_v1';
 
 function getBlogCoverImage(post: BlogPost, idx: number): string {
+  const customCover = post.coverImage ?? BLOG_POSTS.find((b) => b.id === post.id)?.coverImage;
+  if (customCover) return customCover;
   if (post.category === 'bioinformetrics') return './thumb-bioinformetrics.jpg';
   if (post.id.includes('ltee') || post.id.includes('experiment')) return './thumb-biology.jpg';
   const pool = [
