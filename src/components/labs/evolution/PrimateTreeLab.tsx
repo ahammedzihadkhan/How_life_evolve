@@ -18,6 +18,11 @@ import {
 } from 'lucide-react';
 import { getPrimateTreeData } from '../../../content/loader';
 import { useLanguage } from '../../../context/LanguageContext';
+import {
+  SimulationSelect,
+  SimulationSegmentedMenu,
+  SimulationWindow,
+} from '../SimulationTemplate';
 
 type TreeMode = 'tree' | 'myth' | 'chr2';
 type HudTab = 'alive' | 'ancestor' | 'analogy';
@@ -451,73 +456,54 @@ export function PrimateTreeLab() {
   const shadowOffsetY = view3d ? Number((12 + tilt.rx * 0.5).toFixed(1)) : 6;
 
   const renderSimulationSurface = (inModal: boolean) => (
-    <div className="space-y-2.5">
-      {/* Row 1: Single-Line Heading + Mode Tabs & Popups */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
-          {isBn
-            ? 'মানুষের পাশাপাশি শিম্পাঞ্জি, বেবুন ও বানর এখনো বেঁচে আছে কেন'
-            : 'Why chimpanzees, baboons, and monkeys still exist alongside humans'}
-        </h3>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex rounded-[8px] bg-[var(--bg-raised)] p-0.5 border border-[var(--hairline)] text-[11px] gap-0.5">
-            <button
-              type="button"
-              onClick={() => setMode('tree')}
-              className="btn-transition inline-flex items-center gap-1 rounded-[6px] px-2 py-1 font-medium"
-              style={
-                mode === 'tree'
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                  : { color: 'var(--ink-secondary)' }
-              }
-            >
-              <GitBranch className="h-3 w-3" />
-              <span>{isBn ? '৩ডি বৃক্ষ' : '3D Tree'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                setMode('chr2');
-              }}
-              className="btn-transition inline-flex items-center gap-1 rounded-[6px] px-2 py-1 font-medium"
-              style={
-                mode === 'chr2'
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                  : { color: 'var(--ink-secondary)' }
-              }
-            >
-              <Dna className="h-3 w-3" />
-              <span>{isBn ? 'ক্রোমোজোম ২' : 'Chr 2'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                setMode('myth');
-              }}
-              className="btn-transition inline-flex items-center gap-1 rounded-[6px] px-2 py-1 font-medium"
-              style={
-                mode === 'myth'
-                  ? { backgroundColor: 'var(--semantic-neg)', color: '#ffffff' }
-                  : { color: 'var(--ink-secondary)' }
-              }
-            >
-              <AlertTriangle className="h-3 w-3" />
-              <span>{isBn ? 'ভুল মিথ' : 'Myth'}</span>
-            </button>
-          </div>
-
+    <SimulationWindow
+      bare
+      eyebrow={isBn ? '৪০ মিলিয়ন বছরের প্রাইমেট বংশতালিকা' : '40 Ma Primate Phylogeny Studio'}
+      title={
+        isBn
+          ? 'মানুষের পাশাপাশি শিম্পাঞ্জি, বেবুন ও বানর এখনো বেঁচে আছে কেন'
+          : 'Why chimpanzees, baboons, and monkeys still exist alongside humans'
+      }
+      modeMenu={
+        <SimulationSegmentedMenu<TreeMode>
+          ariaLabel={isBn ? 'প্রাইমেট বৃক্ষ মোড' : 'Primate visualization mode'}
+          value={mode}
+          size="sm"
+          onChange={(nextMode) => {
+            if (nextMode !== 'tree') setIsPlaying(false);
+            setMode(nextMode);
+          }}
+          options={[
+            {
+              value: 'tree',
+              label: isBn ? '৩ডি বৃক্ষ' : '3D Tree',
+              icon: <GitBranch className="h-3 w-3" />,
+            },
+            {
+              value: 'chr2',
+              label: isBn ? 'ক্রোমোজোম ২' : 'Chr 2',
+              icon: <Dna className="h-3 w-3" />,
+            },
+            {
+              value: 'myth',
+              label: isBn ? 'ভুল মিথ' : 'Myth',
+              icon: <AlertTriangle className="h-3 w-3" />,
+              tone: 'danger',
+            },
+          ]}
+        />
+      }
+      primaryActions={
+        <>
           {/* Floating References Popup */}
           <div ref={refsWrapRef} className="relative">
             <button
               type="button"
               onClick={() => setRefsPopupOpen((o) => !o)}
               aria-expanded={refsPopupOpen}
-              className="btn-transition inline-flex h-7 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
-              <BookOpen className="h-3 w-3 text-[var(--accent)]" />
+              <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>
                 {isBn ? 'সূত্র' : 'Refs'} ({data.citations.length})
               </span>
@@ -525,7 +511,7 @@ export function PrimateTreeLab() {
 
             {refsPopupOpen && (
               <div
-                className="surface-card fixed inset-x-3 top-16 z-50 rounded-[12px] p-3 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-9 sm:w-96"
+                className="surface-card fixed inset-x-3 top-16 z-50 rounded-[12px] p-3 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-96"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-1.5">
@@ -575,15 +561,107 @@ export function PrimateTreeLab() {
                   ? 'বড় পপআপ উইন্ডোতে দেখো'
                   : 'Open in popup window'
             }
-            className="btn-transition inline-flex h-7 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
-            {inModal ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+            {inModal ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">
               {inModal ? (isBn ? 'ছোট করো' : 'Close') : isBn ? 'পপআপ' : 'Popup'}
             </span>
           </button>
-        </div>
-      </div>
+        </>
+      }
+      optionalLabel={mode === 'tree' ? (isBn ? 'দৃশ্য ও স্তর অপশন' : 'Display Layers') : undefined}
+      optionalBadge={mode === 'tree' ? `${currentMa.toFixed(0)} Ma` : undefined}
+      defaultOptionsOpen={false}
+      optionalControls={
+        mode === 'tree' ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setView3d((v) => !v);
+                  setTilt({ rx: 9, ry: -6 });
+                }}
+                className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-xs font-medium"
+                style={
+                  view3d
+                    ? {
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent-ink)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--hairline)',
+                        color: 'var(--ink-muted)',
+                      }
+                }
+              >
+                <Box className="h-3.5 w-3.5" />
+                <span>{view3d ? '3D Tilt View' : 'Flat 2D View'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFlowParticles((f) => !f)}
+                className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-xs font-medium"
+                style={
+                  flowParticles
+                    ? {
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent-ink)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--hairline)',
+                        color: 'var(--ink-muted)',
+                      }
+                }
+              >
+                <Sparkle className="h-3.5 w-3.5" />
+                <span>{isBn ? 'প্রবাহ কণা' : 'Lineage Flow'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowFossils((f) => !f)}
+                className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-xs font-medium"
+                style={
+                  showFossils
+                    ? {
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent-ink)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--hairline)',
+                        color: 'var(--ink-muted)',
+                      }
+                }
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>{isBn ? 'জীবাশ্ম (†)' : 'Show Fossils (†)'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsPlaying(false);
+                setCurrentMa(0);
+              }}
+              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{isBn ? 'আজকে (0 Ma)' : 'Jump to 0 Ma'}</span>
+            </button>
+          </div>
+        ) : undefined
+      }
+    >
 
       {/* MODE: WRONG LADDER MYTH (High-Contrast 3D Specimen Stage) */}
       {mode === 'myth' && (
@@ -727,8 +805,8 @@ export function PrimateTreeLab() {
       {/* MODE: FULL-WIDTH 3D ANIMATED CLADOGRAM + FLOATING GLASS HUD POPUP */}
       {mode === 'tree' && (
         <div className="space-y-2">
-          {/* Row 2: Compact 1-Line Toolbar with 3D View, Flow Particles, Animate 40 Ma, and Dropdown */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1.5">
+          {/* Compact Playbar + Timeline Slider + Unified Selective Dropdown */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -736,98 +814,17 @@ export function PrimateTreeLab() {
                   if (currentMa <= 0 && !isPlaying) setCurrentMa(40);
                   setIsPlaying((p) => !p);
                 }}
-                className="btn-transition inline-flex h-7 items-center gap-1 rounded-[7px] px-2.5 text-[11px] font-medium"
+                className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
               >
-                {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>
                   {isPlaying ? (isBn ? 'থামাও' : 'Pause') : isBn ? '৪০ Ma চালাও' : 'Animate 40 Ma'}
                 </span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setCurrentMa(0);
-                }}
-                className="btn-transition inline-flex h-7 items-center gap-1 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>0 Ma</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setView3d((v) => !v);
-                  setTilt({ rx: 9, ry: -6 });
-                }}
-                className="btn-transition inline-flex h-7 items-center gap-1 rounded-[7px] border px-2 text-[11px] font-medium"
-                style={
-                  view3d
-                    ? {
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--accent-ink)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-muted)',
-                      }
-                }
-              >
-                <Box className="h-3 w-3" />
-                <span>{view3d ? '3D' : '2D'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFlowParticles((f) => !f)}
-                className="btn-transition inline-flex h-7 items-center gap-1 rounded-[7px] border px-2 text-[11px] font-medium"
-                style={
-                  flowParticles
-                    ? {
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--accent-ink)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-muted)',
-                      }
-                }
-              >
-                <Sparkle className="h-3 w-3" />
-                <span>{isBn ? 'প্রবাহ' : 'Flow'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowFossils((f) => !f)}
-                className="btn-transition inline-flex h-7 items-center gap-1 rounded-[7px] border px-2 text-[11px] font-medium"
-                style={
-                  showFossils
-                    ? {
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--accent-ink)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-muted)',
-                      }
-                }
-              >
-                <Layers className="h-3 w-3" />
-                <span>{isBn ? 'জীবাশ্ম (†)' : 'Fossils (†)'}</span>
-              </button>
             </div>
 
-            <div className="flex flex-1 min-w-[130px] max-w-[210px] items-center gap-2 text-[11px]">
+            <div className="flex flex-1 min-w-[140px] max-w-[250px] items-center gap-2 text-[11px]">
               <input
                 type="range"
                 min={0}
@@ -846,34 +843,33 @@ export function PrimateTreeLab() {
               </span>
             </div>
 
-            <select
-              aria-label={isBn ? 'প্রজাতি বা জীবাশ্ম বাছাই করো' : 'Select lineage or hominin fossil'}
+            <SimulationSelect<string>
+              ariaLabel={isBn ? 'প্রজাতি বা জীবাশ্ম বাছাই করো' : 'Select lineage or hominin fossil'}
+              compact
+              align="right"
               value={selectValue}
-              onChange={(e) => {
-                const v = e.target.value;
+              onChange={(v) => {
                 if (v.startsWith('fossil:')) {
                   handleSelectFossil(v.slice(7));
                 } else if (v.startsWith('species:')) {
                   handleSelectSpecies(v.slice(8));
                 }
               }}
-              className="h-8 w-full sm:h-7 sm:w-auto sm:max-w-[215px] rounded-[7px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-2 text-[11px] font-medium text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
-            >
-              <optgroup label={isBn ? 'জীবিত প্রাইমেট শাখা' : 'Living Primate Lineages'}>
-                {data.species.map((sp) => (
-                  <option key={sp.id} value={`species:${sp.id}`}>
-                    {sp.name} ({sp.divergedMa === 0 ? '0 Ma' : `${sp.divergedMa} Ma`})
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label={isBn ? 'বিলুপ্ত হোমিনিন জীবাশ্ম (†)' : 'Extinct Hominin Fossils (†)'}>
-                {data.fossils.map((fos) => (
-                  <option key={fos.id} value={`fossil:${fos.id}`}>
-                    † {fos.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
+              options={[
+                ...data.species.map((sp) => ({
+                  group: isBn ? 'জীবিত প্রাইমেট শাখা' : 'Living Primate Lineages',
+                  value: `species:${sp.id}`,
+                  label: sp.name,
+                  badge: sp.divergedMa === 0 ? '0 Ma' : `${sp.divergedMa} Ma`,
+                })),
+                ...data.fossils.map((fos) => ({
+                  group: isBn ? 'বিলুপ্ত হোমিনিন জীবাশ্ম (†)' : 'Extinct Hominin Fossils (†)',
+                  value: `fossil:${fos.id}`,
+                  label: `† ${fos.name}`,
+                  badge: 'Fossil',
+                })),
+              ]}
+            />
           </div>
 
           {/* Row 3: 100% Full-Width 3D Perspective Viewport + On-Canvas Glass HUD Popup */}
@@ -1501,7 +1497,7 @@ export function PrimateTreeLab() {
           </div>
         </div>
       )}
-    </div>
+    </SimulationWindow>
   );
 
   return (

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  ChevronDown,
   Dna,
   Droplets,
   Flame,
@@ -17,6 +16,11 @@ import {
   Sun,
 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import {
+  SimulationSelect,
+  SimulationSegmentedMenu,
+  SimulationWindow,
+} from '../SimulationTemplate';
 
 function mulberry32(seed: number) {
   let t = seed + 0x6d2b79f5;
@@ -667,7 +671,6 @@ export function WrightFisherLab() {
   const [arenaGen, setArenaGen] = useState(1);
   const [lastGenMutants, setLastGenMutants] = useState(0);
   const [lastGenDriftLoss, setLastGenDriftLoss] = useState(0);
-  const [envMenuOpen, setEnvMenuOpen] = useState(false);
 
   const initialSeed = useMemo(
     () =>
@@ -1537,46 +1540,305 @@ export function WrightFisherLab() {
     crimson: 0.25,
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Top Mode & Playback Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid w-full grid-cols-2 rounded-[8px] border border-[var(--hairline)] p-0.5 surface-tonal sm:inline-flex sm:w-auto">
+  const arenaOptionalControls = (
+    <div className="space-y-3">
+      {/* Predators, Environmental Hazards & Research Paper Presets Dropdowns */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <SimulationSelect<PredatorMode>
+          label={isBn ? 'শিকারি প্রাণী (Predators)' : 'Active Predators'}
+          fullWidth
+          value={predatorMode}
+          onChange={(pId) => {
+            setPredatorMode(pId);
+            agentsRef.current = choosePrey(
+              agentsRef.current,
+              envId,
+              predationS,
+              Date.now() % 100000,
+              pId,
+              hazardMode
+            );
+          }}
+          options={[
+            { value: 'both', label: isBn ? 'পাখি + গিরগিটি' : 'Bird + Chameleon', badge: '2x' },
+            { value: 'bird', label: isBn ? 'শুধু পাখি' : 'Bird Only', badge: '1x' },
+            { value: 'chameleon', label: isBn ? 'শুধু গিরগিটি' : 'Chameleon Only', badge: '1x' },
+          ]}
+        />
+
+        <SimulationSelect<HazardMode>
+          label={isBn ? 'প্রাকৃতিক দুর্যোগ (অন্ধভাবে ক্ষতি)' : 'Environmental Hazard'}
+          fullWidth
+          prefixIcon={<AlertTriangle className="h-3.5 w-3.5 text-[var(--semantic-warn)]" />}
+          value={hazardMode}
+          onChange={(hId) => {
+            setHazardMode(hId);
+            agentsRef.current = choosePrey(
+              agentsRef.current,
+              envId,
+              predationS,
+              Date.now() % 100000,
+              predatorMode,
+              hId
+            );
+          }}
+          options={[
+            { value: 'none', label: isBn ? 'স্বাভাবিক (কোনো দুর্যোগ নেই)' : 'None (Normal)' },
+            { value: 'drought', label: isBn ? 'খরা (Drought)' : 'Drought', icon: <Sun className="h-3.5 w-3.5" /> },
+            { value: 'flood', label: isBn ? 'বন্যা (Flash Flood)' : 'Flash Flood', icon: <Droplets className="h-3.5 w-3.5" /> },
+            { value: 'wildfire', label: isBn ? 'দাবানল (Wildfire)' : 'Wildfire', icon: <Flame className="h-3.5 w-3.5" /> },
+          ]}
+        />
+
+        <SimulationSelect<string>
+          label={isBn ? 'আসল গবেষণাপত্র প্রিসেট' : 'Published Study Preset'}
+          fullWidth
+          prefixIcon={<BookOpen className="h-3.5 w-3.5" />}
+          value={activePresetId}
+          onChange={(pid) => {
+            const preset = RESEARCH_PRESETS.find((pr) => pr.id === pid);
+            if (preset) applyResearchPreset(preset);
+          }}
+          options={RESEARCH_PRESETS.map((pr) => ({
+            value: pr.id,
+            label: pr.citation,
+            description: isBn ? pr.organismBn : pr.organism,
+            badge: `s=${pr.selStrength}`,
+          }))}
+        />
+      </div>
+
+      {/* Control Sliders */}
+      <div className="grid grid-cols-1 gap-3 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] p-3 sm:grid-cols-3">
+        <div>
+          <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+            <span>{isBn ? 'শিকারের চাপ (s)' : 'Predation Selection (s)'}</span>
+            <span className="font-code text-[var(--accent)] tabular-nums">
+              {predationS.toFixed(2)}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={predationS}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setPredationS(v);
+              agentsRef.current = choosePrey(
+                agentsRef.current,
+                envId,
+                v,
+                genRef.current * 41,
+                predatorMode,
+                hazardMode
+              );
+            }}
+            className="w-full"
+          />
+        </div>
+
+        <div>
+          <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+            <span>{isBn ? 'দলের আকার (N · ড্রিফট)' : 'Population Size (N · Drift)'}</span>
+            <span className="font-code tabular-nums">
+              {popSize} {isBn ? 'টি প্রাণী' : 'organisms'}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={12}
+            max={52}
+            step={4}
+            value={popSize}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setPopSize(v);
+              resetArena(envId, v, predationS);
+            }}
+            className="w-full"
+          />
+        </div>
+
+        <div>
+          <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+            <span>{isBn ? 'হঠাৎ মিউটেশন হার' : 'Random Mutation Rate'}</span>
+            <span className="font-code text-[var(--semantic-warn)] tabular-nums">
+              {Math.round(mutRate * 100)}%
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={0.2}
+            step={0.01}
+            value={mutRate}
+            onChange={(e) => setMutRate(Number(e.target.value))}
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      {/* Quick Experiment Triggers */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setMode('arena')}
-            className={`btn-transition rounded-[6px] px-2 py-1.5 text-center text-[11px] font-medium leading-tight sm:px-3 sm:text-xs ${mode === 'arena'
-              ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
-              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-              }`}
+            onClick={triggerInstantMutation}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--semantic-warn)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--semantic-warn)] hover:bg-[var(--bg-raised)]"
           >
-            {isBn ? '৪-পরিবেশে প্রাকৃতিক নির্বাচন' : '4-Environment Selection Arena'}
+            <Dna className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>
+              {isBn ? 'হঠাৎ মিউটেশন ঘটাও (+DNA)' : 'Trigger Random Mutation (+DNA)'}
+            </span>
           </button>
+
           <button
             type="button"
-            onClick={() => setMode('drift')}
-            className={`btn-transition rounded-[6px] px-2 py-1.5 text-center text-[11px] font-medium leading-tight sm:px-3 sm:text-xs ${mode === 'drift'
-              ? 'bg-[var(--bg-card)] text-[var(--ink-primary)]'
-              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-              }`}
+            onClick={isolateGeneticDrift}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
           >
-            {isBn ? '১২-বংশে জেনেটিক ড্রিফট' : '12-Lineage Drift Algebra'}
+            <Shuffle className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>
+              {isBn ? 'জেনেটিক ড্রিফট দেখো (s ≈ 0)' : 'Test Pure Genetic Drift (s ≈ 0)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSwitchEnvironment(activePreset.oppositeEnv)}
+            className="btn-transition rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]"
+          >
+            {isBn
+              ? `উল্টো পরিবেশ (${ENVIRONMENTS[activePreset.oppositeEnv].labelBn})`
+              : `Flip to ${ENVIRONMENTS[activePreset.oppositeEnv].label}`}
           </button>
         </div>
 
-        {mode === 'arena' && (
-          <div className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2">
+        <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
+          {isBn
+            ? `N·s = ${(popSize * predationS).toFixed(1)} (${
+                predationS < 0.25 || popSize * predationS < 4
+                  ? 'ড্রিফট প্রধান'
+                  : 'নির্বাচন প্রধান'
+              })`
+            : `N·s = ${(popSize * predationS).toFixed(1)} (${
+                predationS < 0.25 || popSize * predationS < 4
+                  ? 'Drift dominates'
+                  : 'Selection dominates'
+              })`}
+        </div>
+      </div>
+    </div>
+  );
+
+  const driftOptionalControls = (
+    <div className="grid gap-3 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] p-3 sm:grid-cols-3">
+      <div>
+        <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+          <span>Effective size (Ne)</span>
+          <span className="font-code text-[var(--accent)] tabular-nums">
+            {ne} ({2 * ne} chr)
+          </span>
+        </div>
+        <input
+          type="range"
+          min={15}
+          max={250}
+          step={5}
+          value={ne}
+          onChange={(e) => setNe(Number(e.target.value))}
+          className="w-full"
+        />
+      </div>
+      <div>
+        <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+          <span>Initial allele freq (p0)</span>
+          <span className="font-code tabular-nums">{p0.toFixed(2)}</span>
+        </div>
+        <input
+          type="range"
+          min={0.05}
+          max={0.85}
+          step={0.05}
+          value={p0}
+          onChange={(e) => setP0(Number(e.target.value))}
+          className="w-full"
+        />
+      </div>
+      <div>
+        <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
+          <span>Selection (s)</span>
+          <span className="font-code text-[var(--semantic-warn)] tabular-nums">
+            {selS >= 0 ? `+${selS.toFixed(3)}` : selS.toFixed(3)}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={-0.04}
+          max={0.08}
+          step={0.005}
+          value={selS}
+          onChange={(e) => setSelS(Number(e.target.value))}
+          className="w-full"
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <SimulationWindow
+      bare
+      eyebrow={
+        mode === 'arena'
+          ? isBn
+            ? 'বাস্তবসম্মত ৪-পরিবেশ প্রাকৃতিক নির্বাচন সিমুলেটর'
+            : 'Interactive Multi-Environment Natural Selection Studio'
+          : 'Wright-Fisher Binomial & Kimura Diffusion'
+      }
+      title={
+        mode === 'arena'
+          ? isBn
+            ? `${activeEnv.labelBn} · টিকে থাকা রূপ: ${activeEnv.survivorNameBn}`
+            : `${activeEnv.label} · Favored Morph: ${activeEnv.survivorName}`
+          : isBn
+            ? '১২-বংশে জেনেটিক ড্রিফট রেস'
+            : '12-Lineage Allele Fixation & Genetic Drift'
+      }
+      modeMenu={
+        <SimulationSegmentedMenu<LabMode>
+          ariaLabel={isBn ? 'সিমুলেশন মোড' : 'Simulation mode'}
+          value={mode}
+          onChange={setMode}
+          size="sm"
+          fullWidthMobile
+          options={[
+            {
+              value: 'arena',
+              label: isBn ? '৪-পরিবেশে প্রাকৃতিক নির্বাচন' : '4-Environment Selection Arena',
+            },
+            {
+              value: 'drift',
+              label: isBn ? '১২-বংশে জেনেটিক ড্রিফট' : '12-Lineage Drift Algebra',
+            },
+          ]}
+        />
+      }
+      primaryActions={
+        mode === 'arena' ? (
+          <>
             <button
               type="button"
               onClick={() => setArenaPlaying((p) => !p)}
-              className="btn-transition inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-2 text-xs font-medium text-[var(--on-accent)] sm:px-3.5"
+              className="btn-transition inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 text-xs font-medium text-[var(--on-accent)]"
             >
               {arenaPlaying ? (
                 <Pause className="h-3.5 w-3.5" strokeWidth={1.6} />
               ) : (
                 <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
               )}
-              <span className="truncate">{arenaPlaying ? (isBn ? 'থামাও' : 'Pause') : (isBn ? 'চালাও' : 'Play')}</span>
+              <span>{arenaPlaying ? (isBn ? 'থামাও' : 'Pause') : isBn ? 'চালাও' : 'Play'}</span>
             </button>
 
             <button
@@ -1585,246 +1847,72 @@ export function WrightFisherLab() {
                 advanceArenaGeneration();
                 phaseRef.current = 0.08;
               }}
-              className="btn-transition surface-tonal inline-flex h-9 items-center justify-center gap-1 rounded-[8px] px-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:px-3"
+              className="btn-transition surface-tonal inline-flex h-8 items-center justify-center gap-1 rounded-[8px] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <StepForward className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-              <span className="truncate">{isBn ? 'পরের প্রজন্ম' : 'Next gen'}</span>
+              <span>{isBn ? 'পরের প্রজন্ম' : 'Next gen'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => resetArena()}
               title={isBn ? 'শুরুর বিরল মিশ্র দল ফিরিয়ে আনো' : 'Reset diverse 4-morph population'}
-              aria-label={isBn ? 'আবার শুরু করো' : 'Reset population'}
-              className="btn-transition surface-tonal inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:px-3"
+              className="btn-transition surface-tonal inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-              <span className="truncate">{isBn ? 'নতুন মিশ্র দল' : 'Reseed 4 morphs'}</span>
+              <span>{isBn ? 'নতুন মিশ্র দল' : 'Reseed'}</span>
             </button>
-          </div>
-        )}
-      </div>
-
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (!playing && genLimit >= sim.gens) setGenLimit(0);
+                setPlaying((p) => !p);
+              }}
+              className="btn-transition surface-tonal inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-primary)]"
+            >
+              {playing ? (
+                <Pause className="h-3.5 w-3.5" strokeWidth={1.6} />
+              ) : (
+                <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
+              )}
+              <span>
+                {playing ? 'Pause' : genLimit >= sim.gens ? 'Replay' : 'Play race'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSeed((s) => s + 1);
+                setGenLimit(0);
+                setPlaying(true);
+              }}
+              className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 text-xs font-medium text-[var(--on-accent)]"
+            >
+              <Flame className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>Resimulate 12</span>
+            </button>
+          </>
+        )
+      }
+      optionalLabel={
+        mode === 'arena'
+          ? isBn
+            ? 'ল্যাব অপশন'
+            : 'Lab Options'
+          : 'Drift Options'
+      }
+      optionalBadge={
+        mode === 'arena'
+          ? `N=${popSize} · s=${predationS.toFixed(2)}`
+          : `Ne=${ne}`
+      }
+      optionalControls={mode === 'arena' ? arenaOptionalControls : driftOptionalControls}
+    >
       {mode === 'arena' ? (
         <div className="space-y-4">
-          {/* Predators & Environmental Hazards Selector */}
-          <div className="surface-tonal grid grid-cols-1 gap-3 rounded-[12px] p-3 sm:gap-4 sm:p-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <div className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'শিকারি প্রাণী (Predators)' : 'Active Predators'}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'bird', en: 'Bird', bn: 'শুধু পাখি' },
-                    { id: 'chameleon', en: 'Chameleon', bn: 'শুধু গিরগিটি' },
-                    { id: 'both', en: 'Bird + Chameleon', bn: 'পাখি + গিরগিটি' },
-                  ] as const
-                ).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setPredatorMode(p.id);
-                      agentsRef.current = choosePrey(
-                        agentsRef.current,
-                        envId,
-                        predationS,
-                        Date.now() % 100000,
-                        p.id,
-                        hazardMode
-                      );
-                    }}
-                    className="btn-transition rounded-[8px] border px-3 py-1.5 text-xs font-medium"
-                    style={
-                      predatorMode === p.id
-                        ? {
-                          backgroundColor: 'var(--accent)',
-                          borderColor: 'var(--accent)',
-                          color: 'var(--on-accent)',
-                        }
-                        : {
-                          backgroundColor: 'var(--bg-card)',
-                          borderColor: 'var(--hairline)',
-                          color: 'var(--ink-secondary)',
-                        }
-                    }
-                  >
-                    {isBn ? p.bn : p.en}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)]">
-                <AlertTriangle className="h-3.5 w-3.5 text-[var(--semantic-warn)]" strokeWidth={1.7} />
-                <span>
-                  {isBn
-                    ? 'প্রাকৃতিক দুর্যোগ (অন্ধভাবে ক্ষতি করে)'
-                    : 'Environmental Hazard (Non-selective Bottleneck)'}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'none', en: 'None', bn: 'স্বাভাবিক', icon: null },
-                    { id: 'drought', en: 'Drought', bn: 'খরা', icon: Sun },
-                    { id: 'flood', en: 'Flash Flood', bn: 'বন্যা', icon: Droplets },
-                    { id: 'wildfire', en: 'Wildfire', bn: 'দাবানল', icon: Flame },
-                  ] as const
-                ).map((h) => {
-                  const HIcon = h.icon;
-                  return (
-                    <button
-                      key={h.id}
-                      type="button"
-                      onClick={() => {
-                        setHazardMode(h.id);
-                        agentsRef.current = choosePrey(
-                          agentsRef.current,
-                          envId,
-                          predationS,
-                          Date.now() % 100000,
-                          predatorMode,
-                          h.id
-                        );
-                      }}
-                      className="btn-transition inline-flex items-center gap-1 rounded-[8px] border px-3 py-1.5 text-xs font-medium"
-                      style={
-                        hazardMode === h.id
-                          ? {
-                            backgroundColor: 'var(--semantic-warn)',
-                            borderColor: 'var(--semantic-warn)',
-                            color: '#ffffff',
-                          }
-                          : {
-                            backgroundColor: 'var(--bg-card)',
-                            borderColor: 'var(--hairline)',
-                            color: 'var(--ink-secondary)',
-                          }
-                      }
-                    >
-                      {HIcon && <HIcon className="h-3.5 w-3.5" strokeWidth={1.7} />}
-                      <span>{isBn ? h.bn : h.en}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Control Sliders */}
-          <div className="surface-tonal grid grid-cols-1 gap-3 rounded-[12px] p-3 sm:gap-4 sm:p-4 sm:grid-cols-3">
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>{isBn ? 'শিকারের চাপ (s)' : 'Predation Selection (s)'}</span>
-                <span className="font-code text-[var(--accent)] tabular-nums">
-                  {predationS.toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={predationS}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setPredationS(v);
-                  agentsRef.current = choosePrey(
-                    agentsRef.current,
-                    envId,
-                    v,
-                    genRef.current * 41,
-                    predatorMode,
-                    hazardMode
-                  );
-                }}
-                className="w-full"
-              />
-            </div>
-
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>{isBn ? 'দলের আকার (N · ড্রিফট)' : 'Population Size (N · Drift)'}</span>
-                <span className="font-code tabular-nums">
-                  {popSize} {isBn ? 'টি প্রাণী' : 'organisms'}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={12}
-                max={52}
-                step={4}
-                value={popSize}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setPopSize(v);
-                  resetArena(envId, v, predationS);
-                }}
-                className="w-full"
-              />
-            </div>
-
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>{isBn ? 'হঠাৎ মিউটেশন হার' : 'Random Mutation Rate'}</span>
-                <span className="font-code text-[var(--semantic-warn)] tabular-nums">
-                  {Math.round(mutRate * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={0.2}
-                step={0.01}
-                value={mutRate}
-                onChange={(e) => setMutRate(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-          </div>
-
-          {/* 1-Click Genetic Drift & Random Mutation Experiment Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={triggerInstantMutation}
-                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--semantic-warn)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--semantic-warn)] hover:bg-[var(--bg-raised)]"
-              >
-                <Dna className="h-3.5 w-3.5" strokeWidth={1.7} />
-                <span>
-                  {isBn ? 'হঠাৎ মিউটেশন ঘটাও (+DNA)' : 'Trigger Random Mutation (+DNA)'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={isolateGeneticDrift}
-                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
-              >
-                <Shuffle className="h-3.5 w-3.5" strokeWidth={1.7} />
-                <span>
-                  {isBn ? 'জেনেটিক ড্রিফট দেখো (s ≈ 0)' : 'Test Pure Genetic Drift (s ≈ 0)'}
-                </span>
-              </button>
-            </div>
-
-            <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
-              {isBn
-                ? `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
-                  ? 'ড্রিফট প্রধান, রঙের চেয়ে ভাগ্য বড়'
-                  : 'প্রাকৃতিক নির্বাচন প্রধান'
-                })`
-                : `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
-                  ? 'Drift dominates, chance rules'
-                  : 'Selection dominates'
-                })`}
-            </div>
-          </div>
-
           {/* Live Habitat Simulation Canvas + Side Frequency Chart */}
           <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12 lg:items-stretch">
             <div className="min-w-0 lg:col-span-8">
@@ -1839,126 +1927,36 @@ export function WrightFisherLab() {
               />
             </div>
 
-            {/* Side Panel: Expandable Environment Menu + Live Trait Shares & Curves */}
+            {/* Side Panel: Unified Habitat Selective Dropdown + Live Trait Shares & Curves */}
             <div className="surface-tonal min-w-0 flex flex-col justify-between gap-3 rounded-[12px] p-3 sm:p-4 text-xs lg:col-span-4 lg:min-h-[340px]">
-              {/* Expandable Habitat / Environment Menu */}
-              <div className="rounded-[10px] bg-[var(--bg-card)] hairline-all overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setEnvMenuOpen((o) => !o)}
-                  aria-expanded={envMenuOpen}
-                  className="btn-transition flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-[var(--bg-raised)]"
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    {(() => {
-                      const ActiveEnvIcon =
-                        envId === 'leaf'
-                          ? Leaf
-                          : envId === 'sand'
-                            ? Sun
-                            : envId === 'rock'
-                              ? Mountain
-                              : Flower2;
-                      return (
-                        <ActiveEnvIcon
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
-                          strokeWidth={1.75}
-                        />
-                      );
-                    })()}
-                    <div className="min-w-0">
-                      <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                        {isBn ? 'পরিবেশ নির্বাচন (মেনু)' : 'Habitat Environment'}
-                      </div>
-                      <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
-                        {isBn ? activeEnv.labelBn : activeEnv.label}{' '}
-                        <span className="font-normal text-[var(--ink-muted)]">
-                          · {isBn ? `টিকে: ${activeEnv.survivorNameBn}` : activeEnv.survivorName}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span
-                      className="h-3 w-3 rounded-full border"
-                      style={{
-                        backgroundColor: MORPHS[activeEnv.favoredTrait].fill,
-                        borderColor: MORPHS[activeEnv.favoredTrait].stroke,
-                      }}
-                    />
-                    <ChevronDown
-                      className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-150 ${envMenuOpen ? 'rotate-180' : ''
-                        }`}
-                      strokeWidth={1.6}
-                    />
-                  </div>
-                </button>
-
-                {envMenuOpen && (
-                  <div className="grid grid-cols-1 gap-1.5 border-t border-[var(--hairline)] p-2 sm:grid-cols-2 lg:grid-cols-1">
-                    {ENV_ORDER.map((id) => {
-                      const env = ENVIRONMENTS[id];
-                      const favMorph = MORPHS[env.favoredTrait];
-                      const active = envId === id;
-                      const EnvIcon =
-                        id === 'leaf'
-                          ? Leaf
-                          : id === 'sand'
-                            ? Sun
-                            : id === 'rock'
-                              ? Mountain
-                              : Flower2;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => {
-                            handleSwitchEnvironment(id);
-                            setEnvMenuOpen(false);
-                          }}
-                          className="btn-transition flex items-center justify-between gap-2 rounded-[8px] border px-2.5 py-2 text-left"
-                          style={
-                            active
-                              ? {
-                                backgroundColor: 'var(--bg-raised)',
-                                borderColor: 'var(--hairline-strong)',
-                                boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
-                              }
-                              : {
-                                backgroundColor: 'transparent',
-                                borderColor: 'var(--hairline)',
-                              }
-                          }
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <EnvIcon
-                              className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
-                              strokeWidth={1.7}
-                            />
-                            <div className="min-w-0">
-                              <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
-                                {isBn ? env.labelBn : env.label}
-                              </div>
-                              <div className="truncate text-[11px] text-[var(--ink-muted)]">
-                                {isBn
-                                  ? `টিকে থাকে: ${env.survivorNameBn}`
-                                  : `Survivor: ${env.survivorName}`}
-                              </div>
-                            </div>
-                          </div>
-                          <span
-                            className="h-3 w-3 shrink-0 rounded-full border"
-                            style={{
-                              backgroundColor: favMorph.fill,
-                              borderColor: favMorph.stroke,
-                            }}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <SimulationSelect<EnvironmentId>
+                label={isBn ? 'পরিবেশ নির্বাচন' : 'Habitat Environment'}
+                fullWidth
+                align="right"
+                value={envId}
+                onChange={handleSwitchEnvironment}
+                options={ENV_ORDER.map((id) => {
+                  const env = ENVIRONMENTS[id];
+                  const favMorph = MORPHS[env.favoredTrait];
+                  const EnvIcon =
+                    id === 'leaf'
+                      ? Leaf
+                      : id === 'sand'
+                        ? Sun
+                        : id === 'rock'
+                          ? Mountain
+                          : Flower2;
+                  return {
+                    value: id,
+                    label: isBn ? env.labelBn : env.label,
+                    description: isBn
+                      ? `টিকে থাকে: ${env.survivorNameBn}`
+                      : `Survivor: ${env.survivorName}`,
+                    swatchColor: favMorph.fill,
+                    icon: <EnvIcon className="h-3.5 w-3.5" strokeWidth={1.7} />,
+                  };
+                })}
+              />
 
               <div className="space-y-2.5">
                 <div className="font-medium leading-snug text-[var(--ink-primary)]">
@@ -2110,68 +2108,6 @@ export function WrightFisherLab() {
             </div>
           </div>
 
-          {/* Real Published Field Studies Data Bar */}
-          <div className="rounded-[12px] surface-tonal p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
-                <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-                <span>
-                  {isBn
-                    ? 'আসল গবেষণাপত্রের তথ্য বসিয়ে পরীক্ষা করো'
-                    : 'Load Real Research Paper Parameters'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSwitchEnvironment(activePreset.oppositeEnv)}
-                className="btn-transition rounded-[6px] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-medium text-[var(--accent-ink)] hairline-all hover:bg-[var(--bg-page)]"
-              >
-                {isBn
-                  ? `উল্টো পরিবেশ (${ENVIRONMENTS[activePreset.oppositeEnv].labelBn}) দেখো`
-                  : `Flip to ${ENVIRONMENTS[activePreset.oppositeEnv].label} contrast`}
-              </button>
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-3">
-              {RESEARCH_PRESETS.map((preset) => {
-                const selected = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => applyResearchPreset(preset)}
-                    className="btn-transition rounded-[8px] border px-3 py-2 text-left"
-                    style={
-                      selected
-                        ? {
-                          backgroundColor: 'var(--bg-card)',
-                          borderColor: 'var(--accent)',
-                        }
-                        : {
-                          backgroundColor: 'transparent',
-                          borderColor: 'var(--hairline)',
-                        }
-                    }
-                  >
-                    <div className="font-code text-xs text-[var(--accent-ink)]">
-                      {preset.citation}
-                    </div>
-                    <div className="mt-0.5 text-xs font-medium text-[var(--ink-primary)]">
-                      {isBn ? preset.organismBn : preset.organism}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
-              <strong className="font-medium text-[var(--ink-primary)]">
-                {isBn ? 'গবেষণার বাস্তব তথ্য:' : 'Empirical evidence:'}
-              </strong>{' '}
-              {isBn ? activePreset.findingBn : activePreset.finding}
-            </p>
-          </div>
-
           {/* Live 3-Step Natural Selection Explainer Strip */}
           <div className="grid gap-3 md:grid-cols-3 text-xs">
             <div className="surface-tonal rounded-[10px] p-3.5">
@@ -2227,96 +2163,13 @@ export function WrightFisherLab() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+            <span>
               12 Monte Carlo diploid lineages · |4·Ne·s| ={' '}
               <strong className="font-code text-[var(--ink-primary)]">
                 {Math.abs(4 * ne * selS).toFixed(1)}
               </strong>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (!playing && genLimit >= sim.gens) setGenLimit(0);
-                  setPlaying((p) => !p);
-                }}
-                className="btn-transition surface-tonal inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-[var(--ink-primary)]"
-              >
-                {playing ? (
-                  <Pause className="h-4 w-4" strokeWidth={1.6} />
-                ) : (
-                  <Play className="h-4 w-4" strokeWidth={1.6} />
-                )}
-                <span>
-                  {playing ? 'Pause' : genLimit >= sim.gens ? 'Replay Gen 0→90' : 'Play race'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeed((s) => s + 1);
-                  setGenLimit(0);
-                  setPlaying(true);
-                }}
-                className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3.5 text-xs font-medium text-[var(--on-accent)]"
-              >
-                <Flame className="h-4 w-4" strokeWidth={1.6} />
-                <span>Resimulate 12 lineages</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="surface-tonal grid gap-3 rounded-[12px] p-4 sm:grid-cols-3">
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Effective size (Ne)</span>
-                <span className="font-code text-[var(--accent)] tabular-nums">
-                  {ne} ({2 * ne} chr)
-                </span>
-              </div>
-              <input
-                type="range"
-                min={15}
-                max={250}
-                step={5}
-                value={ne}
-                onChange={(e) => setNe(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Initial allele freq (p0)</span>
-                <span className="font-code tabular-nums">{p0.toFixed(2)}</span>
-              </div>
-              <input
-                type="range"
-                min={0.05}
-                max={0.85}
-                step={0.05}
-                value={p0}
-                onChange={(e) => setP0(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-medium text-[var(--ink-secondary)]">
-                <span>Selection (s)</span>
-                <span className="font-code text-[var(--semantic-warn)] tabular-nums">
-                  {selS >= 0 ? `+${selS.toFixed(3)}` : selS.toFixed(3)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={-0.04}
-                max={0.08}
-                step={0.005}
-                value={selS}
-                onChange={(e) => setSelS(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
+            </span>
           </div>
 
           <div className="rounded-[12px] surface-tonal p-3">
@@ -2345,6 +2198,6 @@ export function WrightFisherLab() {
           </div>
         </div>
       )}
-    </div>
+    </SimulationWindow>
   );
 }

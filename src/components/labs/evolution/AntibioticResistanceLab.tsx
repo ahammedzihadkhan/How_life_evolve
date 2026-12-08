@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Play, Pause, RotateCcw, StepForward } from 'lucide-react';
+import { FlaskConical, Pause, Play, StepForward } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { SimulationSelect, SimulationWindow } from '../SimulationTemplate';
 
 type BacteriaType = 'sensitive' | 'partial' | 'resistant';
 type ProtocolMode = 'full' | 'early_stop' | 'none';
@@ -33,24 +34,20 @@ function computeNextDay(prev: DishSnapshot, mode: ProtocolMode): DishSnapshot {
   let nextRes = counts.resistant;
 
   if (drugActive) {
-    // Antibiotic eliminates sensitive cells fast, partial cells slowly, while freeing room for resistant cells.
     nextSen = Math.max(0, Math.floor(counts.sensitive * 0.42));
     nextPar = nextDay > 5 ? Math.max(0, Math.floor(counts.partial * 0.65)) : counts.partial;
     const growthRate = mode === 'early_stop' ? 1.35 : 1.15;
     nextRes = Math.min(TOTAL_CELLS, Math.max(counts.resistant, Math.round(counts.resistant * growthRate)));
   } else if (mode === 'early_stop' && nextDay > 4) {
-    // Stopping early leaves hardy survivors without competition; resistant superbugs take over the colony.
     nextRes = Math.min(TOTAL_CELLS, Math.max(1, Math.round(counts.resistant * 1.65)));
     nextPar = Math.min(TOTAL_CELLS - nextRes, counts.partial + 1);
     nextSen = Math.max(0, TOTAL_CELLS - nextRes - nextPar);
   } else {
-    // Without antibiotic pressure, sensitive strains replicate slightly faster because resistance carries a metabolic cost.
     nextSen = Math.min(TOTAL_CELLS, counts.sensitive + (counts.resistant > 1 ? 1 : 0));
     nextRes = Math.max(1, TOTAL_CELLS - nextSen - counts.partial);
     nextPar = Math.max(0, TOTAL_CELLS - nextSen - nextRes);
   }
 
-  // Normalize exact 36 dish slots cleanly
   const normalizedRes = Math.min(TOTAL_CELLS, nextRes);
   const normalizedPar = Math.min(TOTAL_CELLS - normalizedRes, nextPar);
   const normalizedSen = Math.max(0, TOTAL_CELLS - normalizedRes - normalizedPar);
@@ -60,7 +57,6 @@ function computeNextDay(prev: DishSnapshot, mode: ProtocolMode): DishSnapshot {
   for (let i = 0; i < normalizedPar; i += 1) cells.push('partial');
   for (let i = 0; i < normalizedRes; i += 1) cells.push('resistant');
 
-  // Spread strains deterministically across grid coordinates so spatial clusters look natural
   const spread: BacteriaType[] = new Array(TOTAL_CELLS);
   const stride = 7;
   for (let i = 0; i < TOTAL_CELLS; i += 1) {
@@ -127,52 +123,99 @@ export function AntibioticResistanceLab() {
     return () => window.clearInterval(id);
   }, [isPlaying, mode]);
 
-  const protocolBtnClass = (active: boolean) =>
-    active
-      ? 'bg-[var(--accent)] text-[var(--on-accent)]'
-      : 'bg-[var(--bg-raised)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]';
-
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-display text-lg text-[var(--ink-primary)]">
-            {isBn
-              ? 'অ্যান্টিবায়োটিক কোর্স মাঝপথে থামালে সুপারবাগ কেন তৈরি হয়'
-              : 'Why stopping antibiotics early breeds drug-resistant superbugs'}
-          </h3>
-          <p className="text-xs text-[var(--ink-muted)]">
-            {isBn
-              ? 'সবুজ = দুর্বল ব্যাকটেরিয়া · হলুদ = মাঝারি সহনশীল · লাল = শক্তিশালী মিউট্যান্ট (Baym et al., Science 2016)'
-              : 'Green = drug-sensitive · Amber = partial tolerance · Red = resistant mutant (Baym et al., Science 2016)'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
+    <SimulationWindow
+      bare
+      eyebrow="Baym et al. (Science 2016) · Petri Dish Selection"
+      title={
+        isBn
+          ? 'অ্যান্টিবায়োটিক কোর্স মাঝপথে থামালে সুপারবাগ কেন তৈরি হয়'
+          : 'Why stopping antibiotics early breeds drug-resistant superbugs'
+      }
+      subtitle={
+        isBn
+          ? 'সবুজ = দুর্বল ব্যাকটেরিয়া · হলুদ = মাঝারি সহনশীল · লাল = শক্তিশালী মিউট্যান্ট'
+          : 'Green = drug-sensitive · Amber = partial tolerance · Red = resistant mutant'
+      }
+      icon={<FlaskConical className="h-3.5 w-3.5" strokeWidth={1.7} />}
+      onReset={() => resetDish(mode)}
+      modeMenu={
+        <SimulationSelect<ProtocolMode>
+          ariaLabel={isBn ? 'চিকিৎসা প্রোটোকল নির্বাচন করুন' : 'Select antibiotic protocol'}
+          value={mode}
+          onChange={resetDish}
+          options={[
+            {
+              value: 'early_stop',
+              label: isBn ? '৪ দিন পর ওষুধ বন্ধ' : 'Stop Early (Day 4)',
+              badge: '4d',
+              description: isBn
+                ? 'দুর্বল কোষ মরে, প্রতিরোধী সুপারবাগ জায়গা দখল করে'
+                : 'Clears sensitive cells, freeing space for resistant mutants',
+            },
+            {
+              value: 'full',
+              label: isBn ? 'পুরো ১০ দিন কোর্স' : 'Full 10-Day Course',
+              badge: '10d',
+              description: isBn
+                ? 'সহনশীল দলও মিউটেশন জমার আগেই ধ্বংস হয়'
+                : 'Eliminates partial mutants before strong resistance spreads',
+            },
+            {
+              value: 'none',
+              label: isBn ? 'ওষুধ ছাড়া' : 'No Antibiotic',
+              badge: '0d',
+              description: isBn
+                ? 'শক্তির খরচের কারণে দ্রুতগামী সবুজ কোষই এগিয়ে থাকে'
+                : 'Fast-growing sensitive strain outcompetes costly mutants',
+            },
+          ]}
+        />
+      }
+      primaryActions={
+        <>
           <button
             type="button"
-            onClick={() => resetDish('early_stop')}
-            className={`btn-transition rounded-[8px] px-3 py-1.5 text-xs font-medium ${protocolBtnClass(mode === 'early_stop')}`}
+            onClick={() => setIsPlaying((p) => !p)}
+            className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
           >
-            {isBn ? '৪ দিন পর ওষুধ বন্ধ' : 'Stop Early (Day 4)'}
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <span>{isPlaying ? (isBn ? 'থামাও' : 'Pause') : isBn ? 'চালু করো' : 'Play'}</span>
           </button>
           <button
             type="button"
-            onClick={() => resetDish('full')}
-            className={`btn-transition rounded-[8px] px-3 py-1.5 text-xs font-medium ${protocolBtnClass(mode === 'full')}`}
+            onClick={stepDay}
+            className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
           >
-            {isBn ? 'পুরো ১০ দিন কোর্স' : 'Full 10-Day Course'}
+            <StepForward className="h-3.5 w-3.5" />
+            <span>{isBn ? '+১ দিন' : '+1 Day'}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => resetDish('none')}
-            className={`btn-transition rounded-[8px] px-3 py-1.5 text-xs font-medium ${protocolBtnClass(mode === 'none')}`}
-          >
-            {isBn ? 'ওষুধ ছাড়া' : 'No Antibiotic'}
-          </button>
-        </div>
-      </div>
-
+        </>
+      }
+      metrics={[
+        {
+          label: isBn ? 'দিন' : 'Day',
+          value: `${latest.day} / 12`,
+          tone: 'default',
+        },
+        {
+          label: isBn ? 'ওষুধ-সংবেদনশীল' : 'Sensitive',
+          value: `${counts.sensitive} / ${TOTAL_CELLS}`,
+          tone: 'positive',
+        },
+        {
+          label: isBn ? 'আংশিক সহনশীল' : 'Partial',
+          value: `${counts.partial} / ${TOTAL_CELLS}`,
+          tone: 'warn',
+        },
+        {
+          label: isBn ? 'প্রতিরোধী সুপারবাগ' : 'Resistant',
+          value: `${counts.resistant} / ${TOTAL_CELLS}`,
+          tone: 'accent',
+        },
+      ]}
+    >
       <div className="grid gap-4 md:grid-cols-2">
         {/* Petri Dish Grid */}
         <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-4 space-y-3">
@@ -236,34 +279,6 @@ export function AntibioticResistanceLab() {
               );
             })}
           </svg>
-
-          <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPlaying((p) => !p)}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3.5 text-xs font-medium"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-            >
-              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>{isPlaying ? (isBn ? 'থামাও' : 'Pause') : isBn ? 'চালু করো' : 'Play'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={stepDay}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--ink-primary)]"
-            >
-              <StepForward className="h-3.5 w-3.5" />
-              <span>{isBn ? '+১ দিন' : '+1 Day'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => resetDish(mode)}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>{isBn ? 'রিসেট' : 'Reset'}</span>
-            </button>
-          </div>
         </div>
 
         {/* Live Counts & Plain Explanation */}
@@ -335,6 +350,6 @@ export function AntibioticResistanceLab() {
           </div>
         </div>
       </div>
-    </div>
+    </SimulationWindow>
   );
 }

@@ -9,13 +9,13 @@ import {
   Microscope,
   Pause,
   Play,
-  RotateCcw,
   Snowflake,
   TrendingUp,
 } from 'lucide-react';
 import { getLteeData } from '../../../content/loader';
 import { useLanguage } from '../../../context/LanguageContext';
 import { CollapsibleDropdown } from '../../CollapsibleDropdown';
+import { SimulationSelect, SimulationWindow } from '../SimulationTemplate';
 
 const MAX_GEN = 80000;
 
@@ -132,140 +132,202 @@ export function LteeSimulationLab() {
   const dropPhase = (animTick % 24) / 24;
 
   return (
-    <div className="space-y-5">
-      {/* ============================================================
-          HEADER & LIVE TELEMETRY CHIPS
-         ============================================================ */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5 max-w-[66ch]">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 font-code text-[11px] font-medium text-[var(--accent-ink)]">
-            <FlaskConical className="h-3.5 w-3.5" />
+    <SimulationWindow
+      bare
+      eyebrow={
+        isBn
+          ? 'লেনস্কি ও ব্যারিক LTEE ল্যাব · ১৯৮৮ থেকে ২০২৫ (৮০,০০০+ প্রজন্ম)'
+          : 'Lenski & Barrick LTEE · 12 E. coli Flasks (1988 to 2025)'
+      }
+      title={
+        isBn
+          ? 'ল্যাবের ভেতরে লাইভ বিবর্তন (০ থেকে ৮০,০০০ প্রজন্ম সিমুলেশন)'
+          : 'Inside the Longest-Running Evolution Experiment (0 to 80,000 Gen)'
+      }
+      subtitle={
+        isBn
+          ? 'একই পূর্বপুরুষ থেকে শুরু হওয়া ১২টি ফ্লাস্কে প্রতিদিন ১% ব্যাকটেরিয়া নতুন চিনির দ্রবণে রাখা হয়। স্লাইডার সরিয়ে দেখুন কীভাবে কোষ বড় হয়, ফিটনেস বাড়ে এবং ৩১,৫০০ প্রজন্মে Ara-3 সম্পূর্ণ নতুন সাইট্রেট খাবার খাওয়া শেখে।'
+          : 'Twelve genetically identical flasks grow at 37 C and reset every day by moving 1% of cells into fresh low-sugar broth. Scrub through 80,000 generations to watch cells enlarge, DNA repair fail in half the lines, and Ara-3 invent aerobic citrate eating.'
+      }
+      icon={<FlaskConical className="h-3.5 w-3.5" />}
+      onReset={handleRestart}
+      resetLabel={isBn ? 'রিসেট (০)' : 'Reset (0)'}
+      modeMenu={
+        <SimulationSelect<string>
+          ariaLabel={isBn ? 'গল্পের মাইলফলক নির্বাচন' : 'Jump to story milestone'}
+          prefixIcon={<Calendar className="h-3.5 w-3.5" />}
+          value={activeMilestone.id}
+          onChange={(msId) => {
+            const ms = data.milestones.find((m) => m.id === msId);
+            if (!ms) return;
+            setIsPlaying(false);
+            setGen(ms.gen);
+            if (ms.gen === 31500 || ms.gen === 20000 || ms.gen === 44000) {
+              setSelectedFlaskId('Ara-3');
+            }
+          }}
+          options={data.milestones.map((ms) => ({
+            value: ms.id,
+            label: ms.title,
+            description: `${isBn ? 'বছর' : 'Year'} ${ms.year} · ${ms.proofTakeaway}`,
+            badge:
+              ms.gen === 0
+                ? '0 gen'
+                : `${(ms.gen / 1000).toFixed(ms.gen % 1000 === 0 ? 0 : 1)}k`,
+          }))}
+        />
+      }
+      primaryActions={
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              if (gen >= MAX_GEN && !isPlaying) setGen(0);
+              setIsPlaying((p) => !p);
+            }}
+            className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             <span>
-              {isBn
-                ? 'লেনস্কি ও ব্যারিক LTEE ল্যাব · ১৯৮৮ থেকে ২০২৫ (৮০,০০০+ প্রজন্ম)'
-                : 'Lenski & Barrick LTEE · 12 E. coli Flasks (1988 to 2025)'}
+              {isPlaying
+                ? isBn
+                  ? 'থামাও'
+                  : 'Pause'
+                : gen >= MAX_GEN
+                  ? isBn
+                    ? 'আবার চালাও'
+                    : 'Replay'
+                  : isBn
+                    ? 'অ্যানিমেট'
+                    : 'Animate Time'}
             </span>
-          </div>
-          <h3 className="font-display text-xl sm:text-2xl text-[var(--ink-primary)]">
-            {isBn
-              ? 'ল্যাবের ভেতরে লাইভ বিবর্তন (০ থেকে ৮০,০০০ প্রজন্ম সিমুলেশন)'
-              : 'Inside the Longest-Running Evolution Experiment (0 to 80,000 Gen)'}
-          </h3>
-          <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {isBn
-              ? 'একই পূর্বপুরুষ থেকে শুরু হওয়া ১২টি ফ্লাস্কে প্রতিদিন ১% ব্যাকটেরিয়া নতুন চিনির দ্রবণে রাখা হয়। স্লাইডার সরিয়ে দেখুন কীভাবে কোষ বড় হয়, ফিটনেস বাড়ে এবং ৩১,৫০০ প্রজন্মে Ara-3 সম্পূর্ণ নতুন সাইট্রেট খাবার খাওয়া শেখে।'
-              : 'Twelve genetically identical flasks grow at 37 C and reset every day by moving 1% of cells into fresh low-sugar broth. Scrub through 80,000 generations to watch cells enlarge, DNA repair fail in half the lines, and Ara-3 invent aerobic citrate eating.'}
-          </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSpeedMult((s) => (s === 1 ? 3 : s === 3 ? 5 : 1))}
+            className="btn-transition inline-flex h-8 items-center rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 font-code text-xs text-[var(--ink-primary)]"
+          >
+            {speedMult}x {isBn ? 'গতি' : 'Speed'}
+          </button>
+        </>
+      }
+      optionalLabel={isBn ? 'ফ্লাস্ক ও রি-প্লে অপশন' : 'Flask & Replay Controls'}
+      optionalBadge={selectedFlask.id}
+      defaultOptionsOpen={false}
+      optionalControls={
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <SimulationSelect<string>
+            label={isBn ? '১২টি ফ্লাস্ক থেকে বংশ নির্বাচন' : 'Inspect Flask Lineage (Ara-1..Ara+6)'}
+            fullWidth
+            prefixIcon={<FlaskConical className="h-3.5 w-3.5" />}
+            value={selectedFlaskId}
+            onChange={setSelectedFlaskId}
+            options={data.flasks.map((f) => ({
+              value: f.id,
+              label: f.id,
+              description: f.note,
+              badge:
+                f.citPlusGen !== null && gen >= f.citPlusGen
+                  ? 'Cit+'
+                  : f.mutatorGen !== null && gen >= f.mutatorGen
+                    ? '100x Mutator'
+                    : 'Ancestral',
+            }))}
+          />
+
+          <SimulationSelect<
+            'before-potentiation' | 'after-potentiation' | 'cit-minus-coexistence'
+          >
+            label={isBn ? '-৮০°C ফসিল রি-প্লে পরীক্ষা' : 'Freezer Replay Protocol (-80 C)'}
+            fullWidth
+            prefixIcon={<Snowflake className="h-3.5 w-3.5" />}
+            value={replayId}
+            onChange={setReplayId}
+            options={data.replayScenarios.map((sc) => ({
+              value: sc.id as
+                | 'before-potentiation'
+                | 'after-potentiation'
+                | 'cit-minus-coexistence',
+              label: sc.label,
+              badge: `${sc.citPlusWells}/12`,
+            }))}
+          />
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-code text-xs w-full lg:w-auto">
-          <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2">
-            <div className="text-[10px] text-[var(--ink-muted)] inline-flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              <span>{isBn ? 'সময়কাল' : 'Year'}</span>
+      }
+      metrics={[
+        {
+          label: isBn ? 'সময়কাল' : 'Year',
+          value: String(approxYear),
+          icon: <Calendar className="h-3 w-3" />,
+        },
+        {
+          label: isBn ? 'দৈনিক স্থানান্তর' : 'Daily Transfers',
+          value: dailyTransfers.toLocaleString(),
+        },
+        {
+          label: isBn ? 'গড় ফিটনেস' : 'Mean Fitness',
+          value: `${meanFitness.toFixed(2)}x`,
+          tone: 'accent',
+        },
+        {
+          label: isBn ? 'কোষের আয়তন' : 'Cell Size',
+          value: `${cellScale.toFixed(2)}x`,
+          tone: 'positive',
+        },
+      ]}
+      footer={
+        <div className="pt-2 border-t border-[var(--hairline)]">
+          <CollapsibleDropdown
+            compact
+            label="References & Wikipedia Data Sources (LTEE)"
+            countLabel={String(data.citations.length)}
+          >
+            <div className="space-y-1.5">
+              {data.citations.map((cit) => (
+                <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
+                  <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
+                    [{cit.num}]
+                  </span>
+                  <a
+                    href={cit.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--accent-ink)] underline hover:opacity-80"
+                  >
+                    {cit.text}
+                    <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
+                  </a>
+                </div>
+              ))}
             </div>
-            <div className="text-sm font-semibold text-[var(--ink-primary)] tabular-nums">
-              {approxYear}
-            </div>
-          </div>
-
-          <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2">
-            <div className="text-[10px] text-[var(--ink-muted)]">
-              {isBn ? 'দৈনিক স্থানান্তর' : 'Daily Transfers'}
-            </div>
-            <div className="text-sm font-semibold text-[var(--ink-primary)] tabular-nums">
-              {dailyTransfers.toLocaleString()}
-            </div>
-          </div>
-
-          <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2">
-            <div className="text-[10px] text-[var(--ink-muted)]">
-              {isBn ? 'গড় ফিটনেস' : 'Mean Fitness'}
-            </div>
-            <div className="text-sm font-semibold text-[var(--accent-ink)] tabular-nums">
-              {meanFitness.toFixed(2)}x
-            </div>
-          </div>
-
-          <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2">
-            <div className="text-[10px] text-[var(--ink-muted)]">
-              {isBn ? 'কোষের আয়তন' : 'Cell Size'}
-            </div>
-            <div className="text-sm font-semibold text-[var(--semantic-pos)] tabular-nums">
-              {cellScale.toFixed(2)}x
-            </div>
-          </div>
+          </CollapsibleDropdown>
         </div>
-      </div>
-
+      }
+    >
       {/* ============================================================
-          PLAYBACK CONTROLS, TIMELINE SLIDER & MILESTONE JUMPS
+          TIMELINE SLIDER & MILESTONE JUMPS
          ============================================================ */}
       <div className="space-y-3 rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (gen >= MAX_GEN && !isPlaying) setGen(0);
-                setIsPlaying((p) => !p);
-              }}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3.5 text-xs font-medium"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-            >
-              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>
-                {isPlaying
-                  ? isBn
-                    ? 'থামাও'
-                    : 'Pause'
-                  : gen >= MAX_GEN
-                    ? isBn
-                      ? 'আবার চালাও'
-                      : 'Replay (0 -> 80k)'
-                    : isBn
-                      ? 'অ্যানিমেট করো'
-                      : 'Animate Time'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSpeedMult((s) => (s === 1 ? 3 : s === 3 ? 5 : 1))}
-              className="btn-transition inline-flex h-9 items-center rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 font-code text-xs text-[var(--ink-primary)]"
-            >
-              {speedMult}x {isBn ? 'গতি' : 'Speed'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>{isBn ? 'রিসেট (০)' : 'Reset (0)'}</span>
-            </button>
-          </div>
-
-          <div className="flex w-full flex-1 sm:min-w-[220px] max-w-lg items-center gap-2.5 text-xs">
-            <span className="font-code text-[11px] text-[var(--ink-muted)] shrink-0">0</span>
-            <input
-              type="range"
-              min={0}
-              max={MAX_GEN}
-              step={500}
-              value={gen}
-              onChange={(e) => {
-                setIsPlaying(false);
-                setGen(Number(e.target.value));
-              }}
-              aria-label="LTEE Generation slider from 0 to 80,000"
-              className="w-full"
-            />
-            <span className="rounded-md bg-[var(--bg-card)] border border-[var(--hairline)] px-2.5 py-1 font-code text-xs font-semibold text-[var(--accent-ink)] shrink-0 tabular-nums">
-              {gen.toLocaleString()} {isBn ? 'প্রজন্ম' : 'gen'}
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span className="font-code text-[11px] text-[var(--ink-muted)] shrink-0">0</span>
+          <input
+            type="range"
+            min={0}
+            max={MAX_GEN}
+            step={500}
+            value={gen}
+            onChange={(e) => {
+              setIsPlaying(false);
+              setGen(Number(e.target.value));
+            }}
+            aria-label="LTEE Generation slider from 0 to 80,000"
+            className="flex-1 min-w-[160px]"
+          />
+          <span className="rounded-md bg-[var(--bg-card)] border border-[var(--hairline)] px-2.5 py-1 font-code text-xs font-semibold text-[var(--accent-ink)] shrink-0 tabular-nums">
+            {gen.toLocaleString()} {isBn ? 'প্রজন্ম' : 'gen'}
+          </span>
         </div>
 
         {/* Milestone Jump Chips */}
@@ -1125,36 +1187,6 @@ export function LteeSimulationLab() {
           </p>
         </div>
       </div>
-
-      {/* ============================================================
-          SCHOLARLY REFERENCES
-         ============================================================ */}
-      <div className="pt-3 border-t border-[var(--hairline)]">
-        <CollapsibleDropdown
-          compact
-          label="References & Wikipedia Data Sources (LTEE)"
-          countLabel={String(data.citations.length)}
-        >
-          <div className="space-y-1.5">
-            {data.citations.map((cit) => (
-              <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
-                <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
-                  [{cit.num}]
-                </span>
-                <a
-                  href={cit.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--accent-ink)] underline hover:opacity-80"
-                >
-                  {cit.text}
-                  <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </CollapsibleDropdown>
-      </div>
-    </div>
+    </SimulationWindow>
   );
 }

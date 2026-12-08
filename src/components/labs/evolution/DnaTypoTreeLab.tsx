@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Dna, GitBranch, RotateCcw } from 'lucide-react';
+import { Dna, GitBranch } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { SimulationWindow } from '../SimulationTemplate';
 
 interface MutationEvent {
   pos: number;
@@ -42,6 +43,8 @@ export function DnaTypoTreeLab() {
   const seqC = buildSeq('c');
 
   const sharedABCount = seqA.filter((b, i) => b !== ANCESTOR_SEQ[i] && seqB[i] === b).length;
+  const uniqueACount = typos.filter((t) => t.scope === 'unique_a').length;
+  const uniqueCCount = typos.filter((t) => t.scope === 'unique_c').length;
 
   const addNextTypo = () => {
     const extras: MutationEvent[] = [
@@ -89,45 +92,58 @@ export function DnaTypoTreeLab() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-display text-lg text-[var(--ink-primary)]">
-            {isBn
-              ? 'অভিন্ন ডিএনএ বানান ভুল কীভাবে সাধারণ পূর্বপুরুষ প্রমাণ করে'
-              : 'How shared DNA copying typos prove common ancestry'}
-          </h3>
-          <p className="text-xs text-[var(--ink-muted)]">
-            {isBn
-              ? 'লাল অক্ষর = দুই প্রজাতির হুবহু একই স্থানে একই অকার্যকর বানান ভুল · হলুদ = নিজস্ব নতুন পরিবর্তন'
-              : 'Red letters = identical broken typos at exact same coordinate · Amber = lineage-only typo'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={addNextTypo}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3.5 text-xs font-medium"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-          >
-            <Dna className="h-3.5 w-3.5" />
-            <span>{isBn ? '+ কপি টাইপো যোগ করো' : '+ Add Copy Typo'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTypos(INITIAL_TYPOS);
-              setStepCount(0);
-            }}
-            className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{isBn ? 'রিসেট' : 'Reset'}</span>
-          </button>
-        </div>
-      </div>
-
+    <SimulationWindow
+      bare
+      eyebrow="Molecular Phylogenetics · Shared Copying Errors"
+      title={
+        isBn
+          ? 'অভিন্ন ডিএনএ বানান ভুল কীভাবে সাধারণ পূর্বপুরুষ প্রমাণ করে'
+          : 'How shared DNA copying typos prove common ancestry'
+      }
+      subtitle={
+        isBn
+          ? 'লাল অক্ষর = দুই প্রজাতির হুবহু একই স্থানে একই অকার্যকর বানান ভুল · হলুদ = নিজস্ব নতুন পরিবর্তন'
+          : 'Red letters = identical broken typos at exact same coordinate · Amber = lineage-only typo'
+      }
+      icon={<Dna className="h-3.5 w-3.5" strokeWidth={1.7} />}
+      onReset={() => {
+        setTypos(INITIAL_TYPOS);
+        setStepCount(0);
+      }}
+      primaryActions={
+        <button
+          type="button"
+          onClick={addNextTypo}
+          className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium"
+          style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+        >
+          <Dna className="h-3.5 w-3.5" />
+          <span>{isBn ? '+ কপি টাইপো যোগ করো' : '+ Add Copy Typo'}</span>
+        </button>
+      }
+      metrics={[
+        {
+          label: isBn ? 'অভিন্ন AB টাইপো' : 'Shared AB Typos',
+          value: String(sharedABCount),
+          tone: 'accent',
+        },
+        {
+          label: isBn ? 'নিজস্ব A টাইপো' : 'Unique A',
+          value: String(uniqueACount),
+          tone: 'warn',
+        },
+        {
+          label: isBn ? 'নিজস্ব C টাইপো' : 'Unique C',
+          value: String(uniqueCCount),
+          tone: 'default',
+        },
+        {
+          label: isBn ? 'সিকোয়েন্স দৈর্ঘ্য' : 'Sequence Length',
+          value: `${ANCESTOR_SEQ.length} bp`,
+          tone: 'positive',
+        },
+      ]}
+    >
       <div className="space-y-2.5 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-4">
         {renderRow(
           isBn ? 'আদি পূর্বপুরুষের ডিএনএ (Ancestor)' : 'Original Ancestor Sequence (Branch Root)',
@@ -168,6 +184,6 @@ export function DnaTypoTreeLab() {
           </span>
         </div>
       </div>
-    </div>
+    </SimulationWindow>
   );
 }

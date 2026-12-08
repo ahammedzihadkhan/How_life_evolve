@@ -15,6 +15,7 @@ import {
 import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
+import { SimulationSelect, SimulationSegmentedMenu } from './labs/SimulationTemplate';
 import { YouTubeEmbed } from './YouTubeEmbed';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
@@ -223,25 +224,17 @@ export function EvolutionProofView({
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--hairline)]">
-          {tabs.map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className="btn-transition rounded-[8px] px-3 py-1.5 text-xs font-medium"
-                style={
-                  active
-                    ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                    : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
-                }
-              >
-                {isBn ? item.labelBn : item.labelEn}
-              </button>
-            );
-          })}
+        <div className="pt-2 border-t border-[var(--hairline)]">
+          <SimulationSegmentedMenu<ProofSectionTab>
+            ariaLabel={isBn ? 'বিবর্তন প্রমাণ বিভাগসমূহ' : 'Evolution proof sections'}
+            value={tab}
+            onChange={setTab}
+            fullWidthMobile
+            options={tabs.map((item) => ({
+              value: item.id,
+              label: isBn ? item.labelBn : item.labelEn,
+            }))}
+          />
         </div>
       </header>
 
@@ -384,41 +377,61 @@ export function EvolutionProofView({
          ============================================================ */}
       {tab === 'experiments' && (
         <section className="space-y-5">
-          {/* Interactive Flagship Lab Switcher */}
-          <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-[14px] p-3">
-            <span className="px-1 font-code text-[11px] text-[var(--ink-muted)]">
-              {isBn ? 'ফোকাস ল্যাব' : 'Focus lab'}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  { id: 'all', en: 'All 5 Labs', bn: 'সব ৫টি ল্যাব' },
-                  { id: 'primate', en: 'Primate Tree (40 Ma)', bn: 'প্রাইমেট বৃক্ষ' },
-                  { id: 'neanderthal', en: '3D Neanderthal vs Sapiens', bn: '৩ডি নিয়ান্ডারথাল বনাম মানুষ' },
-                  { id: 'ltee', en: 'LTEE (75,000 Gen)', bn: 'LTEE (৭৫,০০০ প্রজন্ম)' },
-                  { id: 'antibiotic', en: 'Antibiotic Resistance', bn: 'অ্যান্টিবায়োটিক' },
-                  { id: 'typo', en: 'DNA Copy-Typos', bn: 'ডিএনএ টাইপো বৃক্ষ' },
-                ] as const
-              ).map((item) => {
-                const selected = activeLabFocus === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveLabFocus(item.id)}
-                    aria-pressed={selected}
-                    className="btn-transition rounded-[8px] px-2.5 py-1.5 text-xs font-medium"
-                    style={
-                      selected
-                        ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                        : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
-                    }
-                  >
-                    {isBn ? item.bn : item.en}
-                  </button>
-                );
-              })}
+          {/* Unified Selective Dropdown Lab Switcher */}
+          <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-[14px] p-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-code text-[11px] text-[var(--ink-muted)]">
+                {isBn ? 'ফোকাস ল্যাব:' : 'Focus lab:'}
+              </span>
+              <SimulationSelect<'all' | 'primate' | 'neanderthal' | 'ltee' | 'antibiotic' | 'typo'>
+                ariaLabel={isBn ? 'ল্যাব নির্বাচন করুন' : 'Select interactive proof lab'}
+                value={activeLabFocus}
+                onChange={setActiveLabFocus}
+                prefixIcon={<FlaskConical className="h-3.5 w-3.5" />}
+                options={[
+                  {
+                    value: 'all',
+                    label: isBn ? 'সব ৫টি লাইভ ল্যাব একসাথে' : 'All 5 Live Proof Labs',
+                    badge: '5',
+                    description: isBn ? 'প্রাইমেট, ৩ডি নিয়ান্ডারথাল, LTEE, অ্যান্টিবায়োটিক ও ডিএনএ' : 'Primate tree, 3D Neanderthal, LTEE, antibiotic & DNA typos',
+                  },
+                  {
+                    value: 'primate',
+                    label: isBn ? 'প্রাইমেট বৃক্ষ ও ক্রোমোজোম ২ (40 Ma)' : 'Primate Tree & Chr 2 (40 Ma)',
+                    badge: '40 Ma',
+                  },
+                  {
+                    value: 'neanderthal',
+                    label: isBn ? '৩ডি নিয়ান্ডারথাল বনাম হোমো স্যাপিয়েন্স' : '3D Neanderthal vs Sapiens',
+                    badge: 'CT Scans',
+                  },
+                  {
+                    value: 'ltee',
+                    label: isBn ? 'লেনস্কি LTEE পরীক্ষা (৭৫,০০০+ প্রজন্ম)' : 'LTEE Evolution (75,000+ Gen)',
+                    badge: '80k gen',
+                  },
+                  {
+                    value: 'antibiotic',
+                    label: isBn ? 'অ্যান্টিবায়োটিক সুপারবাগ ল্যাব' : 'Antibiotic Resistance Dish',
+                    badge: '12 days',
+                  },
+                  {
+                    value: 'typo',
+                    label: isBn ? 'অভিন্ন ডিএনএ বানান ভুল বৃক্ষ' : 'Shared DNA Copy-Typo Tree',
+                    badge: 'Genomics',
+                  },
+                ]}
+              />
             </div>
+            <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+              {activeLabFocus === 'all'
+                ? isBn
+                  ? '৫টির মধ্যে ৫টি দেখাচ্ছে'
+                  : 'Showing 5 of 5 labs'
+                : isBn
+                  ? '৫টির মধ্যে ১টি ফোকাসড'
+                  : 'Focused on 1 of 5 labs'}
+            </span>
           </div>
 
           {(activeLabFocus === 'all' || activeLabFocus === 'primate') && (
