@@ -39,7 +39,7 @@
     {
       "id": "history",
       "number": "02",
-      "title": "The History of Life: Looking at the Patterns",
+      "title": "Looking at evolutionary patterns across the history of life",
       "subtitle": "Phylogenetic trees, homologies, fossil chronology, and deep evolutionary time",
       "summary": "Reading life's 3.8-billion-year record requires reading branching phylogenies rather than linear ladders. Nested anatomical homologies, shared DNA mutations, and radiometric rock strata confirm when lineages diverged.",
       "keyIdea": "Shared derived traits (synapomorphies) and molecular clocks place fossils and living species onto one verifiable chronology.",
@@ -75,7 +75,7 @@
     {
       "id": "mechanisms",
       "number": "03",
-      "title": "Mechanisms: The Processes of Evolution",
+      "title": "How evolutionary mechanisms change populations",
       "subtitle": "Mutation, gene flow, genetic drift, natural selection, sexual selection, and coevolution",
       "summary": "Evolutionary change happens whenever genetic variation enters a population and filters shift allele proportions across generations. While DNA mutation arises randomly relative to need, selection is a non-random sieve tuned to local environments.",
       "keyIdea": "Random copying errors generate raw variation; natural selection and genetic drift reshape that variation into adaptation or neutral divergence.",
@@ -111,7 +111,7 @@
     {
       "id": "microevolution",
       "number": "04",
-      "title": "Microevolution: Evolution Within a Population",
+      "title": "How microevolution shifts alleles inside a population",
       "subtitle": "Detecting allele-frequency shifts in real time across laboratory and wild populations",
       "summary": "Microevolution tracks genetic change inside a single gene pool over observable timescales, from seasonal coat color shifts in desert mice to 75,000 generations of E. coli evolving citrate metabolism in controlled flasks.",
       "keyIdea": "Evolution is directly observable and measurable in real time whenever a population's allele percentages shift between generations.",
@@ -147,7 +147,7 @@
     {
       "id": "speciation",
       "number": "05",
-      "title": "Speciation: How New Species Arise",
+      "title": "How speciation splits one lineage into new species",
       "subtitle": "Reproductive isolation, geographic splits, chromosome rearrangements, and lineage branching",
       "summary": "When interbreeding stops between two subgroups of one species, their mutations accumulate independently. Geographic barriers, habitat shifts, polyploidy, and structural genome rearrangements turn one parent lineage into two distinct sister species.",
       "keyIdea": "Speciation begins with reduced gene flow and completes when reproductive barriers keep sister populations on independent genetic paths.",
@@ -183,7 +183,7 @@
     {
       "id": "macroevolution",
       "number": "06",
-      "title": "Macroevolution: Above the Species Level",
+      "title": "How macroevolution shapes life above the species level",
       "subtitle": "Cumulative microevolution, gene duplication, adaptive radiations, and mass extinctions",
       "summary": "Repeated speciation events compounded across millions of years produce large-scale patterns visible in fossils and comparative genomics: mammalian radiations after meteorite impact, genome duplications creating new eyes and limbs, and global extinction filtering.",
       "keyIdea": "Macroevolution is microevolution and speciation compounded over deep geological time, reshaped by ecological opportunity and global catastrophes.",
@@ -219,7 +219,7 @@
     {
       "id": "big-issues",
       "number": "07",
-      "title": "The Big Issues: Pacing, Diversity & Complexity",
+      "title": "Pacing, diversity, and complex traits in evolution",
       "subtitle": "How fast evolution moves, why novelty emerges in steps, and how research measures it today",
       "summary": "Modern evolutionary biology studies whether diversification unfolds smoothly or in ecological bursts, how stepwise intermediate structures like compound and camera eyes remain useful at every stage, and how citation networks map emerging genomic discoveries.",
       "keyIdea": "Complex biological organs arise through useful intermediate steps, while quantitative bioinformetrics tracks how modern genomics tests those hypotheses.",
@@ -257,7 +257,7 @@
     "primerSteps": [
       {
         "id": "anatomy",
-        "title": "Anatomy of a Tree: Root, Nodes & Tips",
+        "title": "Root, nodes, and tips on an evolutionary tree",
         "detail": "The base root represents an ancient ancestral population. Each internal branching point (node) marks the Most Recent Common Ancestor (MRCA) before two lineages split, and outer tips are sampled living or extinct species."
       },
       {
@@ -399,7 +399,7 @@
     "diggingDataActivities": [
       {
         "id": "dd-ltee",
-        "title": "Digging Data 1: Replaying 75,000 Bacterial Generations",
+        "title": "Replaying 75,000 bacterial generations in the LTEE",
         "metric": "6 lines Cit+ / Ara- vs Ara+",
         "question": "Why did citrate growth appear in only one flask around Gen 31,500 after ancestral potentiating mutations?",
         "actionLabel": "Inspect LTEE Flask Simulation",
@@ -407,7 +407,7 @@
       },
       {
         "id": "dd-primate",
-        "title": "Digging Data 2: Comparing Primate Genomes & Chr 2 Fusion",
+        "title": "Comparing primate genomes and human Chromosome 2 fusion",
         "metric": "98.8% Human-Chimp DNA · Chr 2",
         "question": "How do merged ape telomere signatures at 2q13-2q14 prove humans and chimpanzees share an extinct ancestor?",
         "actionLabel": "Open Tree Room Misinterpretations",
@@ -415,7 +415,7 @@
       },
       {
         "id": "dd-openalex",
-        "title": "Digging Data 3: Live Citation Bursts in Evolutionary Genomics",
+        "title": "Tracking live citation bursts in evolutionary genomics",
         "metric": "OpenAlex Real-Time API",
         "question": "Compare 15-year publication velocity for 'CRISPR evolution', 'ancient DNA', or 'phylogenetics' directly against Bradford journals.",
         "actionLabel": "Open Live OpenAlex Workbench",

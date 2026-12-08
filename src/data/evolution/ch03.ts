@@ -5,7 +5,7 @@ export const evoCh03: ChapterData = {
   trackId: 'evolution',
   number: 3,
   level: 'intermediate',
-  title: 'Testing Evolutionary Hypotheses: Tajima’s D, SFS & dN/dS',
+  title: 'Testing natural selection with Tajima D, site frequency spectra, and dN/dS',
   shortTitle: 'Tajima D & neutrality tests',
   subtitle:
     'Put on your detective hat and spy on DNA frequency histograms: catch whether a gene had a dramatic celebrity takeover sweep, messy multi-allele immune drama like HLA, or a protein-level arms race.',
@@ -18,7 +18,7 @@ export const evoCh03: ChapterData = {
     output: 'Regime: Sweep / Neutral / Balancing',
   },
   analogy: {
-    title: 'Log-Anomaly Detection: Catching Celebrity Takeovers vs. Chaotic Standoffs',
+    title: 'Spotting selective sweeps and balancing selection in DNA data',
     story:
       'Remember how Watterson thetaW and pairwise diversity pi are supposed to tie under boring neutrality? Tajima’s D turns any mismatch between them into a forensic lie detector on a mutation histogram (the Site Frequency Spectrum, literally counting how many variants show up in 1 person, 2 people, or half the crowd).\n\nHere is the gossip: Watterson thetaW gives every rare 1-person mutation (singleton) a full vote, while pi barely notices singletons and obsesses over 50/50 split variants. If a gene had a dramatic Selective Sweep, one celebrity allele goes viral to 100%, wiping out old neighborhood variants so only fresh singletons remain, thetaW spikes while pi stays tiny (D < 0). If Balancing Selection keeps rival alleles locked in a messy 50/50 standoff (like our HLA immune genes!), pi blows past thetaW (D > 0).',
     keyTakeaway:

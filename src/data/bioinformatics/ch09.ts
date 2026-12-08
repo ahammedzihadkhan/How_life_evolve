@@ -5,7 +5,7 @@ export const bioinfoCh09: ChapterData = {
   trackId: 'bioinformatics',
   number: 9,
   level: 'advanced',
-  title: 'Hidden Markov Models: Fair-Bet Casino & Viterbi Gene Decoding',
+  title: 'Decoding hidden genes with Hidden Markov Models and Viterbi search',
   shortTitle: 'HMMs & Viterbi decoding',
   subtitle:
     'Catch a shady casino dealer swapping loaded coins, and use the exact same log-space Viterbi trellis DP to hunt hidden Exons, Introns, and CpG Islands.',

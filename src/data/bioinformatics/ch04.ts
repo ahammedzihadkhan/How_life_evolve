@@ -5,7 +5,7 @@ export const bioinfoCh04: ChapterData = {
   trackId: 'bioinformatics',
   number: 4,
   level: 'intermediate',
-  title: 'Dynamic Programming: Manhattan Tourist & Global Alignment',
+  title: 'Global DNA sequence alignment with dynamic programming',
   shortTitle: 'Needleman-Wunsch (DP)',
   subtitle:
     'Here’s the DP glow-up of the century: DNA alignment is literally just finding the highest-scoring path across a Manhattan street grid, turning >10^75 paths into crisp O(n·m).',

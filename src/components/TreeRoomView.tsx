@@ -333,8 +333,8 @@ export function TreeRoomView({
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
-              ? 'দ্য ট্রি রুম: বিবর্তন বৃক্ষ পড়ার নিয়ম, ভুল ধারণা ও বিশ্ব প্রাণবৃক্ষ'
-              : 'The Tree Room: Understanding Evolutionary Family Trees'}
+              ? 'বিবর্তন বৃক্ষ পড়ার সহজ নিয়ম ও ভুল ধারণা চেনার উপায়'
+              : 'How to read evolutionary family trees and avoid ladder myths'}
           </h1>
           <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn

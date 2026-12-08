@@ -18,7 +18,7 @@ export const cellCh03: ChapterData = {
     output: 'ATP Cost Fractions (C_r, C_t, C_p) & Fitness Burden s_c',
   },
   analogy: {
-    title: 'Cloud Server Billing: Cold DNA Disk vs mRNA Cache vs Giant Protein CPU Loops',
+    title: 'Comparing cellular DNA storage, mRNA caching, and protein energy costs',
     story:
       'Think of every gene in a cell like a microservice billed in ATP molecules (the cell’s universal battery token, literally breaking high-energy phosphate bonds ~P to pay for work).\n\nStoring 1 extra kilobase on chromosome SSD (copying DNA once per division, Cr ≈ 101 ATP/bp) is peanuts. Spinning up temporary mRNA cache copies (transcription, ~25 ATP/nt) is mid-tier RAM cost. Running translation loops to 3D-print thousands or millions of protein chains (~30 ATP per amino acid, easily 2,500+ ATP per chain × copy count) blows up >75% of your entire cloud invoice! That’s why tiny bacteria freak out over 1 kb of dead code, while giant human cells barely notice a 20-kb intron sitting on their billion-dollar AWS bill.',
     keyTakeaway:

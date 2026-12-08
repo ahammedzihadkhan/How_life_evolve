@@ -138,8 +138,8 @@ export function AntibioticResistanceLab() {
         <div>
           <h3 className="font-display text-lg text-[var(--ink-primary)]">
             {isBn
-              ? 'পরীক্ষা ১: অ্যান্টিবায়োটিক কোর্স মাঝপথে থামালে কী ঘটে?'
-              : 'Experiment 1: Why Stopping Antibiotics Early Breeds Superbugs'}
+              ? 'অ্যান্টিবায়োটিক কোর্স মাঝপথে থামালে সুপারবাগ কেন তৈরি হয়'
+              : 'Why stopping antibiotics early breeds drug-resistant superbugs'}
           </h3>
           <p className="text-xs text-[var(--ink-muted)]">
             {isBn

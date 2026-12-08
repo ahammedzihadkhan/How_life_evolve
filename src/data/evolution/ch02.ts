@@ -5,7 +5,7 @@ export const evoCh02: ChapterData = {
   trackId: 'evolution',
   number: 2,
   level: 'intermediate',
-  title: 'Kingman’s Coalescent: Backward Gene Genealogies',
+  title: 'Tracing gene ancestry backward with Kingman coalescent trees',
   shortTitle: 'Kingman coalescent trees',
   subtitle:
     'Stop wasting compute simulating millions of ancestors forward, let’s trace the family tea BACKWARDS from your small sample until everyone crashes into one chaotic great-grandparent (MRCA).',
@@ -18,7 +18,7 @@ export const evoCh02: ChapterData = {
     output: 'Random Genealogy, T_MRCA & Polymorphism S',
   },
   analogy: {
-    title: 'Reverse Pointer-Chasing: Tracing Family Tea Backwards from Today',
+    title: 'Following genetic pointers backward from living species',
     story:
       'Imagine you only sequenced 8 patients, and someone tells you to simulate 1,000,000 background individuals forward for 10,000 generations just to generate their DNA family tree. Your CPU would cry, 99.999% of those lineages are unreferenced dead branches!\n\nIn 1982, John Kingman pulled the ultimate reverse-pointer hack: ignore everyone else and trace ONLY your n sampled gene copies BACKWARDS in time. Each generation back, any two lineages have a 1/(2Ne) chance of pointing to the exact same parent copy, merging (coalescing) k lineages down to k - 1 on an exponential clock until everyone meets at one shared Most Recent Common Ancestor (MRCA)!',
     keyTakeaway:

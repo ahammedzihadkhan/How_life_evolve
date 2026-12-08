@@ -5,7 +5,7 @@ export const bioinfoCh07: ChapterData = {
   trackId: 'bioinformatics',
   number: 7,
   level: 'intermediate',
-  title: 'Phylogenetic Reconstruction: Distance Trees, Parsimony & Likelihood',
+  title: 'Building phylogenetic trees with distance, parsimony, and likelihood',
   shortTitle: 'Phylogenetic trees',
   subtitle:
     'Reconstruct evolutionary family trees when Git history got wiped, exposing UPGMA’s fast-branch trap, Neighbor-Joining’s Q rescue, and why Large Parsimony is NP-hard.',

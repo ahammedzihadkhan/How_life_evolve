@@ -5,7 +5,7 @@ export const evoCh05: ChapterData = {
   trackId: 'evolution',
   number: 5,
   level: 'advanced',
-  title: 'Human Genome Case Studies: Opsins, HLA & Microbiomes',
+  title: 'Human genome evolution in color vision opsins, HLA immunity, and microbiomes',
   shortTitle: 'Primate & human evolution',
   subtitle:
     'Spill the juicy genetic tea from Naruya Saitou’s Evolution of the Human Genome I: accidental X-linked color-vision upgrades, ancient HLA immune arms races, dietary/metabolic curveballs, and trillions of gut microbiome roommates.',
@@ -30,7 +30,7 @@ export const evoCh05: ChapterData = {
     ],
   },
   lab: {
-    title: 'Human Evolutionary Case Lab: Opsins, HLA Fitness & Microbiome Diversity',
+    title: 'Interactive human opsin, HLA fitness, and microbiome evolution lab',
     subtitle: 'Test primate opsin tuning, HLA balancing polymorphism, and body-site microbiome entropy.',
     instructions:
       'Explore the three Saitou human genomics case modules: toggle X-linked unequal recombination in Opsins, simulate pathogen pressure on HLA heterozygosity, or perturb gut antibiotic stress on microbiome Shannon H′ diversity.',

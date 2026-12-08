@@ -5,7 +5,7 @@ export const bioinfmCh03: ChapterData = {
   trackId: 'bioinformetrics',
   number: 3,
   level: 'intermediate',
-  title: 'Empirical Bibliometric Laws: Bradford, Lotka & Zipf',
+  title: 'Bradford, Lotka, and Zipf empirical laws in scientific publishing',
   shortTitle: 'Bradford, Lotka & Zipf Laws',
   subtitle:
     'Meet academia’s ruthless 80/20 power laws: core-journal monopolies (Bradford), 1/n² superstar author skew (Lotka), and Zipf’s word-hogging curve.',

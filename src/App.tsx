@@ -279,10 +279,10 @@ export function App() {
                   : viewMode === 'commons'
                     ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
                     : viewMode === 'workbench'
-                    ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
-                    : lang === 'bn'
-                      ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
-                      : 'How Life Evolves: Interactive Hub for Evolution, Biology & Science Research';
+                      ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
+                      : lang === 'bn'
+                        ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেট্রিক্স'
+                        : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformetrics';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {

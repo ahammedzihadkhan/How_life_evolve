@@ -5,7 +5,7 @@ export const bioinfmCh02: ChapterData = {
   trackId: 'bioinformetrics',
   number: 2,
   level: 'beginner',
-  title: 'Citation Metrics: h-index, g-index, i10 & Journal Impact Factor',
+  title: 'Measuring research impact with h-index, g-index, and Journal Impact Factor',
   shortTitle: 'h-index, g-index & Citations',
   subtitle:
     'Unpack the academic clout scoreboard, how h-index, g-index, and Journal Impact Factor get gamed, skewed by mega-hits, and kept honest by DORA.',

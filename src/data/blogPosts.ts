@@ -52,7 +52,7 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'evolution',
     series: 'myth-vs-science',
     authorName: 'Zihad Khan',
-    title: 'Why Nature Has No Blueprint: How Habitats Filter Life',
+    title: 'How local habitats filter living traits without a blueprint',
     titleBn: 'প্রকৃতির কোনো নকশা নেই, তবু পরিবেশ কীভাবে প্রাণকে গড়ে তোলে?',
     excerpt:
       'Animals do not mutate "on purpose" to match a leaf or desert. A tiny 7% founder variant survives predators by blending in, and the environment does the rest.',
@@ -91,8 +91,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'evolution',
     series: 'evolution-in-real-life',
     authorName: 'Tariq Hasan',
-    title: 'Genetic Drift: When Blind Luck Beats Fitness',
-    titleBn: 'জেনেটিক ড্রিফট: যোগ্যতা নয়, যখন ভাগ্যই ঠিক করে কে বাঁচবে',
+    title: 'When random genetic drift beats survival advantage in small populations',
+    titleBn: 'ছোট পপুলেশনে যোগ্যতার চেয়ে জেনেটিক ড্রিফট যখন বড় হয়ে দাঁড়ায়',
     excerpt:
       'In small populations or sudden floods and wildfires, even the best-camouflaged gene can vanish purely by chance, governed by N·s.',
     excerptBn:
@@ -128,8 +128,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'evolution',
     series: 'cs-meets-biology',
     authorName: 'Zihad Khan',
-    title: 'DNA Copy Typos: How Random Mutations Fuel the Tree of Life',
-    titleBn: 'ডিএনএ কপির বানান ভুল: যে ছোট্ট ত্রুটি থেকে জন্ম নেয় নতুন প্রজাতি',
+    title: 'How random DNA copying typos build the branching tree of life',
+    titleBn: 'ডিএনএ কপির ছোট বানান ভুল থেকে যেভাবে গড়ে ওঠে প্রাণের শাখাবৃক্ষ',
     excerpt:
       'Every time a cell divides, billions of base pairs are copied. Rare proofreading slips create the raw heritable novelty that selection later filters.',
     excerptBn:
@@ -165,8 +165,8 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'bioinformetrics',
     series: 'paper-breakdowns',
     authorName: 'Tariq Hasan',
-    title: 'How Ideas Evolve Like Genes: Bradford’s Law & Citation Networks',
-    titleBn: 'জিনের মতোই ছড়ায় বৈজ্ঞানিক গবেষণা: বায়োইনফরমেট্রিক্সের চোখে জ্ঞানের বিবর্তন',
+    title: 'How scientific ideas spread through Bradford core journals and citation networks',
+    titleBn: 'ব্র্যাডফোর্ড জার্নাল ও সাইটেশন নেটওয়ার্কে বৈজ্ঞানিক ধারণা যেভাবে ছড়ায়',
     excerpt:
       'For bioinformetrics students: scientific papers replicate, cite ancestors, cluster into Bradford zones, and burst like adaptive radiations.',
     excerptBn:

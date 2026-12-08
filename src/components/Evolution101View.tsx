@@ -179,8 +179,8 @@ export function Evolution101View({
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
-              ? 'বিবর্তন ১০১: প্রাণ কীভাবে পরিবর্তিত হয় এবং নতুন শাখা তৈরি করে'
-              : 'Evolution 101: An In-Depth Tour of Life on Earth'}
+              ? 'পৃথিবীতে প্রাণ কীভাবে পরিবর্তিত হয় এবং নতুন শাখা গড়ে তোলে'
+              : 'How life evolves and branches across Earth history'}
           </h1>
           <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn

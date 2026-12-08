@@ -5,7 +5,7 @@ export const evoCh01: ChapterData = {
   trackId: 'evolution',
   number: 1,
   level: 'beginner',
-  title: 'Wright-Fisher Sampling: Drift, Selection & Fixation Probability',
+  title: 'How Wright-Fisher sampling drives genetic drift and natural selection',
   shortTitle: 'Wright-Fisher & fixation',
   subtitle:
     'Pull up a chair for the wild truth about evolution: small populations act like a pure RNG casino where dumb luck bullies natural selection, and kills off ~96% of shiny new beneficial mutations before they even get going.',
@@ -27,7 +27,7 @@ export const evoCh01: ChapterData = {
     output: 'Random Frequency Trajectories & P_fix',
   },
   analogy: {
-    title: 'The Rigged RNG Marble Jar: Why Good Updates Still Crash in Production',
+    title: 'Why useful genetic changes still vanish in small populations',
     story:
       'Okay, forget everything high-school biology told you about evolution being some neat optimizer where the best upgrade always wins. Picture a gene as a config slot, and "alleles" are just rival versions of that code (say, blue marbles vs. one shiny red mutant marble). Because organisms like us are diploid, carrying two copies of every gene, one from each parent, a population of Ne individuals is really a jar of 2Ne marbles.\n\nUnder the Wright-Fisher model, every single generation wipes the old jar and builds a fresh 2Ne jar by sampling with replacement, literally a Markov chain of coin flips. If that red marble is neutral (zero survival perk, s = 0), its frequency stumbles around like a drunk 1D random walk until RNG hits 0% (deleted forever) or 100% (everyone runs it). Plot twist: even if red gives a sweet +2% boost (s = +0.02), starting at 1 lone copy in 2Ne means binomial RNG chaos straight-up murders ~96% of those heroic lineages early on!',
     keyTakeaway:

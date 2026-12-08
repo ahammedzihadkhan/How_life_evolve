@@ -5,7 +5,7 @@ export const evoCh04: ChapterData = {
   trackId: 'evolution',
   number: 4,
   level: 'intermediate',
-  title: 'Sequence Probability: EVD Maxima, Phase Transitions & Headruns',
+  title: 'Extreme value statistics and probability models for DNA sequence matches',
   shortTitle: 'EVD & alignment statistics',
   subtitle:
     'Don’t get catfished by fake hype matches in massive databases: learn Michael Waterman’s probability laws for lucky coin-flip streaks, abrupt scoring phase transitions, and Gumbel Extreme Value tails.',

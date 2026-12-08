@@ -4,7 +4,7 @@
       "id": "gen0",
       "gen": 0,
       "year": 1988,
-      "title": "Gen 0 (Feb 1988): Twelve Identical Ancestor Flasks",
+      "title": "Twelve identical ancestor flasks launch in 1988",
       "summary": "Richard Lenski founded 12 identical E. coli cultures from one single ancestor clone in DM25 minimal medium containing low glucose and abundant citrate.",
       "mechanism": "Under oxygen-rich conditions, wild-type E. coli cannot pull external citrate across its membrane. Six Ara- (red colonies) and six Ara+ (white colonies) flasks serve as blind replicates starting at relative fitness 1.00.",
       "proofTakeaway": "All 12 lines begin genetically identical (zero pre-existing adaptations)."
@@ -13,7 +13,7 @@
       "id": "gen2000",
       "gen": 2000,
       "year": 1989,
-      "title": "Gen 2,000: Early Parallel Sprints & Bigger Cells",
+      "title": "Early parallel adaptation and larger bacterial cells by Gen 2,000",
       "summary": "All 12 flasks jump rapidly from fitness 1.00 to ~1.25 through independent beneficial mutations in shared cellular growth targets.",
       "mechanism": "Cell volume expands rapidly as faster sugar-processing lineages outcompete slower cousins during daily 1:100 dilution transfers. Ara-2 becomes the first line to evolve a mutator DNA-repair defect around generation 2,550.",
       "proofTakeaway": "Even without extra glucose, identical populations find beneficial DNA upgrades quickly."
@@ -22,7 +22,7 @@
       "id": "gen20000",
       "gen": 20000,
       "year": 1997,
-      "title": "Gen 20,000: Silent Potentiation Inside Ara-3",
+      "title": "Silent potentiating mutations build inside Flask Ara-3",
       "summary": "All 12 lines reach ~1.45 relative fitness, while flask Ara-3 quietly picks up potentiating mutations that set the chromosomal stage for citrate eating.",
       "mechanism": "Frozen fossil tubes saved every 500 generations at -80 C allow scientists to rewind evolutionary history later. Mutations in citrate-processing enzymes like gltA occur inside Ara-3 without yet unlocking external citrate transport.",
       "proofTakeaway": "Complex adaptations often depend on earlier neutral or minor stepping-stone mutations."
@@ -31,7 +31,7 @@
       "id": "gen31500",
       "gen": 31500,
       "year": 2003,
-      "title": "Gen 31,500: The Famous Cit+ Evolution in Ara-3",
+      "title": "Citrate-eating E. coli evolve in Flask Ara-3 at Gen 31,500",
       "summary": "Flask Ara-3 suddenly turns thick and cloudy as E. coli evolves the novel ability to consume abundant citrate in oxygen, multiplying optical population density ~6x.",
       "mechanism": "A 2,933-base tandem gene duplication pastes the active aerobic rnk promoter directly ahead of the normally silent citT transporter gene (rnk-citT), giving the cell a brand-new nutrient channel.",
       "proofTakeaway": "Direct genomic refutation of the myth that mutations can only lose functions and never invent new biochemical abilities."
@@ -40,7 +40,7 @@
       "id": "gen50000",
       "gen": 50000,
       "year": 2010,
-      "title": "Gen 50,000: Power-Law Fitness Shows No Flat Ceiling",
+      "title": "Power-law fitness gains continue past Gen 50,000",
       "summary": "Even after 50,000 generations in an unchanging sugar broth, mean fitness keeps climbing along a mathematical power-law trajectory (~1.67x).",
       "mechanism": "Wiser et al. (2013) demonstrated that fitness follows W(t) = (b*t + 1)^c rather than halting at a fixed ceiling, driven by ongoing clonal interference between competing beneficial mutations.",
       "proofTakeaway": "Evolution continues refining lineages indefinitely even inside a perfectly constant environment."
@@ -49,7 +49,7 @@
       "id": "gen75000",
       "gen": 75000,
       "year": 2022,
-      "title": "Gen 75,000+: Living Frozen Fossil Record Continues",
+      "title": "Living frozen fossil record passes 75,000 generations",
       "summary": "Across more than 75,000 generations (equivalent to roughly two million years of human reproduction), frozen aliquots preserve every branching sweep.",
       "mechanism": "Half of the 12 populations maintain basal mutation rates while six evolved hypermutator states (loss of mutS, mutT, or mutL repair genes), creating parallel evolutionary clocks.",
       "proofTakeaway": "Lenski's LTEE stands as the clearest continuous real-time demonstration of evolutionary change ever recorded in a laboratory."

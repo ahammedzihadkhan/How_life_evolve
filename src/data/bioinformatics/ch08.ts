@@ -5,7 +5,7 @@ export const bioinfoCh08: ChapterData = {
   trackId: 'bioinformatics',
   number: 8,
   level: 'intermediate',
-  title: 'Genome Assembly: Lander-Waterman Statistics & De Bruijn Graphs',
+  title: 'Assembling genomes using Lander-Waterman statistics and De Bruijn graphs',
   shortTitle: 'De Bruijn & assembly',
   subtitle:
     'Why genome assembly ditched NP-complete Hamiltonian jigsaw puzzles for Pavel Pevzner’s linear-time De Bruijn Euler walk, and how Lander-Waterman predicts gaps.',
@@ -18,7 +18,7 @@ export const bioinfoCh08: ChapterData = {
     output: 'Resolved Contig Assembly',
   },
   analogy: {
-    title: 'Shredded Newspapers: Linear Edge Walks vs NP-Hard Jigsaw Tours',
+    title: 'Reconstructing shredded DNA reads with Eulerian graph paths',
     story:
       'Think of shotgun sequencing like feeding 100 copies of a novel through a shredder into overlapping confetti strips, and trying to tape the original book back together.\n\nMake every read a graph vertex (Overlap-Layout / Hamiltonian Path), and finding a tour visiting every read once slams straight into NP-completeness and stalls on Vol 1 Ch. 5 repeats. Pavel Pevzner’s De Bruijn trick flips the graph inside out: make every read a directed edge between (k-1)-mer prefixes and suffixes, turning assembly into a linear-time Eulerian walk!',
     keyTakeaway:

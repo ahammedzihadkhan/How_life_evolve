@@ -94,8 +94,8 @@ export function DnaTypoTreeLab() {
         <div>
           <h3 className="font-display text-lg text-[var(--ink-primary)]">
             {isBn
-              ? 'পরীক্ষা ২: অভিন্ন ডিএনএ বানান ভুল কীভাবে পূর্বপুরুষ প্রমাণ করে (Git History উপমা)'
-              : 'Experiment 2: Shared DNA Copy-Typos Prove Shared Ancestry'}
+              ? 'অভিন্ন ডিএনএ বানান ভুল কীভাবে সাধারণ পূর্বপুরুষ প্রমাণ করে'
+              : 'How shared DNA copying typos prove common ancestry'}
           </h3>
           <p className="text-xs text-[var(--ink-muted)]">
             {isBn

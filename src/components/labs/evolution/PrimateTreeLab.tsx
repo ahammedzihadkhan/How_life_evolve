@@ -377,8 +377,8 @@ export function PrimateTreeLab() {
         <div className="space-y-1">
           <h3 className="font-display text-xl text-[var(--ink-primary)]">
             {isBn
-              ? 'বিস্তারিত প্রাইমেট বিবর্তন বৃক্ষ (৪০ Ma -> বর্তমান): শিম্পাঞ্জি, বেবুন ও বানর এখনো বেঁচে আছে কেন?'
-              : 'Detailed Primate Evolutionary Tree (40 Ma -> Today): Shared Ancestors vs. Living Cousins'}
+              ? 'মানুষের পাশাপাশি শিম্পাঞ্জি, বেবুন ও বানর এখনো বেঁচে আছে কেন'
+              : 'Why chimpanzees, baboons, and monkeys still exist alongside humans'}
           </h3>
           <p className="text-xs text-[var(--ink-secondary)]">
             {isBn
