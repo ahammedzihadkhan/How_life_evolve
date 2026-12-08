@@ -8,15 +8,14 @@ import {
   FlaskConical,
   GitBranch,
   Home,
+  Library,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import type { ChapterData, QuizResult, TrackId, TrackMeta } from '../types/textbook';
+import type { ChapterData, QuizResult, TrackMeta } from '../types/textbook';
 
 interface SidebarTocProps {
-  tracks: TrackMeta[];
-  activeTrack: TrackId;
-  onSelectTrack: (trackId: TrackId) => void;
+  activeTrackMeta: TrackMeta;
   chapters: ChapterData[];
   activeChapterId: string;
   onSelectChapter: (chapterId: string) => void;
@@ -28,6 +27,7 @@ interface SidebarTocProps {
   onCloseMobile: () => void;
   onCollapseDesktop: () => void;
   onGoHome: () => void;
+  onOpenBooks: () => void;
 }
 
 type FilterMode = 'all' | 'saved';
@@ -43,9 +43,7 @@ const TIER_GROUPS: Array<{
 ];
 
 export function SidebarToc({
-  tracks,
-  activeTrack,
-  onSelectTrack,
+  activeTrackMeta,
   chapters,
   activeChapterId,
   onSelectChapter,
@@ -57,14 +55,15 @@ export function SidebarToc({
   onCloseMobile,
   onCollapseDesktop,
   onGoHome,
+  onOpenBooks,
 }: SidebarTocProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
 
   const trackChapters = useMemo(
-    () => chapters.filter((c) => c.trackId === activeTrack),
-    [chapters, activeTrack]
+    () => chapters.filter((c) => c.trackId === activeTrackMeta.id),
+    [chapters, activeTrackMeta.id]
   );
 
   const completedCount = trackChapters.filter((c) =>
@@ -125,65 +124,44 @@ export function SidebarToc({
         </button>
       </div>
 
-      {/* Volume Selector List */}
-      <div className="p-2.5 hairline-b space-y-0.5">
-        {tracks.map((track, tIdx) => {
-          const active = track.id === activeTrack;
-          const list = chapters.filter((c) => c.trackId === track.id);
-          const done = list.filter((c) => completedChapters.includes(c.id)).length;
-          const Icon =
-            track.id === 'bioinformatics'
-              ? Dna
-              : track.id === 'molbio'
+      {/* Currently Reading Book Header (no list of other books) */}
+      {(() => {
+        const ActiveIcon =
+          activeTrackMeta.id === 'bioinformatics'
+            ? Dna
+            : activeTrackMeta.id === 'molbio'
               ? FlaskConical
-              : track.id === 'evolution'
-              ? GitBranch
-              : Atom;
-
-          return (
-            <button
-              key={track.id}
-              type="button"
-              title={`${track.title}, ${track.description}`}
-              onClick={() => onSelectTrack(track.id)}
-              aria-current={active ? 'true' : undefined}
-              className="btn-transition flex h-8 w-full items-center gap-2 rounded-[6px] px-2.5 text-left text-xs"
-              style={
-                active
-                  ? {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline-strong)',
-                      boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
-                    }
-                  : {
-                      color: 'var(--ink-muted)',
-                      border: '1px solid transparent',
-                    }
-              }
-            >
-              <Icon
-                className="h-3.5 w-3.5 shrink-0"
-                strokeWidth={1.6}
-                style={active ? { color: 'var(--accent)' } : undefined}
-              />
-              <span className="font-code text-xs tabular-nums opacity-75">
-                {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
-              </span>
-              <span
-                className={`min-w-0 flex-1 truncate ${
-                  active ? 'font-medium text-[var(--ink-primary)]' : ''
-                }`}
+              : activeTrackMeta.id === 'evolution'
+                ? GitBranch
+                : Atom;
+        return (
+          <div className="px-4 py-3 hairline-b space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-code text-[var(--ink-muted)]">
+                <ActiveIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                <span className="truncate">{activeTrackMeta.volumeLabel}</span>
+                <span>·</span>
+                <span className="truncate">{activeTrackMeta.badge}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenBooks();
+                  onCloseMobile();
+                }}
+                className="btn-transition inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-medium text-[var(--accent-ink)] bg-[var(--accent-soft)] hover:opacity-90"
+                title={isBn ? 'সব বই দেখুন' : 'Browse Books Library'}
               >
-                {track.englishTitle}
-              </span>
-              <span className="font-code text-xs tabular-nums opacity-75">
-                {done}/{list.length}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <Library className="h-3 w-3" strokeWidth={1.7} />
+                <span>{isBn ? 'সব বই' : 'All Books'}</span>
+              </button>
+            </div>
+            <div className="text-xs font-medium leading-snug text-[var(--ink-primary)]">
+              {activeTrackMeta.title}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Volume Progress & All / Saved Underline Filter */}
       <div className="px-4 pt-3 hairline-b space-y-2.5">

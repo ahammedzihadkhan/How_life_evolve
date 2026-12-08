@@ -7,6 +7,7 @@ export type AppViewMode =
   | 'treeroom'
   | 'teach'
   | 'commons'
+  | 'books'
   | 'chapter'
   | 'map'
   | 'blog'
@@ -64,6 +65,8 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
       return { viewMode: 'teach' };
     case 'commons':
       return { viewMode: 'commons' };
+    case 'books':
+      return { viewMode: 'books' };
     case 'chapter':
       return arg ? { viewMode: 'chapter', chapterId: decodeURIComponent(arg) } : { viewMode: 'chapter' };
     case 'blog':
@@ -100,6 +103,8 @@ export function buildRouteHash(route: ParsedRoute): string {
       return '#/teach';
     case 'commons':
       return '#/commons';
+    case 'books':
+      return '#/books';
     case 'chapter':
       return route.chapterId ? `#/chapter/${encodeURIComponent(route.chapterId)}` : '#/chapter';
     case 'blog':

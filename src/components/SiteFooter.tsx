@@ -5,6 +5,7 @@ import type { TreeRoomTab } from './TreeRoomView';
 
 interface SiteFooterProps {
   onGoHome: () => void;
+  onOpenBooks?: () => void;
   onOpenEvo101: (unitId?: string) => void;
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
   onOpenTeachLearn: () => void;
@@ -17,6 +18,7 @@ interface SiteFooterProps {
 
 export function SiteFooter({
   onGoHome,
+  onOpenBooks,
   onOpenEvo101,
   onOpenTreeRoom,
   onOpenTeachLearn,
@@ -122,6 +124,17 @@ export function SiteFooter({
                   {isBn ? 'টিচ ও লার্ন হাব' : 'Teach & Learn Hub'}
                 </button>
               </li>
+              {onOpenBooks && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenBooks}
+                    className="hover:text-[var(--accent-ink)] hover:underline text-left"
+                  >
+                    {isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"

@@ -108,6 +108,11 @@ const EvolutionCommonsView = lazy(() =>
     default: m.EvolutionCommonsView,
   }))
 );
+const BooksLibraryView = lazy(() =>
+  import('./components/BooksLibraryView').then((m) => ({
+    default: m.BooksLibraryView,
+  }))
+);
 
 interface BnLocalizationBundle {
   getLocalizedChapter: (chapter: ChapterData, lang: Language) => ChapterData;
@@ -326,7 +331,9 @@ export function App() {
                   ? 'Teach & Learn Evolution | How Life Evolves'
                   : viewMode === 'commons'
                     ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
-                    : lang === 'bn'
+                    : viewMode === 'books'
+                      ? 'Books Library | How Life Evolves'
+                      : lang === 'bn'
                       ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
                       : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
     if (actor.role === 'visitor') {
@@ -1133,7 +1140,6 @@ export function App() {
             allChapters={localizedChapters}
             tracks={localizedTracks}
             activeTrackMeta={activeTrackMeta}
-            onSelectTrack={handleSelectTrack}
             completedCountTotal={progress.completedChapters.length}
             totalChapterCount={ALL_CHAPTERS.length}
             theme={progress.theme}
@@ -1150,6 +1156,10 @@ export function App() {
             activeView={viewMode}
             onGoHome={() => {
               setViewMode('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenBooks={() => {
+              setViewMode('books');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenEvo101={handleOpenEvo101}
@@ -1188,9 +1198,7 @@ export function App() {
           <div className="flex min-w-0 flex-1">
             {viewMode === 'chapter' && (
               <SidebarToc
-                tracks={localizedTracks}
-                activeTrack={activeTrackMeta.id}
-                onSelectTrack={handleSelectTrack}
+                activeTrackMeta={activeTrackMeta}
                 chapters={localizedChapters}
                 activeChapterId={activeChapter.id}
                 onSelectChapter={handleSelectChapter}
@@ -1205,6 +1213,10 @@ export function App() {
                   setViewMode('home');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onOpenBooks={() => {
+                  setViewMode('books');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 
@@ -1217,6 +1229,10 @@ export function App() {
                   completedChapters={progress.completedChapters}
                   onSelectChapter={handleSelectChapter}
                   onSelectTrack={handleSelectTrack}
+                  onOpenBooks={() => {
+                    setViewMode('books');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   onOpenRoadmap={() => setViewMode('map')}
                   onOpenBlog={(postId) => {
                     setActiveBlogId(postId ?? null);
@@ -1299,6 +1315,20 @@ export function App() {
                       }}
                       onSelectChapter={handleSelectChapter}
                       onOpenProof={() => handleOpenProof('experiments')}
+                    />
+                  ) : viewMode === 'books' ? (
+                    <BooksLibraryView
+                      tracks={localizedTracks}
+                      chapters={localizedChapters}
+                      activeChapter={activeChapter}
+                      completedChapters={progress.completedChapters}
+                      bookmarks={progress.bookmarks}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectTrack={handleSelectTrack}
+                      onSelectChapter={handleSelectChapter}
                     />
                   ) : viewMode === 'proof' ? (
                     <EvolutionProofView
@@ -1410,6 +1440,10 @@ export function App() {
               setViewMode('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onOpenBooks={() => {
+              setViewMode('books');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             onOpenEvo101={handleOpenEvo101}
             onOpenTreeRoom={handleOpenTreeRoom}
             onOpenTeachLearn={handleOpenTeachLearn}
@@ -1427,13 +1461,14 @@ export function App() {
             onOpenOneZoom={() => setShowOneZoomModal(true)}
           />
           <MobileBottomNav
-            allChapters={localizedChapters}
             tracks={localizedTracks}
-            activeTrackMeta={activeTrackMeta}
-            onSelectTrack={handleSelectTrack}
             activeView={viewMode}
             onGoHome={() => {
               setViewMode('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenBooks={() => {
+              setViewMode('books');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenEvo101={handleOpenEvo101}

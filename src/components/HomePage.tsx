@@ -45,6 +45,7 @@ interface HomePageProps {
   completedChapters: string[];
   onSelectChapter: (chapterId: string) => void;
   onSelectTrack: (trackId: TrackId) => void;
+  onOpenBooks?: () => void;
   onOpenRoadmap: () => void;
   onOpenBlog: (postId?: string) => void;
   onOpenProof?: (tab?: ProofSectionTab) => void;
@@ -162,6 +163,7 @@ export function HomePage({
   completedChapters,
   onSelectChapter,
   onSelectTrack,
+  onOpenBooks,
   onOpenRoadmap,
   onOpenBlog,
   onOpenProof,
@@ -1359,11 +1361,24 @@ export function HomePage({
                   </div>
                 </article>
 
-                {/* All 4 Books Shelf (V1-V4) */}
+                {/* All Books Shelf */}
                 <div id="books-shelf" className="space-y-2.5 pt-2">
-                  <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
-                    <span>{isBn ? 'সব ৪টি বই (খণ্ড ১-৪)' : 'All 4 Books (Volumes 1-4)'}</span>
-                    <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-muted)]">
+                    <span>
+                      {isBn
+                        ? `সব ${tracks.length}টি বই (খণ্ড ১-${tracks.length})`
+                        : `All ${tracks.length} Books (Volumes 1-${tracks.length})`}
+                    </span>
+                    {onOpenBooks && (
+                      <button
+                        type="button"
+                        onClick={onOpenBooks}
+                        className="btn-transition inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+                      >
+                        <span>{isBn ? 'সব বই দেখুন' : 'Open Books Page'}</span>
+                        <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
+                      </button>
+                    )}
                   </div>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-2">
                     {tracks.map((track, tIdx) => {

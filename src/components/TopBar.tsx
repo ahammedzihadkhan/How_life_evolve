@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Atom,
   BookOpen,
   ChevronDown,
   Clapperboard,
-  Dna,
   FileText,
-  FlaskConical,
   GitBranch,
   Globe,
   GraduationCap,
   Home,
   Layers,
+  Library,
   Map,
   Menu,
   Minus,
@@ -30,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import type { ChapterData, DepthMode, TrackId, TrackMeta } from '../types/textbook';
+import type { ChapterData, DepthMode, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
@@ -40,7 +38,6 @@ interface TopBarProps {
   allChapters: ChapterData[];
   tracks: TrackMeta[];
   activeTrackMeta: TrackMeta;
-  onSelectTrack: (trackId: TrackId) => void;
   completedCountTotal: number;
   totalChapterCount: number;
   theme: 'light' | 'dark';
@@ -60,6 +57,7 @@ interface TopBarProps {
   | 'treeroom'
   | 'teach'
   | 'commons'
+  | 'books'
   | 'chapter'
   | 'map'
   | 'blog'
@@ -68,6 +66,7 @@ interface TopBarProps {
   | 'blogger'
   | 'admin';
   onGoHome: () => void;
+  onOpenBooks: () => void;
   onOpenEvo101: (unitId?: string) => void;
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
   onOpenTeachLearn: () => void;
@@ -91,7 +90,6 @@ export function TopBar({
   allChapters,
   tracks,
   activeTrackMeta,
-  onSelectTrack,
   completedCountTotal,
   totalChapterCount,
   theme,
@@ -107,6 +105,7 @@ export function TopBar({
   onJumpToChapter,
   activeView,
   onGoHome,
+  onOpenBooks,
   onOpenEvo101,
   onOpenTreeRoom,
   onOpenTeachLearn,
@@ -497,6 +496,36 @@ export function TopBar({
             )}
           </div>
 
+          {/* Books Library Page Link */}
+          <button
+            type="button"
+            onClick={onOpenBooks}
+            aria-pressed={activeView === 'books' || activeView === 'chapter'}
+            aria-label={isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
+            style={
+              activeView === 'books' || activeView === 'chapter'
+                ? {
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
+                : {
+                  color: 'var(--ink-secondary)',
+                }
+            }
+          >
+            <Library className="h-4 w-4" strokeWidth={1.7} />
+            {(activeView === 'books' || activeView === 'chapter') && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'বইসমূহ' : 'Books'}
+            </span>
+          </button>
+
           {/* The Tree Room */}
           <button
             type="button"
@@ -622,51 +651,24 @@ export function TopBar({
                   <span>{isBn ? 'পুরো কোর্স রোডম্যাপ' : 'CS -> Bioinformatics Roadmap'}</span>
                 </button>
 
-                <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-[var(--ink-muted)] border-t border-[var(--hairline)]">
-                  {isBn ? 'সব ৪টি বই (খণ্ড ১-৪)' : 'All 4 Books (Volumes 1-4)'}
+                <div className="pt-1 border-t border-[var(--hairline)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenBooks();
+                      setTeachMenuOpen(false);
+                    }}
+                    className="btn-transition flex w-full items-center justify-between gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Library className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                      <span>{isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}</span>
+                    </span>
+                    <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+                      {tracks.length}
+                    </span>
+                  </button>
                 </div>
-                {tracks.map((track, tIdx) => {
-                  const active = track.id === activeTrackMeta.id;
-                  const count = allChapters.filter((c) => c.trackId === track.id).length;
-                  const Icon =
-                    track.id === 'bioinformatics'
-                      ? Dna
-                      : track.id === 'molbio'
-                        ? FlaskConical
-                        : track.id === 'evolution'
-                          ? GitBranch
-                          : Atom;
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectTrack(track.id);
-                        setTeachMenuOpen(false);
-                      }}
-                      className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-raised)]"
-                      style={
-                        active
-                          ? {
-                            backgroundColor: 'var(--accent-soft)',
-                            color: 'var(--accent-ink)',
-                          }
-                          : { color: 'var(--ink-primary)' }
-                      }
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.6} />
-                      <span className="font-code text-[11px] opacity-75">
-                        {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-medium">
-                        {isBn ? track.title : track.englishTitle}
-                      </span>
-                      <span className="font-code text-[11px] text-[var(--ink-muted)]">
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
               </div>
             )}
           </div>
