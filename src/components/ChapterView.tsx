@@ -26,6 +26,7 @@ import { LabRenderer } from './LabRenderer';
 import { MathFormula } from './MathFormula';
 import { QuizSection } from './QuizSection';
 import { VoiceReaderBar } from './VoiceReaderBar';
+import { YouTubeEmbed } from './YouTubeEmbed';
 
 function buildChapterSpeechText(ch: ChapterData): string {
   const details = ch.coreConcept.breakdowns
@@ -406,16 +407,11 @@ export function ChapterView({
                   </a>
                 </div>
 
-                <div className="aspect-video w-full overflow-hidden rounded-[10px] bg-black">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${chapter.video.youtubeId}?start=${chapter.video.startSeconds ?? 0}`}
-                    title={chapter.video.title}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                </div>
+                <YouTubeEmbed
+                  videoId={chapter.video.youtubeId}
+                  startSeconds={chapter.video.startSeconds ?? 0}
+                  title={chapter.video.title}
+                />
 
                 <p className="prose-reading text-xs text-[var(--ink-secondary)]">
                   {chapter.video.summary}

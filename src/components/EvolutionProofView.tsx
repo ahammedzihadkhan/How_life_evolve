@@ -15,6 +15,7 @@ import {
 import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
+import { YouTubeEmbed } from './YouTubeEmbed';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
@@ -453,16 +454,11 @@ export function EvolutionProofView({
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
-                <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
-                  <iframe
-                    src="https://www.youtube.com/embed/w4sLAQvEH-M?start=598&rel=0"
-                    title="The Longest-Running Evolution Experiment by Veritasium"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="h-full w-full border-0"
-                  />
-                </div>
+                <YouTubeEmbed
+                  videoId="w4sLAQvEH-M"
+                  startSeconds={598}
+                  title="The Longest-Running Evolution Experiment by Veritasium"
+                />
               </div>
             </div>
           )}

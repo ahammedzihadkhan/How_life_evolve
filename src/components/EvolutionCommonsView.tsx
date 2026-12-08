@@ -56,6 +56,7 @@ import {
 } from '../db/repository';
 import { isSupabaseConfigured } from '../db/supabaseClient';
 import { copyToClipboard } from '../utils/citations';
+import { YouTubeEmbed, parseYouTubeUrl } from './YouTubeEmbed';
 
 const COMMONS_POSTS_KEY = 'hle_commons_posts_v1';
 const COMMONS_FOLLOWING_KEY = 'hle_commons_following_v1';
@@ -83,15 +84,7 @@ const TOPIC_TAGS = [
 ];
 
 function parseYoutubeEmbedUrl(raw: string): string | null {
-  const cleaned = raw.trim();
-  if (!cleaned) return null;
-  const m = cleaned.match(
-    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/
-  );
-  if (m && m[1]) {
-    return `https://www.youtube.com/embed/${m[1]}?rel=0`;
-  }
-  return null;
+  return parseYouTubeUrl(raw)?.embedUrl ?? null;
 }
 
 function getInitials(name: string): string {
@@ -1338,20 +1331,15 @@ export function EvolutionCommonsView({
                       </div>
                     )}
 
-                    {/* Visual Payload: 9:16 REEL */}
+                    {/* Visual Payload: 9:16 REEL or Widescreen Video */}
                     {post.kind === 'reel' && (
-                      <div className="flex justify-center">
+                      <div className="w-full">
                         {post.videoEmbedUrl ? (
-                          <div className="relative aspect-[9/16] w-full max-w-[330px] max-h-[520px] overflow-hidden rounded-[18px] border border-[var(--hairline-strong)] bg-[#0c0f12]">
-                            <iframe
-                              src={post.videoEmbedUrl}
-                              title={post.caption}
-                              loading="lazy"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                              allowFullScreen
-                              className="h-full w-full border-0"
-                            />
-                          </div>
+                          <YouTubeEmbed
+                            url={post.videoEmbedUrl}
+                            title={post.caption}
+                            aspect="auto"
+                          />
                         ) : post.reelSlides && post.reelSlides.length > 0 ? (
                           (() => {
                             const slide =
@@ -1359,7 +1347,7 @@ export function EvolutionCommonsView({
                             return (
                               <div
                                 onDoubleClick={() => triggerHeartBurst(post.id, true)}
-                                className="relative flex aspect-[9/16] w-full max-w-[330px] max-h-[520px] select-none flex-col justify-between overflow-hidden rounded-[18px] border border-[var(--hairline-strong)] bg-[#11181c] text-white cursor-pointer"
+                                className="relative mx-auto flex aspect-[9/16] w-full max-w-[330px] max-h-[520px] select-none flex-col justify-between overflow-hidden rounded-[18px] border border-[var(--hairline-strong)] bg-[#11181c] text-white cursor-pointer"
                               >
                                 <img
                                   src={slide.image}

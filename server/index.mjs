@@ -1001,7 +1001,10 @@ const server = http.createServer(async (req, res) => {
         targetFile = path.join(distDir, 'index.html');
       }
       const ext = path.extname(targetFile).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream' });
+      res.writeHead(200, {
+        'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      });
       fs.createReadStream(targetFile).pipe(res);
       return;
     }

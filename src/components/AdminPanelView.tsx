@@ -40,6 +40,7 @@ import {
   loadReadingStats,
   loadUserProgress,
 } from '../utils/authStorage';
+import { parseYouTubeUrl } from './YouTubeEmbed';
 
 interface AdminPanelViewProps {
   mode: 'admin' | 'blogger';
@@ -49,21 +50,7 @@ interface AdminPanelViewProps {
 }
 
 function toYouTubeEmbedUrl(url: string): string | null {
-  try {
-    const u = new URL(url.trim());
-    if (u.hostname.includes('youtu.be')) {
-      const id = u.pathname.replace('/', '').trim();
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-    if (u.hostname.includes('youtube.com')) {
-      const v = u.searchParams.get('v');
-      if (v) return `https://www.youtube.com/embed/${v}`;
-      if (u.pathname.startsWith('/embed/')) return url.trim();
-    }
-  } catch {
-    return null;
-  }
-  return null;
+  return parseYouTubeUrl(url)?.embedUrl ?? null;
 }
 
 function stripTagsToText(html: string): string {
@@ -293,7 +280,7 @@ export function AdminPanelView({
       const label = insertLabel.trim();
       if (embed) {
         insertHtmlAtCursor(
-          `<figure><iframe src="${embed}" allowfullscreen="true"></iframe>${label ? `<figcaption>${label}</figcaption>` : ''
+          `<figure><iframe src="${embed}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" frameborder="0" allowfullscreen="true"></iframe>${label ? `<figcaption>${label}</figcaption>` : ''
           }</figure><p><br></p>`
         );
       } else {

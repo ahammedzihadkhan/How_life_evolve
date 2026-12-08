@@ -36,6 +36,7 @@ import { EvolutionStoriesBar } from './EvolutionStoriesBar';
 import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
 import { OneZoomExplorer } from './OneZoomExplorer';
 import { SocialDiscoveryFeed } from './SocialDiscoveryFeed';
+import { YouTubeEmbed } from './YouTubeEmbed';
 
 interface HomePageProps {
   tracks: TrackMeta[];
@@ -73,7 +74,7 @@ function hasVideoOrLab(post: BlogPost): boolean {
     post.blocks?.some(
       (b) => b.type === 'video' || /\[lab:[a-z-]+\]/.test(b.contentEn)
     ) ||
-      (post.htmlEn && /\[lab:[a-z-]+\]/.test(post.htmlEn))
+    (post.htmlEn && /\[lab:[a-z-]+\]/.test(post.htmlEn))
   );
 }
 
@@ -1123,17 +1124,10 @@ export function HomePage({
               </p>
             </div>
 
-            <div className="relative aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline-strong)] bg-[#141712]">
-              <iframe
-                src="https://www.youtube.com/embed/kIP8r7kUc5c?rel=0"
-                title="The Evolution of Life with David Attenborough (4K Documentary)"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="h-full w-full border-0"
-              />
-            </div>
+            <YouTubeEmbed
+              videoId="kIP8r7kUc5c"
+              title="The Evolution of Life with David Attenborough (4K Documentary)"
+            />
           </section>
 
           {/* ============================================================

@@ -24,6 +24,7 @@ import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citat
 import { getShareableUrl } from '../utils/router';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { VoiceReaderBar } from './VoiceReaderBar';
+import { YouTubeEmbed, parseYouTubeUrl } from './YouTubeEmbed';
 import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
@@ -60,44 +61,6 @@ function renderEmbeddedLabWidget(labKey: string) {
       {widget}
     </div>
   );
-}
-
-function parseStartSeconds(raw: string | null): number | null {
-  if (!raw) return null;
-  const trimmed = raw.trim().toLowerCase();
-  if (/^\d+s?$/.test(trimmed)) {
-    return Number(trimmed.replace('s', ''));
-  }
-  const hm = trimmed.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
-  if (!hm) return null;
-  const total =
-    Number(hm[1] || 0) * 3600 + Number(hm[2] || 0) * 60 + Number(hm[3] || 0);
-  return total > 0 ? total : null;
-}
-
-function toYouTubeEmbed(url: string): string | null {
-  try {
-    const u = new URL(url);
-    const startSec =
-      parseStartSeconds(u.searchParams.get('t')) ??
-      parseStartSeconds(u.searchParams.get('start'));
-    const qs = startSec && startSec > 0 ? `?start=${startSec}&rel=0` : '?rel=0';
-    if (u.hostname.includes('youtu.be')) {
-      const id = u.pathname.replace('/', '').trim();
-      return id ? `https://www.youtube.com/embed/${id}${qs}` : null;
-    }
-    if (u.hostname.includes('youtube.com')) {
-      const v = u.searchParams.get('v');
-      if (v) return `https://www.youtube.com/embed/${v}${qs}`;
-      if (u.pathname.startsWith('/embed/')) {
-        const cleanId = u.pathname.replace('/embed/', '').replace(/\/$/, '').trim();
-        return cleanId ? `https://www.youtube.com/embed/${cleanId}${qs}` : null;
-      }
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 export function BlogArchiveView({
@@ -418,6 +381,7 @@ export function BlogArchiveView({
               {((isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ?? '')
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
                 .replace(/\son\w+="[^"]*"/gi, '')
+                .replace(/<iframe(?![^>]*referrerpolicy)/gi, '<iframe referrerpolicy="strict-origin-when-cross-origin"')
                 .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|ltee|h-index)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
@@ -461,17 +425,14 @@ export function BlogArchiveView({
                 );
               }
               if (blk.type === 'video' && blk.url) {
-                const embed = toYouTubeEmbed(blk.url);
-                return embed ? (
+                const parsedVideo = parseYouTubeUrl(blk.url);
+                return parsedVideo ? (
                   <div key={blk.id} className="space-y-1.5">
-                    <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
-                      <iframe
-                        src={embed}
-                        title={txt || 'Embedded video'}
-                        className="h-full w-full"
-                        allowFullScreen
-                      />
-                    </div>
+                    <YouTubeEmbed
+                      url={blk.url}
+                      title={txt || 'Embedded video'}
+                      aspect="auto"
+                    />
                     {txt && <p className="text-xs text-[var(--ink-muted)]">{txt}</p>}
                   </div>
                 ) : (
