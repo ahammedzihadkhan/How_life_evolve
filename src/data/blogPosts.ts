@@ -1,10 +1,17 @@
 import type { BlogBlock } from '../types/textbook';
 
+export type BlogSeries =
+  | 'myth-vs-science'
+  | 'evolution-in-real-life'
+  | 'cs-meets-biology'
+  | 'paper-breakdowns';
+
 export interface BlogPost {
   id: string;
   date: string;
   readMinutes: number;
   category: 'evolution' | 'bioinformetrics';
+  series?: BlogSeries;
   title: string;
   titleBn: string;
   excerpt: string;
@@ -16,7 +23,8 @@ export interface BlogPost {
   blocks?: BlogBlock[];
   authorId?: string;
   authorName?: string;
-  status?: 'approved' | 'pending' | 'rejected';
+  status?: 'approved' | 'pending' | 'revision_requested' | 'rejected';
+  reviewNote?: string;
   references: string[];
   referenceUrls?: string[];
   relatedChapterId: string;
@@ -42,6 +50,8 @@ export const BLOG_POSTS: BlogPost[] = [
     date: '2026-12-03',
     readMinutes: 4,
     category: 'evolution',
+    series: 'myth-vs-science',
+    authorName: 'Zihad Khan',
     title: 'Why Nature Has No Blueprint: How Habitats Filter Life',
     titleBn: 'প্রকৃতির কোনো নকশা নেই, তবু পরিবেশ কীভাবে প্রাণকে গড়ে তোলে?',
     excerpt:
@@ -52,11 +62,13 @@ export const BLOG_POSTS: BlogPost[] = [
       'One of the biggest misconceptions when people first learn evolution is thinking organisms "try" to adapt, as if a beetle sees green leaves and decides to turn green. In reality, DNA copying makes random variations long before any predator arrives.',
       'In the live habitat simulation on our home page, Generation 1 starts as a mixed crowd where the future survivor is rare (~7%). Birds and chameleons do not care about genetic theory, they simply eat whichever beetle stands out against the background.',
       'Switch the same population from Green Leaf to Volcanic Rock or Dry Sand, and the tables flip instantly. A color that guaranteed survival in one habitat becomes a neon target in another. Evolution has no goal; it is a real-time filter shaped by local ecology.',
+      '[lab:wright-fisher]',
     ],
     paragraphsBn: [
       'বিবর্তন শেখার শুরুতে অনেকেই একটা মজার ভুল ধারণা করেন, মনে হয় পোকা বুঝি সবুজ পাতা দেখে ইচ্ছে করে নিজেকে সবুজ বানিয়ে নিয়েছে! আসল ব্যাপারটা কিন্তু মোটেই তা নয়। শিকারি পাখি আসার আগেই ডিএনএ-র সামান্য তারতম্যের কারণে দলে নানা রঙের পোকা তৈরি হয়ে থাকে।',
       'হোমপেজের লাইভ সিমুলেশনেই দেখবে, প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে আর যে রঙটি ভবিষ্যতে টিকবে সেটি থাকে একদম কম (~৭%)। পাখি বা গিরগিটি কোনো সূত্র মুখস্থ করে না, পাতার ওপর যে রঙটি সবচেয়ে বেশি চোখে পড়ে, সেটাকেই আগে ধরে খায়।',
       'এবার পরিবেশটা সবুজ পাতা থেকে বদলে আগ্নেয়গিরির পাথর বা শুকনো বালু করে দাও, সাথে সাথেই খেলা উল্টে যাবে! এক পরিবেশের বিজয়ী রঙ আরেক পরিবেশে বিপদের কারণ হয়ে দাঁড়ায়। প্রকৃতির কোনো আগাম নকশা নেই; পরিবেশই ছাঁকনির মতো ঠিক করে কে টিকবে।',
+      '[lab:wright-fisher]',
     ],
     relatedChapterId: 'evo-ch1',
     relatedLabel: 'Open Ch. 01 · Natural Selection',
@@ -77,6 +89,8 @@ export const BLOG_POSTS: BlogPost[] = [
     date: '2026-12-02',
     readMinutes: 5,
     category: 'evolution',
+    series: 'evolution-in-real-life',
+    authorName: 'Tariq Hasan',
     title: 'Genetic Drift: When Blind Luck Beats Fitness',
     titleBn: 'জেনেটিক ড্রিফট: যোগ্যতা নয়, যখন ভাগ্যই ঠিক করে কে বাঁচবে',
     excerpt:
@@ -112,6 +126,8 @@ export const BLOG_POSTS: BlogPost[] = [
     date: '2026-12-01',
     readMinutes: 4,
     category: 'evolution',
+    series: 'cs-meets-biology',
+    authorName: 'Zihad Khan',
     title: 'DNA Copy Typos: How Random Mutations Fuel the Tree of Life',
     titleBn: 'ডিএনএ কপির বানান ভুল: যে ছোট্ট ত্রুটি থেকে জন্ম নেয় নতুন প্রজাতি',
     excerpt:
@@ -147,6 +163,8 @@ export const BLOG_POSTS: BlogPost[] = [
     date: '2026-11-30',
     readMinutes: 5,
     category: 'bioinformetrics',
+    series: 'paper-breakdowns',
+    authorName: 'Tariq Hasan',
     title: 'How Ideas Evolve Like Genes: Bradford’s Law & Citation Networks',
     titleBn: 'জিনের মতোই ছড়ায় বৈজ্ঞানিক গবেষণা: বায়োইনফরমেট্রিক্সের চোখে জ্ঞানের বিবর্তন',
     excerpt:

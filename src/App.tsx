@@ -310,9 +310,21 @@ export function App() {
     });
   };
 
-  const updatePostStatus = (postId: string, status: 'approved' | 'pending' | 'rejected') => {
+  const updatePostStatus = (
+    postId: string,
+    status: 'approved' | 'pending' | 'revision_requested' | 'rejected',
+    reviewNote?: string
+  ) => {
     setCustomPosts((prev) => {
-      const next = prev.map((p) => (p.id === postId ? { ...p, status } : p));
+      const next = prev.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              status,
+              reviewNote: reviewNote !== undefined ? reviewNote : p.reviewNote,
+            }
+          : p
+      );
       saveCustomPosts(next);
       return next;
     });

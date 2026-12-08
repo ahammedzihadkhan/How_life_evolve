@@ -10,6 +10,7 @@ import {
   Clock,
   Eraser,
   FileText,
+  FlaskConical,
   Highlighter,
   Image as ImageIcon,
   Italic,
@@ -32,7 +33,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import type { BlogPost } from '../data/blogPosts';
+import type { BlogPost, BlogSeries } from '../data/blogPosts';
 import type { ChapterData } from '../types/textbook';
 import {
   formatReadingDuration,
@@ -152,6 +153,7 @@ export function AdminPanelView({
   const [docLang, setDocLang] = useState<'en' | 'bn'>(isBn ? 'bn' : 'en');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [category, setCategory] = useState<'evolution' | 'bioinformetrics'>('evolution');
+  const [series, setSeries] = useState<BlogSeries>('myth-vs-science');
   const [titleEn, setTitleEn] = useState('');
   const [titleBn, setTitleBn] = useState('');
   const [excerptEn, setExcerptEn] = useState('');
@@ -166,9 +168,11 @@ export function AdminPanelView({
   const [savedNotice, setSavedNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
   const [autoFillingIdx, setAutoFillingIdx] = useState<number | null>(null);
+  const [revisionTargetId, setRevisionTargetId] = useState<string | null>(null);
+  const [revisionNoteInput, setRevisionNoteInput] = useState('');
 
   // Inline Google Docs insert popovers
-  const [insertMode, setInsertMode] = useState<'none' | 'link' | 'image' | 'video'>('none');
+  const [insertMode, setInsertMode] = useState<'none' | 'link' | 'image' | 'video' | 'lab'>('none');
   const [insertUrl, setInsertUrl] = useState('');
   const [insertLabel, setInsertLabel] = useState('');
 
@@ -337,6 +341,7 @@ export function AdminPanelView({
       date: new Date().toISOString().slice(0, 10),
       readMinutes,
       category,
+      series,
       title: titleEn.trim() || titleBn.trim() || 'Untitled Evolution Document',
       titleBn: titleBn.trim() || titleEn.trim() || 'নতুন বিবর্তন প্রবন্ধ',
       excerpt:
@@ -380,6 +385,7 @@ export function AdminPanelView({
   const loadForEdit = (post: BlogPost) => {
     setEditingId(post.id);
     setCategory(post.category);
+    setSeries(post.series ?? 'myth-vs-science');
     setTitleEn(post.title);
     setTitleBn(post.titleBn);
     setExcerptEn(post.excerpt);
@@ -749,6 +755,16 @@ export function AdminPanelView({
 
               <button
                 type="button"
+                onClick={() => setInsertMode((m) => (m === 'lab' ? 'none' : 'lab'))}
+                title="Insert live interactive simulator inside article"
+                className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+              >
+                <FlaskConical className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span className="hidden md:inline">{isBn ? 'লাইভ ল্যাব' : 'Insert Lab'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => execFormat('removeFormat')}
                 title="Clear formatting"
                 className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-raised)]"
@@ -757,8 +773,33 @@ export function AdminPanelView({
               </button>
             </div>
 
-            {/* Inline Insert Popover Bar (Link / Photo / Video) */}
-            {insertMode !== 'none' && (
+            {/* Inline Insert Popover Bar (Link / Photo / Video / Interactive Lab) */}
+            {insertMode === 'lab' && (
+              <div className="surface-card rounded-[12px] p-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-medium text-[var(--ink-secondary)]">
+                  {isBn ? 'প্রবন্ধে লাইভ ল্যাব যুক্ত করুন:' : 'Embed live simulator at cursor:'}
+                </span>
+                {[
+                  { key: 'wright-fisher', label: 'Natural Selection & Drift' },
+                  { key: 'antibiotic-resistance', label: 'Antibiotic Resistance' },
+                  { key: 'dna-typos', label: 'DNA Typo Tree' },
+                  { key: 'h-index', label: 'h-Index & g-Index' },
+                ].map((lab) => (
+                  <button
+                    key={lab.key}
+                    type="button"
+                    onClick={() => {
+                      insertHtmlAtCursor(`<p>[lab:${lab.key}]</p><p><br></p>`);
+                      setInsertMode('none');
+                    }}
+                    className="btn-transition rounded-[7px] bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+                  >
+                    + {lab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {insertMode !== 'none' && insertMode !== 'lab' && (
               <form
                 onSubmit={handleInsertSubmit}
                 className="surface-card rounded-[12px] p-3 flex flex-wrap items-center gap-2"
@@ -826,6 +867,16 @@ export function AdminPanelView({
                   >
                     <option value="evolution">Evolution Blog</option>
                     <option value="bioinformetrics">Bioinformetrics Archive</option>
+                  </select>
+                  <select
+                    value={series}
+                    onChange={(e) => setSeries(e.target.value as BlogSeries)}
+                    className="rounded bg-[var(--bg-raised)] px-2 py-1 text-xs font-medium text-[var(--ink-primary)] hairline-all"
+                  >
+                    <option value="myth-vs-science">Myth vs Science</option>
+                    <option value="evolution-in-real-life">Evolution in Real Life</option>
+                    <option value="cs-meets-biology">CS Meets Biology</option>
+                    <option value="paper-breakdowns">Paper Breakdowns</option>
                   </select>
                   <select
                     value={relatedChapterId}
@@ -1076,7 +1127,7 @@ export function AdminPanelView({
                                     backgroundColor: 'var(--accent-soft)',
                                     color: 'var(--accent-ink)',
                                   }
-                                : st === 'pending'
+                                : st === 'pending' || st === 'revision_requested'
                                   ? {
                                       backgroundColor: 'rgba(217, 164, 65, 0.18)',
                                       color: 'var(--semantic-warn)',
@@ -1091,36 +1142,58 @@ export function AdminPanelView({
                               ? isBn
                                 ? 'প্রকাশিত'
                                 : 'Approved'
-                              : st === 'pending'
+                              : st === 'revision_requested'
                                 ? isBn
-                                  ? 'অপেক্ষমাণ'
-                                  : 'Pending'
-                                : isBn
-                                  ? 'বাতিল'
-                                  : 'Rejected'}
+                                  ? 'সংশোধন প্রয়োজন'
+                                  : 'Revision Requested'
+                                : st === 'pending'
+                                  ? isBn
+                                    ? 'অপেক্ষমাণ'
+                                    : 'Pending'
+                                  : isBn
+                                    ? 'বাতিল'
+                                    : 'Rejected'}
                           </span>
                         </div>
                         <div className="text-xs font-medium text-[var(--ink-primary)]">
                           {isBn ? p.titleBn : p.title}
                         </div>
+                        {p.reviewNote && (
+                          <div className="rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[11px] text-[var(--semantic-warn)]">
+                            <strong>{isBn ? 'অ্যাডমিন নোট: ' : 'Admin Note: '}</strong>
+                            {p.reviewNote}
+                          </div>
+                        )}
                         <div className="flex flex-wrap items-center gap-2 text-[11px]">
                           {actor.role === 'admin' && st !== 'approved' && (
                             <button
                               type="button"
-                              onClick={() => updatePostStatus(p.id, 'approved')}
+                              onClick={() => updatePostStatus(p.id, 'approved', '')}
                               className="rounded bg-[var(--accent)] px-2 py-0.5 font-medium text-[var(--on-accent)]"
                             >
                               {isBn ? 'অনুমোদন' : 'Approve'}
                             </button>
                           )}
                           {actor.role === 'admin' && st === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => updatePostStatus(p.id, 'rejected')}
-                              className="font-medium text-[var(--semantic-neg)] hover:underline"
-                            >
-                              {isBn ? 'বাতিল' : 'Reject'}
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRevisionTargetId((cur) => (cur === p.id ? null : p.id));
+                                  setRevisionNoteInput(p.reviewNote ?? '');
+                                }}
+                                className="font-medium text-[var(--semantic-warn)] hover:underline"
+                              >
+                                {isBn ? 'সংশোধন চান' : 'Request Revision'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updatePostStatus(p.id, 'rejected')}
+                                className="font-medium text-[var(--semantic-neg)] hover:underline"
+                              >
+                                {isBn ? 'বাতিল' : 'Reject'}
+                              </button>
+                            </>
                           )}
                           <button
                             type="button"
@@ -1148,6 +1221,34 @@ export function AdminPanelView({
                             </button>
                           )}
                         </div>
+                        {actor.role === 'admin' && revisionTargetId === p.id && (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              if (!revisionNoteInput.trim()) return;
+                              updatePostStatus(p.id, 'revision_requested', revisionNoteInput.trim());
+                              setRevisionTargetId(null);
+                              setRevisionNoteInput('');
+                            }}
+                            className="flex gap-1.5 pt-1"
+                          >
+                            <input
+                              type="text"
+                              value={revisionNoteInput}
+                              onChange={(e) => setRevisionNoteInput(e.target.value)}
+                              placeholder={
+                                isBn ? 'সংশোধন নোট লিখুন...' : 'Feedback note for author...'
+                              }
+                              className="min-w-0 flex-1 rounded border border-[var(--hairline)] bg-[var(--bg-card)] px-2 py-1 text-[11px] text-[var(--ink-primary)]"
+                            />
+                            <button
+                              type="submit"
+                              className="rounded bg-[var(--accent)] px-2 py-1 text-[11px] font-medium text-[var(--on-accent)]"
+                            >
+                              Send
+                            </button>
+                          </form>
+                        )}
                       </div>
                     );
                   })}

@@ -26,7 +26,11 @@ export interface AuthContextValue {
   quickSwitchRole: (role: UserRole) => void;
   logout: () => void;
   saveCustomPost: (post: BlogPost) => void;
-  updatePostStatus: (postId: string, status: 'approved' | 'pending' | 'rejected') => void;
+  updatePostStatus: (
+    postId: string,
+    status: 'approved' | 'pending' | 'revision_requested' | 'rejected',
+    reviewNote?: string
+  ) => void;
   deleteCustomPost: (postId: string) => void;
   toggleLikePost: (postId: string) => void;
   toggleStarPost: (postId: string) => void;
