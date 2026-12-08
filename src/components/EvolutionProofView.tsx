@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
+import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
@@ -496,26 +497,31 @@ export function EvolutionProofView({
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
-                <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  References
-                </div>
-                {pillar.citations.map((cit) => (
-                  <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
-                    <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
-                      [{cit.num}]
-                    </span>
-                    <a
-                      href={cit.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[var(--accent-ink)] underline hover:opacity-80"
-                    >
-                      {cit.text}
-                      <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
-                    </a>
+              <div className="pt-3 border-t border-[var(--hairline)]">
+                <CollapsibleDropdown
+                  compact
+                  label="References"
+                  countLabel={String(pillar.citations.length)}
+                >
+                  <div className="space-y-1.5">
+                    {pillar.citations.map((cit) => (
+                      <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
+                        <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
+                          [{cit.num}]
+                        </span>
+                        <a
+                          href={cit.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[var(--accent-ink)] underline hover:opacity-80"
+                        >
+                          {cit.text}
+                          <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
+                        </a>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </CollapsibleDropdown>
               </div>
             </article>
           ))}
@@ -590,22 +596,30 @@ export function EvolutionProofView({
                 </div>
               )}
 
-              <div className="pt-2 border-t border-[var(--hairline)] space-y-1">
-                {item.citations.map((cit) => (
-                  <div key={cit.num} className="text-[11px] text-[var(--ink-secondary)]">
-                    <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
-                      [{cit.num}]
-                    </span>
-                    <a
-                      href={cit.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[var(--accent-ink)] underline"
-                    >
-                      {cit.text}
-                    </a>
+              <div className="pt-2 border-t border-[var(--hairline)]">
+                <CollapsibleDropdown
+                  compact
+                  label="References"
+                  countLabel={String(item.citations.length)}
+                >
+                  <div className="space-y-1.5">
+                    {item.citations.map((cit) => (
+                      <div key={cit.num} className="text-[11px] text-[var(--ink-secondary)]">
+                        <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
+                          [{cit.num}]
+                        </span>
+                        <a
+                          href={cit.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[var(--accent-ink)] underline"
+                        >
+                          {cit.text}
+                        </a>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </CollapsibleDropdown>
               </div>
             </article>
           ))}

@@ -24,6 +24,7 @@ import { BIOINFORMETRICS_ARCHIVE, type BlogSeries } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
+import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
@@ -107,6 +108,11 @@ export function BlogArchiveView({
   const [commentText, setCommentText] = useState('');
   const [copiedCite, setCopiedCite] = useState<'apa' | 'bib' | 'link' | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [refsOpen, setRefsOpen] = useState(false);
+
+  useEffect(() => {
+    setRefsOpen(false);
+  }, [selectedId]);
 
   useEffect(() => {
     if (initialPostId) setSelectedId(initialPostId);
@@ -402,7 +408,16 @@ export function BlogArchiveView({
         </div>
 
         {/* Rich Google Docs HTML (with inline [lab:...]), Blocks, or Standard Paragraphs */}
-        <div className="space-y-4 pt-4 border-t border-[var(--hairline)] max-w-[78ch]">
+        <div
+          className="space-y-4 pt-4 border-t border-[var(--hairline)] max-w-[78ch]"
+          onClick={(e) => {
+            const target = e.target as HTMLElement | null;
+            const anchor = target?.closest?.('a[href^="#ref-"]');
+            if (anchor) {
+              setRefsOpen(true);
+            }
+          }}
+        >
           {(isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ? (
             <div className="space-y-4">
               {((isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ?? '')
@@ -521,43 +536,49 @@ export function BlogArchiveView({
         {activePost.references && activePost.references.length > 0 && (
           <section
             aria-label="References"
-            className="pt-4 border-t border-[var(--hairline)] space-y-2.5 max-w-[68ch]"
+            className="pt-4 border-t border-[var(--hairline)] max-w-[68ch]"
           >
-            <h3 className="text-xs font-medium text-[var(--ink-primary)]">
-              {isBn ? 'References · তথ্যসূত্র' : 'References'}
-            </h3>
-            <ol className="space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              {activePost.references.map((refItem, idx) => {
-                const trimmed = refItem.trim();
-                const explicitUrl = activePost.referenceUrls?.[idx]?.trim();
-                const url = explicitUrl || (/^https?:\/\//i.test(trimmed) ? trimmed : '');
-                return (
-                  <li
-                    key={idx}
-                    id={`ref-${idx + 1}`}
-                    className="flex items-start gap-2 break-words"
-                  >
-                    <span className="font-code font-medium text-[var(--accent-ink)] shrink-0">
-                      [{idx + 1}]
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      {url ? (
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[var(--accent-ink)] underline hover:opacity-80"
-                        >
-                          {trimmed}
-                        </a>
-                      ) : (
-                        trimmed
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <CollapsibleDropdown
+              compact
+              open={refsOpen}
+              onOpenChange={setRefsOpen}
+              icon={<BookOpen className="h-3.5 w-3.5" strokeWidth={1.7} />}
+              label={isBn ? 'References · তথ্যসূত্র' : 'References'}
+              countLabel={String(activePost.references.length)}
+            >
+              <ol className="space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {activePost.references.map((refItem, idx) => {
+                  const trimmed = refItem.trim();
+                  const explicitUrl = activePost.referenceUrls?.[idx]?.trim();
+                  const url = explicitUrl || (/^https?:\/\//i.test(trimmed) ? trimmed : '');
+                  return (
+                    <li
+                      key={idx}
+                      id={`ref-${idx + 1}`}
+                      className="flex items-start gap-2 break-words"
+                    >
+                      <span className="font-code font-medium text-[var(--accent-ink)] shrink-0">
+                        [{idx + 1}]
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        {url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[var(--accent-ink)] underline hover:opacity-80"
+                          >
+                            {trimmed}
+                          </a>
+                        ) : (
+                          trimmed
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </CollapsibleDropdown>
           </section>
         )}
 

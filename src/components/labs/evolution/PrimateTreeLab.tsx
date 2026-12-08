@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getPrimateTreeData } from '../../../content/loader';
 import { useLanguage } from '../../../context/LanguageContext';
+import { CollapsibleDropdown } from '../../CollapsibleDropdown';
 
 type TreeMode = 'tree' | 'myth' | 'chr2';
 
@@ -1122,26 +1123,31 @@ export function PrimateTreeLab() {
           )}
 
           {/* Primary English Literature References */}
-          <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
-            <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-              References (Comparative Primate Genomics & Paleontology)
-            </div>
-            {data.citations.map((cit) => (
-              <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
-                <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
-                  [{cit.num}]
-                </span>
-                <a
-                  href={cit.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--accent-ink)] underline hover:opacity-80"
-                >
-                  {cit.text}
-                  <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
-                </a>
+          <div className="pt-3 border-t border-[var(--hairline)]">
+            <CollapsibleDropdown
+              compact
+              label="References (Comparative Primate Genomics & Paleontology)"
+              countLabel={String(data.citations.length)}
+            >
+              <div className="space-y-1.5">
+                {data.citations.map((cit) => (
+                  <div key={cit.num} className="text-[11px] leading-snug text-[var(--ink-secondary)]">
+                    <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
+                      [{cit.num}]
+                    </span>
+                    <a
+                      href={cit.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--accent-ink)] underline hover:opacity-80"
+                    >
+                      {cit.text}
+                      <ExternalLink className="ml-1 inline h-2.5 w-2.5" />
+                    </a>
+                  </div>
+                ))}
               </div>
-            ))}
+            </CollapsibleDropdown>
           </div>
         </div>
       )}

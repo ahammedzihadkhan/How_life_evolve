@@ -8,9 +8,11 @@ import {
   Circle,
   Copy,
   ExternalLink,
+  HelpCircle,
   Link2,
   PlaySquare,
 } from 'lucide-react';
+import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { useLanguage } from '../context/LanguageContext';
 import { TRACKS } from '../data/tracks';
 import type { ChapterData, DepthMode, QuizResult } from '../types/textbook';
@@ -65,6 +67,7 @@ export function ChapterView({
   const isBn = lang === 'bn';
   const [isLabExpanded, setIsLabExpanded] = useState(false);
   const [copiedKind, setCopiedKind] = useState<'apa' | 'bib' | 'link' | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
 
   const trackMeta = TRACKS.find((t) => t.id === chapter.trackId);
 
@@ -250,19 +253,26 @@ export function ChapterView({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
           {chapter.sources && chapter.sources.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
-              <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-              <span>{isBn ? 'মূল বই ও সূত্র:' : 'Grounded in:'}</span>
-              {chapter.sources.map((src) => (
-                <span
-                  key={src}
-                  className="surface-tonal rounded-[6px] px-2.5 py-0.5 font-code text-xs text-[var(--ink-secondary)]"
-                >
-                  {src}
-                </span>
-              ))}
+            <div className="min-w-0 max-w-md flex-1">
+              <CollapsibleDropdown
+                compact
+                icon={<BookOpen className="h-3.5 w-3.5" strokeWidth={1.6} />}
+                label={isBn ? 'তথ্যসূত্র ও মূল বই' : 'References & Sources'}
+                countLabel={String(chapter.sources.length)}
+              >
+                <div className="flex flex-wrap gap-1.5">
+                  {chapter.sources.map((src) => (
+                    <span
+                      key={src}
+                      className="surface-tonal rounded-[6px] px-2.5 py-0.5 font-code text-xs text-[var(--ink-secondary)]"
+                    >
+                      {src}
+                    </span>
+                  ))}
+                </div>
+              </CollapsibleDropdown>
             </div>
           ) : (
             <div />
@@ -277,6 +287,11 @@ export function ChapterView({
               <a
                 key={item.id}
                 href={`#${item.id}`}
+                onClick={() => {
+                  if (item.id === 'step-quiz') {
+                    setQuizOpen(true);
+                  }
+                }}
                 className="btn-transition inline-flex h-8 items-center rounded-[8px] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
               >
                 {isBn ? item.labelBn : item.labelEn}
@@ -603,16 +618,36 @@ export function ChapterView({
           )}
         </section>
 
-        <section id="step-quiz" className="scroll-mt-20 space-y-4">
-          <h2 className="font-display text-2xl text-[var(--ink-primary)]">
-            {isBn ? 'ঝটপট পরীক্ষা' : 'Concept check'}
-          </h2>
-          <QuizSection
-            chapterId={chapter.id}
-            questions={chapter.quiz}
-            savedResult={quizResult}
-            onUpdateResult={onUpdateQuizResult}
-          />
+        <section id="step-quiz" className="scroll-mt-20">
+          <CollapsibleDropdown
+            open={quizOpen}
+            onOpenChange={setQuizOpen}
+            icon={<HelpCircle className="h-4 w-4" strokeWidth={1.7} />}
+            label={
+              isBn
+                ? 'অনুশীলন প্রশ্ন · ঝটপট পরীক্ষা'
+                : 'Practice Questions · Concept Check'
+            }
+            countLabel={
+              isBn
+                ? `${chapter.quiz.length}টি প্রশ্ন`
+                : `${chapter.quiz.length} questions`
+            }
+            metaBadge={
+              quizResult
+                ? isBn
+                  ? `স্কোর ${quizResult.score}/${quizResult.total}`
+                  : `Score ${quizResult.score}/${quizResult.total}`
+                : undefined
+            }
+          >
+            <QuizSection
+              chapterId={chapter.id}
+              questions={chapter.quiz}
+              savedResult={quizResult}
+              onUpdateResult={onUpdateQuizResult}
+            />
+          </CollapsibleDropdown>
         </section>
       </div>
 
