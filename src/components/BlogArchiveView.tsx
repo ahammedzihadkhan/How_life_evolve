@@ -27,6 +27,7 @@ import { getShareableUrl } from '../utils/router';
 import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
+import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
 interface BlogArchiveViewProps {
@@ -49,6 +50,7 @@ function renderEmbeddedLabWidget(labKey: string) {
   if (labKey === 'wright-fisher') widget = <WrightFisherLab />;
   else if (labKey === 'antibiotic-resistance') widget = <AntibioticResistanceLab />;
   else if (labKey === 'dna-typos') widget = <DnaTypoTreeLab />;
+  else if (labKey === 'primate-tree') widget = <PrimateTreeLab />;
   else if (labKey === 'h-index') widget = <HIndexSimulatorLab />;
   if (!widget) return null;
   return (
@@ -404,7 +406,7 @@ export function BlogArchiveView({
               {((isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ?? '')
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
                 .replace(/\son\w+="[^"]*"/gi, '')
-                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|h-index)\])/g)
+                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|h-index)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
                   if (labMatch) {

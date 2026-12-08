@@ -780,6 +780,7 @@ export function AdminPanelView({
                   {isBn ? 'প্রবন্ধে লাইভ ল্যাব যুক্ত করুন:' : 'Embed live simulator at cursor:'}
                 </span>
                 {[
+                  { key: 'primate-tree', label: 'Primate Common Ancestor Tree' },
                   { key: 'wright-fisher', label: 'Natural Selection & Drift' },
                   { key: 'antibiotic-resistance', label: 'Antibiotic Resistance' },
                   { key: 'dna-typos', label: 'DNA Typo Tree' },

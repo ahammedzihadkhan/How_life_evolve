@@ -4,6 +4,8 @@ import proofEn from '../../content/en/evolution-proof.json';
 import proofBn from '../../content/bn/evolution-proof.json';
 import glossaryEn from '../../content/en/glossary.json';
 import glossaryBn from '../../content/bn/glossary.json';
+import primateTreeEn from '../../content/en/primate-tree.json';
+import primateTreeBn from '../../content/bn/primate-tree.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -47,6 +49,33 @@ export interface GlossaryEntry {
   analogy: string;
 }
 
+export interface PrimateAncestor {
+  id: string;
+  ma: number;
+  name: string;
+  habitatSplit: string;
+  extinctNote: string;
+  keyTrait: string;
+}
+
+export interface PrimateSpecies {
+  id: string;
+  name: string;
+  groupLabel: string;
+  dnaSimilarity: string;
+  divergedMa: number;
+  ancestorId: string;
+  livingHabitat: string;
+  whyStillExists: string;
+  cousinAnalogy: string;
+}
+
+export interface PrimateTreeData {
+  ancestors: PrimateAncestor[];
+  species: PrimateSpecies[];
+  citations: CitationRef[];
+}
+
 export function getStage0Lessons(lang: Language): Stage0Lesson[] {
   const list = lang === 'bn' ? stage0Bn : stage0En;
   return list as Stage0Lesson[];
@@ -86,4 +115,20 @@ export function getEvolutionProof(lang: Language): {
 export function getGlossary(lang: Language): GlossaryEntry[] {
   const list = lang === 'bn' ? glossaryBn : glossaryEn;
   return list as GlossaryEntry[];
+}
+
+export function getPrimateTreeData(lang: Language): PrimateTreeData {
+  const citations = primateTreeEn.citations as CitationRef[];
+  if (lang === 'bn') {
+    return {
+      ancestors: primateTreeBn.ancestors as PrimateAncestor[],
+      species: primateTreeBn.species as PrimateSpecies[],
+      citations,
+    };
+  }
+  return {
+    ancestors: primateTreeEn.ancestors as PrimateAncestor[],
+    species: primateTreeEn.species as PrimateSpecies[],
+    citations,
+  };
 }

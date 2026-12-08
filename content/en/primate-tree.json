@@ -1,0 +1,139 @@
+{
+  "ancestors": [
+    {
+      "id": "catarrhine-25ma",
+      "ma": 25,
+      "name": "Extinct Old World Catarrhine Ancestor (~25 Ma)",
+      "habitatSplit": "Early Afro-Arabian forest populations split as savanna gaps widened. One branch kept balancing tails for fast canopy running; the ape stem lost external tails and gained mobile shoulder joints for hanging.",
+      "extinctNote": "This ancestor population no longer walks Earth today. Only its fossil bones and two descendant branches remain.",
+      "keyTrait": "Tail loss in the ape branch vs. retained tail in baboons and macaques"
+    },
+    {
+      "id": "hominoid-18ma",
+      "ma": 18,
+      "name": "Extinct Early Ape Ancestor (~18 Ma)",
+      "habitatSplit": "Groups migrating into dense Southeast Asian canopies evolved elongated arms and lightweight bodies (gibbon lineage), while heavier forest apes continued diversifying.",
+      "extinctNote": "Neither modern gibbons nor modern humans existed yet; both inherited tailless chests from this extinct ancestor.",
+      "keyTrait": "Ball-and-socket shoulder mobility and tailless ribcage"
+    },
+    {
+      "id": "great-ape-14ma",
+      "ma": 14,
+      "name": "Extinct Great Ape Ancestor (~14 Ma)",
+      "habitatSplit": "Ancestral great apes spread across Eurasia and Southeast Asia (leading to Bornean and Sumatran orangutans) while African populations remained in central forests.",
+      "extinctNote": "This ancestor lived 14 million years ago and branched separately into Asian great apes and African great apes.",
+      "keyTrait": "Enlarged brain-to-body ratio and slow juvenile learning period"
+    },
+    {
+      "id": "african-ape-9ma",
+      "ma": 9,
+      "name": "Extinct African Great Ape Ancestor (~9 Ma)",
+      "habitatSplit": "A split across central African forests produced the massive leaf-eating gorilla branch on one side and the common ancestor of humans, chimpanzees, and bonobos on the other.",
+      "extinctNote": "About 15% to 30% of the human genome still tracks closer to gorilla at some genetic loci due to incomplete lineage sorting inside this ancestral population.",
+      "keyTrait": "African forest knuckle-walking anatomy prior to hominin bipedalism"
+    },
+    {
+      "id": "human-chimp-lca-6-5ma",
+      "ma": 6.5,
+      "name": "Extinct Human-Chimp Common Ancestor (~6 to 7 Ma)",
+      "habitatSplit": "Eastern African woodlands fragmented into mosaic savanna corridors. One isolated branch adapted to upright walking (hominins leading to humans); western rainforest groups stayed adapted to climbing (chimps and bonobos).",
+      "extinctNote": "Humans never evolved from modern chimpanzees. Chimps kept evolving for 6.5 million years along their own forest branch too.",
+      "keyTrait": "Bipedal pelvis & Chromosome 2 fusion later in hominins vs. forest climbing in Pan"
+    }
+  ],
+  "species": [
+    {
+      "id": "baboon-monkey",
+      "name": "Baboons & Macaques",
+      "groupLabel": "Old World Monkeys · 0 Ma",
+      "dnaSimilarity": "~93.5% DNA shared with humans",
+      "divergedMa": 25,
+      "ancestorId": "catarrhine-25ma",
+      "livingHabitat": "African savannas and Asian woodlands",
+      "whyStillExists": "Baboons and macaques thrived in their own savanna and forest niches after splitting from our shared ancestor 25 million years ago. Our human branch never erased their parallel branch.",
+      "cousinAnalogy": "Like your distant third cousin from your great-great-grandparent: you both walk the same planet today without one turning into the other."
+    },
+    {
+      "id": "gibbon",
+      "name": "Gibbons (Lesser Apes)",
+      "groupLabel": "Hylobatidae · 0 Ma",
+      "dnaSimilarity": "~96.0% DNA shared with humans",
+      "divergedMa": 18,
+      "ancestorId": "hominoid-18ma",
+      "livingHabitat": "Southeast Asian rainforest canopies",
+      "whyStillExists": "After branching off 18 million years ago, gibbons mastered high-speed arm swinging in treetops, an ecological lifestyle where human upright feet would fail.",
+      "cousinAnalogy": "Two brothers learn different trades in separate cities; neither brother disappears because the other opened a bakery."
+    },
+    {
+      "id": "orangutan",
+      "name": "Orangutans",
+      "groupLabel": "Pongo (Asian Great Apes) · 0 Ma",
+      "dnaSimilarity": "~96.9% DNA shared with humans",
+      "divergedMa": 14,
+      "ancestorId": "great-ape-14ma",
+      "livingHabitat": "Borneo & Sumatra swamp rainforests",
+      "whyStillExists": "Asian great apes kept adapting to Sumatra and Borneo fruit canopies for 14 million years independently of African apes and humans.",
+      "cousinAnalogy": "English, German, and Dutch all trace back to Proto-Germanic. Dutch still exists today alongside English."
+    },
+    {
+      "id": "gorilla",
+      "name": "Gorillas",
+      "groupLabel": "Gorilla (African Great Apes) · 0 Ma",
+      "dnaSimilarity": "~98.4% DNA shared with humans",
+      "divergedMa": 9,
+      "ancestorId": "african-ape-9ma",
+      "livingHabitat": "Central African mountain & lowland forests",
+      "whyStillExists": "Gorillas specialized in dense highland foliage across central Africa after diverging 9 million years ago, evolving powerful jaws while our lineage went another way.",
+      "cousinAnalogy": "First cousins once removed: different homes, different careers, same ancestral grandparents."
+    },
+    {
+      "id": "chimp-bonobo",
+      "name": "Chimpanzees & Bonobos",
+      "groupLabel": "Pan (Closest Living Cousins) · 0 Ma",
+      "dnaSimilarity": "~98.8% DNA shared with humans",
+      "divergedMa": 6.5,
+      "ancestorId": "human-chimp-lca-6-5ma",
+      "livingHabitat": "Equatorial African rainforests & Congo Basin",
+      "whyStillExists": "Chimpanzees are our evolutionary siblings, not our parents. Around 6.5 million years ago, our shared ancestor forked into two separate branches. Chimps kept evolving for rainforest life right alongside humans evolving for open savanna walking.",
+      "cousinAnalogy": "If you move to London and your sister stays in Dhaka, people in 50 years will not ask: why is your sister still alive if you came from Dhaka?"
+    },
+    {
+      "id": "human",
+      "name": "Humans (Homo sapiens)",
+      "groupLabel": "Hominini (Sole Surviving Hominin) · 0 Ma",
+      "dnaSimilarity": "100% reference genome (23 chr pairs)",
+      "divergedMa": 6.5,
+      "ancestorId": "human-chimp-lca-6-5ma",
+      "livingHabitat": "Worldwide (originated in Africa)",
+      "whyStillExists": "Humans are the only surviving twig of the hominin branch, carrying fused Chromosome 2 weld marks and upright pelvic bones shared with fossil hominins like Ardipithecus and Australopithecus.",
+      "cousinAnalogy": "Every living primate at 0 Ma sits at the exact same tip edge of time; no living species is primitive or older in absolute age."
+    }
+  ],
+  "citations": [
+    {
+      "num": 1,
+      "text": "Prüfer, K., Munch, K., Hellmann, I., Akagi, K., et al. (2012). The bonobo genome compared with the chimpanzee and human genomes. Nature, 486(7404), 527-531.",
+      "url": "https://doi.org/10.1038/nature11128"
+    },
+    {
+      "num": 2,
+      "text": "Scally, A., Dutheil, J. Y., Hillier, L. W., Jordan, G. E., et al. (2012). Insights into hominid evolution from the gorilla genome sequence. Nature, 483(7388), 169-175.",
+      "url": "https://doi.org/10.1038/nature10842"
+    },
+    {
+      "num": 3,
+      "text": "Patterson, N., Richter, D. J., Gnerre, S., Lander, E. S., & Reich, D. (2006). Genetic evidence for complex speciation of humans and chimpanzees. Nature, 441(7097), 1103-1108.",
+      "url": "https://doi.org/10.1038/nature04789"
+    },
+    {
+      "num": 4,
+      "text": "Gibbs, R. A., Rogers, J., Katze, M. G., Bumgarner, R., et al. (2007). Evolutionary and Biomedical Insights from the Rhesus Macaque Genome. Science, 316(5822), 222-234.",
+      "url": "https://doi.org/10.1126/science.1139247"
+    },
+    {
+      "num": 5,
+      "text": "IJdo, J. W., Baldini, A., Ward, D. C., Reeders, S. T., & Wells, R. A. (1991). Origin of human chromosome 2: an ancestral telomere-telomere fusion. PNAS, 88(20), 9051-9055.",
+      "url": "https://doi.org/10.1073/pnas.88.20.9051"
+    }
+  ]
+}

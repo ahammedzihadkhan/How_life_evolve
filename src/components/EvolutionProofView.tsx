@@ -16,6 +16,7 @@ import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loa
 import { useLanguage } from '../context/LanguageContext';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
+import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 
 export type ProofSectionTab = 'stage0' | 'experiments' | 'evidence' | 'myths' | 'glossary';
 
@@ -376,6 +377,9 @@ export function EvolutionProofView({
       {tab === 'experiments' && (
         <section className="space-y-6">
           <div className="surface-card rounded-[16px] p-5 sm:p-6">
+            <PrimateTreeLab />
+          </div>
+          <div className="surface-card rounded-[16px] p-5 sm:p-6">
             <AntibioticResistanceLab />
           </div>
           <div className="surface-card rounded-[16px] p-5 sm:p-6">
@@ -479,6 +483,25 @@ export function EvolutionProofView({
               <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {item.evidenceStory}
               </p>
+
+              {item.id === 'monkeys-still-here' && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setTab('experiments')}
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    <span>
+                      {isBn
+                        ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন চালাও'
+                        : 'Run Interactive Primate Family Tree Simulation'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
 
               <div className="pt-2 border-t border-[var(--hairline)] space-y-1">
                 {item.citations.map((cit) => (

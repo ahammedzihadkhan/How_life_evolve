@@ -433,10 +433,10 @@ export function HomePage({
                   icon: FlaskConical,
                   tagEn: 'Live Interactive Proof',
                   tagBn: 'হাতেকলমে লাইভ পরীক্ষা',
-                  titleEn: 'Antibiotic Resistance & DNA Typo Tree',
-                  titleBn: 'অ্যান্টিবায়োটিক সুপারবাগ ও ডিএনএ টাইপো ল্যাব',
-                  descEn: 'Test why stopping medicine early breeds superbugs and how shared DNA scars work.',
-                  descBn: 'দেখো ওষুধ মাঝপথে থামালে কী হয় এবং ডিএনএ ভুল কীভাবে পূর্বপুরুষ প্রমাণ করে।',
+                  titleEn: 'Primate Tree, Antibiotic & DNA Labs',
+                  titleBn: 'প্রাইমেট বৃক্ষ, সুপারবাগ ও ডিএনএ ল্যাব',
+                  descEn: 'See why chimps still exist (common ancestor tree), test superbugs, and inspect DNA scars.',
+                  descBn: 'দেখো মানুষ শিম্পাঞ্জি থেকে নয় বরং অভিন্ন পূর্বপুরুষ থেকে কীভাবে এসেছে, ও লাইভ পরীক্ষা।',
                 },
               ].map((card) => {
                 const Icon = card.icon;
