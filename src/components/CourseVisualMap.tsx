@@ -11,7 +11,6 @@ interface CourseVisualMapProps {
   onSelectChapter: (chapterId: string) => void;
   onClose: () => void;
   onOpenProof?: () => void;
-  onOpenWorkbench?: () => void;
 }
 
 const CS_LENS_BY_TRACK: Record<TrackId, { en: string; bn: string }> = {
@@ -31,10 +30,6 @@ const CS_LENS_BY_TRACK: Record<TrackId, { en: string; bn: string }> = {
     en: 'CS Lens: Dynamic programming, k-mer hashing, De Bruijn graphs, Viterbi HMMs',
     bn: 'CS উপমা: ডাইনামিক প্রোগ্রামিং, k-mer হ্যাশিং, গ্রাফ ও HMM',
   },
-  bioinformetrics: {
-    en: 'CS Lens: Search IR (BM25/TF-IDF), co-author networks, power laws, burst state machines',
-    bn: 'CS উপমা: সার্চ র‍্যাংকিং, লেখক নেটওয়ার্ক, পাওয়ার-ল ও বার্স্ট ডিটেকশন',
-  },
 };
 
 export function CourseVisualMap({
@@ -45,7 +40,6 @@ export function CourseVisualMap({
   onSelectChapter,
   onClose,
   onOpenProof,
-  onOpenWorkbench,
 }: CourseVisualMapProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -260,10 +254,10 @@ export function CourseVisualMap({
         </button>
       </div>
 
-      {/* CS-to-Deep-Evolution-to-Bioinformetrics Master Pipeline Strip */}
+      {/* CS-to-Deep-Evolution-to-Bioinformatics Master Pipeline Strip */}
       <section
-        aria-label={isBn ? 'CS থেকে বায়োইনফরমেট্রিক্স রোডম্যাপ ধাপ' : 'CS to Bioinformetrics Pipeline'}
-        className="grid gap-3 md:grid-cols-5"
+        aria-label={isBn ? 'CS থেকে বায়োইনফরমেটিক্স রোডম্যাপ ধাপ' : 'CS to Bioinformatics Pipeline'}
+        className="grid gap-3 md:grid-cols-4"
       >
         {[
           {
@@ -296,20 +290,11 @@ export function CourseVisualMap({
           {
             stage: 'Stage 4',
             icon: Database,
-            titleEn: 'Bioinformetrics (V5)',
-            titleBn: 'বায়োইনফরমেট্রিক্স (V5)',
-            subEn: 'BM25, Bradford, h-index, bursts',
-            subBn: 'BM25, ব্র্যাডফোর্ড ও বার্স্ট',
-            action: () => onSelectChapter('met-ch1'),
-          },
-          {
-            stage: 'Stage 5',
-            icon: Database,
-            titleEn: 'Live Research Workbench',
-            titleBn: 'লাইভ রিসার্চ ওয়ার্কবেঞ্চ',
-            subEn: 'Real OpenAlex citation analytics',
-            subBn: 'OpenAlex লাইভ পেপার বিশ্লেষণ',
-            action: onOpenWorkbench,
+            titleEn: 'Structure & Phylogeny Lab',
+            titleBn: 'প্রোটিন ও ফাইলোজেনি ল্যাব',
+            subEn: 'UPGMA/NJ trees & RNA folding',
+            subBn: 'ফাইলোজেনেটিক বৃক্ষ ও ভাঁজ অ্যালগরিদম',
+            action: () => onSelectChapter('bioinfo-ch10'),
           },
         ].map((step) => {
           const Icon = step.icon;

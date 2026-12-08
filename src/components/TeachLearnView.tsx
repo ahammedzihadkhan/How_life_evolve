@@ -9,7 +9,6 @@ import {
   GitBranch,
   GraduationCap,
   Layers,
-  Network,
   ShieldCheck,
 } from 'lucide-react';
 import { getBerkeleyStructure } from '../content/loader';
@@ -29,7 +28,6 @@ interface TeachLearnViewProps {
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
   onOpenProof: (tab?: ProofSectionTab) => void;
   onOpenRoadmap: () => void;
-  onOpenWorkbench: () => void;
   onOpenBlog: () => void;
 }
 
@@ -44,7 +42,6 @@ export function TeachLearnView({
   onOpenTreeRoom,
   onOpenProof,
   onOpenRoadmap,
-  onOpenWorkbench,
   onOpenBlog,
 }: TeachLearnViewProps) {
   const { lang } = useLanguage();
@@ -69,8 +66,8 @@ export function TeachLearnView({
       case 'roadmap':
         onOpenRoadmap();
         break;
-      case 'workbench':
-        onOpenWorkbench();
+      case 'bioinfo':
+        onSelectChapter('bioinfo-ch1');
         break;
       default:
         onGoHome();
@@ -123,13 +120,13 @@ export function TeachLearnView({
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
-              ? 'সব বয়স ও স্তরের জন্য বিবর্তন, জীববিজ্ঞান ও গবেষণা শেখার মঞ্চ'
-              : 'Teach & Learn Evolution, Biology, and Quantitative Bioinformetrics'}
+              ? 'সব বয়স ও স্তরের জন্য বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স শেখার মঞ্চ'
+              : 'Teach & Learn Evolution, Biology, and Bioinformatics Algorithms'}
           </h1>
           <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn
-              ? 'একদম শুরু থেকে গবেষক পর্যায় পর্যন্ত ধাপে ধাপে শেখার গাইড, মূল ধারণা কাঠামো, হাতেকলমে Digging Data অনুশীলন এবং সব ৫টি বইয়ে সরাসরি প্রবেশ।'
-              : 'Structured teaching pathways, a five-pillar conceptual framework, Digging Data investigations powered by live experiments and OpenAlex APIs, and instant access to all five interactive volumes.'}
+              ? 'একদম শুরু থেকে গবেষক পর্যায় পর্যন্ত ধাপে ধাপে শেখার গাইড, মূল ধারণা কাঠামো, হাতেকলমে Digging Data অনুশীলন এবং সব ৪টি বইয়ে সরাসরি প্রবেশ।'
+              : 'Structured teaching pathways, a five-pillar conceptual framework, Digging Data investigations powered by live sequence experiments, and instant access to all four interactive volumes.'}
           </p>
         </div>
       </header>
@@ -259,11 +256,11 @@ export function TeachLearnView({
         </div>
       </section>
 
-      {/* Resource Shortcuts + All 5 Volumes */}
+      {/* Resource Shortcuts + All 4 Volumes */}
       <section className="surface-card rounded-[16px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--hairline)]">
           <h2 className="font-display text-base text-[var(--ink-primary)]">
-            {isBn ? 'পূর্ণাঙ্গ গ্রন্থাগার ও ৫ খণ্ডের বই' : 'Teaching Library & All 5 Volumes'}
+            {isBn ? 'পূর্ণাঙ্গ গ্রন্থাগার ও ৪ খণ্ডের বই' : 'Teaching Library & All 4 Volumes'}
           </h2>
           <div className="flex flex-wrap gap-2">
             <button
@@ -292,14 +289,6 @@ export function TeachLearnView({
             </button>
             <button
               type="button"
-              onClick={onOpenWorkbench}
-              className="btn-transition inline-flex items-center gap-1 rounded-[8px] border border-[var(--hairline)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <Network className="h-3 w-3 text-[var(--accent)]" />
-              <span>{isBn ? 'ডেটা ওয়ার্কবেঞ্চ' : 'Data Workbench'}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => onOpenProof('experiments')}
               className="btn-transition inline-flex items-center gap-1 rounded-[8px] border border-[var(--hairline)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
@@ -309,7 +298,7 @@ export function TeachLearnView({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {tracks.map((track, idx) => {
             const list = chapters.filter((c) => c.trackId === track.id);
             const done = list.filter((c) => completedChapters.includes(c.id)).length;

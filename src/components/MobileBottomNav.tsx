@@ -13,7 +13,6 @@ import {
   Layers,
   LayoutGrid,
   Map,
-  Network,
   PenTool,
   Shield,
   ShieldCheck,
@@ -40,7 +39,6 @@ interface MobileBottomNavProps {
     | 'commons'
     | 'chapter'
     | 'map'
-    | 'workbench'
     | 'blog'
     | 'proof'
     | 'auth'
@@ -54,8 +52,6 @@ interface MobileBottomNavProps {
   onOpenProofTab: (tab: ProofSectionTab) => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
-  showWorkbench: boolean;
-  onToggleWorkbench: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
@@ -89,8 +85,6 @@ export function MobileBottomNav({
   onOpenProofTab,
   showVisualMap,
   onToggleVisualMap,
-  showWorkbench,
-  onToggleWorkbench,
   showBlog,
   onToggleBlog,
   showProof,
@@ -129,7 +123,6 @@ export function MobileBottomNav({
     activeView === 'blogger' ||
     activeView === 'admin' ||
     showBlog ||
-    showWorkbench ||
     showProof ||
     showVisualMap ||
     showOneZoom;
@@ -246,31 +239,6 @@ export function MobileBottomNav({
               >
                 <FileText className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
                 <span className="truncate">{isBn ? 'ইভো নিউজ' : 'Evo News'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleWorkbench();
-                  closeSheets();
-                }}
-                className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
-                style={
-                  showWorkbench
-                    ? {
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--accent-ink)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-raised)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-primary)',
-                      }
-                }
-              >
-                <Network className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
-                <span className="truncate">{isBn ? 'ডেটা ল্যাব' : 'Data Lab'}</span>
               </button>
 
               {onToggleOneZoom && (
@@ -427,10 +395,10 @@ export function MobileBottomNav({
             )}
           </div>
 
-          {/* All 5 Books (Volumes 1-5) */}
+          {/* All 4 Books (Volumes 1-4) */}
           <div className="space-y-1 border-t border-[var(--hairline)] pt-2.5">
             <div className="pb-1 text-[11px] font-medium text-[var(--ink-muted)]">
-              {isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1-5)'}
+              {isBn ? 'সব ৪টি বই (খণ্ড ১-৪)' : 'All 4 Books (Volumes 1-4)'}
             </div>
             {tracks.map((track, tIdx) => {
               const active = track.id === activeTrackMeta.id && activeView === 'chapter';
@@ -438,13 +406,11 @@ export function MobileBottomNav({
               const Icon =
                 track.id === 'bioinformatics'
                   ? Dna
-                  : track.id === 'bioinformetrics'
-                    ? Network
-                    : track.id === 'molbio'
-                      ? FlaskConical
-                      : track.id === 'evolution'
-                        ? GitBranch
-                        : Atom;
+                  : track.id === 'molbio'
+                    ? FlaskConical
+                    : track.id === 'evolution'
+                      ? GitBranch
+                      : Atom;
               return (
                 <button
                   key={track.id}

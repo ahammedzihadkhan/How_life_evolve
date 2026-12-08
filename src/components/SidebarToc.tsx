@@ -8,7 +8,6 @@ import {
   FlaskConical,
   GitBranch,
   Home,
-  Network,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -135,8 +134,6 @@ export function SidebarToc({
           const Icon =
             track.id === 'bioinformatics'
               ? Dna
-              : track.id === 'bioinformetrics'
-              ? Network
               : track.id === 'molbio'
               ? FlaskConical
               : track.id === 'evolution'

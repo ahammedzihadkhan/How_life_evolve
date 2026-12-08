@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { BioinfoAnalogySvg, BioinfoMechanismSvg } from './visuals/BioinfoVisuals';
-import { BioinfmAnalogySvg, BioinfmMechanismSvg } from './visuals/BioinfmVisuals';
 import { CellbioAnalogySvg, CellbioMechanismSvg } from './visuals/CellbioVisuals';
 import { EvolutionAnalogySvg, EvolutionMechanismSvg } from './visuals/EvolutionVisuals';
 import { MolbioAnalogySvg, MolbioMechanismSvg } from './visuals/MolbioVisuals';
@@ -119,7 +118,7 @@ export function AnalogyDiagram({ chapterId }: { chapterId: string }) {
   if (chapterId.startsWith('cell-')) {
     return <CellbioAnalogySvg chapterId={chapterId} />;
   }
-  return <BioinfmAnalogySvg chapterId={chapterId} />;
+  return <BioinfoAnalogySvg chapterId={chapterId} />;
 }
 
 export function MechanismDiagram({ chapterId }: { chapterId: string }) {
@@ -135,5 +134,5 @@ export function MechanismDiagram({ chapterId }: { chapterId: string }) {
   if (chapterId.startsWith('cell-')) {
     return <CellbioMechanismSvg chapterId={chapterId} />;
   }
-  return <BioinfmMechanismSvg chapterId={chapterId} />;
+  return <BioinfoMechanismSvg chapterId={chapterId} />;
 }

@@ -47,7 +47,7 @@ interface SocialDiscoveryFeedProps {
 function getEssayThumbnail(post: BlogPost, idx: number): string {
   const customCover = post.coverImage ?? BLOG_POSTS.find((b) => b.id === post.id)?.coverImage;
   if (customCover) return customCover;
-  if (post.category === 'bioinformetrics') return './thumb-bioinformetrics.jpg';
+  if (post.category === 'bioinformatics') return './thumb-algorithms.jpg';
   const pool = [
     './hero-specimen.jpg',
     './thumb-evolution.jpg',
@@ -609,8 +609,8 @@ export function SocialDiscoveryFeed({
                     ? 'বিবর্তন'
                     : 'Evolution'
                   : isBn
-                    ? 'বায়োইনফরমেট্রিক্স'
-                    : 'Bioinformetrics'}{' '}
+                    ? 'বায়োইনফরমেটিক্স'
+                    : 'Bioinformatics'}{' '}
                 · {post.date} · {post.readMinutes} {isBn ? 'মিনিট' : 'min read'}
               </div>
             </div>

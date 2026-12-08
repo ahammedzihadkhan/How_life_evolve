@@ -33,14 +33,6 @@ export const TRACKS_BN: Record<TrackId, Omit<TrackMeta, 'id'>> = {
       'এবার কম্পিউটার সায়েন্সের অ্যালগরিদম সরাসরি ডিএনএ-তে লাগাও: সিকোয়েন্স ম্যাচিং, ব্লাস্ট (BLAST) সার্চ, জিনোম জোড়া দেওয়া আর প্রোটিনের ভাঁজ।',
     badge: 'খণ্ড ৪ (১০ অধ্যায়)',
   },
-  bioinformetrics: {
-    volumeLabel: 'খণ্ড ৫ · গবেষণা ও সাইটেশন পরিমাপ',
-    title: 'বায়োইনফরমেট্রিক্স ও গবেষণাপত্র সাইটেশন বিশ্লেষণ',
-    englishTitle: 'গবেষণাপত্র ও সাইটেশন',
-    description:
-      'ডিএনএ থেকে আলাদা, এটা বিজ্ঞানীদের গবেষণাপত্র মাপার বিজ্ঞান: আবিষ্কার কত দ্রুত বাড়ছে, h-index কী, আর বিজ্ঞানীদের নেটওয়ার্ক কীভাবে কাজ করে।',
-    badge: 'খণ্ড ৫ (৮ অধ্যায়)',
-  },
 };
 
 export function getLocalizedTrack(track: TrackMeta, lang: Language): TrackMeta {

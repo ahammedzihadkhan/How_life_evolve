@@ -175,7 +175,7 @@ function mapBlogRow(row) {
     id: row.slug,
     date: String(row.published_at || row.created_at).slice(0, 10),
     readMinutes: row.read_minutes,
-    category: row.category,
+    category: row.category === 'bioinformetrics' ? 'bioinformatics' : row.category,
     series: row.series ?? undefined,
     title: row.title_en,
     titleBn: row.title_bn,
@@ -639,7 +639,9 @@ const server = http.createServer(async (req, res) => {
         String(post.id),
         me.id,
         post.authorName || me.display_name,
-        post.category === 'bioinformetrics' ? 'bioinformetrics' : 'evolution',
+        post.category === 'bioinformatics' || post.category === 'bioinformetrics'
+          ? 'bioinformatics'
+          : 'evolution',
         post.series ?? null,
         status,
         post.reviewNote ?? null,

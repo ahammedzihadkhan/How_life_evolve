@@ -146,7 +146,7 @@ export interface Evo101Unit {
   keyIdea: string;
   topics: Evo101Topic[];
   chapterIds: string[];
-  labTarget: 'home' | 'primate' | 'ltee' | 'antibiotic' | 'typo' | 'onezoom' | 'workbench';
+  labTarget: 'home' | 'primate' | 'ltee' | 'antibiotic' | 'typo' | 'onezoom' | 'bioinfo';
   citations: CitationRef[];
 }
 

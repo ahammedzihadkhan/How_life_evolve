@@ -10,7 +10,7 @@ export interface BlogPost {
   id: string;
   date: string;
   readMinutes: number;
-  category: 'evolution' | 'bioinformetrics';
+  category: 'evolution' | 'bioinformatics';
   series?: BlogSeries;
   title: string;
   titleBn: string;
@@ -481,91 +481,43 @@ export const BLOG_POSTS: BlogPost[] = [
       'https://doi.org/10.1016/j.tig.2010.05.003',
     ],
   },
-  {
-    id: 'bioinformetrics-knowledge-evolution',
-    date: '2026-11-30',
-    readMinutes: 5,
-    category: 'bioinformetrics',
-    series: 'paper-breakdowns',
-    authorName: 'Tariq Hasan',
-    title: 'How scientific ideas spread through Bradford core journals and citation networks',
-    titleBn: 'ব্র্যাডফোর্ড জার্নাল ও সাইটেশন নেটওয়ার্কে বৈজ্ঞানিক ধারণা যেভাবে ছড়ায়',
-    excerpt:
-      'For bioinformetrics students: scientific papers replicate, cite ancestors, cluster into Bradford zones, and burst like adaptive radiations.',
-    excerptBn:
-      'বায়োইনফরমেট্রিক্স শিক্ষার্থীদের জন্য: গবেষণাপত্রগুলোও যেন জিনের মতো, পূর্বসূরি পেপারকে সাইট করে বংশবিস্তার করে এবং ব্র্যাডফোর্ডের নিয়ম মেনে ছড়ায়।',
-    paragraphs: [
-      'Bioinformetrics applies quantitative information science directly to biology and biomedical literature. Just as evolutionary biologists map phylogenies of species, informetricians map citation trees of scientific breakthroughs.',
-      'Empirical laws govern how biological knowledge spreads: Lotka’s Law describes author productivity skew, Bradford’s Law reveals how core journals concentrate breakthroughs, and Kleinberg burst detection spots sudden "adaptive radiations" of research topics like CRISPR or AlphaFold.',
-      'Explore Volume 5 in our Student Archive for interactive Python implementations, live distribution simulators (h-index, g-index, EVD, altmetrics), and reproducible bibliometric workflows.',
-    ],
-    paragraphsBn: [
-      'বায়োইনফরমেট্রিক্স হলো জীববিজ্ঞান ও গবেষণার তথ্য-উপাত্ত পরিমাপের বিজ্ঞান। বিবর্তনবিজ্ঞানীরা যেমন প্রজাতির বংশলতিকা আঁকেন, বায়োইনফরমেট্রিশিয়ানরা তেমনি আঁকেন বৈজ্ঞানিক ধারণার সাইটেশন নেটওয়ার্ক।',
-      'গবেষণাজগতেও অদ্ভুত গাণিতিক নিয়ম কাজ করে: লটকার সূত্র দেখায় লেখকদের প্রকাশনার ধারা, ব্র্যাডফোর্ডের সূত্র দেখায় কোন মূল জার্নালগুলোতে বড় আবিষ্কার জমা হয়, আর ক্লেইনবার্গ বার্স্ট ডিটেকশন ধরে ফেলে CRISPR বা AlphaFold-এর মতো হঠাৎ বিস্ফোরিত গবেষণাধারা।',
-      'বায়োইনফরমেট্রিক্স শিক্ষার্থীদের জন্য আমাদের আর্কাইভে রয়েছে লাইভ সিমুলেটর, পাইথন কোড আর বাস্তব সূত্রের সহজ ব্যাখ্যা।',
-    ],
-    relatedChapterId: 'met-ch1',
-    relatedLabel: 'Open Vol. 5 · Bioinformetrics',
-    relatedLabelBn: 'খণ্ড ৫ · বায়োইনফরমেট্রিক্স আর্কাইভ খোলো',
-    tags: ['Bioinformetrics', 'Bradford Law', 'Citation Network'],
-    tagsBn: ['বায়োইনফরমেট্রিক্স', 'ব্র্যাডফোর্ড সূত্র', 'সাইটেশন'],
-    references: [
-      'Bradford, S. C. (1934). Sources of information on specific subjects. Engineering, 137, 85-86.',
-      'Lotka, A. J. (1926). The frequency distribution of scientific productivity. Journal of the Washington Academy of Sciences, 16(12), 317-323.',
-      'Kleinberg, J. (2003). Bursty and hierarchical structure in streams. Data Mining and Knowledge Discovery, 7(4), 373-397.',
-    ],
-    referenceUrls: [
-      'https://en.wikipedia.org/wiki/Bradford%27s_law',
-      'https://www.jstor.org/stable/24529203',
-      'https://doi.org/10.1023/A:1024940629314',
-    ],
-  },
 ];
 
-export const BIOINFORMETRICS_ARCHIVE: ArchiveResource[] = [
+export const BIOINFORMATICS_ARCHIVE: ArchiveResource[] = [
   {
-    id: 'arch-laws',
-    chapterId: 'met-ch2',
-    topic: "Lotka's, Bradford's & Zipf's Laws",
-    topicBn: 'লটকা, ব্র্যাডফোর্ড ও জিপফের সূত্র',
-    formulaOrMetric: 'y · x^n = c',
-    summary: 'Core bibliometric power-law distributions governing author output, journal scattering, and term frequency.',
-    summaryBn: 'গবেষকদের প্রবন্ধ সংখ্যা, জার্নাল বিন্যাস ও শব্দের পুনরাবৃত্তির মূল গাণিতিক সূত্র।',
+    id: 'arch-dp-align',
+    chapterId: 'bioinfo-ch4',
+    topic: 'Needleman-Wunsch & Smith-Waterman DP',
+    topicBn: 'নিডলম্যান-উনশ ও স্মিথ-ওয়াটারম্যান ডায়নামিক প্রোগ্রামিং',
+    formulaOrMetric: 'O(m·n) DP',
+    summary: 'Exact global and local sequence alignment scoring substitutions, matches, and affine gap penalties.',
+    summaryBn: 'সাবস্টিটিউশন, ম্যাচ এবং গ্যাপ পেনাল্টি হিসাব করে গ্লোবাল ও লোকাল সিকোয়েন্স অ্যালাইনমেন্টের সঠিক অ্যালগরিদম।',
   },
   {
-    id: 'arch-indices',
-    chapterId: 'met-ch3',
-    topic: 'h-index, g-index & Citation Impact',
-    topicBn: 'h-সূচক, g-সূচক ও সাইটেশন প্রভাব',
-    formulaOrMetric: 'h: papers ≥ h cites',
-    summary: 'Evaluate researcher productivity and citation skew without distortion from a single mega-paper.',
-    summaryBn: 'একটিমাত্র ভাইরাল পেপারের প্রভাবে বিভ্রান্ত না হয়ে গবেষণার ধারাবাহিক প্রভাব মাপার পদ্ধতি।',
+    id: 'arch-hmm',
+    chapterId: 'bioinfo-ch6',
+    topic: 'Profile HMMs & Viterbi Decoding',
+    topicBn: 'প্রোফাইল HMM ও ভিটার্বি ডিকোডিং',
+    formulaOrMetric: 'P(x, π | M)',
+    summary: 'Probabilistic state machines for modeling conserved protein domains, introns, and regulatory motifs.',
+    summaryBn: 'প্রোটিনের কনজার্ভড ডোমেইন, ইন্ট্রন ও মোটিফ শনাক্ত করার সম্ভাব্যতাভিত্তিক স্টেট মেশিন মডেল।',
   },
   {
-    id: 'arch-burst',
-    chapterId: 'met-ch5',
-    topic: 'Kleinberg Burst & Research Fronts',
-    topicBn: 'গবেষণার হঠাৎ জোয়ার (Burst Detection)',
-    formulaOrMetric: 'HMM state q_t',
-    summary: 'Detect emerging biomedical breakthroughs in PubMed/OpenAlex streams using two-state burst models.',
-    summaryBn: 'PubMed বা OpenAlex ডেটা থেকে কোন বিষয়টি হঠাৎ জনপ্রিয় হয়ে উঠছে তা শনাক্ত করার অ্যালগরিদম।',
+    id: 'arch-bwt',
+    chapterId: 'bioinfo-ch8',
+    topic: 'Burrows-Wheeler & FM-Index Mapping',
+    topicBn: 'বারোজ-হুইলার ও FM-ইনডেক্স ম্যাপিং',
+    formulaOrMetric: 'O(p) LF-map',
+    summary: 'Exact and fast short-read alignment across gigabase genomes in compressed suffix-array memory.',
+    summaryBn: 'কম্প্রেসড সাফিক্স-অ্যারে মেমোরিতে বিশাল জিনোমের বিরুদ্ধে দ্রুত শর্ট-রিড ম্যাপিং কৌশল।',
   },
   {
-    id: 'arch-growth',
-    chapterId: 'met-ch4',
-    topic: 'Publication Growth & Doubling Time',
-    topicBn: 'গবেষণাপত্র বৃদ্ধির হার ও দ্বিগুণ সময়',
-    formulaOrMetric: 'N(t) = N₀ e^(rt)',
-    summary: 'Price’s exponential & logistic growth curves applied to genomics and biomedical literature.',
-    summaryBn: 'জিনোমিক্স ও জীববিজ্ঞান সাহিত্যের সূচকীয় বৃদ্ধির হিসাব ও বিশ্লেষণ।',
-  },
-  {
-    id: 'arch-altmetrics',
-    chapterId: 'met-ch7',
-    topic: 'Altmetrics & Early Citation Prediction',
-    topicBn: 'অল্টমেট্রিক্স ও দ্রুত সাইটেশন পূর্বাভাস',
-    formulaOrMetric: 'R² early signals',
-    summary: 'How preprints, policy mentions, and open-data badges forecast long-term academic impact.',
-    summaryBn: 'প্রিপ্রিন্ট, নীতিমালা ও উন্মুক্ত ডেটার মাধ্যমে ভবিষ্যতের সাইটেশন আঁচ করার কৌশল।',
+    id: 'arch-phylogeny',
+    chapterId: 'bioinfo-ch9',
+    topic: 'UPGMA & Neighbor-Joining Trees',
+    topicBn: 'UPGMA ও নেইবার-জয়েনিং ফাইলোজেনি',
+    formulaOrMetric: 'Q(i,j) distance',
+    summary: 'Reconstructing evolutionary branching topology and branch lengths from pairwise sequence distances.',
+    summaryBn: 'সিকোয়েন্স দূরত্বের ম্যাট্রিক্স থেকে বিবর্তনীয় শাখা-প্রশাখা ও গাছের দৈর্ঘ্য পুনর্গঠনের অ্যালগরিদম।',
   },
 ];

@@ -109,7 +109,7 @@
       "id": "onezoom-tree",
       "handle": "@OneZoom",
       "shortTitle": "2.2M Species",
-      "image": "./thumb-bioinformetrics.jpg",
+      "image": "./thumb-algorithms.jpg",
       "accentColor": "#06b6d4",
       "actionLabel": "Open OneZoom",
       "actionTarget": "onezoom",
@@ -282,7 +282,7 @@
           "caption": "Normally TTAGGG caps only chromosome tips. Inside Human Chr 2 (band 2q13), inverted telomere repeats sit fused head-to-head."
         },
         {
-          "image": "./thumb-bioinformetrics.jpg",
+          "image": "./hero-specimen.jpg",
           "tag": "Slide 3/3 · Shared GULO Scar",
           "headline": "Broken Typos Prove Shared Inheritance",
           "caption": "Even broken vitamin-C genes (GULO) carry the exact same exon deletions at identical coordinates across humans, chimps, and gorillas."

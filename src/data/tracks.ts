@@ -34,16 +34,7 @@ export const TRACKS: TrackMeta[] = [
     title: 'Bioinformatics algorithms for DNA and proteins',
     englishTitle: 'Bioinfo Algorithms',
     description:
-      'Now apply CS algorithms to the biology from V1–V3: DP sequence alignment, BLAST hashing, UPGMA/NJ trees, De Bruijn assembly graphs, HMMs, and RNA folding (Pevzner & Waterman).',
+      'Now apply CS algorithms to the biology from V1-V3: DP sequence alignment, BLAST hashing, UPGMA/NJ trees, De Bruijn assembly graphs, HMMs, and RNA folding (Pevzner & Waterman).',
     badge: 'Vol 4 (10 Ch)',
-  },
-  {
-    id: 'bioinformetrics',
-    volumeLabel: 'Vol 5 · Literature & Citation Metrics',
-    title: 'Bioinformetrics and scientific citation analytics',
-    englishTitle: 'Citation Metrics',
-    description:
-      'Different from Bioinformatics: measuring biology research papers instead of DNA. Publication growth, h/g-index, Bradford/Lotka laws, PubMed BM25, co-author graphs, and burst detection.',
-    badge: 'Vol 5 (8 Ch)',
   },
 ];

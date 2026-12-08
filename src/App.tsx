@@ -91,11 +91,6 @@ const ChapterView = lazy(() =>
 const CourseVisualMap = lazy(() =>
   import('./components/CourseVisualMap').then((m) => ({ default: m.CourseVisualMap }))
 );
-const BioinformetricsWorkbench = lazy(() =>
-  import('./components/BioinformetricsWorkbench').then((m) => ({
-    default: m.BioinformetricsWorkbench,
-  }))
-);
 const EvolutionProofView = lazy(() =>
   import('./components/EvolutionProofView').then((m) => ({ default: m.EvolutionProofView }))
 );
@@ -167,7 +162,10 @@ export function App() {
         return { ...base, activeChapterId: target.id, activeTrack: target.trackId };
       }
     }
-    return base;
+    const resolved = ALL_CHAPTERS.find((c) => c.id === base.activeChapterId) ?? ALL_CHAPTERS[0];
+    return resolved
+      ? { ...base, activeChapterId: resolved.id, activeTrack: resolved.trackId }
+      : base;
   });
   const [readingStats, setReadingStats] = useState<ReadingStats>(() =>
     loadReadingStats(activeUserId ?? 'visitor')
@@ -328,11 +326,9 @@ export function App() {
                   ? 'Teach & Learn Evolution | How Life Evolves'
                   : viewMode === 'commons'
                     ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
-                    : viewMode === 'workbench'
-                      ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
-                      : lang === 'bn'
-                        ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেট্রিক্স'
-                        : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformetrics';
+                    : lang === 'bn'
+                      ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
+                      : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
@@ -1165,10 +1161,6 @@ export function App() {
             onToggleVisualMap={() =>
               setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
             }
-            showWorkbench={viewMode === 'workbench'}
-            onToggleWorkbench={() =>
-              setViewMode((v) => (v === 'workbench' ? 'home' : 'workbench'))
-            }
             showBlog={viewMode === 'blog'}
             onToggleBlog={() => {
               setActiveBlogId(null);
@@ -1261,10 +1253,6 @@ export function App() {
                       onSelectChapter={handleSelectChapter}
                       onOpenTreeRoom={handleOpenTreeRoom}
                       onOpenProof={handleOpenProof}
-                      onOpenWorkbench={() => {
-                        setViewMode('workbench');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
                       onOpenOneZoom={() => setShowOneZoomModal(true)}
                       onOpenTeachLearn={handleOpenTeachLearn}
                     />
@@ -1295,10 +1283,6 @@ export function App() {
                       onOpenProof={handleOpenProof}
                       onOpenRoadmap={() => {
                         setViewMode('map');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      onOpenWorkbench={() => {
-                        setViewMode('workbench');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       onOpenBlog={() => {
@@ -1390,18 +1374,6 @@ export function App() {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     />
-                  ) : viewMode === 'workbench' ? (
-                    <BioinformetricsWorkbench
-                      onGoHome={() => {
-                        setViewMode('home');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      onOpenRoadmap={() => {
-                        setViewMode('map');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      onSelectChapter={handleSelectChapter}
-                    />
                   ) : viewMode === 'map' ? (
                     <CourseVisualMap
                       tracks={localizedTracks}
@@ -1411,10 +1383,6 @@ export function App() {
                       onSelectChapter={handleSelectChapter}
                       onClose={() => setViewMode('chapter')}
                       onOpenProof={() => handleOpenProof('stage0')}
-                      onOpenWorkbench={() => {
-                        setViewMode('workbench');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
                     />
                   ) : (
                     <ChapterView
@@ -1456,10 +1424,6 @@ export function App() {
               setViewMode('blog');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            onOpenWorkbench={() => {
-              setViewMode('workbench');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
             onOpenOneZoom={() => setShowOneZoomModal(true)}
           />
           <MobileBottomNav
@@ -1480,10 +1444,6 @@ export function App() {
             showVisualMap={viewMode === 'map'}
             onToggleVisualMap={() =>
               setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
-            }
-            showWorkbench={viewMode === 'workbench'}
-            onToggleWorkbench={() =>
-              setViewMode((v) => (v === 'workbench' ? 'home' : 'workbench'))
             }
             showBlog={viewMode === 'blog'}
             onToggleBlog={() => {

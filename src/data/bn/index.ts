@@ -1,6 +1,5 @@
 import type { ChapterData, ChapterTranslation, Language } from '../../types/textbook';
 import { BIOINFORMATICS_BN } from './bioinformatics';
-import { BIOINFORMETRICS_BN } from './bioinformetrics';
 import { CELLBIO_BN } from './cellbio';
 import { EVOLUTION_BN } from './evolution';
 import { MOLBIO_BN } from './molbio';
@@ -10,7 +9,6 @@ export const CHAPTERS_BN: Record<string, ChapterTranslation> = {
   ...EVOLUTION_BN,
   ...CELLBIO_BN,
   ...BIOINFORMATICS_BN,
-  ...BIOINFORMETRICS_BN,
 };
 
 export function getLocalizedChapter(

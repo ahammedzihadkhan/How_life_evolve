@@ -26,7 +26,7 @@ export function loadProgress(): UserProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    const validTracks: TrackId[] = ['molbio', 'evolution', 'cellbio', 'bioinformatics', 'bioinformetrics'];
+    const validTracks: TrackId[] = ['molbio', 'evolution', 'cellbio', 'bioinformatics'];
     const completed = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
     const bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
     const quizScores =
@@ -55,16 +55,18 @@ export function loadProgress(): UserProgress {
     const validTrack: TrackId =
       parsed.activeTrack && validTracks.includes(parsed.activeTrack as TrackId)
         ? (parsed.activeTrack as TrackId)
-        : 'molbio';
+        : 'bioinformatics';
+    const rawChapterId =
+      typeof parsed.activeChapterId === 'string' && parsed.activeChapterId
+        ? parsed.activeChapterId
+        : DEFAULT_PROGRESS.activeChapterId;
+    const safeChapterId = rawChapterId.startsWith('bioinfm-') ? 'bioinfo-ch1' : rawChapterId;
     return {
       completedChapters: completed,
       bookmarks,
       quizScores,
       activeTrack: validTrack,
-      activeChapterId:
-        typeof parsed.activeChapterId === 'string' && parsed.activeChapterId
-          ? parsed.activeChapterId
-          : DEFAULT_PROGRESS.activeChapterId,
+      activeChapterId: safeChapterId,
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
       fontSize: clampFont(parsed.fontSize, DEFAULT_PROGRESS.fontSize),
       graphicsScale: clampGraphics(parsed.graphicsScale, DEFAULT_PROGRESS.graphicsScale ?? 0.85),

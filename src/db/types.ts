@@ -55,7 +55,7 @@ export interface BlogPostRow {
   id: number;
   slug: string;
   author_id: string;
-  category: 'evolution' | 'bioinformetrics';
+  category: 'evolution' | 'bioinformatics';
   series: BlogSeries | null;
   status: 'approved' | 'pending' | 'revision_requested' | 'rejected';
   review_note: string | null;

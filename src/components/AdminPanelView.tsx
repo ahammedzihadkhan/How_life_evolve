@@ -167,7 +167,7 @@ export function AdminPanelView({
   }, [cmsChapterId, chapters, lang]);
   const [docLang, setDocLang] = useState<'en' | 'bn'>(isBn ? 'bn' : 'en');
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [category, setCategory] = useState<'evolution' | 'bioinformetrics'>('evolution');
+  const [category, setCategory] = useState<'evolution' | 'bioinformatics'>('evolution');
   const [series, setSeries] = useState<BlogSeries>('myth-vs-science');
   const [titleEn, setTitleEn] = useState('');
   const [titleBn, setTitleBn] = useState('');
@@ -991,7 +991,6 @@ export function AdminPanelView({
                   { key: 'wright-fisher', label: 'Natural Selection & Drift' },
                   { key: 'antibiotic-resistance', label: 'Antibiotic Resistance' },
                   { key: 'dna-typos', label: 'DNA Typo Tree' },
-                  { key: 'h-index', label: 'h-Index & g-Index' },
                 ].map((lab) => (
                   <button
                     key={lab.key}
@@ -1069,12 +1068,12 @@ export function AdminPanelView({
                   <select
                     value={category}
                     onChange={(e) =>
-                      setCategory(e.target.value as 'evolution' | 'bioinformetrics')
+                      setCategory(e.target.value as 'evolution' | 'bioinformatics')
                     }
                     className="rounded bg-[var(--bg-raised)] px-2 py-1 text-xs font-medium text-[var(--ink-primary)] hairline-all"
                   >
                     <option value="evolution">Evolution Blog</option>
-                    <option value="bioinformetrics">Bioinformetrics Archive</option>
+                    <option value="bioinformatics">Bioinformatics Archive</option>
                   </select>
                   <select
                     value={series}

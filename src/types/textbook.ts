@@ -1,4 +1,4 @@
-export type TrackId = 'bioinformatics' | 'bioinformetrics' | 'molbio' | 'evolution' | 'cellbio';
+export type TrackId = 'bioinformatics' | 'molbio' | 'evolution' | 'cellbio';
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 

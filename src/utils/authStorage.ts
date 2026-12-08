@@ -108,13 +108,6 @@ export const DEFAULT_ENGAGEMENTS: Record<string, PostEngagement> = {
     starredByUserIds: [],
     comments: [],
   },
-  'bioinformetrics-knowledge-evolution': {
-    likes: 21,
-    stars: 16,
-    likedByUserIds: [],
-    starredByUserIds: [],
-    comments: [],
-  },
 };
 
 function safeRead<T>(key: string, fallback: T): T {

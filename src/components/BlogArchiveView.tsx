@@ -18,14 +18,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS, type BlogSeries } from '../data/blogPosts';
+import { BIOINFORMATICS_ARCHIVE, BLOG_POSTS, type BlogSeries } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { VoiceReaderBar } from './VoiceReaderBar';
 import { YouTubeEmbed, parseYouTubeUrl } from './YouTubeEmbed';
-import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
@@ -56,7 +55,6 @@ function renderEmbeddedLabWidget(labKey: string) {
   else if (labKey === 'primate-tree') widget = <PrimateTreeLab />;
   else if (labKey === 'neanderthal-3d') widget = <Neanderthal3DLab />;
   else if (labKey === 'ltee') widget = <LteeSimulationLab />;
-  else if (labKey === 'h-index') widget = <HIndexSimulatorLab />;
   if (!widget) return null;
   return (
     <div className="my-4 rounded-[14px] border border-[var(--hairline-strong)] bg-[var(--bg-raised)] p-4">
@@ -84,7 +82,7 @@ export function BlogArchiveView({
     addCommentToPost,
   } = useAuth();
 
-  const [filter, setFilter] = useState<'all' | 'evolution' | 'bioinformetrics'>('all');
+  const [filter, setFilter] = useState<'all' | 'evolution' | 'bioinformatics'>('all');
   const [seriesFilter, setSeriesFilter] = useState<'all' | BlogSeries>('all');
   const [authorFilter, setAuthorFilter] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(
@@ -151,13 +149,13 @@ export function BlogArchiveView({
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
-              ? 'বিবর্তন ব্লগ ও বায়োইনফরমেট্রিক্স স্টুডেন্ট আর্কাইভ'
-              : 'Evolution Blog & Bioinformetrics Student Archive'}
+              ? 'বিবর্তন ব্লগ ও বায়োইনফরমেটিক্স স্টুডেন্ট আর্কাইভ'
+              : 'Evolution Blog & Bioinformatics Student Archive'}
           </h1>
           <p className="prose-reading max-w-[66ch] text-sm text-[var(--ink-secondary)]">
             {isBn
-              ? 'সবার জন্য সহজ বাংলায় বিবর্তনের গল্প, প্রবন্ধ এবং বায়োইনফরমেট্রিক্স শিক্ষার্থীদের জন্য প্রয়োজনীয় সূত্র ও অধ্যায়ের সংগ্রহ।'
-              : 'Open-access essays on how evolution works for everyone, paired with a structured study archive for bioinformetrics students.'}
+              ? 'সবার জন্য সহজ বাংলায় বিবর্তনের গল্প, প্রবন্ধ এবং বায়োইনফরমেটিক্স শিক্ষার্থীদের জন্য প্রয়োজনীয় অ্যালগরিদম ও অধ্যায়ের সংগ্রহ।'
+              : 'Open-access essays on how evolution works for everyone, paired with a structured study archive for bioinformatics students.'}
           </p>
         </div>
 
@@ -166,7 +164,7 @@ export function BlogArchiveView({
             [
               { id: 'all', en: 'All', bn: 'সবগুলো' },
               { id: 'evolution', en: 'Evolution Blog', bn: 'বিবর্তন ব্লগ' },
-              { id: 'bioinformetrics', en: 'Bioinformetrics', bn: 'বায়োইনফরমেট্রিক্স' },
+              { id: 'bioinformatics', en: 'Bioinformatics', bn: 'বায়োইনফরমেটিক্স' },
             ] as const
           ).map((tab) => (
             <button
@@ -199,8 +197,8 @@ export function BlogArchiveView({
                   ? 'বিবর্তন ব্লগ'
                   : 'Evolution Blog'
                 : isBn
-                  ? 'বায়োইনফরমেট্রিক্স আর্কাইভ'
-                  : 'Bioinformetrics Archive'}
+                  ? 'বায়োইনফরমেটিক্স আর্কাইভ'
+                  : 'Bioinformatics Archive'}
             </span>
             <span className="inline-flex items-center gap-1 font-code">
               <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -408,7 +406,7 @@ export function BlogArchiveView({
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
                 .replace(/\son\w+="[^"]*"/gi, '')
                 .replace(/<iframe(?![^>]*referrerpolicy)/gi, '<iframe referrerpolicy="strict-origin-when-cross-origin"')
-                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|neanderthal-3d|ltee|h-index)\])/g)
+                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|neanderthal-3d|ltee)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
                   if (labMatch) {
@@ -733,8 +731,8 @@ export function BlogArchiveView({
                           ? 'বিবর্তন'
                           : 'Evolution'
                         : isBn
-                          ? 'বায়োইনফরমেট্রিক্স'
-                          : 'Bioinformetrics'}
+                          ? 'বায়োইনফরমেটিক্স'
+                          : 'Bioinformatics'}
                     </span>
                     <span>
                       {post.readMinutes} {isBn ? 'মি.' : 'min'}
@@ -759,19 +757,19 @@ export function BlogArchiveView({
         </div>
       </section>
 
-      {/* Bioinformetrics Student Archive Section */}
+      {/* Bioinformatics Student Archive Section */}
       <section data-cinematic="" className="space-y-4 pt-4 border-t border-[var(--hairline)]">
         <div className="flex items-center gap-2">
           <Database className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
           <h2 className="font-display text-xl text-[var(--ink-primary)]">
             {isBn
-              ? 'বায়োইনফরমেট্রিক্স স্টুডেন্ট আর্কাইভ (মূল সূত্র ও ল্যাব)'
-              : 'Bioinformetrics Student Archive (Core Laws, Metrics & Labs)'}
+              ? 'বায়োইনফরমেটিক্স স্টুডেন্ট আর্কাইভ (মূল অ্যালগরিদম ও ল্যাব)'
+              : 'Bioinformatics Student Archive (Core Algorithms & Labs)'}
           </h2>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {BIOINFORMETRICS_ARCHIVE.map((item) => (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {BIOINFORMATICS_ARCHIVE.map((item) => (
             <button
               key={item.id}
               type="button"

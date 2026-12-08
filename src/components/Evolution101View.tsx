@@ -9,7 +9,6 @@ import {
   Globe,
   GraduationCap,
   Layers,
-  Network,
   PanelLeftClose,
   PanelLeftOpen,
   X,
@@ -29,7 +28,6 @@ interface Evolution101ViewProps {
   onSelectChapter: (chapterId: string) => void;
   onOpenTreeRoom: (tab?: 'primer' | 'misinterpretations' | 'field-guide') => void;
   onOpenProof: (tab?: ProofSectionTab) => void;
-  onOpenWorkbench: () => void;
   onOpenOneZoom: () => void;
   onOpenTeachLearn: () => void;
 }
@@ -42,7 +40,6 @@ export function Evolution101View({
   onSelectChapter,
   onOpenTreeRoom,
   onOpenProof,
-  onOpenWorkbench,
   onOpenOneZoom,
   onOpenTeachLearn,
 }: Evolution101ViewProps) {
@@ -102,8 +99,8 @@ export function Evolution101View({
       case 'onezoom':
         onOpenOneZoom();
         break;
-      case 'workbench':
-        onOpenWorkbench();
+      case 'bioinfo':
+        onSelectChapter('bioinfo-ch1');
         break;
     }
   };
@@ -142,10 +139,10 @@ export function Evolution101View({
       bn: 'OneZoom প্রাণবৃক্ষ উইন্ডো খোলো',
       icon: Globe,
     },
-    workbench: {
-      en: 'Analyze Live Data in Bioinformetrics Workbench',
-      bn: 'লাইভ বায়োইনফরমেট্রিক্স ওয়ার্কবেঞ্চ খোলো',
-      icon: Network,
+    bioinfo: {
+      en: 'Open Bioinformatics Algorithms (Volume 4)',
+      bn: 'বায়োইনফরমেটিক্স অ্যালগরিদম (খণ্ড ৪) খোলো',
+      icon: FlaskConical,
     },
   };
 

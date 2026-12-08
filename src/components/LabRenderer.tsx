@@ -9,15 +9,6 @@ import { DeBruijnLab } from './labs/bioinformatics/DeBruijnLab';
 import { HmmViterbiLab } from './labs/bioinformatics/HmmViterbiLab';
 import { StructureVolcanoLab } from './labs/bioinformatics/StructureVolcanoLab';
 
-import { PublicationGrowthLab } from './labs/bioinformetrics/PublicationGrowthLab';
-import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
-import { BibliometricLawsLab } from './labs/bioinformetrics/BibliometricLawsLab';
-import { PubMedMeshTfIdfLab } from './labs/bioinformetrics/PubMedMeshTfIdfLab';
-import { CoAuthorshipGraphLab } from './labs/bioinformetrics/CoAuthorshipGraphLab';
-import { ScienceMappingLab } from './labs/bioinformetrics/ScienceMappingLab';
-import { BurstDetectionLab } from './labs/bioinformetrics/BurstDetectionLab';
-import { AltmetricsPredictorLab } from './labs/bioinformetrics/AltmetricsPredictorLab';
-
 import { MutationRepairLab } from './labs/molbio/MutationRepairLab';
 import { OperonLogicLab } from './labs/molbio/OperonLogicLab';
 import { ChromatinSplicingLab } from './labs/molbio/ChromatinSplicingLab';
@@ -62,22 +53,6 @@ export function LabRenderer({ componentId }: LabRendererProps) {
       return <HmmViterbiLab />;
     case 'bioinfo-ch10':
       return <StructureVolcanoLab />;
-    case 'bioinfm-ch1':
-      return <PublicationGrowthLab />;
-    case 'bioinfm-ch2':
-      return <HIndexSimulatorLab />;
-    case 'bioinfm-ch3':
-      return <BibliometricLawsLab />;
-    case 'bioinfm-ch4':
-      return <PubMedMeshTfIdfLab />;
-    case 'bioinfm-ch5':
-      return <CoAuthorshipGraphLab />;
-    case 'bioinfm-ch6':
-      return <ScienceMappingLab />;
-    case 'bioinfm-ch7':
-      return <BurstDetectionLab />;
-    case 'bioinfm-ch8':
-      return <AltmetricsPredictorLab />;
     case 'molbio-ch1':
       return <MutationRepairLab />;
     case 'molbio-ch2':

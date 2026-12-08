@@ -221,8 +221,8 @@
       "number": "07",
       "title": "Pacing, diversity, and complex traits in evolution",
       "subtitle": "How fast evolution moves, why novelty emerges in steps, and how research measures it today",
-      "summary": "Modern evolutionary biology studies whether diversification unfolds smoothly or in ecological bursts, how stepwise intermediate structures like compound and camera eyes remain useful at every stage, and how citation networks map emerging genomic discoveries.",
-      "keyIdea": "Complex biological organs arise through useful intermediate steps, while quantitative bioinformetrics tracks how modern genomics tests those hypotheses.",
+      "summary": "Modern evolutionary biology studies whether diversification unfolds smoothly or in ecological bursts, how stepwise intermediate structures like compound and camera eyes remain useful at every stage, and how genomic alignment algorithms trace them.",
+      "keyIdea": "Complex biological organs arise through useful intermediate steps, while bioinformatics algorithms test evolutionary relationships across genomes.",
       "topics": [
         {
           "title": "Gradualism & Punctuated Equilibrium",
@@ -233,12 +233,12 @@
           "detail": "Every living intermediate from light-sensitive patches to cupped pits, pinhole cameras, and lens eyes still functions cleanly in nature today."
         },
         {
-          "title": "Measuring Science via Bioinformetrics",
-          "detail": "OpenAlex publication graphs and Bradford core journals reveal how CRISPR, ancient DNA, and phylogenomics accelerate evolutionary medicine."
+          "title": "Reconstructing Trees via Bioinformatics",
+          "detail": "Pairwise sequence alignment, HMMs, and phylogenomic algorithms trace how CRISPR systems, ancient DNA, and complex traits diverged across species."
         }
       ],
-      "chapterIds": ["bioinfm-ch1", "bioinfm-ch5", "bioinfo-ch8"],
-      "labTarget": "workbench",
+      "chapterIds": ["bioinfo-ch4", "bioinfo-ch8", "bioinfo-ch9"],
+      "labTarget": "bioinfo",
       "citations": [
         {
           "num": 1,
@@ -352,16 +352,16 @@
         "audience": "Undergraduate Biology & CS Students",
         "duration": "Volumes 1-4 (25 chapters)",
         "goal": "Bridge string matching, dynamic programming, Needleman-Wunsch, BLAST, and Wright-Fisher differential equations with Python.",
-        "actionLabel": "Open CS -> Bioinformetrics Roadmap",
+        "actionLabel": "Open CS -> Bioinformatics Roadmap",
         "actionTarget": "roadmap"
       },
       {
-        "id": "research-metrics",
-        "audience": "Graduate & Bioinformetrics Researchers",
-        "duration": "Volume 5 + Live OpenAlex API",
-        "goal": "Analyze live citation velocity, Bradford core journals, h-index / g-index profiles, and primary evolutionary literature.",
-        "actionLabel": "Launch Live OpenAlex Workbench",
-        "actionTarget": "workbench"
+        "id": "bioinfo-algorithms",
+        "audience": "Graduate & Computational Biologists",
+        "duration": "Volume 4 (10 Algorithms)",
+        "goal": "Implement Needleman-Wunsch, BLAST k-mer indexing, Profile HMMs, de Bruijn assembly, BWT/FM-Index, and Neighbor-Joining phylogenetics.",
+        "actionLabel": "Explore Bioinformatics Vol. 4",
+        "actionTarget": "bioinfo"
       }
     ],
     "conceptualFramework": [
@@ -393,7 +393,7 @@
         "num": "V",
         "title": "Evolutionary Discovery Drives Medicine & Policy",
         "detail": "Understanding pathogen adaptation prevents antibiotic failure, guides vaccine strain matching, and informs conservation.",
-        "chapterId": "bioinfm-ch6"
+        "chapterId": "evo-ch5"
       }
     ],
     "diggingDataActivities": [
@@ -414,12 +414,12 @@
         "target": "treeroom-misinterpretations"
       },
       {
-        "id": "dd-openalex",
-        "title": "Tracking live citation bursts in evolutionary genomics",
-        "metric": "OpenAlex Real-Time API",
-        "question": "Compare 15-year publication velocity for 'CRISPR evolution', 'ancient DNA', or 'phylogenetics' directly against Bradford journals.",
-        "actionLabel": "Open Live OpenAlex Workbench",
-        "target": "workbench"
+        "id": "dd-phylogeny",
+        "title": "Reconstructing phylogenetic distance trees from DNA",
+        "metric": "UPGMA & Neighbor-Joining",
+        "question": "Compare evolutionary mutation distances across conserved proteins and build unrooted phylogenetic trees algorithmically.",
+        "actionLabel": "Open Bioinformatics Vol. 4",
+        "target": "bioinfo"
       }
     ]
   }

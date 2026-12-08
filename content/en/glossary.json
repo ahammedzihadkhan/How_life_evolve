@@ -108,34 +108,34 @@
     "analogy": "Running a side-by-side text diff tool on two edited essays."
   },
   {
-    "id": "bioinformetrics",
-    "term": "Bioinformetrics",
-    "plainMeaning": "Quantitative measurement of biological research literature, citations, and discovery trends.",
-    "analogy": "Applying search analytics and network science to scientific biology papers rather than cells."
+    "id": "bioinformatics",
+    "term": "Bioinformatics",
+    "plainMeaning": "Using algorithms, probability models, and data structures to align genomes, find genes, and trace evolutionary trees.",
+    "analogy": "Running string diff, indexed search, and version-history reconstruction on DNA code instead of software source files."
   },
   {
-    "id": "h-index",
-    "term": "h-index",
-    "plainMeaning": "A scientist has index h when h of their published papers each received at least h citations.",
-    "analogy": "Balanced consistency: having both deep impact and multiple well-used projects."
+    "id": "dynamic-programming",
+    "term": "Dynamic Programming Alignment",
+    "plainMeaning": "Solving exact global or local sequence alignment by filling a scoring grid of optimal sub-alignments step by step.",
+    "analogy": "Saving answers to smaller grid puzzles in a table so you never recompute the same overlapping path twice."
   },
   {
-    "id": "bradford-law",
-    "term": "Bradford's Law",
-    "plainMeaning": "A handful of core journals hold most top articles on a topic, followed by wider zones.",
-    "analogy": "An exponential long tail where a few flagship hubs attract most links."
+    "id": "hmm",
+    "term": "Hidden Markov Model (HMM)",
+    "plainMeaning": "A probabilistic state machine modeling unseen functional regions (match, insert, delete, exon, intron) from DNA or protein letters.",
+    "analogy": "Inferring weather or road conditions from indirect footsteps when you cannot see the road directly."
   },
   {
-    "id": "lotka-law",
-    "term": "Lotka's Law",
-    "plainMeaning": "Most authors publish once or twice on a subject while a tiny group publishes heavily.",
-    "analogy": "An inverse-square power law similar to open-source commit frequency."
+    "id": "fm-index",
+    "term": "BWT & FM-Index",
+    "plainMeaning": "Reversible string permutation and compact index structure enabling ultra-fast exact read mapping against gigabase genomes.",
+    "analogy": "Sorting every suffix of a library into a compressed card catalog where any phrase lookup finishes in steps equal to query length."
   },
   {
-    "id": "citation-burst",
-    "term": "Citation Burst",
-    "plainMeaning": "A sudden multi-year jump in papers or keywords signaling a fresh scientific breakthrough.",
-    "analogy": "Kleinberg state-machine spike detection for breakout research waves like CRISPR."
+    "id": "neighbor-joining",
+    "term": "Neighbor-Joining Phylogeny",
+    "plainMeaning": "A bottom-up clustering algorithm that builds an unrooted evolutionary tree with additive branch lengths from pairwise sequence distances.",
+    "analogy": "Rebuilding a family pedigree solely from how many inherited typos separate each pair of cousins."
   },
   {
     "id": "codon",

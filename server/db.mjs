@@ -179,7 +179,7 @@ export function initSchema(db) {
       slug               TEXT PRIMARY KEY,
       author_id          TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
       author_name        TEXT NOT NULL,
-      category           TEXT NOT NULL CHECK (category IN ('evolution', 'bioinformetrics')),
+      category           TEXT NOT NULL CHECK (category IN ('evolution', 'bioinformatics')),
       series             TEXT,
       status             TEXT NOT NULL DEFAULT 'pending'
                          CHECK (status IN ('approved', 'pending', 'revision_requested', 'rejected')),
@@ -294,5 +294,73 @@ export function initSchema(db) {
       note        TEXT,
       created_at  TEXT NOT NULL DEFAULT (datetime('now'))
     );
+  `);
+
+  // Migrate legacy SQLite DBs that still have the old category CHECK constraint or removed Volume 5 rows.
+  const blogSchema = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'blog_posts'")
+    .get();
+  if (blogSchema?.sql && !blogSchema.sql.includes("'bioinformatics'")) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    db.exec(`
+      CREATE TABLE blog_posts_migrated (
+        slug                TEXT PRIMARY KEY,
+        author_id           TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        author_name         TEXT NOT NULL,
+        category            TEXT NOT NULL CHECK (category IN ('evolution', 'bioinformatics')),
+        series              TEXT,
+        status              TEXT NOT NULL DEFAULT 'pending'
+                            CHECK (status IN ('approved', 'pending', 'revision_requested', 'rejected')),
+        review_note         TEXT,
+        read_minutes        INTEGER NOT NULL DEFAULT 4 CHECK (read_minutes > 0),
+        title_en            TEXT NOT NULL,
+        title_bn            TEXT NOT NULL,
+        excerpt_en          TEXT NOT NULL,
+        excerpt_bn          TEXT NOT NULL,
+        paragraphs_en_json  TEXT NOT NULL DEFAULT '[]',
+        paragraphs_bn_json  TEXT NOT NULL DEFAULT '[]',
+        html_en             TEXT,
+        html_bn             TEXT,
+        blocks_json         TEXT NOT NULL DEFAULT '[]',
+        references_json     TEXT NOT NULL DEFAULT '[]',
+        reference_urls_json TEXT NOT NULL DEFAULT '[]',
+        related_chapter_id  TEXT NOT NULL,
+        related_label_en    TEXT NOT NULL DEFAULT '',
+        related_label_bn    TEXT NOT NULL DEFAULT '',
+        tags_en_json        TEXT NOT NULL DEFAULT '[]',
+        tags_bn_json        TEXT NOT NULL DEFAULT '[]',
+        published_at        TEXT,
+        created_at          TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at          TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      INSERT INTO blog_posts_migrated (
+        slug, author_id, author_name, category, series, status, review_note, read_minutes,
+        title_en, title_bn, excerpt_en, excerpt_bn, paragraphs_en_json, paragraphs_bn_json,
+        html_en, html_bn, blocks_json, references_json, reference_urls_json,
+        related_chapter_id, related_label_en, related_label_bn, tags_en_json, tags_bn_json,
+        published_at, created_at, updated_at
+      )
+      SELECT
+        slug, author_id, author_name,
+        CASE WHEN category = 'bioinformetrics' THEN 'bioinformatics' ELSE category END,
+        series, status, review_note, read_minutes,
+        title_en, title_bn, excerpt_en, excerpt_bn, paragraphs_en_json, paragraphs_bn_json,
+        html_en, html_bn, blocks_json, references_json, reference_urls_json,
+        related_chapter_id, related_label_en, related_label_bn, tags_en_json, tags_bn_json,
+        published_at, created_at, updated_at
+      FROM blog_posts;
+      DROP TABLE blog_posts;
+      ALTER TABLE blog_posts_migrated RENAME TO blog_posts;
+      CREATE INDEX IF NOT EXISTS idx_blog_posts_status ON blog_posts (status, published_at DESC);
+    `);
+    db.exec('PRAGMA foreign_keys = ON;');
+  }
+
+  db.exec(`
+    DELETE FROM chapters WHERE track_id = 'bioinformetrics' OR id LIKE 'bioinfm-%';
+    DELETE FROM tracks WHERE id = 'bioinformetrics';
+    DELETE FROM blog_posts WHERE slug = 'bioinformetrics-knowledge-evolution';
+    UPDATE user_preferences SET active_track = 'bioinformatics' WHERE active_track = 'bioinformetrics';
+    UPDATE user_preferences SET active_chapter_id = 'bioinfo-ch1' WHERE active_chapter_id LIKE 'bioinfm-%';
   `);
 }

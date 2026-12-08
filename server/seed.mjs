@@ -135,7 +135,7 @@ export async function runSeed({ force = forceSeed } = {}) {
         });
       }
 
-      // 2. Seed All 33 Bilingual Chapters
+      // 2. Seed All 25 Bilingual Chapters
       const chapterCount = db.prepare('SELECT count(*) as c FROM chapters').get().c;
       if (force || chapterCount === 0) {
         const upsertChapter = db.prepare(`

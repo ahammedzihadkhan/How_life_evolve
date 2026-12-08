@@ -109,7 +109,7 @@
       "id": "onezoom-tree",
       "handle": "@OneZoom",
       "shortTitle": "২২ লাখ প্রজাতি",
-      "image": "./thumb-bioinformetrics.jpg",
+      "image": "./thumb-algorithms.jpg",
       "accentColor": "#06b6d4",
       "actionLabel": "OneZoom খোলো",
       "actionTarget": "onezoom",
@@ -282,7 +282,7 @@
           "caption": "সাধারণত TTAGGG শুধু ক্রোমোজোমের প্রান্তে থাকে। মানুষের ২ নম্বর ক্রোমোজোমের মাঝখানে (2q13) জোড়া লাগা প্রান্ত পাওয়া গেছে।"
         },
         {
-          "image": "./thumb-bioinformetrics.jpg",
+          "image": "./hero-specimen.jpg",
           "tag": "স্লাইড ৩/৩ · অভিন্ন GULO দাগ",
           "headline": "অকার্যকর জিনের বানান ভুলও হুবহু এক",
           "caption": "ভিটামিন সি তৈরির ভাঙা GULO জিনের ঠিক একই স্থানের অক্ষর বিলুপ্তি মানুষ, শিম্পাঞ্জি ও গরিলায় একইভাবে পাওয়া যায়।"

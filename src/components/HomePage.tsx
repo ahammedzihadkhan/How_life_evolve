@@ -17,7 +17,6 @@ import {
   Heart,
   Layers,
   MessageCircle,
-  Network,
   PenTool,
   PlaySquare,
   ShieldCheck,
@@ -25,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE, BLOG_POSTS, type BlogPost } from '../data/blogPosts';
+import { BIOINFORMATICS_ARCHIVE, BLOG_POSTS, type BlogPost } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
@@ -61,7 +60,7 @@ const VISITOR_SEEN_KEY = 'hle_visitor_seen_v1';
 function getBlogCoverImage(post: BlogPost, idx: number): string {
   const customCover = post.coverImage ?? BLOG_POSTS.find((b) => b.id === post.id)?.coverImage;
   if (customCover) return customCover;
-  if (post.category === 'bioinformetrics') return './thumb-bioinformetrics.jpg';
+  if (post.category === 'bioinformatics') return './thumb-algorithms.jpg';
   if (post.id.includes('ltee') || post.id.includes('experiment')) return './thumb-biology.jpg';
   const pool = [
     './hero-specimen.jpg',
@@ -138,23 +137,6 @@ const TOPIC_SHOWCASE: TopicCardSpec[] = [
     primaryLabelBn: 'বিবর্তনের অধ্যায়গুলো খোলো',
   },
   {
-    id: 'bioinformetrics',
-    titleEn: 'Bioinformetrics',
-    titleBn: 'বায়োইনফরমেট্রিক্স ও গবেষণা মাপা',
-    metaEn: 'Measuring scientific research · 8 chapters',
-    metaBn: 'গবেষণাপত্র ও সাইটেশনের হিসাব · ৮ অধ্যায়',
-    descriptionEn:
-      'Separate from cells, analyze scientific discovery itself: citation networks, h-index math, co-author clusters, and research trend bursts.',
-    descriptionBn:
-      'ডিএনএ বা কোষের বাইরে এসে বিজ্ঞানীদের গবেষণাপত্র নিয়েই খেলা: সাইটেশন নেটওয়ার্ক, h-index অঙ্ক, সহ-লেখকদের জোট আর নতুন আবিষ্কারের ঢেউ।',
-    image: './thumb-bioinformetrics.jpg',
-    imageAlt:
-      'Optical glass prism and precision calipers resting on an archival citation network chart',
-    primaryTrack: 'bioinformetrics',
-    primaryLabelEn: 'Open Research Metrics',
-    primaryLabelBn: 'গবেষণা মেট্রিক্স দেখো',
-  },
-  {
     id: 'bioinformatics',
     titleEn: 'Bioinformatics Algorithms',
     titleBn: 'বায়োইনফরমেটিক্স অ্যালগরিদম',
@@ -197,7 +179,7 @@ export function HomePage({
   const [votedPollsCount, setVotedPollsCount] = useState(0);
   const [isReturningReader, setIsReturningReader] = useState(false);
   const [homeFocus, setHomeFocus] = useState<'auto' | 'selection' | 'articles'>('auto');
-  const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformetrics'>('all');
+  const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformatics'>('all');
 
   useEffect(() => {
     let timer: number | undefined;
@@ -624,7 +606,7 @@ export function HomePage({
           [
             { id: 'all', en: 'All', bn: 'সব' },
             { id: 'evolution', en: 'Evolution', bn: 'বিবর্তন' },
-            { id: 'bioinformetrics', en: 'Bioinformetrics', bn: 'বায়োইনফরমেট্রিক্স' },
+            { id: 'bioinformatics', en: 'Bioinformatics', bn: 'বায়োইনফরমেটিক্স' },
           ] as const
         ).map((cat) => {
           const active = articleCategory === cat.id;
@@ -693,8 +675,8 @@ export function HomePage({
                         ? 'বিবর্তন'
                         : 'Evolution'
                       : isBn
-                        ? 'বায়োইনফরমেট্রিক্স'
-                        : 'Bioinformetrics'}{' '}
+                        ? 'বায়োইনফরমেটিক্স'
+                        : 'Bioinformatics'}{' '}
                     · {leadArticle.date} · {leadArticle.readMinutes}{' '}
                     {isBn ? 'মিনিট' : 'min'}
                   </span>
@@ -785,8 +767,8 @@ export function HomePage({
                           ? 'বিবর্তন'
                           : 'Evolution'
                         : isBn
-                          ? 'বায়োইনফরমেট্রিক্স'
-                          : 'Bioinformetrics'}
+                          ? 'বায়োইনফরমেটিক্স'
+                          : 'Bioinformatics'}
                     </span>
                     <span>
                       {post.date} · {post.readMinutes}m
@@ -856,7 +838,7 @@ export function HomePage({
     <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
-            LEFT RAIL, Streak XP + Learn Evolution + Bioinformetrics Student Archive
+            LEFT RAIL, Streak XP + Learn Evolution + Bioinformatics Student Archive
            ============================================================ */}
         <aside className="rail-scroll order-2 min-w-0 space-y-4 lg:order-1 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           {/* Daily Discovery XP & Level Progress Card */}
@@ -958,13 +940,13 @@ export function HomePage({
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-                <span>{isBn ? 'বায়োইনফরমেট্রিক্স আর্কাইভ' : 'Bioinformetrics Archive'}</span>
+                <span>{isBn ? 'বায়োইনফরমেটিক্স আর্কাইভ' : 'Bioinformatics Archive'}</span>
               </div>
-              <span className="font-code text-[10px] text-[var(--ink-muted)]">Vol. 5</span>
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">Vol. 4</span>
             </div>
 
             <div className="space-y-2">
-              {BIOINFORMETRICS_ARCHIVE.slice(0, 4).map((item) => (
+              {BIOINFORMATICS_ARCHIVE.slice(0, 4).map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -1377,13 +1359,13 @@ export function HomePage({
                   </div>
                 </article>
 
-                {/* All 5 Books Shelf (V1–V5) */}
+                {/* All 4 Books Shelf (V1-V4) */}
                 <div id="books-shelf" className="space-y-2.5 pt-2">
                   <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
-                    <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
+                    <span>{isBn ? 'সব ৪টি বই (খণ্ড ১-৪)' : 'All 4 Books (Volumes 1-4)'}</span>
                     <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
                   </div>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-2">
                     {tracks.map((track, tIdx) => {
                       const isCurrent = track.id === activeChapter.trackId;
                       const list = chapters.filter((c) => c.trackId === track.id);
@@ -1392,13 +1374,11 @@ export function HomePage({
                       const Icon =
                         track.id === 'bioinformatics'
                           ? Dna
-                          : track.id === 'bioinformetrics'
-                            ? Network
-                            : track.id === 'molbio'
-                              ? FlaskConical
-                              : track.id === 'evolution'
-                                ? GitBranch
-                                : Atom;
+                          : track.id === 'molbio'
+                            ? FlaskConical
+                            : track.id === 'evolution'
+                              ? GitBranch
+                              : Atom;
                       return (
                         <button
                           key={track.id}
@@ -1491,8 +1471,8 @@ export function HomePage({
                             ? 'বিবর্তন'
                             : 'Evolution'
                           : isBn
-                            ? 'বায়োইনফরমেট্রিক্স'
-                            : 'Bioinformetrics'}
+                            ? 'বায়োইনফরমেটিক্স'
+                            : 'Bioinformatics'}
                       </span>
                       <span className="inline-flex items-center gap-2 tabular-nums">
                         <span className="inline-flex items-center gap-0.5">
@@ -1525,8 +1505,8 @@ export function HomePage({
             </div>
             <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
               {isBn
-                ? 'সবার জন্য বিবর্তনের সহজ পাঠ, লাইভ সিমুলেশন, ব্লগ এবং বায়োইনফরমেট্রিক্স শিক্ষার্থীদের পূর্ণাঙ্গ আর্কাইভ।'
-                : 'A public hub for teaching evolution interactively, publishing essays, and archiving bioinformetrics methods for students.'}
+                ? 'সবার জন্য বিবর্তনের সহজ পাঠ, লাইভ সিমুলেশন, ব্লগ এবং বায়োইনফরমেটিক্স শিক্ষার্থীদের পূর্ণাঙ্গ আর্কাইভ।'
+                : 'A public hub for teaching evolution interactively, publishing essays, and archiving bioinformatics algorithms for students.'}
             </p>
             <button
               type="button"

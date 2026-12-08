@@ -12,7 +12,6 @@ interface SiteFooterProps {
   onOpenProof: (tab?: ProofSectionTab) => void;
   onOpenRoadmap: () => void;
   onOpenBlog: () => void;
-  onOpenWorkbench: () => void;
   onOpenOneZoom: () => void;
 }
 
@@ -25,7 +24,6 @@ export function SiteFooter({
   onOpenProof,
   onOpenRoadmap,
   onOpenBlog,
-  onOpenWorkbench,
   onOpenOneZoom,
 }: SiteFooterProps) {
   const { lang } = useLanguage();
@@ -199,15 +197,6 @@ export function SiteFooter({
                 </button>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenWorkbench}
-                  className="hover:text-[var(--accent-ink)] hover:underline text-left"
-                >
-                  {isBn ? 'লাইভ OpenAlex বায়োইনফরমেট্রিক্স' : 'OpenAlex Citation Workbench'}
-                </button>
-              </li>
-              <li>
                 <a
                   href="https://www.onezoom.org/"
                   target="_blank"
@@ -238,8 +227,8 @@ export function SiteFooter({
             <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>
               {isBn
-                ? 'প্রাণ কীভাবে বদলায় বাংলা ও ইংরেজি ইন্টার‍্যাক্টিভ বিবর্তন ও বায়োইনফরমেট্রিক্স প্ল্যাটফর্ম'
-                : 'How Life Evolves Bilingual Evolution, Biology & Bioinformetrics Hub'}
+                ? 'প্রাণ কীভাবে বদলায় বাংলা ও ইংরেজি ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স প্ল্যাটফর্ম'
+                : 'How Life Evolves Bilingual Evolution, Biology & Bioinformatics Hub'}
             </span>
           </span>
           <span>

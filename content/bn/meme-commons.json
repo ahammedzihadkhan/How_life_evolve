@@ -235,7 +235,7 @@
           "badge": "নিয়ম ৩ · কোনো 'সেরা' ডাল নেই",
           "headline": "সব জীবিত প্রাণীই ~৩৮০ কোটি বছর পেরিয়েছে",
           "subtext": "ব্যাকটেরিয়া, মৌমাছি, শিম্পাঞ্জি ও মানুষ সবাই সমান সময় ধরে নিজ পরিবেশে টিকে আছে।",
-          "image": "./thumb-bioinformetrics.jpg"
+          "image": "./thumb-algorithms.jpg"
         }
       ]
     },
@@ -289,7 +289,7 @@
           "badge": "ধাপ ৩ · Git Blame -> বৃক্ষ",
           "headline": "Needleman-Wunsch ম্যাচিং করে",
           "subtext": "ডাইনামিক প্রোগ্রামিং দিয়ে ACTG মিলিয়ে পূর্বপুরুষের পূর্ণাঙ্গ গাছ আঁকা যায়।",
-          "image": "./thumb-bioinformetrics.jpg"
+          "image": "./thumb-algorithms.jpg"
         }
       ]
     },

@@ -196,7 +196,7 @@ export function EvolutionProofView({
             onClick={onOpenRoadmap}
             className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
           >
-            <span>{isBn ? 'CS -> বায়োইনফরমেট্রিক্স রোডম্যাপ' : 'CS -> Bioinformetrics Roadmap'}</span>
+            <span>{isBn ? 'CS -> বায়োইনফরমেটিক্স রোডম্যাপ' : 'CS -> Bioinformatics Roadmap'}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -693,8 +693,8 @@ export function EvolutionProofView({
               onChange={(e) => setGlossaryQuery(e.target.value)}
               placeholder={
                 isBn
-                  ? 'যেকোনো শব্দ খুঁজুন (যেমন: DNA, জেনেটিক ড্রিফট, h-index)...'
-                  : 'Search any biology or bioinformetrics term (e.g. DNA, Drift, h-index)...'
+                  ? 'যেকোনো শব্দ খুঁজুন (যেমন: DNA, জেনেটিক ড্রিফট, HMM)...'
+                  : 'Search any biology or bioinformatics term (e.g. DNA, Drift, HMM)...'
               }
               className="w-full bg-transparent text-sm text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-muted)]"
             />
@@ -728,8 +728,8 @@ export function EvolutionProofView({
           <FlaskConical className="h-4 w-4 text-[var(--accent)]" />
           <span>
             {isBn
-              ? 'মূল ধারণা পরিষ্কার হলে গভীর বিবর্তন ও বায়োইনফরমেট্রিক্স অধ্যায় শুরু করতে পারেন।'
-              : 'Ready to explore deeper chapters? Open Natural Selection Ch. 01 or the full CS-to-Bioinformetrics Roadmap.'}
+              ? 'মূল ধারণা পরিষ্কার হলে গভীর বিবর্তন ও বায়োইনফরমেটিক্স অধ্যায় শুরু করতে পারেন।'
+              : 'Ready to explore deeper chapters? Open Natural Selection Ch. 01 or the full CS-to-Bioinformatics Roadmap.'}
           </span>
         </div>
         <div className="flex items-center gap-2">

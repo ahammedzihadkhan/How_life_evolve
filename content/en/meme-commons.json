@@ -235,7 +235,7 @@
           "badge": "Rule 3 · No 'Higher' Tip",
           "headline": "Every living species clocked ~3.8B years",
           "subtext": "Bacteria, bees, chimpanzees, and humans all spent the exact same deep time adapting to distinct niches.",
-          "image": "./thumb-bioinformetrics.jpg"
+          "image": "./thumb-algorithms.jpg"
         }
       ]
     },
@@ -289,7 +289,7 @@
           "badge": "Step 3 · Git Blame -> Tree",
           "headline": "Needleman-Wunsch aligns the commits",
           "subtext": "Dynamic programming aligns ACTG bases cleanly to reconstruct the branching family history.",
-          "image": "./thumb-bioinformetrics.jpg"
+          "image": "./thumb-algorithms.jpg"
         }
       ]
     },

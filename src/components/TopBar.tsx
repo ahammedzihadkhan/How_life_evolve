@@ -16,7 +16,6 @@ import {
   Menu,
   Minus,
   Moon,
-  Network,
   PanelLeftOpen,
   PenTool,
   Plus,
@@ -63,7 +62,6 @@ interface TopBarProps {
   | 'commons'
   | 'chapter'
   | 'map'
-  | 'workbench'
   | 'blog'
   | 'proof'
   | 'auth'
@@ -77,8 +75,6 @@ interface TopBarProps {
   onOpenProofTab: (tab: ProofSectionTab) => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
-  showWorkbench: boolean;
-  onToggleWorkbench: () => void;
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
@@ -118,8 +114,6 @@ export function TopBar({
   onOpenProofTab,
   showVisualMap,
   onToggleVisualMap,
-  showWorkbench,
-  onToggleWorkbench,
   showBlog,
   onToggleBlog,
   showProof,
@@ -625,11 +619,11 @@ export function TopBar({
                   className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
                 >
                   <Map className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  <span>{isBn ? 'পুরো কোর্স রোডম্যাপ' : 'CS -> Bioinformetrics Roadmap'}</span>
+                  <span>{isBn ? 'পুরো কোর্স রোডম্যাপ' : 'CS -> Bioinformatics Roadmap'}</span>
                 </button>
 
                 <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-[var(--ink-muted)] border-t border-[var(--hairline)]">
-                  {isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}
+                  {isBn ? 'সব ৪টি বই (খণ্ড ১-৪)' : 'All 4 Books (Volumes 1-4)'}
                 </div>
                 {tracks.map((track, tIdx) => {
                   const active = track.id === activeTrackMeta.id;
@@ -637,13 +631,11 @@ export function TopBar({
                   const Icon =
                     track.id === 'bioinformatics'
                       ? Dna
-                      : track.id === 'bioinformetrics'
-                        ? Network
-                        : track.id === 'molbio'
-                          ? FlaskConical
-                          : track.id === 'evolution'
-                            ? GitBranch
-                            : Atom;
+                      : track.id === 'molbio'
+                        ? FlaskConical
+                        : track.id === 'evolution'
+                          ? GitBranch
+                          : Atom;
                   return (
                     <button
                       key={track.id}
@@ -741,36 +733,6 @@ export function TopBar({
             </span>
           </button>
 
-          {/* Digging Data / Live Bioinformetrics Workbench Toggle */}
-          <button
-            type="button"
-            onClick={onToggleWorkbench}
-            aria-pressed={showWorkbench}
-            aria-label={isBn ? 'ডেটা ল্যাব' : 'Data Lab'}
-            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
-            style={
-              showWorkbench
-                ? {
-                  backgroundColor: 'var(--accent-soft)',
-                  color: 'var(--accent-ink)',
-                }
-                : {
-                  color: 'var(--ink-secondary)',
-                }
-            }
-          >
-            <Network className="h-4 w-4" strokeWidth={1.7} />
-            {showWorkbench && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
-              />
-            )}
-            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-              {isBn ? 'ডেটা ল্যাব' : 'Data Lab'}
-            </span>
-          </button>
-
           {/* Direct OneZoom Tree of Life Window Trigger */}
           {onToggleOneZoom && (
             <button
@@ -826,10 +788,10 @@ export function TopBar({
               mobileSearchOpen
                 ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
                 : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
             }
           >
             <Search className="h-3.5 w-3.5" strokeWidth={1.7} />
