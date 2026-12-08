@@ -10,6 +10,9 @@ import {
   GraduationCap,
   Layers,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
 } from 'lucide-react';
 import { getBerkeleyStructure, type Evo101Unit } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
@@ -48,12 +51,25 @@ export function Evolution101View({
 
   const { evo101Units } = getBerkeleyStructure(lang);
   const [activeId, setActiveId] = useState<string>(initialUnitId);
+  const [isSideOpen, setIsSideOpen] = useState<boolean>(true);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialUnitId && evo101Units.some((u) => u.id === initialUnitId)) {
       setActiveId(initialUnitId);
     }
   }, [initialUnitId, evo101Units]);
+
+  useEffect(() => {
+    if (!isMobileDrawerOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isMobileDrawerOpen]);
 
   const activeIdx = Math.max(
     0,
@@ -66,6 +82,7 @@ export function Evolution101View({
 
   const selectUnit = (unitId: string) => {
     setActiveId(unitId);
+    setIsMobileDrawerOpen(false);
     onSelectUnit?.(unitId);
   };
 
@@ -191,68 +208,186 @@ export function Evolution101View({
         </div>
       </header>
 
-      {/* Berkeley Two-Column Unit Layout */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-        {/* Left Sidebar: 7-Unit Outline */}
-        <aside className="surface-card min-w-0 rounded-[16px] p-3 space-y-1 lg:col-span-4 lg:sticky lg:top-[76px]">
-          <div className="px-2.5 py-2 text-xs font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
-            {isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1–7)'}
-          </div>
-          {evo101Units.map((unit) => {
-            const active = unit.id === activeUnit.id;
-            return (
-              <button
-                key={unit.id}
-                type="button"
-                onClick={() => selectUnit(unit.id)}
-                aria-current={active ? 'step' : undefined}
-                className="btn-transition flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left"
-                style={
-                  active
-                    ? {
-                        backgroundColor: 'var(--accent)',
-                        color: 'var(--on-accent)',
-                      }
-                    : {
-                        color: 'var(--ink-secondary)',
-                      }
-                }
-              >
-                <span
-                  className={`font-code text-xs pt-0.5 tabular-nums ${
-                    active ? 'opacity-90' : 'text-[var(--accent-ink)]'
-                  }`}
-                >
-                  {unit.number}
+      {/* Berkeley Two-Column Unit Layout with Collapsible Side Window */}
+      <div
+        className={`grid grid-cols-1 gap-4 sm:gap-5 lg:items-start ${
+          isSideOpen
+            ? 'lg:grid-cols-[310px_minmax(0,1fr)]'
+            : 'lg:grid-cols-[58px_minmax(0,1fr)]'
+        }`}
+      >
+        {/* Desktop Collapsible Side Window (Expanded list or 58px Docked Unit Rail) */}
+        <aside
+          aria-label={isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1-7)'}
+          className={`hidden lg:block surface-card min-w-0 rounded-[16px] lg:sticky lg:top-[76px] ${
+            isSideOpen ? 'p-3 space-y-1.5' : 'p-2 space-y-1.5'
+          }`}
+        >
+          {isSideOpen ? (
+            <>
+              <div className="flex items-center justify-between gap-2 px-2 py-2 border-b border-[var(--hairline)]">
+                <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
+                  {isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1-7)'}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-medium leading-snug">
-                    {unit.title}
-                  </div>
-                  <div
-                    className={`mt-0.5 line-clamp-1 text-[11px] ${
-                      active ? 'opacity-85' : 'text-[var(--ink-muted)]'
-                    }`}
+                <button
+                  type="button"
+                  onClick={() => setIsSideOpen(false)}
+                  aria-label={
+                    isBn ? 'সাইড উইন্ডো সংকুচিত করো' : 'Collapse curriculum side window'
+                  }
+                  title={isBn ? 'সাইড উইন্ডো লুকাও' : 'Collapse side window'}
+                  className="btn-transition inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={1.7} />
+                </button>
+              </div>
+              {evo101Units.map((unit) => {
+                const active = unit.id === activeUnit.id;
+                return (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => selectUnit(unit.id)}
+                    aria-current={active ? 'step' : undefined}
+                    className="btn-transition flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            color: 'var(--on-accent)',
+                          }
+                        : {
+                            color: 'var(--ink-secondary)',
+                          }
+                    }
                   >
-                    {unit.subtitle}
-                  </div>
-                </div>
+                    <span
+                      className={`font-code text-xs pt-0.5 tabular-nums ${
+                        active ? 'opacity-90' : 'text-[var(--accent-ink)]'
+                      }`}
+                    >
+                      {unit.number}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-medium leading-snug">
+                        {unit.title}
+                      </div>
+                      <div
+                        className={`mt-0.5 line-clamp-1 text-[11px] ${
+                          active ? 'opacity-85' : 'text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {unit.subtitle}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-1.5 py-0.5">
+              <button
+                type="button"
+                onClick={() => setIsSideOpen(true)}
+                aria-label={
+                  isBn ? 'সাইড উইন্ডো প্রসারিত করো' : 'Expand curriculum side window'
+                }
+                title={isBn ? 'ইউনিট তালিকা খোলো' : 'Expand curriculum side window'}
+                className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--hairline)] bg-[var(--bg-raised)] text-[var(--accent-ink)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
               </button>
-            );
-          })}
+              <div className="w-full border-t border-[var(--hairline)] my-0.5" />
+              {evo101Units.map((unit) => {
+                const active = unit.id === activeUnit.id;
+                return (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => selectUnit(unit.id)}
+                    aria-current={active ? 'step' : undefined}
+                    title={`${unit.number} · ${unit.title}`}
+                    aria-label={`${unit.number} ${unit.title}`}
+                    className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[9px] font-code text-xs font-medium tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            color: 'var(--on-accent)',
+                          }
+                        : {
+                            backgroundColor: 'var(--bg-raised)',
+                            color: 'var(--ink-secondary)',
+                          }
+                    }
+                  >
+                    {unit.number}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </aside>
 
-        {/* Right Main Learning Panel */}
-        <section className="surface-card-lifted min-w-0 rounded-[16px] p-3.5 sm:p-6 space-y-5 sm:space-y-6 lg:col-span-8">
-          <div className="space-y-3 pb-4 border-b border-[var(--hairline)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-code text-xs text-[var(--accent-ink)]">
-                {isBn ? `ইউনিট ${activeUnit.number}` : `Unit ${activeUnit.number}`} · Evolution 101
+        {/* Mobile / Tablet Compact Trigger Bar + Main Learning Panel */}
+        <div className="min-w-0 space-y-3">
+          <div className="lg:hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              aria-expanded={isMobileDrawerOpen}
+              className="btn-transition surface-card flex w-full items-center justify-between gap-2 rounded-[12px] px-3.5 py-2.5 text-left hover:border-[var(--accent)]"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <PanelLeftOpen
+                  className="h-4 w-4 shrink-0 text-[var(--accent)]"
+                  strokeWidth={1.75}
+                />
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-[var(--ink-muted)]">
+                    {isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1-7)'}
+                  </span>
+                  <span className="block truncate text-xs font-medium text-[var(--ink-primary)]">
+                    {activeUnit.number} · {activeUnit.title}
+                  </span>
+                </span>
               </span>
-              <span className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
+              <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-code text-[11px] font-medium text-[var(--accent-ink)] tabular-nums">
                 {activeIdx + 1} / {evo101Units.length}
               </span>
-            </div>
+            </button>
+          </div>
+
+          {/* Right Main Learning Panel */}
+          <section className="surface-card-lifted min-w-0 rounded-[16px] p-3.5 sm:p-6 space-y-5 sm:space-y-6">
+            <div className="space-y-3 pb-4 border-b border-[var(--hairline)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsSideOpen((o) => !o)}
+                    className="btn-transition hidden lg:inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+                  >
+                    {isSideOpen ? (
+                      <>
+                        <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={1.7} />
+                        <span>{isBn ? 'তালিকা লুকাও' : 'Collapse units'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+                        <span>{isBn ? 'ইউনিট তালিকা' : 'Show units (1-7)'}</span>
+                      </>
+                    )}
+                  </button>
+                  <span className="font-code text-xs text-[var(--accent-ink)]">
+                    {isBn ? `ইউনিট ${activeUnit.number}` : `Unit ${activeUnit.number}`} · Evolution 101
+                  </span>
+                </div>
+                <span className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
+                  {activeIdx + 1} / {evo101Units.length}
+                </span>
+              </div>
             <h2 className="font-display text-xl sm:text-2xl text-[var(--ink-primary)]">
               {activeUnit.title}
             </h2>
@@ -446,8 +581,82 @@ export function Evolution101View({
               </button>
             )}
           </div>
-        </section>
+          </section>
+        </div>
       </div>
+
+      {/* Mobile / Tablet Slide-Over Side Window Drawer */}
+      {isMobileDrawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1-7)'}
+          onClick={() => setIsMobileDrawerOpen(false)}
+          className="fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm lg:hidden"
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            className="surface-card h-full w-[min(320px,88vw)] overflow-y-auto p-3.5 pb-20 space-y-1.5 border-r border-[var(--hairline-strong)]"
+            style={{ boxShadow: 'var(--shadow-popover)' }}
+          >
+            <div className="flex items-center justify-between gap-2 px-2 py-2 border-b border-[var(--hairline)]">
+              <span className="text-xs font-medium text-[var(--ink-primary)]">
+                {isBn ? 'পাঠ্যক্রমের ৭টি ইউনিট' : 'Curriculum Units (1-7)'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-label={isBn ? 'বন্ধ করো' : 'Close curriculum side window'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {evo101Units.map((unit) => {
+              const active = unit.id === activeUnit.id;
+              return (
+                <button
+                  key={unit.id}
+                  type="button"
+                  onClick={() => selectUnit(unit.id)}
+                  aria-current={active ? 'step' : undefined}
+                  className="btn-transition flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--on-accent)',
+                        }
+                      : {
+                          color: 'var(--ink-secondary)',
+                        }
+                  }
+                >
+                  <span
+                    className={`font-code text-xs pt-0.5 tabular-nums ${
+                      active ? 'opacity-90' : 'text-[var(--accent-ink)]'
+                    }`}
+                  >
+                    {unit.number}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-medium leading-snug">
+                      {unit.title}
+                    </div>
+                    <div
+                      className={`mt-0.5 line-clamp-2 text-[11px] ${
+                        active ? 'opacity-85' : 'text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {unit.subtitle}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
