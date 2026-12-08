@@ -594,6 +594,20 @@ input[type="range"]::-moz-range-thumb {
   animation: langCinematicResolve 420ms var(--ease-enter) both;
 }
 
+/* OneZoom Hover & Zoom Stage */
+.onezoom-frame {
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-ui);
+}
+
+.onezoom-stage {
+  transition-property: transform;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-ui);
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lang-cinematic-enter {
     animation: none;
@@ -612,8 +626,14 @@ input[type="range"]::-moz-range-thumb {
   .btn-transition,
   .card-interactive,
   .m-zoom-img,
+  .onezoom-frame,
+  .onezoom-stage,
   [data-cinematic] {
     transition-duration: 0ms;
+  }
+
+  .onezoom-stage {
+    transform: none !important;
   }
 
   [data-cinematic] {
