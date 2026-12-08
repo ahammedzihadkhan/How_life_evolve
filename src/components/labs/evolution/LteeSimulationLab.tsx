@@ -243,7 +243,7 @@ export function LteeSimulationLab() {
       <div className="overflow-x-auto rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3">
         <svg
           viewBox="0 0 880 288"
-          className="w-full min-w-[680px]"
+          className="svg-unbounded w-full min-w-[680px]"
           role="img"
           aria-label="12 LTEE Erlenmeyer flasks showing Ara- and Ara+ populations evolving over 75,000 generations"
         >
@@ -444,7 +444,7 @@ export function LteeSimulationLab() {
             </span>
           </div>
 
-          <svg viewBox="0 0 460 205" className="w-full" role="img" aria-label="Power-law relative fitness curve from 0 to 75,000 generations">
+          <svg viewBox="0 0 460 205" className="svg-unbounded w-full" role="img" aria-label="Power-law relative fitness curve from 0 to 75,000 generations">
             {/* Grid Lines */}
             {[1.0, 1.25, 1.5, 1.75].map((yVal) => {
               const py = mapFitY(yVal);
@@ -678,7 +678,7 @@ export function LteeSimulationLab() {
 
       {/* Primary English Citations */}
       <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
-        <div className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+        <div className="text-[11px] font-medium text-[var(--ink-muted)]">
           References (Long-Term Evolution Experiment)
         </div>
         {data.citations.map((cit) => (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GitBranch, RotateCcw, Sparkles } from 'lucide-react';
+import { Dna, GitBranch, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 
 interface MutationEvent {
@@ -111,7 +111,7 @@ export function DnaTypoTreeLab() {
             className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3.5 text-xs font-medium"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Dna className="h-3.5 w-3.5" />
             <span>{isBn ? '+ কপি টাইপো যোগ করো' : '+ Add Copy Typo'}</span>
           </button>
           <button

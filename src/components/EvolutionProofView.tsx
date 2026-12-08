@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Search,
   ShieldCheck,
-  Sparkles,
+  Shuffle,
 } from 'lucide-react';
 import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
@@ -139,6 +139,9 @@ export function EvolutionProofView({
   const isBn = lang === 'bn';
 
   const [tab, setTab] = useState<ProofSectionTab>(initialTab);
+  const [activeLabFocus, setActiveLabFocus] = useState<
+    'all' | 'primate' | 'ltee' | 'antibiotic' | 'typo'
+  >('all');
   const [activeStep, setActiveStep] = useState(0);
   const [typoSimulated, setTypoSimulated] = useState(true);
   const [glossaryQuery, setGlossaryQuery] = useState('');
@@ -195,7 +198,8 @@ export function EvolutionProofView({
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-code text-[var(--accent-ink)]">
+          <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
+            <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[var(--accent)]" />
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>
               {isBn
@@ -311,9 +315,9 @@ export function EvolutionProofView({
                   <button
                     type="button"
                     onClick={() => setTypoSimulated((v) => !v)}
-                    className="btn-transition rounded-[8px] bg-[var(--accent-soft)] px-3 py-1.5 text-[11px] font-medium text-[var(--accent-ink)]"
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--accent-soft)] px-3 py-1.5 text-[11px] font-medium text-[var(--accent-ink)]"
                   >
-                    <Sparkles className="mr-1 inline h-3 w-3" />
+                    <Shuffle className="h-3 w-3" />
                     {typoSimulated
                       ? isBn
                         ? 'আসল কপি দেখো'
@@ -376,19 +380,63 @@ export function EvolutionProofView({
           TAB 2: LIVE PROOF EXPERIMENTS
          ============================================================ */}
       {tab === 'experiments' && (
-        <section className="space-y-6">
-          <div className="surface-card rounded-[16px] p-5 sm:p-6">
-            <PrimateTreeLab />
+        <section className="space-y-5">
+          {/* Interactive Flagship Lab Switcher */}
+          <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-[14px] p-3">
+            <span className="px-1 font-code text-[11px] text-[var(--ink-muted)]">
+              {isBn ? 'ফোকাস ল্যাব' : 'Focus lab'}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'all', en: 'All 4 Labs', bn: 'সব ৪টি ল্যাব' },
+                  { id: 'primate', en: 'Primate Tree (40 Ma)', bn: 'প্রাইমেট বৃক্ষ' },
+                  { id: 'ltee', en: 'LTEE (75,000 Gen)', bn: 'LTEE (৭৫,০০০ প্রজন্ম)' },
+                  { id: 'antibiotic', en: 'Antibiotic Resistance', bn: 'অ্যান্টিবায়োটিক' },
+                  { id: 'typo', en: 'DNA Copy-Typos', bn: 'ডিএনএ টাইপো বৃক্ষ' },
+                ] as const
+              ).map((item) => {
+                const selected = activeLabFocus === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveLabFocus(item.id)}
+                    aria-pressed={selected}
+                    className="btn-transition rounded-[8px] px-2.5 py-1.5 text-xs font-medium"
+                    style={
+                      selected
+                        ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                        : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
+                    }
+                  >
+                    {isBn ? item.bn : item.en}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="surface-card rounded-[16px] p-5 sm:p-6">
-            <LteeSimulationLab />
-          </div>
-          <div className="surface-card rounded-[16px] p-5 sm:p-6">
-            <AntibioticResistanceLab />
-          </div>
-          <div className="surface-card rounded-[16px] p-5 sm:p-6">
-            <DnaTypoTreeLab />
-          </div>
+
+          {(activeLabFocus === 'all' || activeLabFocus === 'primate') && (
+            <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
+              <PrimateTreeLab />
+            </div>
+          )}
+          {(activeLabFocus === 'all' || activeLabFocus === 'ltee') && (
+            <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
+              <LteeSimulationLab />
+            </div>
+          )}
+          {(activeLabFocus === 'all' || activeLabFocus === 'antibiotic') && (
+            <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
+              <AntibioticResistanceLab />
+            </div>
+          )}
+          {(activeLabFocus === 'all' || activeLabFocus === 'typo') && (
+            <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
+              <DnaTypoTreeLab />
+            </div>
+          )}
           <div className="flex justify-end">
             <button
               type="button"
@@ -449,7 +497,7 @@ export function EvolutionProofView({
               </div>
 
               <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
-                <div className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+                <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                   References
                 </div>
                 {pillar.citations.map((cit) => (

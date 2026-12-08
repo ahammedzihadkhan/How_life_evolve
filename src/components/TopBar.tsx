@@ -171,10 +171,7 @@ export function TopBar({
   const isBn = lang === 'bn';
 
   return (
-    <header
-      className="sticky top-0 z-30 h-[60px] shrink-0 hairline-b relative"
-      style={{ backgroundColor: 'var(--bg-page)' }}
-    >
+    <header className="topbar-glass sticky top-0 z-30 h-[60px] shrink-0 hairline-b">
       <div
         aria-hidden="true"
         className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
@@ -257,7 +254,7 @@ export function TopBar({
             type="button"
             onClick={onToggleProof}
             aria-pressed={showProof}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
             style={
               showProof
                 ? {
@@ -265,9 +262,7 @@ export function TopBar({
                   color: 'var(--on-accent)',
                 }
                 : {
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--ink-primary)',
-                  border: '1px solid var(--hairline)',
+                  color: 'var(--ink-secondary)',
                 }
             }
           >
@@ -280,7 +275,7 @@ export function TopBar({
             type="button"
             onClick={onToggleBlog}
             aria-pressed={showBlog}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
             style={
               showBlog
                 ? {
@@ -288,9 +283,7 @@ export function TopBar({
                   color: 'var(--on-accent)',
                 }
                 : {
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--ink-primary)',
-                  border: '1px solid var(--hairline)',
+                  color: 'var(--ink-secondary)',
                 }
             }
           >
@@ -309,7 +302,7 @@ export function TopBar({
               }}
               aria-expanded={booksMenuOpen}
               aria-label={isBn ? 'বইসমূহ' : 'Books'}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
               style={
                 booksMenuOpen
                   ? {
@@ -317,9 +310,7 @@ export function TopBar({
                     color: 'var(--on-accent)',
                   }
                   : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
+                    color: 'var(--ink-secondary)',
                   }
               }
             >
@@ -333,7 +324,7 @@ export function TopBar({
                 className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-72"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
-                <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
                   {isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}
                 </div>
                 {tracks.map((track, tIdx) => {
@@ -395,7 +386,7 @@ export function TopBar({
               }}
               aria-expanded={subjectMenuOpen}
               aria-label={isBn ? 'বিষয়সমূহ' : 'Subjects'}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
               style={
                 subjectMenuOpen
                   ? {
@@ -403,9 +394,7 @@ export function TopBar({
                     color: 'var(--on-accent)',
                   }
                   : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
+                    color: 'var(--ink-secondary)',
                   }
               }
             >
@@ -419,7 +408,7 @@ export function TopBar({
                 className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-64"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
-                <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--hairline)]">
+                <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
                   {isBn ? 'বিষয় বেছে নাও' : 'Browse by Subject'}
                 </div>
                 {[
@@ -450,7 +439,7 @@ export function TopBar({
             type="button"
             onClick={onToggleVisualMap}
             aria-pressed={showVisualMap}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
             style={
               showVisualMap
                 ? {
@@ -458,9 +447,7 @@ export function TopBar({
                   color: 'var(--on-accent)',
                 }
                 : {
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--ink-primary)',
-                  border: '1px solid var(--hairline)',
+                  color: 'var(--ink-secondary)',
                 }
             }
           >
@@ -473,7 +460,7 @@ export function TopBar({
             type="button"
             onClick={onToggleWorkbench}
             aria-pressed={showWorkbench}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
             style={
               showWorkbench
                 ? {
@@ -481,9 +468,7 @@ export function TopBar({
                   color: 'var(--on-accent)',
                 }
                 : {
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--ink-primary)',
-                  border: '1px solid var(--hairline)',
+                  color: 'var(--ink-secondary)',
                 }
             }
           >
@@ -493,7 +478,7 @@ export function TopBar({
         </nav>
 
         {/* Right Utility Controls */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 lg:border-l lg:border-[var(--hairline)] lg:pl-2.5">
           {/* Chapter Search Popover */}
           <div ref={containerRef} className="relative">
             <div className="relative flex items-center">

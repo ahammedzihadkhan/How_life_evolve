@@ -19,6 +19,7 @@ export function EvolutionMotionStrip() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
+    let isVisible = true;
     const start = performance.now();
 
     const render = (now: number) => {
@@ -82,8 +83,8 @@ export function EvolutionMotionStrip() {
         ctx.arc(x, y1, isMutantRung ? 4.2 : 2.8 + depth * 0.7, 0, Math.PI * 2);
         ctx.fill();
 
-        // Strand B nucleotide
-        ctx.fillStyle = isMutantRung ? '#a855f7' : depth < 0 ? '#7dd3fc' : '#33658a';
+        // Strand B nucleotide (botanical ochre highlight on mutant rung)
+        ctx.fillStyle = isMutantRung ? '#e09f4e' : depth < 0 ? '#7dd3fc' : '#33658a';
         ctx.beginPath();
         ctx.arc(x, y2, isMutantRung ? 4.2 : 2.8 - depth * 0.7, 0, Math.PI * 2);
         ctx.fill();
@@ -214,13 +215,32 @@ export function EvolutionMotionStrip() {
 
       ctx.restore();
 
-      if (!reduced) {
+      if (!reduced && isVisible) {
         raf = requestAnimationFrame(render);
       }
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible && !reduced && !raf) {
+          raf = requestAnimationFrame(render);
+        } else if (!isVisible && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
     raf = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [isBn]);
 
   return (

@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   BarChart3,
   Bold,
+  BookOpen,
   Check,
   Clock,
   Eraser,
@@ -22,7 +23,6 @@ import {
   Plus,
   Redo2,
   Shield,
-  Sparkles,
   Star,
   Strikethrough,
   ThumbsUp,
@@ -942,7 +942,7 @@ export function AdminPanelView({
                 {/* Required Numbered References Section with Hyperlink Option (English / Original only) */}
                 <div className="pt-4 border-t border-[var(--hairline)] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]">
+                    <span className="text-xs font-medium text-[var(--ink-primary)]">
                       References <span className="text-[var(--semantic-neg)]">*</span>
                     </span>
                     <span className="text-[11px] text-[var(--ink-muted)]">
@@ -1018,7 +1018,7 @@ export function AdminPanelView({
                             title="Paste a DOI or paper title and auto-fill English citation via Crossref"
                             className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] disabled:opacity-40"
                           >
-                            <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+                            <BookOpen className="h-3 w-3 text-[var(--accent)]" />
                             <span>{autoFillingIdx === idx ? '...' : 'Auto-Fill'}</span>
                           </button>
                           <button
@@ -1080,7 +1080,7 @@ export function AdminPanelView({
 
           {/* Right Rail: Submissions & Admin Approval Queue */}
           <aside className="surface-card rounded-[16px] p-4 space-y-3 lg:col-span-3">
-            <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)] pb-2 hairline-b">
+            <h3 className="text-xs font-medium text-[var(--ink-muted)] pb-2 hairline-b">
               {actor.role === 'admin'
                 ? isBn
                   ? `ব্লগার অনুমোদন (${customPosts.length})`

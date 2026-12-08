@@ -441,7 +441,7 @@ export function PrimateTreeLab() {
       {mode === 'myth' && (
         <div className="rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-5 space-y-4">
           <div className="overflow-x-auto">
-            <svg viewBox="0 0 840 165" className="w-full min-w-[620px]" role="img" aria-label="False linear ladder diagram struck out">
+            <svg viewBox="0 0 840 165" className="svg-unbounded w-full min-w-[620px]" role="img" aria-label="False linear ladder diagram struck out">
               <rect x="20" y="34" width="180" height="64" rx="10" fill="var(--bg-card)" stroke="var(--hairline-strong)" />
               <text x="110" y="61" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--ink-primary)">Baboon / Monkey</text>
               <text x="110" y="80" textAnchor="middle" fontSize="10" fill="var(--ink-muted)">Living cousin (0 Ma)</text>
@@ -505,7 +505,7 @@ export function PrimateTreeLab() {
           </div>
 
           <div className="overflow-x-auto">
-            <svg viewBox="0 0 860 225" className="w-full min-w-[640px]" role="img" aria-label="Ancestral great ape chromosomes 2A and 2B fused into human chromosome 2">
+            <svg viewBox="0 0 860 225" className="svg-unbounded w-full min-w-[640px]" role="img" aria-label="Ancestral great ape chromosomes 2A and 2B fused into human chromosome 2">
               {/* Ape Chromosome 2A + 2B */}
               <text x="20" y="34" fontSize="11.5" fontWeight="600" fill="var(--ink-primary)">
                 Ancestral Great Ape / Living Chimp & Gorilla (24 pairs total)
@@ -687,7 +687,7 @@ export function PrimateTreeLab() {
           <div className="overflow-x-auto rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3">
             <svg
               viewBox="0 0 1020 625"
-              className="w-full min-w-[820px]"
+              className="svg-unbounded w-full min-w-[820px]"
               role="img"
               aria-label="Detailed 40-million-year Primate Evolutionary Cladogram with zero overlapping labels"
             >
@@ -1011,7 +1011,7 @@ export function PrimateTreeLab() {
               {/* 4 Comparative Anatomical & Genomic Meters */}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     DNA Identity vs Human
                   </div>
                   <div className="font-display text-xl text-[var(--accent-ink)] tabular-nums">
@@ -1029,7 +1029,7 @@ export function PrimateTreeLab() {
                 </div>
 
                 <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Chromosomes
                   </div>
                   <div className="text-xs font-medium text-[var(--ink-primary)]">
@@ -1041,7 +1041,7 @@ export function PrimateTreeLab() {
                 </div>
 
                 <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Tail & Locomotion
                   </div>
                   <div className="text-xs font-medium text-[var(--ink-primary)]">
@@ -1053,7 +1053,7 @@ export function PrimateTreeLab() {
                 </div>
 
                 <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 space-y-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Brain Volume (cc)
                   </div>
                   <div className="flex justify-between text-xs font-code text-[var(--ink-primary)]">
@@ -1123,7 +1123,7 @@ export function PrimateTreeLab() {
 
           {/* Primary English Literature References */}
           <div className="pt-3 border-t border-[var(--hairline)] space-y-1">
-            <div className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+            <div className="text-[11px] font-medium text-[var(--ink-muted)]">
               References (Comparative Primate Genomics & Paleontology)
             </div>
             {data.citations.map((cit) => (

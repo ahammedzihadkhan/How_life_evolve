@@ -5,7 +5,6 @@ import {
   LogIn,
   LogOut,
   Shield,
-  Sparkles,
   User,
   UserPlus,
   X,
@@ -311,7 +310,7 @@ export function AuthModal({
                     color: 'var(--on-accent)',
                   }}
                 >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  <Shield className="h-3.5 w-3.5" strokeWidth={1.7} />
                   <span>{isBn ? 'অ্যাডমিন স্টুডিও খোলো' : 'Open Admin Studio'}</span>
                 </button>
               )}

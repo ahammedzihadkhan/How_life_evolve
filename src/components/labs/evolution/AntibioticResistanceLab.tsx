@@ -269,7 +269,7 @@ export function AntibioticResistanceLab() {
         {/* Live Counts & Plain Explanation */}
         <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-4 flex flex-col justify-between gap-4">
           <div className="space-y-3">
-            <h4 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+            <h4 className="text-xs font-medium text-[var(--ink-muted)]">
               {isBn ? 'জীবাণু দলের পরিবর্তন' : 'Colony Composition'}
             </h4>
 

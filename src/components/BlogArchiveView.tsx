@@ -523,7 +523,7 @@ export function BlogArchiveView({
             aria-label="References"
             className="pt-4 border-t border-[var(--hairline)] space-y-2.5 max-w-[68ch]"
           >
-            <h3 className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)]">
+            <h3 className="text-xs font-medium text-[var(--ink-primary)]">
               {isBn ? 'References · তথ্যসূত্র' : 'References'}
             </h3>
             <ol className="space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -642,14 +642,14 @@ export function BlogArchiveView({
       {/* Story Selector Strip (Series + Author Filters + Cards) */}
       <section data-cinematic="" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
             <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
             <span>{isBn ? 'সব প্রবন্ধ পড়ো' : 'All Essays'}</span>
             {authorFilter && (
               <button
                 type="button"
                 onClick={() => setAuthorFilter(null)}
-                className="ml-2 inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] normal-case text-[var(--accent-ink)]"
+                className="ml-2 inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] text-[var(--accent-ink)]"
               >
                 <span>{authorFilter}</span>
                 <X className="h-3 w-3" />

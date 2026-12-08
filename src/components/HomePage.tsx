@@ -1,4 +1,21 @@
-import { ArrowRight, Atom, BookOpen, Clock, Compass, Database, Dna, FileText, FlaskConical, GitBranch, Network, PlaySquare, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Atom,
+  BookOpen,
+  Clock,
+  Compass,
+  Database,
+  Dna,
+  FileText,
+  FlaskConical,
+  GitBranch,
+  Heart,
+  Layers,
+  Network,
+  PlaySquare,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
@@ -172,25 +189,37 @@ export function HomePage({
             LEFT RAIL, Teaching Evolution + Bioinformetrics Student Archive
            ============================================================ */}
         <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
-          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
+          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Dna className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
                 <span>{isBn ? 'বিবর্তন পাঠশালা' : 'Learn Evolution'}</span>
               </div>
-              <span className="inline-flex items-center gap-1 font-code text-[10px] text-[var(--accent-ink)]">
+              <span className="inline-flex items-center gap-1 font-code text-[10px] text-[var(--accent-ink)] tabular-nums">
                 <Clock className="h-3 w-3" />
                 {formatReadingDuration(readingStats.totalSeconds, isBn)}
               </span>
             </div>
 
-            <div className="rounded-[8px] bg-[var(--bg-raised)] px-2.5 py-2 text-[11px] flex items-center justify-between gap-2">
-              <span className="truncate font-medium text-[var(--ink-primary)]">
-                {actor.name} ({actor.role})
-              </span>
-              <span className="font-code text-[10px] text-[var(--ink-muted)]">
-                {completedChapters.length}/{chapters.length}
-              </span>
+            <div className="rounded-[8px] bg-[var(--bg-raised)] px-2.5 py-2 space-y-1.5">
+              <div className="text-[11px] flex items-center justify-between gap-2">
+                <span className="truncate font-medium text-[var(--ink-primary)]">
+                  {actor.name} ({actor.role})
+                </span>
+                <span className="font-code text-[10px] tabular-nums text-[var(--ink-muted)]">
+                  {completedChapters.length}/{chapters.length}
+                </span>
+              </div>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--hairline-strong)]">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${chapters.length ? Math.round((completedChapters.length / chapters.length) * 100) : 0}%`,
+                    backgroundColor: 'var(--accent)',
+                    transition: 'width 240ms var(--ease-ui)',
+                  }}
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">
@@ -215,7 +244,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
+          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -274,12 +303,7 @@ export function HomePage({
               e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
               e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
             }}
-            className="relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
-            style={{
-              backgroundColor: 'var(--inv-bg)',
-              color: 'var(--inv-ink)',
-              border: '1px solid var(--inv-hairline)',
-            }}
+            className="surface-specimen relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
           >
             <picture>
               <img
@@ -301,7 +325,8 @@ export function HomePage({
             {/* Top Full-Span Cover Intro Row */}
             <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--inv-hairline)] bg-black/25 px-3 py-1 text-[11px] font-code text-[#a6cfb5]">
+                <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
+                  <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
                   <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
                 </div>
                 <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
@@ -312,7 +337,7 @@ export function HomePage({
                   </span>
                   <span className="block overflow-hidden">
                     <span className="hero-line-reveal-delay">
-                      {isBn ? 'পরিবেশই ঠিক করে কে টিকবে।' : 'Filtered by the Environment.'}
+                      {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
                     </span>
                   </span>
                 </h1>
@@ -320,13 +345,13 @@ export function HomePage({
                 <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
                   {isBn ? (
                     <>
-                      বিবর্তনের কিন্তু আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                      বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
                       বেঁচে থাকে। নিচের{' '}
                       <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
                       <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
                       <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
                       <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
-                      চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে!
+                      চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে।
                     </>
                   ) : (
                     <>
@@ -392,11 +417,55 @@ export function HomePage({
             {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
             <div
               id="natural-selection-live"
-              className="relative z-10 w-full rounded-[16px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
-              style={{ border: '1px solid var(--hairline-strong)' }}
+              className="relative z-10 w-full rounded-[14px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
+              style={{
+                border: '1px solid var(--hairline-strong)',
+                boxShadow: 'inset 0 1px 0 var(--specular)',
+              }}
             >
               <WrightFisherLab />
             </div>
+
+            {onOpenProof && (
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#cfd6ce]">
+                <span className="font-code text-[11px] text-[#9fd1b3]">
+                  {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    {
+                      icon: GitBranch,
+                      labelEn: 'Primate Ancestry Tree',
+                      labelBn: 'প্রাইমেট বৃক্ষ (৪০ Ma)',
+                    },
+                    {
+                      icon: FlaskConical,
+                      labelEn: '75,000-Gen LTEE',
+                      labelBn: '৭৫,০০০ প্রজন্মের LTEE',
+                    },
+                    {
+                      icon: Dna,
+                      labelEn: 'Antibiotic & DNA Labs',
+                      labelBn: 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব',
+                    },
+                  ].map((item) => {
+                    const LabIcon = item.icon;
+                    return (
+                      <button
+                        key={item.labelEn}
+                        type="button"
+                        onClick={() => onOpenProof('experiments')}
+                        className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                      >
+                        <LabIcon className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                        <span>{isBn ? item.labelBn : item.labelEn}</span>
+                        <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* ============================================================
@@ -409,8 +478,9 @@ export function HomePage({
             >
               {[
                 {
+                  index: '01',
                   tab: 'stage0' as ProofSectionTab,
-                  icon: Sparkles,
+                  icon: Layers,
                   tagEn: 'Zero Bio Needed · 5 Min',
                   tagBn: 'পূর্বজ্ঞান ছাড়াই · ৫ মিনিট',
                   titleEn: 'Biology Basics in 5 Everyday Ideas',
@@ -419,6 +489,7 @@ export function HomePage({
                   descBn: 'ইট, রান্নার বই ও টাইপিং ভুলের উপমা দিয়ে বিবর্তন বোঝার প্রথম ধাপ।',
                 },
                 {
+                  index: '02',
                   tab: 'myths' as ProofSectionTab,
                   icon: ShieldCheck,
                   tagEn: 'Evidence-First · Citations',
@@ -429,6 +500,7 @@ export function HomePage({
                   descBn: 'বানর, জীবাশ্ম ও চোখ নিয়ে প্রচলিত ভুল ধারণার স্পষ্ট বৈজ্ঞানিক উত্তর।',
                 },
                 {
+                  index: '03',
                   tab: 'experiments' as ProofSectionTab,
                   icon: FlaskConical,
                   tagEn: 'Live Interactive Proof',
@@ -445,17 +517,25 @@ export function HomePage({
                     key={card.tab}
                     type="button"
                     onClick={() => onOpenProof(card.tab)}
-                    className="surface-card btn-transition group flex flex-col justify-between gap-2 rounded-[14px] p-4 text-left hover:border-[var(--accent)]"
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                      const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+                      e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+                      e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+                    }}
+                    className="surface-card card-interactive specimen-spotlight group flex flex-col justify-between gap-3 rounded-[14px] p-5 text-left"
                   >
-                    <div className="space-y-1.5">
+                    <div className="relative z-10 space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-code text-[var(--accent-ink)]">
                         <span className="inline-flex items-center gap-1.5">
+                          <span className="text-[var(--ink-muted)]">{card.index}</span>
                           <Icon className="h-3.5 w-3.5" strokeWidth={1.7} />
                           <span>{isBn ? card.tagBn : card.tagEn}</span>
                         </span>
-                        <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5" />
+                        <ArrowRight className="h-3.5 w-3.5 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" />
                       </div>
-                      <h3 className="font-display text-base text-[var(--ink-primary)]">
+                      <h3 className="font-display text-base leading-snug text-[var(--ink-primary)]">
                         {isBn ? card.titleBn : card.titleEn}
                       </h3>
                       <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -516,7 +596,7 @@ export function HomePage({
                   </button>
                 </div>
 
-                <article className="group surface-card grid overflow-hidden rounded-[16px] md:grid-cols-12">
+                <article className="group surface-card-lifted grid overflow-hidden rounded-[16px] md:grid-cols-12">
                   <button
                     type="button"
                     onClick={() => onSelectChapter(activeChapter.id)}
@@ -532,6 +612,17 @@ export function HomePage({
                       alt={currentTopic.imageAlt}
                       className="m-zoom-img h-full w-full object-cover"
                     />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(24,29,23,0) 45%, rgba(24,29,23,0.72) 100%)',
+                      }}
+                    />
+                    <span className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-white/15 bg-black/45 px-2 py-0.5 font-code text-[10px] text-[#efe9e0]">
+                      {currentTrack.volumeLabel}
+                    </span>
                   </button>
 
                   <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:col-span-7">
@@ -596,13 +687,14 @@ export function HomePage({
   <div id="books-shelf" className="space-y-2.5 pt-2">
     <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
       <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
-      <span className="font-code">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
+      <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
     </div>
     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {tracks.map((track, tIdx) => {
         const isCurrent = track.id === activeChapter.trackId;
         const list = chapters.filter((c) => c.trackId === track.id);
         const done = list.filter((c) => completedChapters.includes(c.id)).length;
+        const pct = list.length > 0 ? Math.round((done / list.length) * 100) : 0;
         const Icon =
           track.id === 'bioinformatics'
             ? Dna
@@ -624,7 +716,7 @@ export function HomePage({
                 ? {
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--hairline-strong)',
-                  boxShadow: '0 8px 20px -10px rgba(0, 0, 0, 0.22)',
+                  boxShadow: 'var(--shadow-sm)',
                 }
                 : {
                   backgroundColor: 'var(--bg-raised)',
@@ -637,7 +729,7 @@ export function HomePage({
               strokeWidth={1.65}
               style={{ color: isCurrent ? 'var(--accent)' : 'var(--ink-muted)' }}
             />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-1 text-xs">
                 <span className="font-code text-[11px] text-[var(--ink-muted)]">
                   {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
@@ -648,6 +740,15 @@ export function HomePage({
               </div>
               <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
                 {isBn ? track.title : track.englishTitle}
+              </div>
+              <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--hairline)]">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${pct}%`,
+                    backgroundColor: isCurrent ? 'var(--accent)' : 'var(--ink-muted)',
+                  }}
+                />
               </div>
             </div>
           </button>
@@ -664,7 +765,7 @@ export function HomePage({
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
         <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
-          <div className="surface-card rounded-[14px] p-4 space-y-3 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.22)]">
+          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -699,8 +800,16 @@ export function HomePage({
                             ? 'বায়োইনফরমেট্রিক্স'
                             : 'Bioinformetrics'}
                       </span>
-                      <span>
-                        ★{pEng.stars} · ♥{pEng.likes} · {post.readMinutes}m
+                      <span className="inline-flex items-center gap-2 tabular-nums">
+                        <span className="inline-flex items-center gap-0.5">
+                          <Star className="h-2.5 w-2.5" strokeWidth={1.7} />
+                          {pEng.stars}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5">
+                          <Heart className="h-2.5 w-2.5" strokeWidth={1.7} />
+                          {pEng.likes}
+                        </span>
+                        <span>{post.readMinutes}m</span>
                       </span>
                     </div>
                     <div className="mt-1 text-xs font-medium leading-snug text-[var(--ink-primary)]">

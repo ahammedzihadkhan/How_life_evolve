@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Network,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -299,7 +298,7 @@ export function BioinformetricsWorkbench({
             className="btn-transition inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] px-4 text-xs font-medium disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Search className="h-3.5 w-3.5" />
             <span>{loading ? (isBn ? 'খোঁজা হচ্ছে...' : 'Querying OpenAlex...') : isBn ? 'লাইভ বিশ্লেষণ' : 'Analyze Live'}</span>
           </button>
         </form>
@@ -372,7 +371,7 @@ export function BioinformetricsWorkbench({
           </div>
 
           {yearBuckets.length > 0 ? (
-            <svg viewBox="0 0 560 190" className="w-full" role="img" aria-label="Yearly publication count bar chart">
+            <svg viewBox="0 0 560 190" className="svg-unbounded w-full" role="img" aria-label="Yearly publication count bar chart">
               {yearBuckets.map((b, i) => {
                 const barW = 34;
                 const gap = 10;
@@ -400,7 +399,7 @@ export function BioinformetricsWorkbench({
         </section>
 
         <section className="surface-card rounded-[16px] p-5 space-y-3 lg:col-span-5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[var(--ink-primary)] pb-2 border-b border-[var(--hairline)]">
+          <div className="text-xs font-medium text-[var(--ink-primary)] pb-2 border-b border-[var(--hairline)]">
             {isBn ? 'ব্র্যাডফোর্ড কোর জার্নাল (শীর্ষ ৬)' : 'Bradford Core Journals (Top 40 Sample)'}
           </div>
           <div className="space-y-2">

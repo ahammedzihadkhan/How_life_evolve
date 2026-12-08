@@ -1867,7 +1867,7 @@ export function WrightFisherLab() {
                       );
                     })()}
                     <div className="min-w-0">
-                      <div className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+                      <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                         {isBn ? 'পরিবেশ নির্বাচন (মেনু)' : 'Habitat Environment'}
                       </div>
                       <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
