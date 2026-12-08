@@ -264,7 +264,7 @@ export function HomePage({
         {/* ============================================================
             LEFT RAIL, Streak XP + Learn Evolution + Bioinformetrics Student Archive
            ============================================================ */}
-        <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
+        <aside className="rail-scroll order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           {/* Daily Discovery XP & Level Progress Card */}
           <div className="feed-card p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -457,91 +457,91 @@ export function HomePage({
               <HeroLeafCreatures pointer={leafPointer} />
 
               <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
-                  <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
-                  <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
-                </div>
-                <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
-                  <span className="block overflow-hidden">
-                    <span className="hero-line-reveal">
-                      {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
+                <div className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
+                    <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
+                    <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
+                  </div>
+                  <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
+                    <span className="block overflow-hidden">
+                      <span className="hero-line-reveal">
+                        {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
+                      </span>
                     </span>
-                  </span>
-                  <span className="block overflow-hidden">
-                    <span className="hero-line-reveal-delay">
-                      {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
+                    <span className="block overflow-hidden">
+                      <span className="hero-line-reveal-delay">
+                        {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
+                      </span>
                     </span>
-                  </span>
-                </h1>
+                  </h1>
 
-                <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
-                  {isBn ? (
-                    <>
-                      বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
-                      বেঁচে থাকে। নিচের{' '}
-                      <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
-                      <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
-                      <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
-                      <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
-                      চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে।
-                    </>
-                  ) : (
-                    <>
-                      Evolution has no blueprint, different habitats favor different survivors. Switch
-                      between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
-                      <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
-                      <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
-                      <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
-                      watch who blends in and who gets spotted.
-                    </>
-                  )}
-                </p>
-              </div>
-
-              <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
-                <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
-                  {isBn
-                    ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
-                    : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
+                  <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+                    {isBn ? (
+                      <>
+                        বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                        বেঁচে থাকে। নিচের{' '}
+                        <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
+                        <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
+                        <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
+                        <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
+                        চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে।
+                      </>
+                    ) : (
+                      <>
+                        Evolution has no blueprint, different habitats favor different survivors. Switch
+                        between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
+                        <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
+                        <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
+                        <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
+                        watch who blends in and who gets spotted.
+                      </>
+                    )}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => onSelectChapter('evo-ch1')}
-                    className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
-                    style={{
-                      backgroundColor: 'var(--inv-accent)',
-                      color: 'var(--inv-on-accent)',
-                    }}
-                  >
-                    <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
-                    <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
-                  </button>
+                <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
+                  <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
+                    {isBn
+                      ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
+                      : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onSelectChapter(activeChapter.id)}
-                    className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
-                    style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
-                  >
-                    <span>
-                      {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onSelectChapter('evo-ch1')}
+                      className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
+                      style={{
+                        backgroundColor: 'var(--inv-accent)',
+                        color: 'var(--inv-on-accent)',
+                      }}
+                    >
+                      <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
+                      <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={onOpenRoadmap}
-                    className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
-                  >
-                    <Compass className="h-4 w-4" strokeWidth={1.6} />
-                    <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectChapter(activeChapter.id)}
+                      className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
+                      style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
+                    >
+                      <span>
+                        {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={onOpenRoadmap}
+                      className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
+                    >
+                      <Compass className="h-4 w-4" strokeWidth={1.6} />
+                      <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
               </div>
             </div>
 
@@ -972,88 +972,88 @@ export function HomePage({
                   </div>
                 </article>
 
-            {/* All 5 Books Shelf (V1–V5) */}
-  <div id="books-shelf" className="space-y-2.5 pt-2">
-    <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
-      <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
-      <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
-    </div>
-    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-      {tracks.map((track, tIdx) => {
-        const isCurrent = track.id === activeChapter.trackId;
-        const list = chapters.filter((c) => c.trackId === track.id);
-        const done = list.filter((c) => completedChapters.includes(c.id)).length;
-        const pct = list.length > 0 ? Math.round((done / list.length) * 100) : 0;
-        const Icon =
-          track.id === 'bioinformatics'
-            ? Dna
-            : track.id === 'bioinformetrics'
-              ? Network
-              : track.id === 'molbio'
-                ? FlaskConical
-                : track.id === 'evolution'
-                  ? GitBranch
-                  : Atom;
-        return (
-          <button
-            key={track.id}
-            type="button"
-            onClick={() => onSelectTrack(track.id)}
-            className="btn-transition flex items-center gap-2.5 rounded-[10px] border p-3 text-left"
-            style={
-              isCurrent
-                ? {
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--hairline-strong)',
-                  boxShadow: 'var(--shadow-sm)',
-                }
-                : {
-                  backgroundColor: 'var(--bg-raised)',
-                  borderColor: 'var(--hairline)',
-                }
-            }
-          >
-            <Icon
-              className="h-4 w-4 shrink-0"
-              strokeWidth={1.65}
-              style={{ color: isCurrent ? 'var(--accent)' : 'var(--ink-muted)' }}
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center justify-between gap-1 text-xs">
-                <span className="font-code text-[11px] text-[var(--ink-muted)]">
-                  {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
-                </span>
-                <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
-                  {done}/{list.length}
-                </span>
-              </div>
-              <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
-                {isBn ? track.title : track.englishTitle}
-              </div>
-              <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--hairline)]">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${pct}%`,
-                    backgroundColor: isCurrent ? 'var(--accent)' : 'var(--ink-muted)',
-                  }}
-                />
-              </div>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  </div>
-          </section>
-        );
-      })()}
+                {/* All 5 Books Shelf (V1–V5) */}
+                <div id="books-shelf" className="space-y-2.5 pt-2">
+                  <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
+                    <span>{isBn ? 'সব ৫টি বই (খণ্ড ১–৫)' : 'All 5 Books (Volumes 1–5)'}</span>
+                    <span className="font-code tabular-nums">{tracks.length} {isBn ? 'টি বই' : 'books'}</span>
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {tracks.map((track, tIdx) => {
+                      const isCurrent = track.id === activeChapter.trackId;
+                      const list = chapters.filter((c) => c.trackId === track.id);
+                      const done = list.filter((c) => completedChapters.includes(c.id)).length;
+                      const pct = list.length > 0 ? Math.round((done / list.length) * 100) : 0;
+                      const Icon =
+                        track.id === 'bioinformatics'
+                          ? Dna
+                          : track.id === 'bioinformetrics'
+                            ? Network
+                            : track.id === 'molbio'
+                              ? FlaskConical
+                              : track.id === 'evolution'
+                                ? GitBranch
+                                : Atom;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => onSelectTrack(track.id)}
+                          className="btn-transition flex items-center gap-2.5 rounded-[10px] border p-3 text-left"
+                          style={
+                            isCurrent
+                              ? {
+                                backgroundColor: 'var(--bg-card)',
+                                borderColor: 'var(--hairline-strong)',
+                                boxShadow: 'var(--shadow-sm)',
+                              }
+                              : {
+                                backgroundColor: 'var(--bg-raised)',
+                                borderColor: 'var(--hairline)',
+                              }
+                          }
+                        >
+                          <Icon
+                            className="h-4 w-4 shrink-0"
+                            strokeWidth={1.65}
+                            style={{ color: isCurrent ? 'var(--accent)' : 'var(--ink-muted)' }}
+                          />
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center justify-between gap-1 text-xs">
+                              <span className="font-code text-[11px] text-[var(--ink-muted)]">
+                                {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
+                              </span>
+                              <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+                                {done}/{list.length}
+                              </span>
+                            </div>
+                            <div className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                              {isBn ? track.title : track.englishTitle}
+                            </div>
+                            <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--hairline)]">
+                              <div
+                                className="h-full rounded-full"
+                                style={{
+                                  width: `${pct}%`,
+                                  backgroundColor: isCurrent ? 'var(--accent)' : 'var(--ink-muted)',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            );
+          })()}
         </div>
 
         {/* ============================================================
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
-        <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
+        <aside className="rail-scroll order-3 space-y-4 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
