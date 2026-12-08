@@ -2,12 +2,15 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Atom,
+  Award,
   BookOpen,
   Clock,
   Compass,
   Database,
   Dna,
+  ExternalLink,
   FileText,
+  Flame,
   FlaskConical,
   GitBranch,
   Globe,
@@ -27,8 +30,10 @@ import type { ProofSectionTab } from './EvolutionProofView';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
+import { EvolutionStoriesBar } from './EvolutionStoriesBar';
 import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
 import { OneZoomExplorer } from './OneZoomExplorer';
+import { SocialDiscoveryFeed } from './SocialDiscoveryFeed';
 
 interface HomePageProps {
   tracks: TrackMeta[];
@@ -40,6 +45,9 @@ interface HomePageProps {
   onOpenRoadmap: () => void;
   onOpenBlog: (postId?: string) => void;
   onOpenProof?: (tab?: ProofSectionTab) => void;
+  onOpenEvo101?: (unitId?: string) => void;
+  onOpenTreeRoom?: (tab?: 'primer' | 'misinterpretations' | 'field-guide') => void;
+  onOpenOneZoom?: () => void;
 }
 
 interface TopicCardSpec {
@@ -144,11 +152,59 @@ export function HomePage({
   onOpenRoadmap,
   onOpenBlog,
   onOpenProof,
+  onOpenEvo101,
+  onOpenTreeRoom,
+  onOpenOneZoom,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const { actor, allPosts, readingStats, getEngagement } = useAuth();
   const [leafPointer, setLeafPointer] = useState<LeafPointerState | null>(null);
+  const [viewedStoriesCount, setViewedStoriesCount] = useState(0);
+  const [votedPollsCount, setVotedPollsCount] = useState(0);
+
+  const discoveryXp =
+    completedChapters.length * 40 +
+    viewedStoriesCount * 15 +
+    votedPollsCount * 20 +
+    Math.floor(readingStats.totalSeconds / 60) * 5;
+  const levelInfo =
+    discoveryXp >= 500
+      ? { level: 4, titleEn: 'Evolution Scholar', titleBn: 'বিবর্তন গবেষক', nextXp: 1000 }
+      : discoveryXp >= 220
+        ? { level: 3, titleEn: 'Genome Detective', titleBn: 'জিনোম গোয়েন্দা', nextXp: 500 }
+        : discoveryXp >= 80
+          ? { level: 2, titleEn: 'Field Naturalist', titleBn: 'ফিল্ড ন্যাচারালিস্ট', nextXp: 220 }
+          : { level: 1, titleEn: 'Curious Explorer', titleBn: 'কৌতূহলী অভিযাত্রী', nextXp: 80 };
+  const xpPct = Math.min(100, Math.round((discoveryXp / levelInfo.nextXp) * 100));
+
+  const handleStoryNavTarget = (target: string) => {
+    if (target === 'home') {
+      document
+        .getElementById('natural-selection-live')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (target === 'primate') {
+      document
+        .getElementById('evolutionary-tree-live')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (target === 'onezoom') {
+      if (onOpenOneZoom) {
+        onOpenOneZoom();
+      } else {
+        document
+          .getElementById('onezoom-life-tree')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (target === 'ltee') {
+      onOpenProof?.('experiments');
+    } else if (target === 'myths') {
+      onOpenProof?.('myths');
+    } else if (target === 'evo101') {
+      onOpenEvo101?.('intro');
+    } else if (target === 'treeroom') {
+      onOpenTreeRoom?.('primer');
+    }
+  };
 
   const updateLeafPointer = (clientX: number, clientY: number, el: HTMLDivElement) => {
     const rect = el.getBoundingClientRect();
@@ -206,10 +262,50 @@ export function HomePage({
     <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
       <div className="grid gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
-            LEFT RAIL, Teaching Evolution + Bioinformetrics Student Archive
+            LEFT RAIL, Streak XP + Learn Evolution + Bioinformetrics Student Archive
            ============================================================ */}
         <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-[76px]">
-          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
+          {/* Daily Discovery XP & Level Progress Card */}
+          <div className="feed-card p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+                <Award className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.8} />
+                <span>
+                  {isBn ? `লেভেল ${levelInfo.level}` : `Level ${levelInfo.level}`} ·{' '}
+                  {isBn ? levelInfo.titleBn : levelInfo.titleEn}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)] tabular-nums">
+                <Flame className="h-3 w-3 text-[var(--like-color)]" />
+                {discoveryXp} XP
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max(8, xpPct)}%`,
+                  backgroundColor: 'var(--accent)',
+                  transition: 'width 260ms var(--ease-ui)',
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] font-code text-[var(--ink-muted)] tabular-nums">
+              <span>
+                {viewedStoriesCount}/7 {isBn ? 'স্টোরি' : 'stories'}
+              </span>
+              <span>
+                {votedPollsCount}/4 {isBn ? 'কুইজ' : 'polls'}
+              </span>
+              <span>
+                {completedChapters.length}/{chapters.length} {isBn ? 'অধ্যায়' : 'ch.'}
+              </span>
+            </div>
+          </div>
+
+          <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Dna className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -264,7 +360,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
+          <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
@@ -306,11 +402,17 @@ export function HomePage({
             CENTER MAIN STAGE, Compact Width Preserved by Default
            ============================================================ */}
         <div
-          className="order-1 mx-auto w-full min-w-0 space-y-10 lg:order-2"
+          className="order-1 mx-auto w-full min-w-0 space-y-6 lg:order-2"
           style={{
             maxWidth: 'clamp(640px, calc(1040px * var(--graphics-scale, 0.85)), 1180px)',
           }}
         >
+          {/* Instagram-Style Top Evolution Stories Rail */}
+          <EvolutionStoriesBar
+            onNavigateTarget={handleStoryNavTarget}
+            onViewedCountChange={setViewedStoriesCount}
+          />
+
           {/* ============================================================
           FULL-WIDTH NATURAL SELECTION COVER, Narrative Header + Full Interactive Lab
          ============================================================ */}
@@ -467,6 +569,19 @@ export function HomePage({
                   type="button"
                   onClick={() => {
                     document
+                      .getElementById('featured-documentary')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+                >
+                  <PlaySquare className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                  <span>{isBn ? '৪কে প্রামাণ্যচিত্র' : '4K Documentary'}</span>
+                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
                       .getElementById('evolutionary-tree-live')
                       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
@@ -516,49 +631,130 @@ export function HomePage({
           </section>
 
           {/* ============================================================
-              LIVE 40 MA PRIMATE EVOLUTIONARY TREE ON HOME PAGE
+              SOCIAL DISCOVERY FEED (Polls + Interactive Primate Tree + Visual Carousels + OneZoom + Essays)
+             ============================================================ */}
+          <SocialDiscoveryFeed
+            posts={allPosts}
+            onNavigateTarget={handleStoryNavTarget}
+            onSelectChapter={onSelectChapter}
+            onOpenBlog={onOpenBlog}
+            onPollVotesChange={setVotedPollsCount}
+            primateTreeSlot={
+              <section
+                id="evolutionary-tree-live"
+                data-cinematic=""
+                aria-label={
+                  isBn ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন' : 'Interactive Primate Evolutionary Tree'
+                }
+                className="feed-card p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-[2px] rounded-full bg-[var(--accent)]"
+                    />
+                    <GitBranch className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>
+                      {isBn
+                        ? '@PrimateGenomics · ৪০ মিলিয়ন বছরের সাধারণ পূর্বপুরুষ বৃক্ষ'
+                        : '@PrimateGenomics · 40 Ma Common Ancestry Tree'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {onOpenTreeRoom && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenTreeRoom('misinterpretations')}
+                        className="btn-transition inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      >
+                        <span>{isBn ? 'ট্রি রুম গাইড' : 'Open Tree Room'}</span>
+                      </button>
+                    )}
+                    {onOpenProof && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenProof('experiments')}
+                        className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                      >
+                        <span>{isBn ? 'সব ৪টি প্রমাণ ল্যাব' : 'All 4 Proof Labs'}</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <PrimateTreeLab />
+              </section>
+            }
+            oneZoomSlot={
+              <section
+                id="onezoom-life-tree"
+                data-cinematic=""
+                aria-label={
+                  isBn ? 'OneZoom প্রাণবৃক্ষ উইন্ডো' : 'OneZoom Tree of Life Interactive Window'
+                }
+                className="feed-card p-4 sm:p-6 scroll-mt-[76px]"
+              >
+                <OneZoomExplorer variant="embedded" />
+              </section>
+            }
+          />
+
+          {/* ============================================================
+              FEATURED DOCUMENTARY VIDEO: DAVID ATTENBOROUGH (4K)
              ============================================================ */}
           <section
-            id="evolutionary-tree-live"
+            id="featured-documentary"
             data-cinematic=""
-            aria-label={isBn ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন' : 'Interactive Primate Evolutionary Tree'}
-            className="surface-card-lifted rounded-[16px] p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
+            aria-label={isBn ? 'নির্বাচিত বিবর্তন প্রামাণ্যচিত্র' : 'Featured Evolution Documentary'}
+            className="feed-card p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
               <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
                 <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[var(--accent)]" />
-                <GitBranch className="h-3.5 w-3.5" strokeWidth={1.7} />
+                <PlaySquare className="h-3.5 w-3.5" strokeWidth={1.7} />
                 <span>
                   {isBn
-                    ? '০২ · সাধারণ পূর্বপুরুষের বিবর্তন বৃক্ষ (৪০ মিলিয়ন বছর)'
-                    : '02 · Common Ancestry Tree (40 Ma)'}
+                    ? 'নির্বাচিত প্রামাণ্যচিত্র · Our World · 4K'
+                    : 'Featured Documentary · Our World · 4K'}
                 </span>
               </div>
-              {onOpenProof && (
-                <button
-                  type="button"
-                  onClick={() => onOpenProof('experiments')}
-                  className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-                >
-                  <span>{isBn ? 'সব ৪টি প্রমাণ ল্যাব দেখো' : 'All 4 Proof Labs'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-                </button>
-              )}
+              <a
+                href="https://www.youtube.com/watch?v=kIP8r7kUc5c"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                <span>{isBn ? 'YouTube-এ দেখো' : 'Watch on YouTube'}</span>
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </a>
             </div>
 
-            <PrimateTreeLab />
-          </section>
+            <div className="space-y-1">
+              <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
+                {isBn
+                  ? 'ডেভিড অ্যাটেনবরোর সাথে প্রাণের বিবর্তন (4K প্রামাণ্যচিত্র)'
+                  : 'The Evolution of Life with David Attenborough (4K Documentary)'}
+              </h2>
+              <p className="prose-reading max-w-[68ch] text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {isBn
+                  ? 'সমুদ্রের আদিম এককোষী প্রাণ থেকে স্থলভাগের বন, ডাইনোসর, স্তন্যপায়ী ও আধুনিক জীববৈচিত্র্য পর্যন্ত প্রাণের ৪ বিলিয়ন বছরের ধারাবাহিক যাত্রা।'
+                  : 'Follow nearly four billion years of evolutionary transitions, from oceanic microbial mats and early arthropods to terrestrial vertebrates and living biodiversity.'}
+              </p>
+            </div>
 
-          {/* ============================================================
-              ONEZOOM LIVE TREE OF LIFE WINDOW (2.2M+ SPECIES)
-             ============================================================ */}
-          <section
-            id="onezoom-life-tree"
-            data-cinematic=""
-            aria-label={isBn ? 'OneZoom প্রাণবৃক্ষ উইন্ডো' : 'OneZoom Tree of Life Interactive Window'}
-            className="surface-card-lifted rounded-[16px] p-4 sm:p-6 scroll-mt-[76px]"
-          >
-            <OneZoomExplorer variant="embedded" />
+            <div className="relative aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline-strong)] bg-[#141712]">
+              <iframe
+                src="https://www.youtube.com/embed/kIP8r7kUc5c?rel=0"
+                title="The Evolution of Life with David Attenborough (4K Documentary)"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
           </section>
 
           {/* ============================================================
@@ -858,7 +1054,7 @@ export function HomePage({
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
         <aside className="order-3 space-y-4 lg:sticky lg:top-[76px]">
-          <div className="surface-card-lifted rounded-[14px] p-4 space-y-3">
+          <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
                 <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
