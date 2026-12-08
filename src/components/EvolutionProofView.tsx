@@ -424,8 +424,46 @@ export function EvolutionProofView({
             </div>
           )}
           {(activeLabFocus === 'all' || activeLabFocus === 'ltee') && (
-            <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
-              <LteeSimulationLab />
+            <div className="space-y-4">
+              <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
+                <LteeSimulationLab />
+              </div>
+
+              <div className="surface-card rounded-[16px] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-code text-[var(--accent-ink)]">
+                      {isBn
+                        ? 'ভিডিও ও উইকিপিডিয়া আর্কাইভ · ৫৯৮ সেকেন্ড (৯:৫৮) থেকে'
+                        : 'Documentary Companion · Veritasium (starts at 9:58)'}
+                    </div>
+                    <h3 className="font-display text-base sm:text-lg text-[var(--ink-primary)]">
+                      {isBn
+                        ? 'দ্য লংগেস্ট-রানিং ইভোলিউশন এক্সপেরিমেন্ট'
+                        : 'The Longest-Running Evolution Experiment'}
+                    </h3>
+                  </div>
+                  <a
+                    href="https://en.wikipedia.org/wiki/E._coli_long-term_evolution_experiment"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]"
+                  >
+                    <span>{isBn ? 'উইকিপিডিয়া LTEE নিবন্ধ' : 'Wikipedia LTEE Article'}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+                <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/w4sLAQvEH-M?start=598&rel=0"
+                    title="The Longest-Running Evolution Experiment by Veritasium"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              </div>
             </div>
           )}
           {(activeLabFocus === 'all' || activeLabFocus === 'antibiotic') && (

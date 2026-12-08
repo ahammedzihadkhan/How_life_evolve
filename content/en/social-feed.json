@@ -174,7 +174,7 @@
       "handle": "@PopulationGen",
       "timeAgo": "2-Second Challenge",
       "avatarImage": "./thumb-evolution.jpg",
-      "question": "True or False: Evolution happens completely by random luck, so complex eyes and wings are just lucky accidents.",
+      "question": "Does evolution happen purely by random luck, making complex eyes and wings lucky accidents?",
       "options": [
         {
           "id": "a",

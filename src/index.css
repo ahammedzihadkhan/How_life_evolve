@@ -259,6 +259,117 @@ figure svg:not(.svg-unbounded),
   -webkit-backdrop-filter: saturate(140%) blur(12px);
 }
 
+.nav-tooltip-trigger {
+  position: relative;
+}
+
+.nav-tooltip {
+  position: absolute;
+  top: calc(100% + 9px);
+  z-index: 60;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  background-color: #11181c;
+  color: #f8fafc;
+  border: 1px solid rgba(248, 250, 252, 0.14);
+  box-shadow: var(--shadow-popover);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms var(--ease-enter), transform 150ms var(--ease-enter), visibility 150ms var(--ease-enter);
+}
+
+.dark .nav-tooltip {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.nav-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background-color: inherit;
+  border-left: 1px solid rgba(248, 250, 252, 0.14);
+  border-top: 1px solid rgba(248, 250, 252, 0.14);
+}
+
+.dark .nav-tooltip::before {
+  border-left-color: rgba(15, 23, 42, 0.12);
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+.nav-tooltip-center {
+  left: 50%;
+  transform: translate(-50%, -4px) scale(0.96);
+}
+
+.nav-tooltip-center::before {
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.nav-tooltip-left {
+  left: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.nav-tooltip-left::before {
+  left: 14px;
+  transform: rotate(45deg);
+}
+
+.nav-tooltip-right {
+  right: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.nav-tooltip-right::before {
+  right: 14px;
+  transform: rotate(45deg);
+}
+
+.nav-tooltip-trigger:hover > .nav-tooltip-center,
+.nav-tooltip-trigger:focus-visible > .nav-tooltip-center {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.nav-tooltip-trigger:hover > .nav-tooltip-left,
+.nav-tooltip-trigger:focus-visible > .nav-tooltip-left,
+.nav-tooltip-trigger:hover > .nav-tooltip-right,
+.nav-tooltip-trigger:focus-visible > .nav-tooltip-right {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-tooltip {
+    transition: opacity 100ms linear, visibility 100ms linear;
+  }
+
+  .nav-tooltip-center,
+  .nav-tooltip-left,
+  .nav-tooltip-right,
+  .nav-tooltip-trigger:hover > .nav-tooltip-center,
+  .nav-tooltip-trigger:focus-visible > .nav-tooltip-center,
+  .nav-tooltip-trigger:hover > .nav-tooltip-left,
+  .nav-tooltip-trigger:focus-visible > .nav-tooltip-left,
+  .nav-tooltip-trigger:hover > .nav-tooltip-right,
+  .nav-tooltip-trigger:focus-visible > .nav-tooltip-right {
+    transform: none;
+  }
+}
+
 .specimen-spotlight {
   position: relative;
 }

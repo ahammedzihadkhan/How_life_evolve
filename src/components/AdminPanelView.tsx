@@ -141,15 +141,43 @@ export function AdminPanelView({
   const {
     actor,
     accounts,
+    dbMode,
     customPosts,
     allPosts,
     saveCustomPost,
     updatePostStatus,
     deleteCustomPost,
+    updateChapterContent,
     getEngagement,
   } = useAuth();
 
-  const [tab, setTab] = useState<'editor' | 'analytics'>('editor');
+  const [tab, setTab] = useState<'editor' | 'chapters' | 'analytics'>('editor');
+  const [cmsChapterId, setCmsChapterId] = useState<string>(chapters[0]?.id ?? 'molbio-ch1');
+  const [cmsTitle, setCmsTitle] = useState('');
+  const [cmsShortTitle, setCmsShortTitle] = useState('');
+  const [cmsSubtitle, setCmsSubtitle] = useState('');
+  const [cmsMinutes, setCmsMinutes] = useState(12);
+  const [cmsLevel, setCmsLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
+  const [cmsAnalogyTitle, setCmsAnalogyTitle] = useState('');
+  const [cmsAnalogyStory, setCmsAnalogyStory] = useState('');
+  const [cmsAnalogyTakeaway, setCmsAnalogyTakeaway] = useState('');
+  const [cmsSummary, setCmsSummary] = useState('');
+  const [cmsNotice, setCmsNotice] = useState('');
+  const [cmsSaving, setCmsSaving] = useState(false);
+
+  useEffect(() => {
+    const ch = chapters.find((c) => c.id === cmsChapterId) ?? chapters[0];
+    if (!ch) return;
+    setCmsTitle(ch.title);
+    setCmsShortTitle(ch.shortTitle);
+    setCmsSubtitle(ch.subtitle);
+    setCmsMinutes(ch.estimatedMinutes);
+    setCmsLevel(ch.level);
+    setCmsAnalogyTitle(ch.analogy.title);
+    setCmsAnalogyStory(ch.analogy.story);
+    setCmsAnalogyTakeaway(ch.analogy.keyTakeaway);
+    setCmsSummary(ch.coreConcept.summary);
+  }, [cmsChapterId, chapters, lang]);
   const [docLang, setDocLang] = useState<'en' | 'bn'>(isBn ? 'bn' : 'en');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [category, setCategory] = useState<'evolution' | 'bioinformetrics'>('evolution');
@@ -522,22 +550,44 @@ export function AdminPanelView({
           </div>
 
           {actor.role === 'admin' && (
-            <button
-              type="button"
-              onClick={() => setTab((t) => (t === 'editor' ? 'analytics' : 'editor'))}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs font-medium text-[var(--ink-primary)]"
-            >
-              <BarChart3 className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>
-                {tab === 'editor'
-                  ? isBn
-                    ? 'রিডিং ট্র্যাকার'
-                    : 'Reading Tracker'
-                  : isBn
-                    ? 'এডিটর'
-                    : 'Back to Doc'}
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setTab((t) => (t === 'chapters' ? 'editor' : 'chapters'))}
+                className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] px-3 text-xs font-medium"
+                style={
+                  tab === 'chapters'
+                    ? {
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--on-accent)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-raised)',
+                        color: 'var(--ink-primary)',
+                      }
+                }
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>{isBn ? 'অধ্যায় CMS' : 'Chapters CMS'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTab((t) => (t === 'analytics' ? 'editor' : 'analytics'))}
+                className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs font-medium text-[var(--ink-primary)]"
+              >
+                <BarChart3 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>
+                  {tab === 'analytics'
+                    ? isBn
+                      ? 'এডিটর'
+                      : 'Back to Doc'
+                    : isBn
+                      ? 'রিডিং ট্র্যাকার'
+                      : 'Reading Tracker'}
+                </span>
+              </button>
+            </>
           )}
 
           {editingId && (
@@ -574,7 +624,179 @@ export function AdminPanelView({
         </div>
       </div>
 
-      {tab === 'editor' ? (
+      {tab === 'chapters' ? (
+        <div className="surface-card rounded-[16px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
+            <div>
+              <h2 className="font-display text-lg text-[var(--ink-primary)]">
+                {isBn
+                  ? `ডাইনামিক অধ্যায় CMS (${isBn ? 'বাংলা' : 'English'} সংস্করণ)`
+                  : `Dynamic Chapters CMS (${lang.toUpperCase()})`}
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)]">
+                {dbMode === 'api'
+                  ? isBn
+                    ? 'সব পরিবর্তন সরাসরি SQLite ডেটাবেজে সংরক্ষিত হবে।'
+                    : 'Changes save directly into the SQLite database and update all textbook views live.'
+                  : isBn
+                    ? 'সেভ করতে ডাইনামিক সার্ভার (`npm run server`) চালু রাখুন।'
+                    : 'Start the API server (`npm run server`) to save live database edits.'}
+              </p>
+            </div>
+            <select
+              aria-label="Select chapter to edit"
+              value={cmsChapterId}
+              onChange={(e) => {
+                setCmsChapterId(e.target.value);
+                setCmsNotice('');
+              }}
+              className="h-9 max-w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+            >
+              {chapters.map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  {ch.trackId.toUpperCase()} · {String(ch.number).padStart(2, '0')} · {ch.shortTitle}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs">
+              <span className="font-medium text-[var(--ink-secondary)]">Title</span>
+              <input
+                type="text"
+                value={cmsTitle}
+                onChange={(e) => setCmsTitle(e.target.value)}
+                className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+              />
+            </label>
+            <label className="space-y-1 text-xs">
+              <span className="font-medium text-[var(--ink-secondary)]">Short Sidebar Title</span>
+              <input
+                type="text"
+                value={cmsShortTitle}
+                onChange={(e) => setCmsShortTitle(e.target.value)}
+                className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs">
+              <span className="font-medium text-[var(--ink-secondary)]">Difficulty Level</span>
+              <select
+                value={cmsLevel}
+                onChange={(e) =>
+                  setCmsLevel(e.target.value as 'beginner' | 'intermediate' | 'advanced')
+                }
+                className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+              >
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs">
+              <span className="font-medium text-[var(--ink-secondary)]">Estimated Minutes</span>
+              <input
+                type="number"
+                min={1}
+                max={120}
+                value={cmsMinutes}
+                onChange={(e) => setCmsMinutes(Number(e.target.value) || 10)}
+                className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+              />
+            </label>
+          </div>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[var(--ink-secondary)]">Subtitle</span>
+            <textarea
+              rows={2}
+              value={cmsSubtitle}
+              onChange={(e) => setCmsSubtitle(e.target.value)}
+              className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-2.5 text-xs text-[var(--ink-primary)]"
+            />
+          </label>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[var(--ink-secondary)]">Analogy Title</span>
+            <input
+              type="text"
+              value={cmsAnalogyTitle}
+              onChange={(e) => setCmsAnalogyTitle(e.target.value)}
+              className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+            />
+          </label>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[var(--ink-secondary)]">Analogy Story</span>
+            <textarea
+              rows={3}
+              value={cmsAnalogyStory}
+              onChange={(e) => setCmsAnalogyStory(e.target.value)}
+              className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-2.5 text-xs text-[var(--ink-primary)]"
+            />
+          </label>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[var(--ink-secondary)]">Key Takeaway</span>
+            <input
+              type="text"
+              value={cmsAnalogyTakeaway}
+              onChange={(e) => setCmsAnalogyTakeaway(e.target.value)}
+              className="h-9 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)]"
+            />
+          </label>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[var(--ink-secondary)]">Core Concept Summary</span>
+            <textarea
+              rows={3}
+              value={cmsSummary}
+              onChange={(e) => setCmsSummary(e.target.value)}
+              className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-2.5 text-xs text-[var(--ink-primary)]"
+            />
+          </label>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span className="text-xs text-[var(--accent-ink)]">{cmsNotice}</span>
+            <button
+              type="button"
+              disabled={cmsSaving || !updateChapterContent}
+              onClick={async () => {
+                if (!updateChapterContent) return;
+                setCmsSaving(true);
+                setCmsNotice('');
+                const res = await updateChapterContent(cmsChapterId, lang, {
+                  title: cmsTitle,
+                  shortTitle: cmsShortTitle,
+                  subtitle: cmsSubtitle,
+                  estimatedMinutes: cmsMinutes,
+                  level: cmsLevel,
+                  analogyTitle: cmsAnalogyTitle,
+                  analogyStory: cmsAnalogyStory,
+                  analogyKeyTakeaway: cmsAnalogyTakeaway,
+                  coreSummary: cmsSummary,
+                });
+                setCmsSaving(false);
+                setCmsNotice(
+                  res.ok
+                    ? isBn
+                      ? 'ডেটাবেজে সফলভাবে সংরক্ষিত হয়েছে।'
+                      : 'Saved directly to SQLite database.'
+                    : res.error ?? 'Save failed.'
+                );
+              }}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium disabled:opacity-50"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>{cmsSaving ? 'Saving...' : isBn ? 'ডেটাবেজে সেভ করো' : 'Save Chapter to DB'}</span>
+            </button>
+          </div>
+        </div>
+      ) : tab === 'editor' ? (
         <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
           {/* Google Docs Main Workspace */}
           <div className="space-y-3 lg:col-span-9">

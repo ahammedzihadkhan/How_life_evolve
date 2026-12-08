@@ -1,6 +1,24 @@
 {
   "posts": [
     {
+      "id": "video-veritasium-ltee",
+      "kind": "reel",
+      "authorId": "blogger-1",
+      "authorName": "Tariq Hasan",
+      "authorHandle": "@tariq_essays",
+      "avatarColor": "#0284c7",
+      "createdAt": "Just now",
+      "tag": "#LenskiLTEE",
+      "videoEmbedUrl": "https://www.youtube.com/embed/w4sLAQvEH-M?start=598&rel=0",
+      "sourceCredit": "Veritasium · YouTube (starts at 9:58) + Wikipedia LTEE",
+      "sourceUrl": "https://www.youtube.com/watch?v=w4sLAQvEH-M&t=598s",
+      "caption": "Watch the exact moment Richard Lenski's Ara-3 E. coli line unlocked aerobic citrate digestion after 31,500 generations in DM25 flasks.",
+      "scienceBreakdown": "Between generations 31,500 and 33,127, a 2,933-bp head-to-tail tandem duplication moved a silent copy of the citT transporter directly behind the aerobic rnk promoter. Coupled with earlier gltA potentiation and later dctA refinement, Ara-3 evolved a brand-new metabolic innovation now tracked past 80,000 generations.",
+      "chapterId": "evo-ch1",
+      "likeSeed": 815,
+      "brainSeed": 442
+    },
+    {
       "id": "reddit-cvalue-axolotl",
       "kind": "meme",
       "authorId": "student-1",
@@ -32,7 +50,7 @@
       "isFullMemeImage": true,
       "sourceCredit": "r/biologymemes · u/Pure-Astronaut3281",
       "sourceUrl": "https://redd.it/1xzkl6w",
-      "caption": "Evolution taxonomy in one picture: nested clades all the way down, so you never outgrow your ancestors.",
+      "caption": "Why evolutionary clades nest inside one another so no species ever outgrows its ancestors.",
       "scienceBreakdown": "In cladistics, every monophyletic group (clade) contains one common ancestor plus all of its descendants. That is why birds are technically theropod dinosaurs, mammals remain tetrapods, and humans stay nested inside Primates.",
       "chapterId": "evo-ch4",
       "likeSeed": 591,
@@ -143,7 +161,7 @@
         },
         {
           "badge": "03 · Gen 31,500",
-          "headline": "Boom: Tandem Duplication rnk-citT",
+          "headline": "Tandem rnk-citT duplication unlocks citrate",
           "subtext": "One copy-paste jump turns citrate buffer into rocket fuel, turning Ara-3 cloudy overnight.",
           "image": "./thumb-evolution.jpg"
         }
@@ -177,7 +195,7 @@
       "createdAt": "10h ago",
       "tag": "#Superbugs",
       "image": "./memes/tpl-anakin-padme.png",
-      "topText": "ME STOPPING ANTIBIOTICS EARLY: \"I FEEL BETTER ALREADY!\" / BACTERIA WITH 1 MUTATION:",
+      "topText": "STOPPING ANTIBIOTICS ON DAY 3 BECAUSE YOU FEEL BETTER",
       "bottomText": "YOU KILLED MY COMPETITORS SO MY RESISTANT CLONES CAN GROW RIGHT? / ...RIGHT?",
       "caption": "Nothing teaches Natural Selection faster than watching a partial-dose Petri dish grow back.",
       "scienceBreakdown": "Natural selection does not create mutations on demand; stopping therapy early simply removes sensitive competitors so pre-existing tolerant mutants rapidly dominate the colony.",
@@ -284,7 +302,7 @@
       "avatarColor": "#059669",
       "createdAt": "2d ago",
       "tag": "#NaturalSelection",
-      "caption": "Hot take for dinner arguments: Evolution is NOT random chance building a Boeing 747 in a junkyard. Mutations shuffle the deck randomly; Natural Selection keeps only winning hands step by step across millions of rounds.",
+      "caption": "Evolution is never random chance building a Boeing 747 in a junkyard. Mutations shuffle the deck randomly while natural selection keeps winning hands step by step across millions of rounds.",
       "scienceBreakdown": "Richard Dawkins (1986) and Nilsson & Pelger (1994) showed how cumulative selection reaches camera-eye optics from a light-sensitive spot in roughly 364,000 generations without needing saltation.",
       "chapterId": "evo-ch3",
       "likeSeed": 276,

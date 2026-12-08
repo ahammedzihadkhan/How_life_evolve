@@ -9,6 +9,48 @@ import { TopBar } from './components/TopBar';
 import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContext';
 import { LanguageContext } from './context/LanguageContext';
 import { BLOG_POSTS, type BlogPost } from './data/blogPosts';
+import {
+  apiAddComment,
+  apiDeleteBlog,
+  apiFetchBlogs,
+  apiFetchCurriculum,
+  apiFetchEngagements,
+  apiHealth,
+  apiListProfiles,
+  apiLoadProgress,
+  apiLogin,
+  apiLogout,
+  apiMe,
+  apiRegister,
+  apiSaveProgress,
+  apiSaveReadingTime,
+  apiSwitchDemoAccount,
+  apiToggleReaction,
+  apiUpdateBlogStatus,
+  apiUpdateChapter,
+  apiUpsertBlog,
+  type ChapterCmsPatch,
+} from './db/apiClient';
+import {
+  dbAddComment,
+  dbDeleteBlogPost,
+  dbFetchBlogPosts,
+  dbFetchEngagements,
+  dbGetSessionProfile,
+  dbListProfiles,
+  dbLoadReadingStats,
+  dbLoadUserProgress,
+  dbSaveReadingSeconds,
+  dbSaveUserProgress,
+  dbSignIn,
+  dbSignOut,
+  dbSignUp,
+  dbToggleReaction,
+  dbUpdateBlogPostStatus,
+  dbUpsertBlogPost,
+  isUuid,
+} from './db/repository';
+import { dbMode, isSupabaseConfigured, supabase } from './db/supabaseClient';
 import { useCinematicScroll } from './hooks/useCinematicScroll';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
@@ -138,18 +180,19 @@ export function App() {
   const [treeRoomTab, setTreeRoomTab] = useState<TreeRoomTab>(() => initialRoute?.treeRoomTab ?? 'primer');
   const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
+  const [liveDbMode, setLiveDbMode] = useState<'api' | 'supabase' | 'local'>(dbMode);
+  const [dynamicTracks, setDynamicTracks] = useState<TrackMeta[] | null>(null);
+  const [dynamicChapters, setDynamicChapters] = useState<ChapterData[] | null>(null);
   const skipHashPushRef = useRef(false);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
   useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
 
-  const allPosts = useMemo(
-    () => [
-      ...customPosts.filter((p) => (p.status ?? 'approved') === 'approved'),
-      ...BLOG_POSTS,
-    ],
-    [customPosts]
-  );
+  const allPosts = useMemo(() => {
+    const customApproved = customPosts.filter((p) => (p.status ?? 'approved') === 'approved');
+    const seen = new Set(customApproved.map((p) => p.id));
+    return [...customApproved, ...BLOG_POSTS.filter((p) => !seen.has(p.id))];
+  }, [customPosts]);
 
   // Live active Reading Time tracker (increments every 5s when reading a chapter or blog post)
   useEffect(() => {
@@ -169,11 +212,16 @@ export function App() {
           },
         };
         saveReadingStats(actor.id, next);
+        if (liveDbMode === 'api' && actor.role !== 'visitor' && next.totalSeconds % 15 === 0) {
+          void apiSaveReadingTime(itemKey, next.byItemSeconds[itemKey]);
+        } else if (isSupabaseConfigured && isUuid(actor.id) && next.totalSeconds % 15 === 0) {
+          void dbSaveReadingSeconds(actor.id, itemKey, next.byItemSeconds[itemKey]);
+        }
         return next;
       });
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [viewMode, progress.activeChapterId, activeBlogId, allPosts, actor.id]);
+  }, [viewMode, progress.activeChapterId, activeBlogId, allPosts, actor.id, actor.role, liveDbMode]);
 
   useEffect(() => {
     if (lang !== 'bn' || bnBundle) return;
@@ -290,6 +338,163 @@ export function App() {
     }
   }, [progress, lang, actor.id, actor.role, viewMode, activeBlogId, allPosts]);
 
+  // Connect to dynamic Node + SQLite API if running (dev proxy / production server)
+  useEffect(() => {
+    let cancelled = false;
+    apiHealth().then(async (alive) => {
+      if (cancelled || !alive) return;
+      setLiveDbMode('api');
+      const [meActor, profiles, blogs, remoteEng, curriculum] = await Promise.all([
+        apiMe(),
+        apiListProfiles(),
+        apiFetchBlogs(),
+        apiFetchEngagements(),
+        apiFetchCurriculum(lang),
+      ]);
+      if (cancelled) return;
+
+      if (profiles.length > 0) setAccounts(profiles);
+      if (blogs.length > 0) setCustomPosts(blogs);
+      if (Object.keys(remoteEng).length > 0) {
+        setEngagements((prev) => ({ ...prev, ...remoteEng }));
+      }
+      if (curriculum) {
+        setDynamicTracks(curriculum.tracks);
+        setDynamicChapters(curriculum.chapters);
+      }
+      if (meActor) {
+        setActiveUserId(meActor.id);
+        saveActiveUserId(meActor.id);
+        const loaded = await apiLoadProgress();
+        if (!cancelled && loaded) {
+          setProgress((cur) => ({
+            ...loaded.progress,
+            language: cur.language,
+            theme: cur.theme,
+          }));
+          setReadingStats(loaded.readingStats);
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Re-fetch dynamic tracks/chapters from SQLite when switching language
+  useEffect(() => {
+    if (liveDbMode !== 'api') return;
+    let cancelled = false;
+    apiFetchCurriculum(lang).then((curriculum) => {
+      if (!cancelled && curriculum) {
+        setDynamicTracks(curriculum.tracks);
+        setDynamicChapters(curriculum.chapters);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveDbMode, lang]);
+
+  // Debounced SQLite API progress sync for signed-in users
+  useEffect(() => {
+    if (liveDbMode !== 'api' || actor.role === 'visitor') return;
+    const timer = window.setTimeout(() => {
+      void apiSaveProgress(progress);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [liveDbMode, actor.id, actor.role, progress]);
+
+  // Hydrate cloud PostgreSQL state on mount & auth updates when Supabase is configured (and API server is absent)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase || liveDbMode === 'api') return;
+    let cancelled = false;
+
+    const hydrateFromDb = async () => {
+      const [sessionActor, profiles, remotePosts, remoteEng] = await Promise.all([
+        dbGetSessionProfile(),
+        dbListProfiles(),
+        dbFetchBlogPosts(),
+        dbFetchEngagements(),
+      ]);
+      if (cancelled) return;
+
+      if (profiles.length > 0 || sessionActor) {
+        setAccounts((prev) => {
+          const map = new globalThis.Map<string, UserAccount>();
+          for (const a of prev) map.set(a.id, a);
+          for (const p of profiles) map.set(p.id, p);
+          if (sessionActor && !map.has(sessionActor.id)) {
+            map.set(sessionActor.id, {
+              id: sessionActor.id,
+              name: sessionActor.name,
+              handle: sessionActor.handle,
+              bio: sessionActor.bio,
+              avatarColor: sessionActor.avatarColor,
+              email: sessionActor.email,
+              password: '',
+              role: sessionActor.role === 'visitor' ? 'member' : sessionActor.role,
+              createdAt: new Date().toISOString().slice(0, 10),
+            });
+          }
+          return Array.from(map.values());
+        });
+      }
+
+      if (remotePosts.length > 0) {
+        setCustomPosts((prev) => {
+          const seen = new Set(remotePosts.map((r) => r.id));
+          return [...remotePosts, ...prev.filter((p) => !seen.has(p.id))];
+        });
+      }
+
+      if (Object.keys(remoteEng).length > 0) {
+        setEngagements((prev) => ({ ...prev, ...remoteEng }));
+      }
+
+      if (sessionActor && isUuid(sessionActor.id)) {
+        setActiveUserId(sessionActor.id);
+        saveActiveUserId(sessionActor.id);
+        const [remoteProg, remoteReading] = await Promise.all([
+          dbLoadUserProgress(sessionActor.id),
+          dbLoadReadingStats(sessionActor.id),
+        ]);
+        if (cancelled) return;
+        if (remoteProg) {
+          setProgress((cur) => ({
+            ...remoteProg,
+            language: cur.language,
+            theme: cur.theme,
+          }));
+        }
+        if (remoteReading) setReadingStats(remoteReading);
+      }
+    };
+
+    void hydrateFromDb();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setActiveUserId(null);
+        saveActiveUserId(null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Debounced cloud sync for user preferences, completed chapters & quiz scores
+  useEffect(() => {
+    if (liveDbMode !== 'supabase' || !isSupabaseConfigured || !isUuid(actor.id)) return;
+    const timer = window.setTimeout(() => {
+      void dbSaveUserProgress(actor.id, progress);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [liveDbMode, actor.id, progress]);
+
   const switchActorSession = (nextUserId: string | null) => {
     setActiveUserId(nextUserId);
     saveActiveUserId(nextUserId);
@@ -298,9 +503,87 @@ export function App() {
       return { ...loaded, language: prev.language, theme: prev.theme };
     });
     setReadingStats(loadReadingStats(nextUserId ?? 'visitor'));
+    if (liveDbMode === 'api' && nextUserId) {
+      void Promise.all([apiLoadProgress(), apiFetchBlogs()]).then(([loaded, blogs]) => {
+        if (loaded) {
+          setProgress((prev) => ({
+            ...loaded.progress,
+            language: prev.language,
+            theme: prev.theme,
+          }));
+          setReadingStats(loaded.readingStats);
+        }
+        if (blogs.length > 0) setCustomPosts(blogs);
+      });
+    } else if (isSupabaseConfigured && isUuid(nextUserId)) {
+      void Promise.all([dbLoadUserProgress(nextUserId), dbLoadReadingStats(nextUserId)]).then(
+        ([remoteProg, remoteReading]) => {
+          if (remoteProg) {
+            setProgress((prev) => ({
+              ...remoteProg,
+              language: prev.language,
+              theme: prev.theme,
+            }));
+          }
+          if (remoteReading) setReadingStats(remoteReading);
+        }
+      );
+    }
   };
 
-  const loginWithCredentials = (email: string, password: string) => {
+  const loginWithCredentials = async (email: string, password: string) => {
+    if (liveDbMode === 'api') {
+      const remote = await apiLogin(email, password);
+      if (remote.ok && remote.actor) {
+        const signed = remote.actor;
+        setAccounts((prev) => {
+          const rest = prev.filter((a) => a.id !== signed.id);
+          return [
+            {
+              id: signed.id,
+              name: signed.name,
+              handle: signed.handle,
+              bio: signed.bio,
+              avatarColor: signed.avatarColor,
+              email: signed.email,
+              password: '',
+              role: signed.role === 'visitor' ? 'member' : signed.role,
+              createdAt: new Date().toISOString().slice(0, 10),
+            },
+            ...rest,
+          ];
+        });
+        switchActorSession(signed.id);
+        return { ok: true };
+      }
+      return { ok: false, error: remote.error ?? 'Invalid email or password.' };
+    }
+    if (isSupabaseConfigured) {
+      const remote = await dbSignIn(email, password);
+      if (remote.ok && remote.actor) {
+        const signed = remote.actor;
+        setAccounts((prev) => {
+          const rest = prev.filter((a) => a.id !== signed.id);
+          return [
+            {
+              id: signed.id,
+              name: signed.name,
+              handle: signed.handle,
+              bio: signed.bio,
+              avatarColor: signed.avatarColor,
+              email: signed.email,
+              password: '',
+              role: signed.role === 'visitor' ? 'member' : signed.role,
+              createdAt: new Date().toISOString().slice(0, 10),
+            },
+            ...rest,
+          ];
+        });
+        switchActorSession(signed.id);
+        return { ok: true };
+      }
+      return { ok: false, error: remote.error ?? 'Invalid email or password.' };
+    }
     const found = accounts.find(
       (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
     );
@@ -309,7 +592,7 @@ export function App() {
     return { ok: true };
   };
 
-  const registerAccount = (
+  const registerAccount = async (
     name: string,
     email: string,
     password: string,
@@ -317,6 +600,56 @@ export function App() {
     handle?: string,
     bio?: string
   ) => {
+    if (liveDbMode === 'api') {
+      const remote = await apiRegister({ name, email, password, role, handle, bio });
+      if (remote.ok && remote.actor) {
+        const createdActor = remote.actor;
+        setAccounts((prev) => [
+          remote.account ?? {
+            id: createdActor.id,
+            name: createdActor.name,
+            handle: createdActor.handle,
+            bio: createdActor.bio,
+            avatarColor: createdActor.avatarColor,
+            email: createdActor.email,
+            password: '',
+            role: createdActor.role === 'visitor' ? role : createdActor.role,
+            createdAt: new Date().toISOString().slice(0, 10),
+          },
+          ...prev.filter((a) => a.id !== createdActor.id),
+        ]);
+        switchActorSession(createdActor.id);
+        return { ok: true };
+      }
+      return { ok: false, error: remote.error ?? 'Could not register account.' };
+    }
+    if (isSupabaseConfigured) {
+      const remote = await dbSignUp({ name, email, password, role, handle, bio });
+      if (remote.needsConfirmation) {
+        return { ok: false, error: remote.error };
+      }
+      if (remote.ok && remote.actor) {
+        const createdActor = remote.actor;
+        setAccounts((prev) => [
+          {
+            id: createdActor.id,
+            name: createdActor.name,
+            handle: createdActor.handle,
+            bio: createdActor.bio,
+            avatarColor: createdActor.avatarColor,
+            email: createdActor.email,
+            password: '',
+            role: createdActor.role === 'visitor' ? role : createdActor.role,
+            createdAt: new Date().toISOString().slice(0, 10),
+          },
+          ...prev.filter((a) => a.id !== createdActor.id),
+        ]);
+        switchActorSession(createdActor.id);
+        return { ok: true };
+      }
+      return { ok: false, error: remote.error ?? 'Could not register account.' };
+    }
+
     const exists = accounts.some(
       (a) => a.email.toLowerCase() === email.trim().toLowerCase()
     );
@@ -345,16 +678,37 @@ export function App() {
 
   const quickSwitchRole = (role: UserRole) => {
     if (role === 'visitor') {
+      if (liveDbMode === 'api') void apiLogout();
+      else if (isSupabaseConfigured) void dbSignOut();
       switchActorSession(null);
+      return;
+    }
+    if (liveDbMode === 'api') {
+      void apiSwitchDemoAccount({ role }).then((res) => {
+        if (res.ok && res.actor) switchActorSession(res.actor.id);
+      });
       return;
     }
     const target = accounts.find((a) => a.role === role);
     if (target) switchActorSession(target.id);
   };
 
-  const switchAccountById = (userId: string) => switchActorSession(userId);
+  const switchAccountById = (userId: string) => {
+    if (liveDbMode === 'api') {
+      void apiSwitchDemoAccount({ userId }).then((res) => {
+        if (res.ok && res.actor) switchActorSession(res.actor.id);
+        else switchActorSession(userId);
+      });
+      return;
+    }
+    switchActorSession(userId);
+  };
 
-  const logout = () => switchActorSession(null);
+  const logout = () => {
+    if (liveDbMode === 'api') void apiLogout();
+    else if (isSupabaseConfigured) void dbSignOut();
+    switchActorSession(null);
+  };
 
   const saveCustomPost = (post: BlogPost) => {
     setCustomPosts((prev) => {
@@ -363,6 +717,11 @@ export function App() {
       saveCustomPosts(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role !== 'visitor') {
+      void apiUpsertBlog(post);
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbUpsertBlogPost(post, actor.id);
+    }
   };
 
   const updatePostStatus = (
@@ -383,6 +742,11 @@ export function App() {
       saveCustomPosts(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role === 'admin') {
+      void apiUpdateBlogStatus(postId, status, reviewNote);
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbUpdateBlogPostStatus(postId, status, actor.id, reviewNote);
+    }
   };
 
   const deleteCustomPost = (postId: string) => {
@@ -391,6 +755,27 @@ export function App() {
       saveCustomPosts(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role !== 'visitor') {
+      void apiDeleteBlog(postId);
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbDeleteBlogPost(postId);
+    }
+  };
+
+  const resolveReactionTargetType = (postId: string): 'blog' | 'commons' | 'visual' => {
+    if (allPosts.some((p) => p.id === postId)) return 'blog';
+    if (
+      postId.startsWith('post-') ||
+      postId.startsWith('db-') ||
+      postId.startsWith('meme-') ||
+      postId.startsWith('reel-') ||
+      postId.startsWith('thought-') ||
+      postId.startsWith('user-') ||
+      postId.startsWith('reddit-')
+    ) {
+      return 'commons';
+    }
+    return 'visual';
   };
 
   const getEngagement = (postId: string): PostEngagement =>
@@ -403,6 +788,8 @@ export function App() {
     };
 
   const toggleLikePost = (postId: string) => {
+    const curEng = engagements[postId];
+    const willLike = !(curEng?.likedByUserIds.includes(actor.id) ?? false);
     setEngagements((prev) => {
       const cur = prev[postId] ?? {
         likes: 0,
@@ -423,9 +810,22 @@ export function App() {
       saveEngagements(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role !== 'visitor') {
+      void apiToggleReaction(resolveReactionTargetType(postId), postId, 'like');
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbToggleReaction(
+        actor.id,
+        resolveReactionTargetType(postId),
+        postId,
+        'like',
+        willLike
+      );
+    }
   };
 
   const toggleStarPost = (postId: string) => {
+    const curEng = engagements[postId];
+    const willStar = !(curEng?.starredByUserIds.includes(actor.id) ?? false);
     setEngagements((prev) => {
       const cur = prev[postId] ?? {
         likes: 0,
@@ -446,9 +846,21 @@ export function App() {
       saveEngagements(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role !== 'visitor') {
+      void apiToggleReaction(resolveReactionTargetType(postId), postId, 'star');
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbToggleReaction(
+        actor.id,
+        resolveReactionTargetType(postId),
+        postId,
+        'star',
+        willStar
+      );
+    }
   };
 
   const addCommentToPost = (postId: string, text: string) => {
+    if (!text.trim()) return;
     setEngagements((prev) => {
       const cur = prev[postId] ?? {
         likes: 0,
@@ -474,6 +886,38 @@ export function App() {
       saveEngagements(next);
       return next;
     });
+    if (liveDbMode === 'api' && actor.role !== 'visitor') {
+      void apiAddComment(resolveReactionTargetType(postId), postId, text.trim());
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbAddComment(
+        actor.id,
+        actor.name,
+        actor.role,
+        resolveReactionTargetType(postId),
+        postId,
+        text.trim()
+      );
+    }
+  };
+
+  const updateChapterContent = async (
+    chapterId: string,
+    targetLang: Language,
+    patch: ChapterCmsPatch
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (liveDbMode !== 'api') {
+      return { ok: false, error: 'Start the dynamic API server (`npm run server`) to save chapters to SQLite.' };
+    }
+    const res = await apiUpdateChapter(chapterId, targetLang, patch);
+    if (!res.ok || !res.chapter) {
+      return { ok: false, error: res.error ?? 'Could not update chapter.' };
+    }
+    if (targetLang === lang) {
+      setDynamicChapters((prev) =>
+        (prev ?? localizedChapters).map((c) => (c.id === chapterId ? res.chapter! : c))
+      );
+    }
+    return { ok: true };
   };
 
   function setLang(nextLang: Language) {
@@ -489,18 +933,22 @@ export function App() {
 
   const localizedTracks = useMemo(
     () =>
-      lang === 'bn' && bnBundle
-        ? TRACKS.map((t) => bnBundle.getLocalizedTrack(t, lang))
-        : TRACKS,
-    [lang, bnBundle]
+      liveDbMode === 'api' && dynamicTracks && dynamicTracks.length > 0
+        ? dynamicTracks
+        : lang === 'bn' && bnBundle
+          ? TRACKS.map((t) => bnBundle.getLocalizedTrack(t, lang))
+          : TRACKS,
+    [liveDbMode, dynamicTracks, lang, bnBundle]
   );
 
   const localizedChapters = useMemo(
     () =>
-      lang === 'bn' && bnBundle
-        ? ALL_CHAPTERS.map((c) => bnBundle.getLocalizedChapter(c, lang))
-        : ALL_CHAPTERS,
-    [lang, bnBundle]
+      liveDbMode === 'api' && dynamicChapters && dynamicChapters.length > 0
+        ? dynamicChapters
+        : lang === 'bn' && bnBundle
+          ? ALL_CHAPTERS.map((c) => bnBundle.getLocalizedChapter(c, lang))
+          : ALL_CHAPTERS,
+    [liveDbMode, dynamicChapters, lang, bnBundle]
   );
 
   const activeTrackMeta = useMemo(
@@ -659,8 +1107,10 @@ export function App() {
         allPosts,
         engagements,
         readingStats,
+        dbMode: liveDbMode,
         loginWithCredentials,
         registerAccount,
+        updateChapterContent,
         quickSwitchRole,
         switchAccountById,
         logout,

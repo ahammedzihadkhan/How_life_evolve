@@ -10,6 +10,7 @@ import {
   GitBranch,
   Globe,
   GraduationCap,
+  Home,
   Layers,
   Map,
   Menu,
@@ -25,6 +26,7 @@ import {
   SlidersHorizontal,
   Sun,
   User,
+  Volume2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +35,7 @@ import type { ChapterData, DepthMode, TrackId, TrackMeta } from '../types/textbo
 import { searchChapters } from '../utils/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
+import { VoiceReaderBar } from './VoiceReaderBar';
 
 interface TopBarProps {
   allChapters: ChapterData[];
@@ -133,11 +136,13 @@ export function TopBar({
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
+  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
   const [evo101MenuOpen, setEvo101MenuOpen] = useState(false);
   const [teachMenuOpen, setTeachMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
+  const voiceMenuRef = useRef<HTMLDivElement>(null);
   const evo101MenuRef = useRef<HTMLDivElement>(null);
   const teachMenuRef = useRef<HTMLDivElement>(null);
 
@@ -177,6 +182,12 @@ export function TopBar({
         setSizeMenuOpen(false);
       }
       if (
+        voiceMenuRef.current &&
+        !voiceMenuRef.current.contains(e.target as Node)
+      ) {
+        setVoiceMenuOpen(false);
+      }
+      if (
         evo101MenuRef.current &&
         !evo101MenuRef.current.contains(e.target as Node)
       ) {
@@ -201,24 +212,27 @@ export function TopBar({
   const isBn = lang === 'bn';
 
   return (
-    <header className="topbar-glass sticky top-0 z-30 h-[60px] shrink-0 hairline-b">
+    <header className="topbar-glass sticky top-0 z-30 h-[60px] shrink-0 overflow-visible hairline-b">
       <div
         aria-hidden="true"
         className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
         style={{ backgroundColor: 'var(--accent)' }}
       />
-      <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
-        {/* Left Navigation & Brand */}
-        <div className="flex min-w-0 shrink-0 items-center gap-2">
+      <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
+        {/* Left Navigation & Brand Logo Only */}
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-start">
           {activeView === 'chapter' && (
             <>
               <button
                 type="button"
                 onClick={onOpenMobileSidebar}
                 aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
-                className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:hidden"
+                className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] sm:h-9 sm:w-9 lg:hidden"
               >
                 <Menu className="h-4 w-4" strokeWidth={1.6} />
+                <span role="tooltip" className="nav-tooltip nav-tooltip-left">
+                  {isBn ? 'সূচিপত্র খুলুন' : 'Table of Contents'}
+                </span>
               </button>
 
               {!isDesktopSidebarOpen && (
@@ -226,9 +240,12 @@ export function TopBar({
                   type="button"
                   onClick={onOpenDesktopSidebar}
                   aria-label={isBn ? 'সূচিপত্র বড় করুন' : 'Expand table of contents'}
-                  className="btn-transition hidden h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:inline-flex"
+                  className="nav-tooltip-trigger btn-transition hidden h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:inline-flex"
                 >
                   <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
+                  <span role="tooltip" className="nav-tooltip nav-tooltip-left">
+                    {isBn ? 'সূচিপত্র বড় করুন' : 'Expand Sidebar'}
+                  </span>
                 </button>
               )}
             </>
@@ -237,8 +254,9 @@ export function TopBar({
           <button
             type="button"
             onClick={onGoHome}
-            title={isBn ? 'প্রচ্ছদে ফিরে যাও' : 'Return to How Life Evolves cover'}
-            className="btn-transition inline-flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-1.5 text-left hover:bg-[var(--bg-raised)]"
+            aria-label={isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
+            className="nav-tooltip-trigger btn-transition inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] sm:h-10 sm:w-10"
+            style={{ boxShadow: 'var(--shadow-sm)' }}
           >
             <svg
               aria-hidden="true"
@@ -253,32 +271,145 @@ export function TopBar({
               <path d="M18 4c0 4-12 4-12 8s12 4 12 8" />
               <path d="M8 8h8M8 16h8" opacity="0.65" />
             </svg>
-            <span className="font-display whitespace-nowrap text-[14px] font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[16px]">
-              {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-left">
+              <span>{isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}</span>
+              {!isHome && (
+                <span className="ml-1.5 opacity-70 font-code text-[10px]">
+                  ·{' '}
+                  {showVisualMap
+                    ? isBn
+                      ? 'রোডম্যাপ'
+                      : 'Roadmap'
+                    : activeTrackMeta.englishTitle}{' '}
+                  ({completedCountTotal}/{totalChapterCount})
+                </span>
+              )}
             </span>
           </button>
 
-          {!isHome && (
-            <div className="hidden max-w-[185px] items-center gap-2 pl-2 2xl:flex border-l border-[var(--hairline)]">
-              <span className="truncate text-xs font-medium text-[var(--ink-secondary)]">
-                {showVisualMap
-                  ? isBn
-                    ? 'পুরো কোর্স ম্যাপ'
-                    : 'Course Roadmap'
-                  : activeTrackMeta.englishTitle}
-              </span>
-              <span className="shrink-0 font-code text-xs tabular-nums text-[var(--ink-muted)]">
-                {completedCountTotal}/{totalChapterCount}
-              </span>
+          {/* Chapter Search Popover */}
+          <div ref={containerRef} className="relative">
+            <div className="relative flex items-center">
+              <Search
+                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
+                strokeWidth={1.6}
+              />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearchFocused(true);
+                }}
+                placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
+                aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
+                className="h-9 w-20 rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-32 sm:pl-8 sm:pr-7 sm:focus:w-44 lg:w-40 lg:focus:w-52 xl:w-52 xl:focus:w-64 hairline-all focus:border-[var(--accent)]"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    inputRef.current?.focus();
+                  }}
+                  aria-label={isBn ? 'সার্চ মুছুন' : 'Clear search'}
+                  className="absolute right-2 flex h-5 w-5 items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-2.5 hidden rounded px-1 font-code text-xs text-[var(--ink-muted)] sm:inline-block">
+                  /
+                </kbd>
+              )}
             </div>
-          )}
+
+            {searchFocused && query.trim().length > 0 && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 overflow-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-96"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
+              >
+                {searchResults.length === 0 ? (
+                  <div className="px-4 py-5 text-center text-xs text-[var(--ink-muted)]">
+                    {isBn
+                      ? `"${query}" নামে কোনো অধ্যায় পাওয়া যায়নি`
+                      : `No chapters match "${query}"`}
+                  </div>
+                ) : (
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[var(--hairline)]">
+                    {searchResults.map(({ chapter: ch, matchedIn }) => {
+                      const track = tracks.find((t) => t.id === ch.trackId);
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => {
+                            onJumpToChapter(ch.id);
+                            setQuery('');
+                            setSearchFocused(false);
+                          }}
+                          className="btn-transition flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-[var(--bg-raised)]"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
+                              {ch.title}
+                            </div>
+                            <div className="truncate text-xs text-[var(--ink-muted)]">
+                              {track?.englishTitle} · {matchedIn} · {ch.subtitle}
+                            </div>
+                          </div>
+                          <span className="shrink-0 pt-0.5 font-code text-xs tabular-nums text-[var(--ink-muted)]">
+                            {isBn ? 'অধ্যায় ' : 'Ch. '}
+                            {String(ch.number).padStart(2, '0')}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Center Primary Navigation: Berkeley Architecture (Evo 101, Tree Room, Teach & Learn, Evo News, Data Lab, Life Tree) */}
+        {/* Center Primary Navigation: Floating Icon-Only Dock (Hover/Focus shows Page Title) */}
         <nav
           aria-label={isBn ? 'মূল নেভিগেশন' : 'Primary navigation'}
-          className="flex items-center gap-1 sm:gap-1.5"
+          className="inline-flex items-center justify-center gap-0.5 rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] px-1 py-1 sm:gap-1 lg:justify-self-center"
+          style={{ boxShadow: 'var(--shadow-sm)' }}
         >
+          {/* Home */}
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-pressed={activeView === 'home'}
+            aria-label={isBn ? 'প্রচ্ছদ' : 'Home'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
+            style={
+              activeView === 'home'
+                ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
+                : {
+                    color: 'var(--ink-secondary)',
+                  }
+            }
+          >
+            <Home className="h-4 w-4" strokeWidth={1.7} />
+            {activeView === 'home' && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'প্রচ্ছদ' : 'Home'}
+            </span>
+          </button>
+
           {/* Evolution 101 Dropdown */}
           <div ref={evo101MenuRef} className="relative">
             <button
@@ -290,21 +421,35 @@ export function TopBar({
               }}
               aria-expanded={evo101MenuOpen}
               aria-label={isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
               style={
                 activeView === 'evo101' || evo101MenuOpen
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-ink)',
                     }
                   : {
                       color: 'var(--ink-secondary)',
                     }
               }
             >
-              <Layers className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden md:inline">{isBn ? 'বিবর্তন ১০১' : 'Evo 101'}</span>
-              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
+              <Layers className="h-4 w-4" strokeWidth={1.7} />
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1 bottom-1 h-2.5 w-2.5 opacity-65"
+                strokeWidth={2}
+              />
+              {(activeView === 'evo101' || evo101MenuOpen) && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              {!evo101MenuOpen && (
+                <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                  {isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
+                </span>
+              )}
             </button>
 
             {evo101MenuOpen && (
@@ -350,20 +495,29 @@ export function TopBar({
             type="button"
             onClick={() => onOpenTreeRoom('primer')}
             aria-pressed={activeView === 'treeroom'}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+            aria-label={isBn ? 'ট্রি রুম' : 'The Tree Room'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
             style={
               activeView === 'treeroom'
                 ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
                   }
                 : {
                     color: 'var(--ink-secondary)',
                   }
             }
           >
-            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden md:inline">{isBn ? 'ট্রি রুম' : 'Tree Room'}</span>
+            <GitBranch className="h-4 w-4" strokeWidth={1.7} />
+            {activeView === 'treeroom' && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'ট্রি রুম' : 'The Tree Room'}
+            </span>
           </button>
 
           {/* Teach & Learn + Resource Library + Books Dropdown */}
@@ -376,22 +530,36 @@ export function TopBar({
                 setSizeMenuOpen(false);
               }}
               aria-expanded={teachMenuOpen}
-              aria-label={isBn ? 'শেখানো ও গ্রন্থাগার' : 'Teach & Learn'}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              aria-label={isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
               style={
                 activeView === 'teach' || showProof || showVisualMap || teachMenuOpen
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-ink)',
                     }
                   : {
                       color: 'var(--ink-secondary)',
                     }
               }
             >
-              <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden md:inline">{isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}</span>
-              <ChevronDown className="hidden h-3 w-3 opacity-70 md:inline" strokeWidth={1.6} />
+              <GraduationCap className="h-4 w-4" strokeWidth={1.7} />
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1 bottom-1 h-2.5 w-2.5 opacity-65"
+                strokeWidth={2}
+              />
+              {(activeView === 'teach' || showProof || showVisualMap || teachMenuOpen) && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              {!teachMenuOpen && (
+                <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                  {isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}
+                </span>
+              )}
             </button>
 
             {teachMenuOpen && (
@@ -504,20 +672,29 @@ export function TopBar({
               type="button"
               onClick={onOpenCommons}
               aria-pressed={activeView === 'commons'}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              aria-label={isBn ? 'মিম ও রিলস' : 'Memes & Reels'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
               style={
                 activeView === 'commons'
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-ink)',
                     }
                   : {
                       color: 'var(--ink-secondary)',
                     }
               }
             >
-              <Clapperboard className="h-3.5 w-3.5" strokeWidth={1.65} />
-              <span className="hidden md:inline">{isBn ? 'মিম ও রিলস' : 'Memes & Reels'}</span>
+              <Clapperboard className="h-4 w-4" strokeWidth={1.7} />
+              {activeView === 'commons' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                {isBn ? 'মিম ও রিলস' : 'Memes & Reels'}
+              </span>
             </button>
           )}
 
@@ -526,20 +703,29 @@ export function TopBar({
             type="button"
             onClick={onToggleBlog}
             aria-pressed={showBlog}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+            aria-label={isBn ? 'ইভো নিউজ ও প্রবন্ধ' : 'Evo News'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
             style={
               showBlog
                 ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
                   }
                 : {
                     color: 'var(--ink-secondary)',
                   }
             }
           >
-            <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden lg:inline">{isBn ? 'ইভো নিউজ' : 'Evo News'}</span>
+            <FileText className="h-4 w-4" strokeWidth={1.7} />
+            {showBlog && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'ইভো নিউজ ও প্রবন্ধ' : 'Evo News'}
+            </span>
           </button>
 
           {/* Digging Data / Live Bioinformetrics Workbench Toggle */}
@@ -547,20 +733,29 @@ export function TopBar({
             type="button"
             onClick={onToggleWorkbench}
             aria-pressed={showWorkbench}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+            aria-label={isBn ? 'ডেটা ল্যাব' : 'Data Lab'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
             style={
               showWorkbench
                 ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
                   }
                 : {
                     color: 'var(--ink-secondary)',
                   }
             }
           >
-            <Network className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span className="hidden xl:inline">{isBn ? 'ডেটা ল্যাব' : 'Data Lab'}</span>
+            <Network className="h-4 w-4" strokeWidth={1.7} />
+            {showWorkbench && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+              />
+            )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'ডেটা ল্যাব' : 'Data Lab'}
+            </span>
           </button>
 
           {/* Direct OneZoom Tree of Life Window Trigger */}
@@ -569,113 +764,35 @@ export function TopBar({
               type="button"
               onClick={onToggleOneZoom}
               aria-pressed={showOneZoom}
-              title={isBn ? 'OneZoom প্রাণবৃক্ষ সরাসরি উইন্ডোতে খোলো' : 'Open interactive OneZoom Tree of Life window'}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              aria-label={isBn ? 'প্রাণবৃক্ষ (OneZoom)' : 'OneZoom Life Tree'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
               style={
                 showOneZoom
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-ink)',
                     }
                   : {
                       color: 'var(--ink-secondary)',
                     }
               }
             >
-              <Globe className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden xl:inline">{isBn ? 'প্রাণবৃক্ষ' : 'Life Tree'}</span>
+              <Globe className="h-4 w-4" strokeWidth={1.7} />
+              {showOneZoom && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                {isBn ? 'প্রাণবৃক্ষ (OneZoom)' : 'OneZoom Life Tree'}
+              </span>
             </button>
           )}
         </nav>
 
         {/* Right Utility Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:border-l lg:border-[var(--hairline)] lg:pl-2.5">
-          {/* Chapter Search Popover */}
-          <div ref={containerRef} className="relative">
-            <div className="relative flex items-center">
-              <Search
-                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
-                strokeWidth={1.6}
-              />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSearchFocused(true);
-                }}
-                placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
-                aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
-                className="h-9 w-20 rounded-[8px] bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-28 sm:pl-8 sm:pr-7 sm:focus:w-40 xl:w-44 xl:focus:w-48 hairline-all focus:border-[var(--accent)]"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    inputRef.current?.focus();
-                  }}
-                  aria-label={isBn ? 'সার্চ মুছুন' : 'Clear search'}
-                  className="absolute right-2 flex h-5 w-5 items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.6} />
-                </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-2.5 hidden rounded px-1 font-code text-xs text-[var(--ink-muted)] sm:inline-block">
-                  /
-                </kbd>
-              )}
-            </div>
-
-            {searchFocused && query.trim().length > 0 && (
-              <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 overflow-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96"
-                style={{ boxShadow: 'var(--shadow-popover)' }}
-              >
-                {searchResults.length === 0 ? (
-                  <div className="px-4 py-5 text-center text-xs text-[var(--ink-muted)]">
-                    {isBn
-                      ? `"${query}" নামে কোনো অধ্যায় পাওয়া যায়নি`
-                      : `No chapters match "${query}"`}
-                  </div>
-                ) : (
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[var(--hairline)]">
-                    {searchResults.map(({ chapter: ch, matchedIn }) => {
-                      const track = tracks.find((t) => t.id === ch.trackId);
-                      return (
-                        <button
-                          key={ch.id}
-                          type="button"
-                          onClick={() => {
-                            onJumpToChapter(ch.id);
-                            setQuery('');
-                            setSearchFocused(false);
-                          }}
-                          className="btn-transition flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-[var(--bg-raised)]"
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-[var(--ink-primary)]">
-                              {ch.title}
-                            </div>
-                            <div className="truncate text-xs text-[var(--ink-muted)]">
-                              {track?.englishTitle} · {matchedIn} · {ch.subtitle}
-                            </div>
-                          </div>
-                          <span className="shrink-0 pt-0.5 font-code text-xs tabular-nums text-[var(--ink-muted)]">
-                            {isBn ? 'অধ্যায় ' : 'Ch. '}
-                            {String(ch.number).padStart(2, '0')}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
+        <div className="flex shrink-0 items-center gap-1.5 lg:justify-self-end">
           {/* Language Switcher (EN | বাংলা) */}
           <div
             role="group"
@@ -710,6 +827,54 @@ export function TopBar({
             </button>
           </div>
 
+          {/* Bangla Text-to-Voice AI Studio Popover */}
+          <div ref={voiceMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setVoiceMenuOpen((o) => !o);
+                setSizeMenuOpen(false);
+                setEvo101MenuOpen(false);
+                setTeachMenuOpen(false);
+              }}
+              aria-expanded={voiceMenuOpen}
+              aria-label={isBn ? 'বাংলা টেক্সট-টু-ভয়েস AI' : 'Bangla Text-to-Voice AI'}
+              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
+              style={
+                voiceMenuOpen
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--ink-primary)',
+                      border: '1px solid var(--hairline)',
+                    }
+              }
+            >
+              <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+              {!voiceMenuOpen && (
+                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                  {isBn ? 'বাংলা টেক্সট-টু-ভয়েস AI' : 'Bangla Text-to-Voice AI'}
+                </span>
+              )}
+            </button>
+
+            {voiceMenuOpen && (
+              <div
+                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-3.5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96"
+                style={{ boxShadow: 'var(--shadow-popover)' }}
+              >
+                <VoiceReaderBar
+                  variant="panel"
+                  sourceId="topbar-voice-studio"
+                  defaultVoiceLang="bn"
+                />
+              </div>
+            )}
+          </div>
+
           {/* Custom Text & Graphics Size Selector (All Pages & Devices) */}
           <div ref={sizeMenuRef} className="relative">
             <button
@@ -717,22 +882,26 @@ export function TopBar({
               onClick={() => setSizeMenuOpen((o) => !o)}
               aria-expanded={sizeMenuOpen}
               aria-label={isBn ? 'লেখা ও ছবির আকার পরিবর্তন' : 'Adjust text and graphics size'}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
               style={
                 sizeMenuOpen
                   ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
                   : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--ink-primary)',
+                      border: '1px solid var(--hairline)',
+                    }
               }
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden sm:inline">{isBn ? 'আকার' : 'Size'}</span>
+              {!sizeMenuOpen && (
+                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                  {isBn ? 'লেখা, গ্রাফিক্স ও গভীরতা' : 'Text, Graphics & Depth'}
+                </span>
+              )}
             </button>
 
             {sizeMenuOpen && (
@@ -943,8 +1112,14 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenAccount}
-            aria-label={isBn ? 'লগইন ও অ্যাকাউন্ট' : 'Sign In & Account'}
-            className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium"
+            aria-label={
+              actor.role === 'visitor'
+                ? isBn
+                  ? 'লগইন ও অ্যাকাউন্ট'
+                  : 'Sign In & Account'
+                : actor.name
+            }
+            className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
             style={
               activeView === 'auth'
                 ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -962,12 +1137,12 @@ export function TopBar({
             ) : (
               <User className="h-3.5 w-3.5" strokeWidth={1.65} />
             )}
-            <span className="hidden xl:inline max-w-[84px] truncate">
+            <span role="tooltip" className="nav-tooltip nav-tooltip-right">
               {actor.role === 'visitor'
                 ? isBn
-                  ? 'লগইন'
-                  : 'Sign In'
-                : actor.name.split(' ')[0]}
+                  ? 'লগইন ও অ্যাকাউন্ট'
+                  : 'Sign In & Account'
+                : actor.name}
             </span>
           </button>
 
@@ -975,7 +1150,8 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenBlogger}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              aria-label={isBn ? 'ব্লগার স্টুডিও' : 'Blogger Studio'}
+              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
               style={
                 activeView === 'blogger'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -987,7 +1163,9 @@ export function TopBar({
               }
             >
               <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
-              <span className="hidden lg:inline">{isBn ? 'ব্লগার' : 'Blogger'}</span>
+              <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                {isBn ? 'ব্লগার স্টুডিও' : 'Blogger Studio'}
+              </span>
             </button>
           )}
 
@@ -995,7 +1173,8 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="btn-transition inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium"
+              aria-label={isBn ? 'অ্যাডমিন প্যানেল' : 'Admin Panel'}
+              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
               style={
                 activeView === 'admin'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -1006,7 +1185,9 @@ export function TopBar({
               }
             >
               <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />
-              <span className="hidden lg:inline">{isBn ? 'অ্যাডমিন' : 'Admin'}</span>
+              <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                {isBn ? 'অ্যাডমিন প্যানেল' : 'Admin Panel'}
+              </span>
             </button>
           )}
 
@@ -1023,13 +1204,22 @@ export function TopBar({
                   ? 'ডার্ক থিমে যাও'
                   : 'Switch to dark specimen mode'
             }
-            className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--bg-card)] text-[var(--ink-secondary)] hairline-all hover:text-[var(--ink-primary)]"
+            className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--bg-card)] text-[var(--ink-secondary)] hairline-all hover:text-[var(--ink-primary)] sm:h-9 sm:w-9"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" strokeWidth={1.6} />
             ) : (
               <Moon className="h-4 w-4" strokeWidth={1.6} />
             )}
+            <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+              {theme === 'dark'
+                ? isBn
+                  ? 'হালকা থিম'
+                  : 'Light Mode'
+                : isBn
+                  ? 'ডার্ক থিম'
+                  : 'Dark Mode'}
+            </span>
           </button>
         </div>
       </div>

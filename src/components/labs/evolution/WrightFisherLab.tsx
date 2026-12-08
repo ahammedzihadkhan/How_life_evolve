@@ -1975,8 +1975,8 @@ export function WrightFisherLab() {
                       <span
                         key={m}
                         className={`inline-flex items-center gap-1.5 ${isExtinct
-                            ? 'text-[var(--semantic-neg)] opacity-85'
-                            : 'text-[var(--ink-secondary)]'
+                          ? 'text-[var(--semantic-neg)] opacity-85'
+                          : 'text-[var(--ink-secondary)]'
                           }`}
                       >
                         <span

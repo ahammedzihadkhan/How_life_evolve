@@ -75,7 +75,7 @@ export function SiteFooter({
                   onClick={() => onOpenTreeRoom('primer')}
                   className="hover:text-[var(--accent-ink)] hover:underline text-left"
                 >
-                  {isBn ? 'বিবর্তন বৃক্ষের মূল পাঠ' : 'Evolutionary Trees: A Primer'}
+                  {isBn ? 'বিবর্তন বৃক্ষের মূল পাঠ' : 'How to Read Evolutionary Trees'}
                 </button>
               </li>
               <li>
@@ -175,7 +175,7 @@ export function SiteFooter({
                   onClick={onGoHome}
                   className="hover:text-[var(--accent-ink)] hover:underline text-left"
                 >
-                  {isBn ? 'হোম: প্রাকৃতিক নির্বাচন ও প্রাইমেট বৃক্ষ' : 'Home: Natural Selection Cover'}
+                  {isBn ? 'প্রাকৃতিক নির্বাচন ও প্রচ্ছদ' : 'Natural Selection Home Cover'}
                 </button>
               </li>
               {onOpenCommons && (
@@ -185,7 +185,7 @@ export function SiteFooter({
                     onClick={onOpenCommons}
                     className="font-medium text-[var(--accent-ink)] hover:underline text-left"
                   >
-                    {isBn ? 'EvoCommons: মিম ও রিলস ক্লাব' : 'EvoCommons: Memes & Reels Social'}
+                    {isBn ? 'EvoCommons মিম ও রিলস ক্লাব' : 'EvoCommons Memes & Reels'}
                   </button>
                 </li>
               )}
@@ -204,7 +204,7 @@ export function SiteFooter({
                   onClick={onOpenWorkbench}
                   className="hover:text-[var(--accent-ink)] hover:underline text-left"
                 >
-                  {isBn ? 'লাইভ OpenAlex বায়োইনফরমেট্রিক্স' : 'Digging Data: OpenAlex Workbench'}
+                  {isBn ? 'লাইভ OpenAlex বায়োইনফরমেট্রিক্স' : 'OpenAlex Citation Workbench'}
                 </button>
               </li>
               <li>
@@ -238,8 +238,8 @@ export function SiteFooter({
             <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>
               {isBn
-                ? 'প্রাণ কীভাবে বদলায়: বাংলা ও ইংরেজি ইন্টার‍্যাক্টিভ বিবর্তন ও বায়োইনফরমেট্রিক্স প্ল্যাটফর্ম'
-                : 'How Life Evolves: Bilingual Evolution, Biology & Bioinformetrics Hub'}
+                ? 'প্রাণ কীভাবে বদলায় বাংলা ও ইংরেজি ইন্টার‍্যাক্টিভ বিবর্তন ও বায়োইনফরমেট্রিক্স প্ল্যাটফর্ম'
+                : 'How Life Evolves Bilingual Evolution, Biology & Bioinformetrics Hub'}
             </span>
           </span>
           <span>

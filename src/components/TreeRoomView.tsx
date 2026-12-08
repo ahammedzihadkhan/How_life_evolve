@@ -36,8 +36,8 @@ function InteractiveTreePrimerDiagram({ isBn }: { isBn: boolean }) {
         <div className="space-y-0.5">
           <div className="text-xs font-medium text-[var(--ink-primary)]">
             {isBn
-              ? 'ইন্টার‍্যাক্টিভ পরীক্ষা: নোড ঘোরালেও সাধারণ পূর্বপুরুষ বদলায় না'
-              : 'Interactive Anatomy: Swivel Node Rotation Rule'}
+              ? 'নোড ঘোরালেও কেন সাধারণ পূর্বপুরুষ কখনো বদলায় না'
+              : 'How swiveling a tree node preserves common ancestry'}
           </div>
           <p className="text-[11px] text-[var(--ink-muted)]">
             {isBn
@@ -274,7 +274,7 @@ export function TreeRoomView({
   const tabs: Array<{ id: TreeRoomTab; en: string; bn: string }> = [
     {
       id: 'primer',
-      en: 'Evolutionary Trees: A Primer',
+      en: 'How to Read Evolutionary Trees',
       bn: 'বিবর্তন বৃক্ষের মূল পাঠ',
     },
     {

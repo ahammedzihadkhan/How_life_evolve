@@ -38,6 +38,7 @@ export function AuthPage({
   const isBn = lang === 'bn';
   const {
     actor,
+    dbMode,
     readingStats,
     loginWithCredentials,
     registerAccount,
@@ -54,9 +55,9 @@ export function AuthPage({
   const [signupRole, setSignupRole] = useState<'member' | 'blogger'>('member');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = loginWithCredentials(email, password);
+    const res = await loginWithCredentials(email, password);
     if (!res.ok) {
       setErrorMsg(
         isBn
@@ -69,7 +70,7 @@ export function AuthPage({
     setTab('tracker');
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || password.length < 4) {
       setErrorMsg(
@@ -79,7 +80,7 @@ export function AuthPage({
       );
       return;
     }
-    const res = registerAccount(name, email, password, signupRole);
+    const res = await registerAccount(name, email, password, signupRole);
     if (!res.ok) {
       setErrorMsg(res.error ?? 'Could not create account.');
       return;
@@ -134,8 +135,28 @@ export function AuthPage({
               {actor.name} ({actor.role})
             </span>
           </span>
-          <span className="text-[11px] text-[var(--ink-muted)]">
-            {isBn ? 'এক ক্লিকে পরীক্ষা করুন:' : 'Instant demo switch:'}
+          <span className="inline-flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+            <span
+              className="rounded-full px-2 py-0.5 font-code text-[10px]"
+              style={{
+                backgroundColor: 'var(--bg-raised)',
+                color: dbMode !== 'local' ? 'var(--semantic-pos)' : 'var(--ink-muted)',
+                border: '1px solid var(--hairline)',
+              }}
+            >
+              {dbMode === 'api'
+                ? isBn
+                  ? 'ডাইনামিক SQLite API সংযুক্ত'
+                  : 'Dynamic SQLite API Connected'
+                : dbMode === 'supabase'
+                  ? isBn
+                    ? 'PostgreSQL ক্লাউড সক্রিয়'
+                    : 'PostgreSQL Cloud Connected'
+                  : isBn
+                    ? 'লোকাল ব্রাউজার স্টোরেজ'
+                    : 'Local Browser Storage'}
+            </span>
+            <span>{isBn ? 'এক ক্লিকে পরীক্ষা করুন:' : 'Instant demo switch:'}</span>
           </span>
         </div>
 

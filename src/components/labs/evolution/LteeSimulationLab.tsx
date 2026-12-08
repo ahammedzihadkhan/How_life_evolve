@@ -593,7 +593,7 @@ export function LteeSimulationLab() {
             <span>
               {isBn
                 ? 'হিমাগার (-৮০°C) ফসিল রি-প্লে পরীক্ষা (Blount et al., PNAS 2008)'
-                : '-80 C Frozen Fossil Replay Test: Rewinding Evolution (Blount et al., 2008)'}
+                : 'Rewinding evolution with -80 C frozen bacterial fossils (Blount et al., 2008)'}
             </span>
           </div>
 

@@ -7,6 +7,10 @@ dist-ssr/
 # Local reference books (excluded from git)
 books/
 
+# Local dynamic server database & user uploads
+server/data/
+server/uploads/
+
 # Local UI tooling state
 .impeccable/
 .taste-skill/

@@ -54,9 +54,9 @@ export function AuthModal({
 
   if (!isOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = loginWithCredentials(email, password);
+    const res = await loginWithCredentials(email, password);
     if (!res.ok) {
       setErrorMsg(
         isBn
@@ -69,7 +69,7 @@ export function AuthModal({
     onClose();
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || password.length < 4) {
       setErrorMsg(
@@ -79,7 +79,7 @@ export function AuthModal({
       );
       return;
     }
-    const res = registerAccount(name, email, password);
+    const res = await registerAccount(name, email, password);
     if (!res.ok) {
       setErrorMsg(res.error ?? 'Could not create account.');
       return;

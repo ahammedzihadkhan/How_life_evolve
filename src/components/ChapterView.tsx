@@ -25,6 +25,14 @@ import { LabFrame } from './LabFrame';
 import { LabRenderer } from './LabRenderer';
 import { MathFormula } from './MathFormula';
 import { QuizSection } from './QuizSection';
+import { VoiceReaderBar } from './VoiceReaderBar';
+
+function buildChapterSpeechText(ch: ChapterData): string {
+  const details = ch.coreConcept.breakdowns
+    .map((b) => `${b.title}. ${b.detail}`)
+    .join(' ');
+  return `${ch.title}. ${ch.subtitle}. ${ch.analogy.title}. ${ch.analogy.story} ${ch.analogy.keyTakeaway}. ${ch.coreConcept.summary} ${details}`;
+}
 
 interface ChapterViewProps {
   chapter: ChapterData;
@@ -129,6 +137,21 @@ export function ChapterView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <VoiceReaderBar
+              sourceId={`chapter-${chapter.id}`}
+              defaultVoiceLang="bn"
+              getTextBn={async () => {
+                if (isBn) return buildChapterSpeechText(chapter);
+                const mod = await import('../data/bn');
+                return buildChapterSpeechText(mod.getLocalizedChapter(chapter, 'bn'));
+              }}
+              getTextEn={async () => {
+                if (!isBn) return buildChapterSpeechText(chapter);
+                const mod = await import('../data/chapters');
+                const enCh = mod.ALL_CHAPTERS.find((c) => c.id === chapter.id) ?? chapter;
+                return buildChapterSpeechText(enCh);
+              }}
+            />
             <button
               type="button"
               onClick={() => handleCopy('apa')}
@@ -412,7 +435,7 @@ export function ChapterView({
                 <summary className="cursor-pointer select-none text-sm font-medium text-[var(--accent-ink)]">
                   {isBn
                     ? 'গভীরের গণিত ও যুক্তি দেখো (ঐচ্ছিক)'
-                    : 'Peek under the hood: Mechanism & Math (optional)'}
+                    : 'Explore deeper mechanism and math (optional)'}
                 </summary>
                 <div className="mt-5 space-y-6">
                   <MechanismDiagram chapterId={chapter.id} />
@@ -607,7 +630,7 @@ export function ChapterView({
           {depthMode === 'beginner' ? (
             <details className="surface-card rounded-[16px] p-5">
               <summary className="cursor-pointer select-none text-sm font-medium text-[var(--accent-ink)]">
-                {isBn ? 'পাইথন কোড দেখো (ঐচ্ছিক)' : 'Peek under the hood: Python Code (optional)'}
+                {isBn ? 'পাইথন কোড দেখো (ঐচ্ছিক)' : 'Explore reference Python code (optional)'}
               </summary>
               <div className="mt-4">
                 <CodeBlock example={chapter.practicalExample} />

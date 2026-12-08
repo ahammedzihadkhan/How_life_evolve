@@ -32,6 +32,28 @@ import {
 } from '../content/loader';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  apiCreateCommons,
+  apiDeleteCommons,
+  apiFetchBrainReactions,
+  apiFetchCommons,
+  apiFetchFollows,
+  apiToggleFollow,
+  apiToggleReaction,
+  apiUploadMedia,
+} from '../db/apiClient';
+import {
+  dbCreateCommonsPost,
+  dbDeleteCommonsPost,
+  dbFetchCommonsPosts,
+  dbFetchFollowing,
+  dbFetchUserBrainReactions,
+  dbToggleFollow,
+  dbToggleReaction,
+  dbUploadCommonsMedia,
+  isUuid,
+} from '../db/repository';
+import { isSupabaseConfigured } from '../db/supabaseClient';
 import { copyToClipboard } from '../utils/citations';
 
 const COMMONS_POSTS_KEY = 'hle_commons_posts_v1';
@@ -94,6 +116,7 @@ export function EvolutionCommonsView({
   const {
     actor,
     accounts,
+    dbMode,
     registerAccount,
     switchAccountById,
     toggleLikePost,
@@ -165,7 +188,44 @@ export function EvolutionCommonsView({
     } catch {
       // Ignore storage read errors
     }
-  }, []);
+
+    if (dbMode === 'api') {
+      apiFetchCommons(lang).then((remotePosts) => {
+        if (remotePosts.length > 0) {
+          setUserPosts(remotePosts);
+        }
+      });
+    } else if (isSupabaseConfigured) {
+      dbFetchCommonsPosts(lang).then((remotePosts) => {
+        if (remotePosts.length > 0) {
+          setUserPosts((prev) => {
+            const seen = new Set(remotePosts.map((r) => r.id));
+            return [...remotePosts, ...prev.filter((p) => !seen.has(p.id))];
+          });
+        }
+      });
+    }
+  }, [lang, dbMode]);
+
+  useEffect(() => {
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      Promise.all([apiFetchFollows(), apiFetchBrainReactions()]).then(
+        ([remoteFollowing, remoteBrains]) => {
+          setFollowingIds(remoteFollowing);
+          setBrainReactedIds(remoteBrains);
+        }
+      );
+      return;
+    }
+    if (!isSupabaseConfigured || !isUuid(actor.id)) return;
+    Promise.all([
+      dbFetchFollowing(actor.id),
+      dbFetchUserBrainReactions(actor.id),
+    ]).then(([remoteFollowing, remoteBrains]) => {
+      if (remoteFollowing.length > 0) setFollowingIds(remoteFollowing);
+      if (remoteBrains.length > 0) setBrainReactedIds(remoteBrains);
+    });
+  }, [actor.id, actor.role, dbMode]);
 
   const persistUserPosts = (next: CommonsPost[]) => {
     setUserPosts(next);
@@ -177,6 +237,7 @@ export function EvolutionCommonsView({
   };
 
   const toggleFollow = (targetUserId: string) => {
+    const shouldFollow = !followingIds.includes(targetUserId);
     setFollowingIds((prev) => {
       const next = prev.includes(targetUserId)
         ? prev.filter((id) => id !== targetUserId)
@@ -188,9 +249,15 @@ export function EvolutionCommonsView({
       }
       return next;
     });
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      void apiToggleFollow(targetUserId);
+    } else if (isSupabaseConfigured && isUuid(actor.id) && isUuid(targetUserId)) {
+      void dbToggleFollow(actor.id, targetUserId, shouldFollow);
+    }
   };
 
   const toggleBrainReaction = (postId: string) => {
+    const shouldActivate = !brainReactedIds.includes(postId);
     setBrainReactedIds((prev) => {
       const next = prev.includes(postId)
         ? prev.filter((id) => id !== postId)
@@ -202,11 +269,44 @@ export function EvolutionCommonsView({
       }
       return next;
     });
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      void apiToggleReaction('commons', postId, 'brain');
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbToggleReaction(actor.id, 'commons', postId, 'brain', shouldActivate);
+    }
   };
 
-  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      if (file.size > 15_000_000) {
+        setComposerError(
+          isBn ? 'ছবি ১৫ মেগাবাইটের কম হতে হবে।' : 'Image must be under 15 MB.'
+        );
+        return;
+      }
+      const uploadedUrl = await apiUploadMedia(file);
+      if (uploadedUrl) {
+        setCustomImageUrl(uploadedUrl);
+        setComposerError('');
+        return;
+      }
+    }
+    if (isSupabaseConfigured && isUuid(actor.id)) {
+      if (file.size > 15_000_000) {
+        setComposerError(
+          isBn ? 'ছবি ১৫ মেগাবাইটের কম হতে হবে।' : 'Image must be under 15 MB.'
+        );
+        return;
+      }
+      const remoteUrl = await dbUploadCommonsMedia(actor.id, file);
+      if (remoteUrl) {
+        setCustomImageUrl(remoteUrl);
+        setComposerError('');
+        return;
+      }
+    }
     if (file.size > 1_250_000) {
       setComposerError(
         isBn
@@ -225,7 +325,7 @@ export function EvolutionCommonsView({
     reader.readAsDataURL(file);
   };
 
-  const handleCreateNormalId = (e: React.FormEvent) => {
+  const handleCreateNormalId = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = signupName.trim();
     if (!cleanName) {
@@ -234,7 +334,7 @@ export function EvolutionCommonsView({
     }
     const handleClean = (signupHandle.trim() || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_')).replace(/^@+/, '');
     const emailSlug = `${handleClean || 'member'}_${Date.now().toString().slice(-4)}@howlifeevolves.org`;
-    const res = registerAccount(
+    const res = await registerAccount(
       cleanName,
       emailSlug,
       signupPass.trim() || 'evo2026',
@@ -295,6 +395,19 @@ export function EvolutionCommonsView({
         isUserCreated: true,
       };
       persistUserPosts([created, ...userPosts]);
+      if (dbMode === 'api') {
+        void apiCreateCommons(created, lang).then((saved) => {
+          if (saved) {
+            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+          }
+        });
+      } else if (isSupabaseConfigured && isUuid(actor.id)) {
+        void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
+          if (saved) {
+            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+          }
+        });
+      }
       setTopText('');
       setBottomText('');
       setCaptionText('');
@@ -353,6 +466,19 @@ export function EvolutionCommonsView({
         isUserCreated: true,
       };
       persistUserPosts([created, ...userPosts]);
+      if (dbMode === 'api') {
+        void apiCreateCommons(created, lang).then((saved) => {
+          if (saved) {
+            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+          }
+        });
+      } else if (isSupabaseConfigured && isUuid(actor.id)) {
+        void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
+          if (saved) {
+            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+          }
+        });
+      }
       setReelSlide1Title('');
       setReelSlide1Sub('');
       setReelSlide2Title('');
@@ -385,15 +511,28 @@ export function EvolutionCommonsView({
       isUserCreated: true,
     };
     persistUserPosts([created, ...userPosts]);
+    if (dbMode === 'api') {
+      void apiCreateCommons(created, lang).then((saved) => {
+        if (saved) {
+          setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+        }
+      });
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
+        if (saved) {
+          setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
+        }
+      });
+    }
     setCaptionText('');
     setScienceText('');
     setComposerError('');
   };
 
-  const allCommonsPosts = useMemo(
-    () => [...userPosts, ...seedPosts],
-    [userPosts, seedPosts]
-  );
+  const allCommonsPosts = useMemo(() => {
+    const seen = new Set(userPosts.map((p) => p.id));
+    return [...userPosts, ...seedPosts.filter((p) => !seen.has(p.id))];
+  }, [userPosts, seedPosts]);
 
   const visiblePosts = useMemo(() => {
     return allCommonsPosts.filter((p) => {
@@ -1093,9 +1232,14 @@ export function EvolutionCommonsView({
                         {post.isUserCreated && post.authorId === actor.id && (
                           <button
                             type="button"
-                            onClick={() =>
-                              persistUserPosts(userPosts.filter((u) => u.id !== post.id))
-                            }
+                            onClick={() => {
+                              persistUserPosts(userPosts.filter((u) => u.id !== post.id));
+                              if (dbMode === 'api' && actor.role !== 'visitor') {
+                                void apiDeleteCommons(post.id);
+                              } else if (isSupabaseConfigured && isUuid(actor.id)) {
+                                void dbDeleteCommonsPost(post.id);
+                              }
+                            }}
                             aria-label="Delete post"
                             className="rounded-full p-1.5 text-[var(--ink-muted)] hover:text-[var(--semantic-neg)]"
                           >

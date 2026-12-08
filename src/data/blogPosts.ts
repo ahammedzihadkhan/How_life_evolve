@@ -46,6 +46,152 @@ export interface ArchiveResource {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    id: 'ecoli-long-term-evolution-experiment',
+    date: '2026-12-08',
+    readMinutes: 9,
+    category: 'evolution',
+    series: 'evolution-in-real-life',
+    status: 'approved',
+    authorName: 'Zihad Khan · Wikipedia Archive',
+    title: 'Inside the E. coli Long-Term Evolution Experiment From 1988 to 80,000 Generations',
+    titleBn: '১৯৮৮ থেকে ৮০,০০০ প্রজন্ম ধরে চলা ই. কোলাই লং-টার্ম ইভোলিউশন পরীক্ষা',
+    excerpt:
+      'Started by Richard Lenski in 1988 across 12 asexual E. coli flasks, the LTEE has tracked power-law fitness gains, hypermutators, de novo proto-genes, and Cit+ innovation past 80,000 generations.',
+    excerptBn:
+      '১৯৮৮ সালের ২৪ ফেব্রুয়ারি রিচার্ড লেনস্কির শুরু করা ১২টি ফ্লাস্কের ই. কোলাই পরীক্ষা ৮০,০০০ প্রজন্ম ছাড়িয়ে গেছে। এতে ফিটনেস বৃদ্ধি, মিউটেশন ঘড়ি এবং অ্যারোবিক সাইট্রেট খাওয়ার নতুন বৈশিষ্ট্যের উদ্ভব হাতে-কলমে ধরা পড়েছে।',
+    paragraphs: [
+      'Begun by Richard Lenski on 24 February 1988 at UC Irvine and continued at Michigan State University and UT Austin under Jeffrey Barrick, the E. coli long-term evolution experiment (LTEE) tracks 12 initially identical asexual populations (Ara-1 to Ara-6 and Ara+1 to Ara+6) grown daily in glucose-limited DM25 medium.',
+      'By August 2024 the populations surpassed 80,000 generations. All 12 lines grew ~70% faster by 20,000 generations, evolved larger and rounder cells, and showed unbounded power-law fitness gains through 60,000 generations, while six populations independently evolved hypermutator DNA repair defects.',
+      '[lab:ltee]',
+      'Around generation 31,500 to 33,127, population Ara-3 evolved aerobic citrate utilization (Cit+) via a 2,933-bp tandem duplication placing the silent citT antiporter gene under the aerobic rnk promoter, illustrating potentiation, actualization, and refinement.',
+    ],
+    paragraphsBn: [
+      '১৯৮৮ সালের ২৪ ফেব্রুয়ারি রিচার্ড লেনস্কি UC Irvine-এ ১২টি অভিন্ন অযৌন E. coli পপুলেশন (REL606 থেকে Ara-1..6 এবং REL607 থেকে Ara+1..6) নিয়ে LTEE শুরু করেন। ২০২৪ সালের আগস্টে পরীক্ষাটি ৮০,০০০ প্রজন্ম অতিক্রম করেছে।',
+      'সবগুলো ফ্লাস্কেই কোষের আকার ও ফিটনেস বেড়েছে, ২০,০০০ প্রজন্মে বৃদ্ধির হার ~৭০% দ্রুত হয়েছে এবং ৬০,০০০ প্রজন্ম পর্যন্ত পাওয়ার-ল মডেলের অসীম ফিটনেস উন্নতি দেখা গেছে। ৬টি ফ্লাস্কে DNA মেরামত ব্যবস্থা নষ্ট হয়ে উচ্চ মিউটেশন হার দেখা দিয়েছে।',
+      '[lab:ltee]',
+      '৩১,৫০০ থেকে ৩৩,১২৭ প্রজন্মের মধ্যে Ara-3 ফ্লাস্ক অক্সিজেনের উপস্থিতিতে সাইট্রেট ব্যবহার করার ক্ষমতা (Cit+) অর্জন করে। ২,৯৩৩ বেস পেয়ারের একটি ট্যান্ডেম ডুপ্লিকেশনের মাধ্যমে citT জিনটি অ্যারোবিক rnk প্রমোটারের নিয়ন্ত্রণে চলে আসে।',
+    ],
+    blocks: [
+      {
+        id: 'ltee-video-veritasium',
+        type: 'video',
+        url: 'https://www.youtube.com/watch?v=w4sLAQvEH-M&t=598s',
+        contentEn:
+          'Veritasium documentary ("The Longest-Running Evolution Experiment", cued to 9:58) explaining Lenski and Blounts Ara-3 citrate discovery and the frozen fossil record.',
+        contentBn:
+          'Veritasium ভিডিও তথ্যচিত্র ("The Longest-Running Evolution Experiment", ৯:৫৮ থেকে শুরু), যেখানে লেনস্কির হিমায়িত ফসিল রেকর্ড এবং Ara-3 সাইট্রেট আবিষ্কার দেখানো হয়েছে।',
+      },
+      {
+        id: 'ltee-h-overview',
+        type: 'heading',
+        contentEn: 'From 24 February 1988 to Over 80,000 Generations',
+        contentBn: '১৯৮৮ সালের ২৪ ফেব্রুয়ারি থেকে ৮০,০০০-এর বেশি প্রজন্মের যাত্রা',
+      },
+      {
+        id: 'ltee-p-overview',
+        type: 'paragraph',
+        contentEn:
+          'The E. coli long-term evolution experiment (LTEE) was launched by Richard Lenski at the University of California, Irvine on 24 February 1988, expanded for decades at Michigan State University, and is now overseen by Jeffrey Barrick (who led the 75,000-generation transfer at UT Austin in June 2022, surpassed 80,000 generations in August 2024, and brought the populations back to Michigan State University in August 2025). Lenski carried out the 10,000th daily transfer on March 13, 2017, and only paused briefly when populations exceeded 73,000 generations in early 2020 during COVID-19 before reviving frozen stocks.',
+        contentBn:
+          'E. coli লং-টার্ম ইভোলিউশন এক্সপেরিমেন্ট (LTEE) ১৯৮৮ সালের ২৪ ফেব্রুয়ারি রিচার্ড লেনস্কি UC Irvine-এ শুরু করেন, পরে দীর্ঘদিন মিশিগান স্টেট ইউনিভার্সিটিতে চালান এবং ২০২২ সালের জুনে ৭৫,০০০ প্রজন্মের পর থেকে জেফরি ব্যারিক এটি পরিচালনা করছেন। ২০২৪ সালের আগস্টে পরীক্ষাটি ৮০,০০০ প্রজন্ম পার করে এবং ২০২৫ সালের আগস্টে ব্যারিক মিশিগান স্টেট ইউনিভার্সিটিতে ল্যাবটি ফিরিয়ে আনেন।',
+      },
+      {
+        id: 'ltee-h-methods',
+        type: 'heading',
+        contentEn: 'Experimental Approach, DM25 Medium, and Frozen Fossil Record',
+        contentBn: 'পরীক্ষার পদ্ধতি, DM25 মিডিয়াম ও হিমায়িত ফসিল রেকর্ড',
+      },
+      {
+        id: 'ltee-p-methods',
+        type: 'paragraph',
+        contentEn:
+          'Lenski chose an asexual E. coli B ancestor lacking plasmids and prophages so evolution proceeds strictly through mutation, genetic drift, and natural selection. Six populations started from REL606 (Ara-1 through Ara-6, red colonies on Tetrazolium Arabinose plates) and six from an Ara+ point mutant REL607 (Ara+1 through Ara+6, white-to-pink colonies). Every day, 1% of each 37 C culture is transferred to fresh DM25 minimal medium containing only 25 mg/L glucose (~500 million ancestor cells max, yielding 6.64 doublings per day) plus an 11x concentration of citrate originally included for iron acquisition. Samples are frozen in glycerol every 500 generations (75 days) as a living "frozen fossil record" that lets scientists directly race evolved clones against their ancestors.',
+        contentBn:
+          'লেনস্কি এমন একটি অযৌন E. coli B স্ট্রেইন বেছে নেন যাতে কোনো প্লাজমিড বা প্রোফাজ ছিল না, ফলে বিবর্তন কেবল মিউটেশন, জেনেটিক ড্রিফট এবং প্রাকৃতিক নির্বাচনের মাধ্যমেই ঘটে। REL606 (Ara-1 থেকে Ara-6, লাল কলোনি) এবং REL607 (Ara+1 থেকে Ara+6, সাদা/গোলাপি কলোনি) থেকে ১২টি ফ্লাস্ক শুরু হয়। প্রতিদিন ১% ব্যাকটেরিয়া তাজা DM25 মিডিয়ামে (মাত্র ২৫ মি.গ্রা./লি. গ্লুকোজ ও ১১ গুণ বেশি সাইট্রেট) স্থানান্তর করা হয়, যা দিনে ৬.৬৪ প্রজন্ম তৈরি করে। প্রতি ৫০০ প্রজন্ম (৭৫ দিন) পরপর নমুনা গ্লিসারলে হিমায়িত করে জীবন্ত "ফসিল রেকর্ড" তৈরি করা হয়।',
+      },
+      {
+        id: 'ltee-lab-embed',
+        type: 'paragraph',
+        contentEn: '[lab:ltee]',
+        contentBn: '[lab:ltee]',
+      },
+      {
+        id: 'ltee-h-fitness',
+        type: 'heading',
+        contentEn: 'Power-Law Fitness Gains, Larger Cells, and Hypermutator Clocks',
+        contentBn: 'পাওয়ার-ল ফিটনেস উন্নতি, বড় কোষ এবং হাইপারমিউটেটর জিনোম',
+      },
+      {
+        id: 'ltee-p-fitness',
+        type: 'paragraph',
+        contentEn:
+          'All 12 lines adapted rapidly at first and ~70% faster growth than the ancestor by 20,000 generations. A landmark 2013 study by Wiser et al. and follow-up assays through 60,000 generations (2015) revealed that relative fitness follows an unbounded power-law trajectory rather than leveling off at a plateau. Meanwhile, all populations evolved larger, more rounded cells (linked to a penicillin-binding protein mutation trading higher growth against osmotic stress). Six of the twelve lines independently evolved defects in DNA repair (hypermutators). In Ara-1 (Barrick et al., 2009), genome sequencing showed fewer than 100 fixed point mutations in the first 20,000 generations accumulating linearly like a molecular clock, while a 2024 genomic analysis also detected candidate cases of de novo proto-gene birth from previously non-coding DNA.',
+        contentBn:
+          'সবগুলো ১২টি ফ্লাস্কই ২০,০০০ প্রজন্মের মধ্যে আদি স্ট্রেইনের চেয়ে ~৭০% দ্রুত বর্ধনশীল হয়ে ওঠে। ওয়াইজার এট অল (২০১৩, ২০১৫)-এর ৬০,০০০ প্রজন্মের গবেষণায় দেখা গেছে, ফিটনেস বৃদ্ধি কোনো নির্দিষ্ট সীমায় থেমে যায়নি বরং পাওয়ার-ল মডেল মেনে অবিরাম বাড়ছে। পাশাপাশি সবগুলো ফ্লাস্কের কোষ আকারে বড় ও গোলাকার হয়েছে এবং অর্ধেক ফ্লাস্কে (৬টি) DNA মেরামত ত্রুটিপূর্ণ হয়ে হাইপারমিউটেটর তৈরি হয়েছে। ২০২৪ সালের পূর্ণ জিনোম বিশ্লেষণে আগে কোডিং ছিল না এমন DNA থেকে নতুন প্রোটো-জিন সৃষ্টির প্রাথমিক প্রমাণও মিলেছে।',
+      },
+      {
+        id: 'ltee-h-ecotypes',
+        type: 'heading',
+        contentEn: 'Metabolic Decay, Ara-2 Cross-Feeding Ecotypes, and Historical Contingency',
+        contentBn: 'বিপাকীয় বিশেষায়ন, Ara-2 সহাবস্থান এবং ইতিহাসের প্রভাব',
+      },
+      {
+        id: 'ltee-p-ecotypes',
+        type: 'paragraph',
+        contentEn:
+          'While early work (Cooper & Lenski, 2000) reported decay in unused metabolic pathways after 20,000 generations, later assays by Leiby & Marx attributed much of that loss to neutral mutation accumulation rather than pure trade-offs. In population Ara-2, two distinct colony lineages, Small (S) and Large (L), diverged before generation 6,000 and stably coexisted for tens of thousands of generations because L grows faster on glucose while S specializes during stationary phase.',
+        contentBn:
+          'Ara-2 পপুলেশনে ৬,০০০ প্রজন্মের আগেই স্মল (S) এবং লার্জ (L) নামে দুটি আলাদা কলোনি ধারা তৈরি হয় এবং স্থায়ীভাবে সহাবস্থান করে। L গ্লুকোজে দ্রুত বাড়ে, আর গ্লুকোজ ফুরিয়ে গেলে স্টেশনারি দশায় S টিকে থাকার সুবিধা পায়।',
+      },
+      {
+        id: 'ltee-h-citrate',
+        type: 'heading',
+        contentEn: 'How Ara-3 Evolved Aerobic Citrate Growth Through Tandem Duplication',
+        contentBn: 'Ara-3 কীভাবে ট্যান্ডেম ডুপ্লিকেশনের মাধ্যমে অক্সিজেনযুক্ত সাইট্রেট ব্যবহার শিখল',
+      },
+      {
+        id: 'ltee-p-citrate',
+        type: 'paragraph',
+        contentEn:
+          'Inability to grow aerobically on citrate (Cit-) is a classic diagnostic trait distinguishing E. coli from Salmonella because its citT antiporter gene is repressed whenever oxygen is present. Around generation 33,127, population Ara-3 turned unusually turbid; thawing frozen stocks traced Cit+ clones back to generation 31,500, confirmed by unique Ara-3 genetic markers. Replaying frozen Ara-3 clones showed Cit+ evolved only ~once per trillion divisions and only from backgrounds after generation 20,000. Sequencing 29 clones in 2012 (Blount et al.) uncovered the structural switch: a 2,933-bp head-to-tail tandem duplication fused an extra copy of citT directly behind the aerobically expressed rnk promoter, creating a novel rnk-citT module. Subsequent copy amplification and Quandt et al. (2014/2015) REGRES mapping revealed three phases aligned with Stephen Jay Goulds historical contingency: Potentiation (including a gltA citrate synthase mutation making the initial tandem duplicate viable), Actualization (the ~1% weak rnk-citT switch), and Refinement (promoter copy amplification plus dctA/dcuS transporter mutations re-importing released succinate, malate, and fumarate for the strong Cit++ phenotype). Later, a cross-feeding Cit- clade went extinct between generations 43,500 and 44,000 due to a rare perturbation, and one restarted replicate became the 13th LTEE line, Ara-7.',
+        contentBn:
+          'অক্সিজেনের উপস্থিতিতে সাইট্রেট খেতে না পারা (Cit-) সাধারণ E. coli-এর একটি প্রধান শনাক্তকারী বৈশিষ্ট্য, কারণ তখন citT জিনটি বন্ধ থাকে। ৩৩,১২৭ প্রজন্মের দিকে Ara-3 ফ্লাস্ক হঠাৎ ঘোলা হয়ে যায় এবং হিমায়িত ফসিল রেকর্ড পরীক্ষা করে দেখা যায় ৩১,৫০০ প্রজন্মেই Cit+ কোষ তৈরি হয়েছিল। ২০১২ সালে ২৯টি ক্লোনের পূর্ণ জিনোম সিকোয়েন্সিংয়ে দেখা যায় ২,৯৩৩ বেস পেয়ারের একটি ট্যান্ডেম ডুপ্লিকেশনের ফলে citT জিনটি অক্সিজেন-সক্রিয় rnk প্রমোটারের নিচে বসে গেছে (নতুন rnk-citT মডিউল)। গবেষকরা এই নতুন বৈশিষ্ট্য জন্মানোর তিনটি ধাপ চিহ্নিত করেন: পোটেনশিয়েশন (gltA ও আনুষঙ্গিক পূর্ববর্তী মিউটেশন), অ্যাকচুয়ালাইজেশন (দুর্বল Cit+ প্রকাশ), এবং রিফাইনমেন্ট (কপি সংখ্যা বৃদ্ধি ও dctA/dcuS মিউটেশনের মাধ্যমে শক্তিশালী Cit++ হয়ে ওঠা)।',
+      },
+      {
+        id: 'ltee-wiki-link',
+        type: 'link',
+        url: 'https://en.wikipedia.org/wiki/E._coli_long-term_evolution_experiment',
+        contentEn:
+          'Read full Wikipedia source article: E. coli long-term evolution experiment (CC BY-SA 4.0)',
+        contentBn:
+          'মূল উইকিপিডিয়া নিবন্ধ পড়ো: E. coli long-term evolution experiment (CC BY-SA 4.0)',
+      },
+    ],
+    references: [
+      'Wikipedia contributors. E. coli long-term evolution experiment (CC BY-SA 4.0, updated past 80,000 generations).',
+      'Veritasium (YouTube). The Longest-Running Evolution Experiment (cued to 9:58 / 598s).',
+      'Blount ZD, Borland CZ, Lenski RE (2008). Historical contingency and the evolution of a key innovation in an experimental population of E. coli. PNAS 105(23): 7899-7906.',
+      'Barrick JE et al. (2009). Genome evolution and adaptation in a long-term experiment with Escherichia coli. Nature 461: 1243-1247.',
+      'Blount ZD, Barrick JE, Davidson CJ, Lenski RE (2012). Genomic analysis of a key innovation in an experimental E. coli population. Nature 489: 513-518.',
+      'Wiser MJ, Ribeck N, Lenski RE (2013). Long-term dynamics of adaptation in asexual populations. Science 342: 1364-1367.',
+      'Quandt EM et al. (2014/2015). Fine-scale genetic dissection of potentiation (gltA) and refinement (dctA) in LTEE Ara-3. eLife.',
+    ],
+    referenceUrls: [
+      'https://en.wikipedia.org/wiki/E._coli_long-term_evolution_experiment',
+      'https://www.youtube.com/watch?v=w4sLAQvEH-M&t=598s',
+      'https://doi.org/10.1073/pnas.0803151105',
+      'https://doi.org/10.1038/nature08480',
+      'https://doi.org/10.1038/nature11514',
+      'https://doi.org/10.1126/science.1243357',
+      'https://doi.org/10.7554/eLife.09696',
+    ],
+    relatedChapterId: 'evo-ch1',
+    relatedLabel: 'Ch 01: Darwin & Natural Selection',
+    relatedLabelBn: 'অধ্যায় ০১: ডারউইন ও প্রাকৃতিক নির্বাচন',
+    tags: ['LTEE', 'Richard Lenski', 'Cit+', 'Experimental Evolution', '80,000 Generations'],
+    tagsBn: ['LTEE', 'লেনস্কি', 'সাইট্রেট', 'পরীক্ষামূলক বিবর্তন', 'ই. কোলাই'],
+  },
+  {
     id: 'blind-watchmaker-habitats',
     date: '2026-12-03',
     readMinutes: 4,

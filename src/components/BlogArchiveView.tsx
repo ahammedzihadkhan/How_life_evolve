@@ -14,8 +14,6 @@ import {
   Tag,
   ThumbsUp,
   User,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +23,7 @@ import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
+import { VoiceReaderBar } from './VoiceReaderBar';
 import { HIndexSimulatorLab } from './labs/bioinformetrics/HIndexSimulatorLab';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
@@ -63,16 +62,37 @@ function renderEmbeddedLabWidget(labKey: string) {
   );
 }
 
+function parseStartSeconds(raw: string | null): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().toLowerCase();
+  if (/^\d+s?$/.test(trimmed)) {
+    return Number(trimmed.replace('s', ''));
+  }
+  const hm = trimmed.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+  if (!hm) return null;
+  const total =
+    Number(hm[1] || 0) * 3600 + Number(hm[2] || 0) * 60 + Number(hm[3] || 0);
+  return total > 0 ? total : null;
+}
+
 function toYouTubeEmbed(url: string): string | null {
   try {
     const u = new URL(url);
+    const startSec =
+      parseStartSeconds(u.searchParams.get('t')) ??
+      parseStartSeconds(u.searchParams.get('start'));
+    const qs = startSec && startSec > 0 ? `?start=${startSec}&rel=0` : '?rel=0';
     if (u.hostname.includes('youtu.be')) {
       const id = u.pathname.replace('/', '').trim();
-      return id ? `https://www.youtube.com/embed/${id}` : null;
+      return id ? `https://www.youtube.com/embed/${id}${qs}` : null;
     }
     if (u.hostname.includes('youtube.com')) {
       const v = u.searchParams.get('v');
-      if (v) return `https://www.youtube.com/embed/${v}`;
+      if (v) return `https://www.youtube.com/embed/${v}${qs}`;
+      if (u.pathname.startsWith('/embed/')) {
+        const cleanId = u.pathname.replace('/embed/', '').replace(/\/$/, '').trim();
+        return cleanId ? `https://www.youtube.com/embed/${cleanId}${qs}` : null;
+      }
     }
   } catch {
     return null;
@@ -107,7 +127,6 @@ export function BlogArchiveView({
   );
   const [commentText, setCommentText] = useState('');
   const [copiedCite, setCopiedCite] = useState<'apa' | 'bib' | 'link' | null>(null);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [refsOpen, setRefsOpen] = useState(false);
 
   useEffect(() => {
@@ -117,14 +136,6 @@ export function BlogArchiveView({
   useEffect(() => {
     if (initialPostId) setSelectedId(initialPostId);
   }, [initialPostId]);
-
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, [selectedId, lang]);
 
   const visiblePosts = allPosts.filter((p) => {
     if (filter !== 'all' && p.category !== filter) return false;
@@ -260,38 +271,22 @@ export function BlogArchiveView({
 
           {/* Listen Mode + Cite + Star & Like Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-                if (isSpeaking) {
-                  window.speechSynthesis.cancel();
-                  setIsSpeaking(false);
-                  return;
-                }
-                window.speechSynthesis.cancel();
-                const rawHtml = isBn
-                  ? activePost.htmlBn || activePost.htmlEn
-                  : activePost.htmlEn || activePost.htmlBn;
-                const bodyText = rawHtml
-                  ? rawHtml.replace(/<[^>]+>/g, ' ').replace(/\[lab:[^\]]+\]/g, ' ')
-                  : (isBn ? activePost.paragraphsBn : activePost.paragraphs)
-                    .filter((p) => !p.trim().startsWith('[lab:'))
-                    .join(' ');
-                const utter = new SpeechSynthesisUtterance(
-                  `${isBn ? activePost.titleBn : activePost.title}. ${bodyText}`
-                );
-                utter.lang = isBn ? 'bn-BD' : 'en-US';
-                utter.onend = () => setIsSpeaking(false);
-                utter.onerror = () => setIsSpeaking(false);
-                setIsSpeaking(true);
-                window.speechSynthesis.speak(utter);
+            <VoiceReaderBar
+              sourceId={`blog-${activePost.id}`}
+              defaultVoiceLang="bn"
+              getTextBn={() => {
+                const body = activePost.htmlBn
+                  ? activePost.htmlBn
+                  : activePost.paragraphsBn.join('। ');
+                return `${activePost.titleBn}। ${body}`;
               }}
-              className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              {isSpeaking ? <VolumeX className="h-3.5 w-3.5 text-[var(--semantic-neg)]" /> : <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />}
-              <span>{isSpeaking ? (isBn ? 'বন্ধ করো' : 'Stop Audio') : isBn ? 'শুনুন' : 'Listen'}</span>
-            </button>
+              getTextEn={() => {
+                const body = activePost.htmlEn
+                  ? activePost.htmlEn
+                  : activePost.paragraphs.join('. ');
+                return `${activePost.title}. ${body}`;
+              }}
+            />
             <button
               type="button"
               onClick={() => toggleStarPost(activePost.id)}
@@ -506,6 +501,10 @@ export function BlogArchiveView({
                     </a>
                   </div>
                 );
+              }
+              const labBlockMatch = txt.trim().match(/^\[lab:([a-z-]+)\]$/);
+              if (labBlockMatch) {
+                return <div key={blk.id}>{renderEmbeddedLabWidget(labBlockMatch[1])}</div>;
               }
               return (
                 <p

@@ -7,7 +7,11 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss()],
   server: {
     watch: {
-      ignored: ['**/books/**'],
+      ignored: ['**/books/**', '**/server/data/**', '**/server/uploads/**'],
+    },
+    proxy: {
+      '/api': 'http://127.0.0.1:4000',
+      '/uploads': 'http://127.0.0.1:4000',
     },
   },
   build: isSsrBuild

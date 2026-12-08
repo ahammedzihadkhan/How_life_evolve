@@ -649,9 +649,9 @@ export function HomePage({
                 aria-label={
                   isBn ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন' : 'Interactive Primate Evolutionary Tree'
                 }
-                className="feed-card p-4 sm:p-6 space-y-4 scroll-mt-[76px]"
+                className="feed-card p-3.5 sm:p-4 space-y-2.5 scroll-mt-[76px]"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 hairline-b">
                   <div className="inline-flex items-center gap-2 text-[11px] font-code text-[var(--accent-ink)]">
                     <span
                       aria-hidden="true"

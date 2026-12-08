@@ -9,7 +9,11 @@ import {
   X,
 } from 'lucide-react';
 import { getSocialFeedData, type StoryItem } from '../content/loader';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { apiFetchStoryViews, apiMarkStorySeen } from '../db/apiClient';
+import { dbFetchStoryViews, dbMarkStoryViewed, isUuid } from '../db/repository';
+import { isSupabaseConfigured } from '../db/supabaseClient';
 
 const SEEN_STORAGE_KEY = 'hle_seen_stories_v1';
 
@@ -24,6 +28,7 @@ export function EvolutionStoriesBar({
 }: EvolutionStoriesBarProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { actor, dbMode } = useAuth();
   const { stories } = getSocialFeedData(lang);
 
   const [seenIds, setSeenIds] = useState<string[]>([]);
@@ -44,7 +49,28 @@ export function EvolutionStoriesBar({
     } catch {
       // Ignore storage read errors
     }
-  }, [onViewedCountChange]);
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      apiFetchStoryViews().then((remote) => {
+        if (remote.length > 0) {
+          setSeenIds((prev) => {
+            const merged = Array.from(new Set([...prev, ...remote]));
+            onViewedCountChange?.(merged.length);
+            return merged;
+          });
+        }
+      });
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      dbFetchStoryViews(actor.id).then((remote) => {
+        if (remote.length > 0) {
+          setSeenIds((prev) => {
+            const merged = Array.from(new Set([...prev, ...remote]));
+            onViewedCountChange?.(merged.length);
+            return merged;
+          });
+        }
+      });
+    }
+  }, [onViewedCountChange, actor.id, actor.role, dbMode]);
 
   const markStorySeen = (storyId: string) => {
     setSeenIds((prev) => {
@@ -54,6 +80,11 @@ export function EvolutionStoriesBar({
         window.localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(next));
       } catch {
         // Ignore storage errors
+      }
+      if (dbMode === 'api' && actor.role !== 'visitor') {
+        void apiMarkStorySeen(storyId);
+      } else if (isSupabaseConfigured && isUuid(actor.id)) {
+        void dbMarkStoryViewed(actor.id, storyId);
       }
       onViewedCountChange?.(next.length);
       return next;

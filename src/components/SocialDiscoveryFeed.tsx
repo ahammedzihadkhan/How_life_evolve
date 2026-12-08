@@ -24,6 +24,9 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { BlogPost } from '../data/blogPosts';
+import { apiFetchPollVotes, apiSavePollVote } from '../db/apiClient';
+import { dbFetchPollVotes, dbSavePollVote, isUuid } from '../db/repository';
+import { isSupabaseConfigured } from '../db/supabaseClient';
 import { copyToClipboard } from '../utils/citations';
 
 const POLL_VOTES_KEY = 'hle_poll_votes_v1';
@@ -66,6 +69,7 @@ export function SocialDiscoveryFeed({
   const isBn = lang === 'bn';
   const {
     actor,
+    dbMode,
     toggleLikePost,
     toggleStarPost,
     addCommentToPost,
@@ -96,7 +100,28 @@ export function SocialDiscoveryFeed({
     } catch {
       // Ignore storage read issues
     }
-  }, [onPollVotesChange]);
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      apiFetchPollVotes().then((remote) => {
+        if (Object.keys(remote).length > 0) {
+          setVotedPolls((prev) => {
+            const merged = { ...prev, ...remote };
+            onPollVotesChange?.(Object.keys(merged).length);
+            return merged;
+          });
+        }
+      });
+    } else if (isSupabaseConfigured && isUuid(actor.id)) {
+      dbFetchPollVotes(actor.id).then((remote) => {
+        if (Object.keys(remote).length > 0) {
+          setVotedPolls((prev) => {
+            const merged = { ...prev, ...remote };
+            onPollVotesChange?.(Object.keys(merged).length);
+            return merged;
+          });
+        }
+      });
+    }
+  }, [onPollVotesChange, actor.id, actor.role, dbMode]);
 
   const voteOnPoll = (pollId: string, optionId: string) => {
     setVotedPolls((prev) => {
@@ -105,6 +130,11 @@ export function SocialDiscoveryFeed({
         window.localStorage.setItem(POLL_VOTES_KEY, JSON.stringify(next));
       } catch {
         // Ignore storage write issues
+      }
+      if (dbMode === 'api' && actor.role !== 'visitor') {
+        void apiSavePollVote(pollId, optionId);
+      } else if (isSupabaseConfigured && isUuid(actor.id)) {
+        void dbSavePollVote(actor.id, pollId, optionId);
       }
       onPollVotesChange?.(Object.keys(next).length);
       return next;

@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { BlogPost } from '../data/blogPosts';
-import type { PostEngagement, ReadingStats, UserAccount, UserRole } from '../types/textbook';
+import type { ChapterCmsPatch } from '../db/apiClient';
+import type { Language, PostEngagement, ReadingStats, UserAccount, UserRole } from '../types/textbook';
 
 export interface ActiveActor {
   id: string;
@@ -19,7 +20,11 @@ export interface AuthContextValue {
   allPosts: BlogPost[];
   engagements: Record<string, PostEngagement>;
   readingStats: ReadingStats;
-  loginWithCredentials: (email: string, password: string) => { ok: boolean; error?: string };
+  dbMode: 'api' | 'supabase' | 'local';
+  loginWithCredentials: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   registerAccount: (
     name: string,
     email: string,
@@ -27,7 +32,12 @@ export interface AuthContextValue {
     role?: 'member' | 'blogger',
     handle?: string,
     bio?: string
-  ) => { ok: boolean; error?: string };
+  ) => Promise<{ ok: boolean; error?: string }>;
+  updateChapterContent?: (
+    chapterId: string,
+    targetLang: Language,
+    patch: ChapterCmsPatch
+  ) => Promise<{ ok: boolean; error?: string }>;
   quickSwitchRole: (role: UserRole) => void;
   switchAccountById: (userId: string) => void;
   logout: () => void;
@@ -60,8 +70,9 @@ export const AuthContext = createContext<AuthContextValue>({
   allPosts: [],
   engagements: {},
   readingStats: { totalSeconds: 0, byItemSeconds: {} },
-  loginWithCredentials: () => ({ ok: false }),
-  registerAccount: () => ({ ok: false }),
+  dbMode: 'local',
+  loginWithCredentials: async () => ({ ok: false }),
+  registerAccount: async () => ({ ok: false }),
   quickSwitchRole: () => {},
   switchAccountById: () => {},
   logout: () => {},

@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData } from '../types/textbook';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import type { ProofSectionTab } from './EvolutionProofView';
+import { VoiceReaderBar } from './VoiceReaderBar';
 
 interface Evolution101ViewProps {
   initialUnitId?: string;
@@ -261,6 +262,22 @@ export function Evolution101View({
             <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
               {activeUnit.summary}
             </p>
+            <div className="pt-1">
+              <VoiceReaderBar
+                sourceId={`evo101-${activeUnit.id}`}
+                defaultVoiceLang="bn"
+                getTextBn={() => {
+                  const unit = getBerkeleyStructure('bn').evo101Units[activeIdx] ?? activeUnit;
+                  const topicText = unit.topics.map((t) => `${t.title}। ${t.detail}`).join(' ');
+                  return `${unit.title}। ${unit.subtitle}। ${unit.summary} ${unit.keyIdea} ${topicText}`;
+                }}
+                getTextEn={() => {
+                  const unit = getBerkeleyStructure('en').evo101Units[activeIdx] ?? activeUnit;
+                  const topicText = unit.topics.map((t) => `${t.title}. ${t.detail}`).join(' ');
+                  return `${unit.title}. ${unit.subtitle}. ${unit.summary} ${unit.keyIdea} ${topicText}`;
+                }}
+              />
+            </div>
           </div>
 
           {/* Core Key Idea Callout */}
