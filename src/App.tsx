@@ -65,6 +65,11 @@ const TreeRoomView = lazy(() =>
 const TeachLearnView = lazy(() =>
   import('./components/TeachLearnView').then((m) => ({ default: m.TeachLearnView }))
 );
+const EvolutionCommonsView = lazy(() =>
+  import('./components/EvolutionCommonsView').then((m) => ({
+    default: m.EvolutionCommonsView,
+  }))
+);
 
 interface BnLocalizationBundle {
   getLocalizedChapter: (chapter: ChapterData, lang: Language) => ChapterData;
@@ -98,7 +103,15 @@ export function App() {
     if (!activeUserId) return GUEST_ACTOR;
     const found = accounts.find((a) => a.id === activeUserId);
     if (!found) return GUEST_ACTOR;
-    return { id: found.id, name: found.name, email: found.email, role: found.role };
+    return {
+      id: found.id,
+      name: found.name,
+      handle: found.handle,
+      bio: found.bio,
+      avatarColor: found.avatarColor,
+      email: found.email,
+      role: found.role,
+    };
   }, [accounts, activeUserId]);
 
   const initialRoute = useMemo(() => readInitialRoute(), []);
@@ -263,7 +276,9 @@ export function App() {
                 ? 'The Tree Room · Phylogenetic Trees | How Life Evolves'
                 : viewMode === 'teach'
                   ? 'Teach & Learn Evolution | How Life Evolves'
-                  : viewMode === 'workbench'
+                  : viewMode === 'commons'
+                    ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
+                    : viewMode === 'workbench'
                     ? 'Live Bioinformetrics Research Workbench | How Life Evolves'
                     : lang === 'bn'
                       ? 'প্রাণ কীভাবে বদলায়: বিবর্তন, জীববিজ্ঞান ও গবেষণার ইন্টার‍্যাক্টিভ হাব'
@@ -298,15 +313,24 @@ export function App() {
     name: string,
     email: string,
     password: string,
-    role: 'member' | 'blogger' = 'member'
+    role: 'member' | 'blogger' = 'member',
+    handle?: string,
+    bio?: string
   ) => {
     const exists = accounts.some(
       (a) => a.email.toLowerCase() === email.trim().toLowerCase()
     );
     if (exists) return { ok: false, error: 'An account with this email already exists.' };
+    const cleanHandle = handle?.trim()
+      ? `@${handle.trim().replace(/^@+/, '')}`
+      : `@${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'member'}`;
+    const palette = ['#0f766e', '#0284c7', '#d97706', '#e11d48', '#4f46e5'];
     const created: UserAccount = {
       id: `user-${Date.now()}`,
       name: name.trim(),
+      handle: cleanHandle,
+      bio: bio?.trim() || 'Learning evolution through interactive memes & simulations.',
+      avatarColor: palette[accounts.length % palette.length],
       email: email.trim().toLowerCase(),
       password,
       role,
@@ -327,6 +351,8 @@ export function App() {
     const target = accounts.find((a) => a.role === role);
     if (target) switchActorSession(target.id);
   };
+
+  const switchAccountById = (userId: string) => switchActorSession(userId);
 
   const logout = () => switchActorSession(null);
 
@@ -619,6 +645,11 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleOpenCommons() {
+    setViewMode('commons');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -631,6 +662,7 @@ export function App() {
         loginWithCredentials,
         registerAccount,
         quickSwitchRole,
+        switchAccountById,
         logout,
         saveCustomPost,
         updatePostStatus,
@@ -675,6 +707,7 @@ export function App() {
             onOpenEvo101={handleOpenEvo101}
             onOpenTreeRoom={handleOpenTreeRoom}
             onOpenTeachLearn={handleOpenTeachLearn}
+            onOpenCommons={handleOpenCommons}
             onOpenProofTab={handleOpenProof}
             showVisualMap={viewMode === 'map'}
             onToggleVisualMap={() =>
@@ -817,6 +850,15 @@ export function App() {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     />
+                  ) : viewMode === 'commons' ? (
+                    <EvolutionCommonsView
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenProof={() => handleOpenProof('experiments')}
+                    />
                   ) : viewMode === 'proof' ? (
                     <EvolutionProofView
                       initialTab={proofTab}
@@ -946,6 +988,7 @@ export function App() {
             onOpenEvo101={handleOpenEvo101}
             onOpenTreeRoom={handleOpenTreeRoom}
             onOpenTeachLearn={handleOpenTeachLearn}
+            onOpenCommons={handleOpenCommons}
             onOpenProof={handleOpenProof}
             onOpenRoadmap={() => {
               setViewMode('map');

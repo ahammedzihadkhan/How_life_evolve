@@ -5,6 +5,9 @@ import type { PostEngagement, ReadingStats, UserAccount, UserRole } from '../typ
 export interface ActiveActor {
   id: string;
   name: string;
+  handle?: string;
+  bio?: string;
+  avatarColor?: string;
   email: string;
   role: UserRole;
 }
@@ -21,9 +24,12 @@ export interface AuthContextValue {
     name: string,
     email: string,
     password: string,
-    role?: 'member' | 'blogger'
+    role?: 'member' | 'blogger',
+    handle?: string,
+    bio?: string
   ) => { ok: boolean; error?: string };
   quickSwitchRole: (role: UserRole) => void;
+  switchAccountById: (userId: string) => void;
   logout: () => void;
   saveCustomPost: (post: BlogPost) => void;
   updatePostStatus: (
@@ -41,6 +47,8 @@ export interface AuthContextValue {
 export const GUEST_ACTOR: ActiveActor = {
   id: 'visitor',
   name: 'Visitor',
+  handle: '@guest_explorer',
+  avatarColor: '#64748b',
   email: '',
   role: 'visitor',
 };
@@ -55,6 +63,7 @@ export const AuthContext = createContext<AuthContextValue>({
   loginWithCredentials: () => ({ ok: false }),
   registerAccount: () => ({ ok: false }),
   quickSwitchRole: () => {},
+  switchAccountById: () => {},
   logout: () => {},
   saveCustomPost: () => {},
   updatePostStatus: () => {},

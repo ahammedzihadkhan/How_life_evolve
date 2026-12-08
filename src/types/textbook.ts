@@ -167,6 +167,9 @@ export type UserRole = 'visitor' | 'member' | 'blogger' | 'admin';
 export interface UserAccount {
   id: string;
   name: string;
+  handle?: string;
+  bio?: string;
+  avatarColor?: string;
   email: string;
   password: string;
   role: 'member' | 'blogger' | 'admin';

@@ -12,6 +12,8 @@ import berkeleyEn from '../../content/en/berkeley-structure.json';
 import berkeleyBn from '../../content/bn/berkeley-structure.json';
 import socialFeedEn from '../../content/en/social-feed.json';
 import socialFeedBn from '../../content/bn/social-feed.json';
+import memeCommonsEn from '../../content/en/meme-commons.json';
+import memeCommonsBn from '../../content/bn/meme-commons.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -264,6 +266,37 @@ export interface SocialFeedData {
   visualCards: VisualFeedPost[];
 }
 
+export type CommonsPostKind = 'meme' | 'reel' | 'thought';
+
+export interface CommonsReelSlide {
+  badge: string;
+  headline: string;
+  subtext: string;
+  image: string;
+}
+
+export interface CommonsPost {
+  id: string;
+  kind: CommonsPostKind;
+  authorId: string;
+  authorName: string;
+  authorHandle: string;
+  avatarColor?: string;
+  createdAt: string;
+  tag: string;
+  image?: string;
+  videoEmbedUrl?: string;
+  topText?: string;
+  bottomText?: string;
+  caption: string;
+  scienceBreakdown?: string;
+  chapterId?: string;
+  likeSeed: number;
+  brainSeed: number;
+  reelSlides?: CommonsReelSlide[];
+  isUserCreated?: boolean;
+}
+
 export function getStage0Lessons(lang: Language): Stage0Lesson[] {
   const list = lang === 'bn' ? stage0Bn : stage0En;
   return list as Stage0Lesson[];
@@ -364,4 +397,9 @@ export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
 
 export function getSocialFeedData(lang: Language): SocialFeedData {
   return (lang === 'bn' ? socialFeedBn : socialFeedEn) as SocialFeedData;
+}
+
+export function getMemeCommonsSeed(lang: Language): CommonsPost[] {
+  const data = lang === 'bn' ? memeCommonsBn : memeCommonsEn;
+  return (data.posts ?? []) as CommonsPost[];
 }

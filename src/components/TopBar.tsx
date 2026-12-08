@@ -3,6 +3,7 @@ import {
   Atom,
   BookOpen,
   ChevronDown,
+  Clapperboard,
   Dna,
   FileText,
   FlaskConical,
@@ -56,6 +57,7 @@ interface TopBarProps {
     | 'evo101'
     | 'treeroom'
     | 'teach'
+    | 'commons'
     | 'chapter'
     | 'map'
     | 'workbench'
@@ -68,6 +70,7 @@ interface TopBarProps {
   onOpenEvo101: (unitId?: string) => void;
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
   onOpenTeachLearn: () => void;
+  onOpenCommons?: () => void;
   onOpenProofTab: (tab: ProofSectionTab) => void;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
@@ -108,6 +111,7 @@ export function TopBar({
   onOpenEvo101,
   onOpenTreeRoom,
   onOpenTeachLearn,
+  onOpenCommons,
   onOpenProofTab,
   showVisualMap,
   onToggleVisualMap,
@@ -493,6 +497,29 @@ export function TopBar({
               </div>
             )}
           </div>
+
+          {/* Intellectual Memes & 9:16 Reels Social Page */}
+          {onOpenCommons && (
+            <button
+              type="button"
+              onClick={onOpenCommons}
+              aria-pressed={activeView === 'commons'}
+              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-transparent px-2.5 text-xs font-medium hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              style={
+                activeView === 'commons'
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                    }
+                  : {
+                      color: 'var(--ink-secondary)',
+                    }
+              }
+            >
+              <Clapperboard className="h-3.5 w-3.5" strokeWidth={1.65} />
+              <span className="hidden md:inline">{isBn ? 'মিম ও রিলস' : 'Memes & Reels'}</span>
+            </button>
+          )}
 
           {/* Evo News & Essays Toggle */}
           <button

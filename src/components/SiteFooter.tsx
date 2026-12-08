@@ -8,6 +8,7 @@ interface SiteFooterProps {
   onOpenEvo101: (unitId?: string) => void;
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
   onOpenTeachLearn: () => void;
+  onOpenCommons?: () => void;
   onOpenProof: (tab?: ProofSectionTab) => void;
   onOpenRoadmap: () => void;
   onOpenBlog: () => void;
@@ -20,6 +21,7 @@ export function SiteFooter({
   onOpenEvo101,
   onOpenTreeRoom,
   onOpenTeachLearn,
+  onOpenCommons,
   onOpenProof,
   onOpenRoadmap,
   onOpenBlog,
@@ -176,6 +178,17 @@ export function SiteFooter({
                   {isBn ? 'হোম: প্রাকৃতিক নির্বাচন ও প্রাইমেট বৃক্ষ' : 'Home: Natural Selection Cover'}
                 </button>
               </li>
+              {onOpenCommons && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenCommons}
+                    className="font-medium text-[var(--accent-ink)] hover:underline text-left"
+                  >
+                    {isBn ? 'EvoCommons: মিম ও রিলস ক্লাব' : 'EvoCommons: Memes & Reels Social'}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"

@@ -1,0 +1,199 @@
+{
+  "posts": [
+    {
+      "id": "meme-cousin-chimp",
+      "kind": "meme",
+      "authorId": "member-2",
+      "authorName": "Rafiul Islam",
+      "authorHandle": "@rafi_curious",
+      "avatarColor": "#d97706",
+      "createdAt": "২ ঘণ্টা আগে",
+      "tag": "#ChimpCousin",
+      "image": "./hero-specimen.jpg",
+      "topText": "লোকজন: \"শিম্পাঞ্জি থেকে মানুষ হলে এখনও শিম্পাঞ্জি আছে কেন?\"",
+      "bottomText": "শিম্পাঞ্জি ও মানুষ উভয়েই ৬৫ লাখ বছর আগের বিলুপ্ত দাদার ছবির দিকে তাকিয়ে",
+      "caption": "বিবর্তনকে সিঁড়ি না ভেবে বংশবৃক্ষ ভাবলেই এই পুরো ভুল ধারণাটা এক সেকেন্ডে ভেঙে যায়।",
+      "scienceBreakdown": "মানুষ শিম্পাঞ্জি থেকে আসেনি, আবার শিম্পাঞ্জিও মানুষ থেকে আসেনি। উভয়ই ~৬৫ লাখ বছর আগে বিলুপ্ত এক সাধারণ পূর্বপুরুষ থেকে দুটি আলাদা ডালে বেরিয়েছে।",
+      "chapterId": "evo-ch4",
+      "likeSeed": 412,
+      "brainSeed": 189
+    },
+    {
+      "id": "reel-ltee-citrate",
+      "kind": "reel",
+      "authorId": "member-3",
+      "authorName": "Nabila Chowdhury",
+      "authorHandle": "@nabila_med",
+      "avatarColor": "#e11d48",
+      "createdAt": "৪ ঘণ্টা আগে",
+      "tag": "#LenskiLTEE",
+      "image": "./thumb-algorithms.jpg",
+      "caption": "ভাবো ৩১,৫০০ প্রজন্ম উপোস থাকার পর ব্যাকটেরিয়া নিজেই থালা হজম করার এনজাইম বানিয়ে ফেলল!",
+      "scienceBreakdown": "লেনস্কির LTEE পরীক্ষায় ৩১,৫০০তম প্রজন্মে Ara-3 ফ্লাস্কের ব্যাকটেরিয়া citT জিনটি rnk প্রোমোটারের সাথে ডুপ্লিকেট করে অক্সিজেনেও সাইট্রেট খাওয়ার বিরল ক্ষমতা অর্জন করে।",
+      "chapterId": "evo-ch2",
+      "likeSeed": 348,
+      "brainSeed": 215,
+      "reelSlides": [
+        {
+          "badge": "০১ · প্রজন্ম ০ (১৯৮৮)",
+          "headline": "অক্সিজেনে E. coli সাইট্রেট খেতে পারত না",
+          "subtext": "১২টি অভিন্ন ফ্লাস্কে প্রতিদিন অল্প গ্লুকোজ দিয়ে পরীক্ষা শুরু হয়।",
+          "image": "./thumb-algorithms.jpg"
+        },
+        {
+          "badge": "০২ · প্রজন্ম ২০,০০০",
+          "headline": "নীরব মিউটেশন পথ তৈরি করে রাখে",
+          "subtext": "Ara-3 ফ্লাস্কে আগে থেকেই কিছু সহায়ক মিউটেশন নীরবে জমা হতে থাকে।",
+          "image": "./thumb-biology.jpg"
+        },
+        {
+          "badge": "০৩ · প্রজন্ম ৩১,৫০০",
+          "headline": "বুম: rnk-citT জিন ডুপ্লিকেশন",
+          "subtext": "একটি কপি-পেস্ট লাফে সাইট্রেট রকেট ফুয়েলে বদলে যায়, আর ফ্লাস্ক রাতারাতি ঘন মেঘলা হয়ে ওঠে।",
+          "image": "./thumb-evolution.jpg"
+        }
+      ]
+    },
+    {
+      "id": "meme-chr2-tape",
+      "kind": "meme",
+      "authorId": "student-1",
+      "authorName": "Amina Rahman",
+      "authorHandle": "@amina_bio",
+      "avatarColor": "#059669",
+      "createdAt": "৬ ঘণ্টা আগে",
+      "tag": "#Chr2Fusion",
+      "image": "./thumb-biology.jpg",
+      "topText": "শিম্পাঞ্জি (৪৮টি ক্রোমোজোম) বনাম মানুষ (৪৬টি ক্রোমোজোম)",
+      "bottomText": "মানুষের ২ নম্বর ক্রোমোজোম: \"2A + 2B-কে 2q13-তে স্কচটেপ দিয়ে জোড়া লাগিয়েছি, কেউ টের পাবে না\"",
+      "caption": "যতক্ষণ না বিজ্ঞানীরা মানুষের ২ নম্বর ক্রোমোজোমের মাঝখানটা সিকোয়েন্স করলেন!",
+      "scienceBreakdown": "মানুষের ২ নম্বর ক্রোমোজোমের মাঝখানে (2q13) জোড়া লাগানো প্রাচীন টেলোমেয়ার (TTAGGG) এবং নিষ্ক্রিয় দ্বিতীয় সেন্ট্রোমেয়ার আজও স্পষ্ট প্রমাণ হিসেবে রয়ে গেছে।",
+      "chapterId": "molbio-ch2",
+      "likeSeed": 527,
+      "brainSeed": 304
+    },
+    {
+      "id": "meme-antibiotic-course",
+      "kind": "meme",
+      "authorId": "member-3",
+      "authorName": "Nabila Chowdhury",
+      "authorHandle": "@nabila_med",
+      "avatarColor": "#e11d48",
+      "createdAt": "৯ ঘণ্টা আগে",
+      "tag": "#Superbugs",
+      "image": "./thumb-evolution.jpg",
+      "topText": "৩ দিন পর একটু সুস্থ লাগায় আমি অ্যান্টিবায়োটিক খাওয়া বন্ধ করে দিলাম",
+      "bottomText": "শক্তিশালী ১% সুপারবাগ: \"আমাদের দুর্বল প্রতিযোগীদের সাফ করে দেওয়ার জন্য ধন্যবাদ ব্রো\"",
+      "caption": "অ্যান্টিবায়োটিক কোর্স অর্ধেক ছাড়ার ফল দেখার মতো বাস্তব প্রাকৃতিক নির্বাচনের উদাহরণ আর নেই।",
+      "scienceBreakdown": "ওষুধ আগেভাগে বন্ধ করলে দুর্বল ব্যাকটেরিয়া মরে যায়, আর আগে থেকেই থাকা সহনশীল মিউট্যান্ট জীবাণুগুলো ফাঁকা জায়গায় দ্রুত বংশবিস্তার করে।",
+      "chapterId": "evo-ch1",
+      "likeSeed": 619,
+      "brainSeed": 276
+    },
+    {
+      "id": "reel-tree-rotate",
+      "kind": "reel",
+      "authorId": "member-4",
+      "authorName": "Sohan Ahmed",
+      "authorHandle": "@sohan_fossils",
+      "avatarColor": "#4f46e5",
+      "createdAt": "১২ ঘণ্টা আগে",
+      "tag": "#TreeNotLadder",
+      "image": "./thumb-evolution.jpg",
+      "caption": "বিবর্তন বৃক্ষের যেকোনো নোড ঘুরিয়ে দিলেই কীভাবে মানুষের 'উন্নত' হওয়ার মিথ ভেঙে পড়ে।",
+      "scienceBreakdown": "ফাইলোজেনেটিক বৃক্ষে আত্মীয়তা মাপা হয় সর্বশেষ অভিন্ন পূর্বপুরুষ (MRCA) নোড দিয়ে, ছবিতে কে কার পাশে বসল তা দিয়ে নয়।",
+      "chapterId": "evo-ch4",
+      "likeSeed": 265,
+      "brainSeed": 172,
+      "reelSlides": [
+        {
+          "badge": "নিয়ম ১ · প্রান্ত গুনে ভুল নয়",
+          "headline": "বিবর্তন বৃক্ষ হলো ঝাড়বাতির মতো",
+          "subtext": "যেকোনো জোড়া শাখা ঘোরালেও তাদের মূল পূর্বপুরুষ নোড একটুও বদলায় না।",
+          "image": "./thumb-evolution.jpg"
+        },
+        {
+          "badge": "নিয়ম ২ · পেছনে তাকাও",
+          "headline": "কাছের নোড খুঁজে বের করো",
+          "subtext": "পাশাপাশি অবস্থান নয়, শিকড়ের দিকে কত কাছে দুটি ডাল মিশেছে সেটাই আসল মিল।",
+          "image": "./hero-specimen.jpg"
+        },
+        {
+          "badge": "নিয়ম ৩ · কোনো 'সেরা' ডাল নেই",
+          "headline": "সব জীবিত প্রাণীই ~৩৮০ কোটি বছর পেরিয়েছে",
+          "subtext": "ব্যাকটেরিয়া, মৌমাছি, শিম্পাঞ্জি ও মানুষ সবাই সমান সময় ধরে নিজ পরিবেশে টিকে আছে।",
+          "image": "./thumb-bioinformetrics.jpg"
+        }
+      ]
+    },
+    {
+      "id": "meme-leaf-camouflage",
+      "kind": "meme",
+      "authorId": "member-4",
+      "authorName": "Sohan Ahmed",
+      "authorHandle": "@sohan_fossils",
+      "avatarColor": "#4f46e5",
+      "createdAt": "১ দিন আগে",
+      "tag": "#NaturalSelection",
+      "image": "./thumb-evolution.jpg",
+      "topText": "সবুজ পাতায় বসে সবুজ পোকা খুব ভাব নিচ্ছে",
+      "bottomText": "আগ্নেয়গিরির লাভায় সব কালো পাথর হয়ে যাওয়ার পর: \"ভাই নিয়মটা আগের মতো করো\"",
+      "caption": "ফিটনেস কখনো স্থায়ী ট্রফি নয়; পরিবেশ বদলালেই কালকের রাজা আজ শিকার হয়ে যায়।",
+      "scienceBreakdown": "নিউ মেক্সিকোর লাভা অঞ্চলের ইঁদুরগুলোতেও সরাসরি দেখা গেছে: বালুতে হালকা রং টেকে, কিন্তু কালো পাথরে MC1R মিউটেশনের কালো ইঁদুর বাঁচে।",
+      "chapterId": "evo-ch1",
+      "likeSeed": 389,
+      "brainSeed": 154
+    },
+    {
+      "id": "reel-cs-dna",
+      "kind": "reel",
+      "authorId": "member-2",
+      "authorName": "Rafiul Islam",
+      "authorHandle": "@rafi_curious",
+      "avatarColor": "#d97706",
+      "createdAt": "১ দিন আগে",
+      "tag": "#Bioinformatics",
+      "image": "./thumb-algorithms.jpg",
+      "caption": "যখন বুঝতে পারো Git commit history আর DNA ফাইলোজেনি আসলে একই অ্যালগরিদম!",
+      "scienceBreakdown": "সফটওয়্যার ফর্ক ও প্রজাতি বিভাজন উভয় ক্ষেত্রেই পুরোনো অভিন্ন ত্রুটিগুলো (যেমন ভাঙা GULO জিন) সাধারণ পূর্বপুরুষ প্রমাণ করে।",
+      "chapterId": "bioinfo-ch1",
+      "likeSeed": 294,
+      "brainSeed": 198,
+      "reelSlides": [
+        {
+          "badge": "ধাপ ১ · ফর্কিং",
+          "headline": "একই কোডবেস দুটি টিমে ভাগ হয়",
+          "subtext": "নদী বা পাহাড় আদি পপুলেশনকে দুটি আলাদা জিন পুলে ভাগ করে দেয়।",
+          "image": "./thumb-algorithms.jpg"
+        },
+        {
+          "badge": "ধাপ ২ · পুরোনো বাগ",
+          "headline": "আদি বানান ভুল দুই ডালেই থেকে যায়",
+          "subtext": "মানুষ ও শিম্পাঞ্জির ভিটামিন-সি জিনের ভাঙা দাগ হুবহু একই স্থানে পাওয়া যায়।",
+          "image": "./thumb-biology.jpg"
+        },
+        {
+          "badge": "ধাপ ৩ · Git Blame -> বৃক্ষ",
+          "headline": "Needleman-Wunsch ম্যাচিং করে",
+          "subtext": "ডাইনামিক প্রোগ্রামিং দিয়ে ACTG মিলিয়ে পূর্বপুরুষের পূর্ণাঙ্গ গাছ আঁকা যায়।",
+          "image": "./thumb-bioinformetrics.jpg"
+        }
+      ]
+    },
+    {
+      "id": "thought-random-myth",
+      "kind": "thought",
+      "authorId": "student-1",
+      "authorName": "Amina Rahman",
+      "authorHandle": "@amina_bio",
+      "avatarColor": "#059669",
+      "createdAt": "২ দিন আগে",
+      "tag": "#NaturalSelection",
+      "caption": "আড্ডার জন্য একটি সহজ কথা: বিবর্তন মানে ঝড়ে এলোমেলো যন্ত্রাংশ উড়ে গিয়ে উড়োজাহাজ তৈরি হওয়া নয়। মিউটেশন এলোমেলোভাবে তাস বাঁটে, আর প্রাকৃতিক নির্বাচন প্রতি রাউন্ডে টিকে থাকার মতো হাতগুলো বেছে রাখে।",
+      "scienceBreakdown": "নিলসন ও পেলগার (১৯৯৪) দেখিয়েছেন সাধারণ আলোক-সংবেদী কোষ থেকে ধাপে ধাপে লেন্সযুক্ত চোখ তৈরি হতে মাত্র ~৩,৬৪,০০০ প্রজন্ম লাগে।",
+      "chapterId": "evo-ch3",
+      "likeSeed": 276,
+      "brainSeed": 211
+    }
+  ]
+}

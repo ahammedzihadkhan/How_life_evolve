@@ -1,0 +1,199 @@
+{
+  "posts": [
+    {
+      "id": "meme-cousin-chimp",
+      "kind": "meme",
+      "authorId": "member-2",
+      "authorName": "Rafiul Islam",
+      "authorHandle": "@rafi_curious",
+      "avatarColor": "#d97706",
+      "createdAt": "2h ago",
+      "tag": "#ChimpCousin",
+      "image": "./hero-specimen.jpg",
+      "topText": "PEOPLE: \"IF WE EVOLVED FROM CHIMPS, WHY ARE CHIMPS STILL HERE?\"",
+      "bottomText": "CHIMPS & HUMANS BOTH STARING AT THEIR EXTINCT 6.5 Ma GREAT-GREAT-COUSIN GRANDMA",
+      "caption": "Every family reunion meme starts with confusion between a branching tree and a staircase.",
+      "scienceBreakdown": "Humans and chimpanzees did NOT descend from each other. Both evolved independently from a shared ancestral Miocene ape ~6-7 million years ago, accumulating their own mutations along parallel branches.",
+      "chapterId": "evo-ch4",
+      "likeSeed": 412,
+      "brainSeed": 189
+    },
+    {
+      "id": "reel-ltee-citrate",
+      "kind": "reel",
+      "authorId": "member-3",
+      "authorName": "Nabila Chowdhury",
+      "authorHandle": "@nabila_med",
+      "avatarColor": "#e11d48",
+      "createdAt": "4h ago",
+      "tag": "#LenskiLTEE",
+      "image": "./thumb-algorithms.jpg",
+      "caption": "Imagine skipping dinner for 31,500 generations and suddenly inventing a new enzyme to eat the plate itself.",
+      "scienceBreakdown": "Around Gen 31,500 in Lenski's LTEE, E. coli flask Ara-3 duplicated its citT gene under the aerobic rnk promoter, unlocking citrate metabolism in oxygen where 11 sister flasks still could not.",
+      "chapterId": "evo-ch2",
+      "likeSeed": 348,
+      "brainSeed": 215,
+      "reelSlides": [
+        {
+          "badge": "01 · Gen 0 (1988)",
+          "headline": "E. coli B cannot eat citrate in oxygen",
+          "subtext": "12 identical glucose-limited flasks start every morning at 37 C.",
+          "image": "./thumb-algorithms.jpg"
+        },
+        {
+          "badge": "02 · Gen 20,000",
+          "headline": "Silent mutations unlock the lock",
+          "subtext": "Potentiating mutations accumulate quietly inside Flask Ara-3 without changing growth on citrate yet.",
+          "image": "./thumb-biology.jpg"
+        },
+        {
+          "badge": "03 · Gen 31,500",
+          "headline": "Boom: Tandem Duplication rnk-citT",
+          "subtext": "One copy-paste jump turns citrate buffer into rocket fuel, turning Ara-3 cloudy overnight.",
+          "image": "./thumb-evolution.jpg"
+        }
+      ]
+    },
+    {
+      "id": "meme-chr2-tape",
+      "kind": "meme",
+      "authorId": "student-1",
+      "authorName": "Amina Rahman",
+      "authorHandle": "@amina_bio",
+      "avatarColor": "#059669",
+      "createdAt": "6h ago",
+      "tag": "#Chr2Fusion",
+      "image": "./thumb-biology.jpg",
+      "topText": "CHIMPS (48 CHROMOSOMES) VS HUMANS (46 CHROMOSOMES)",
+      "bottomText": "ANCESTRAL CHR 2A + 2B IN HUMANS: \"DUCT-TAPED AT 2q13 TELOMERES SO NOBODY NOTICES\"",
+      "caption": "Creationists thought chromosome count disproved common ancestry until sequencing zoomed into band 2q13.",
+      "scienceBreakdown": "Inside Human Chromosome 2 sits an inverted head-to-head telomere junction (TTAGGG joined to CCCTAA) plus a dormant second centromere matching ape chromosomes 2p and 2q base for base.",
+      "chapterId": "molbio-ch2",
+      "likeSeed": 527,
+      "brainSeed": 304
+    },
+    {
+      "id": "meme-antibiotic-course",
+      "kind": "meme",
+      "authorId": "member-3",
+      "authorName": "Nabila Chowdhury",
+      "authorHandle": "@nabila_med",
+      "avatarColor": "#e11d48",
+      "createdAt": "9h ago",
+      "tag": "#Superbugs",
+      "image": "./thumb-evolution.jpg",
+      "topText": "ME STOPPING ANTIBIOTICS ON DAY 3 BECAUSE I FEEL BETTER",
+      "bottomText": "THE 1% PARTIALLY RESISTANT BACTERIA: \"THANKS FOR CLEARING OUR COMPETITION\"",
+      "caption": "Nothing teaches Natural Selection faster than watching a partial-dose Petri dish grow back.",
+      "scienceBreakdown": "Natural selection does not create mutations on demand; stopping therapy early simply removes sensitive competitors so pre-existing tolerant mutants rapidly dominate the colony.",
+      "chapterId": "evo-ch1",
+      "likeSeed": 619,
+      "brainSeed": 276
+    },
+    {
+      "id": "reel-tree-rotate",
+      "kind": "reel",
+      "authorId": "member-4",
+      "authorName": "Sohan Ahmed",
+      "authorHandle": "@sohan_fossils",
+      "avatarColor": "#4f46e5",
+      "createdAt": "12h ago",
+      "tag": "#TreeNotLadder",
+      "image": "./thumb-evolution.jpg",
+      "caption": "Why flipping branches at any tree node drives textbook myths crazy in 10 seconds.",
+      "scienceBreakdown": "Closeness on a phylogenetic tree is defined strictly by the Most Recent Common Ancestor (MRCA) node, never by left-to-right tip adjacency.",
+      "chapterId": "evo-ch4",
+      "likeSeed": 265,
+      "brainSeed": 172,
+      "reelSlides": [
+        {
+          "badge": "Rule 1 · Stop Counting Tips",
+          "headline": "A tree diagram is a hanging mobile",
+          "subtext": "Swiveling sister twigs at any fork changes who sits next to whom at the top, never who shares a parent.",
+          "image": "./thumb-evolution.jpg"
+        },
+        {
+          "badge": "Rule 2 · Trace Backwards",
+          "headline": "Look down for the newest node",
+          "subtext": "Humans and frogs look far apart at the tips, yet share an ancestor much younger than bacteria.",
+          "image": "./hero-specimen.jpg"
+        },
+        {
+          "badge": "Rule 3 · No 'Higher' Tip",
+          "headline": "Every living species clocked ~3.8B years",
+          "subtext": "Bacteria, bees, chimpanzees, and humans all spent the exact same deep time adapting to distinct niches.",
+          "image": "./thumb-bioinformetrics.jpg"
+        }
+      ]
+    },
+    {
+      "id": "meme-leaf-camouflage",
+      "kind": "meme",
+      "authorId": "member-4",
+      "authorName": "Sohan Ahmed",
+      "authorHandle": "@sohan_fossils",
+      "avatarColor": "#4f46e5",
+      "createdAt": "1d ago",
+      "tag": "#NaturalSelection",
+      "image": "./thumb-evolution.jpg",
+      "topText": "GREEN BEETLE TALKING BIG ON THE LEAF HABITAT",
+      "bottomText": "VOLCANIC ERUPTION TURNING EVERYTHING BLACK: \"WAIT CHANGE THE RULES BACK\"",
+      "caption": "Fitness is never an absolute scoreboard; flip the terrain and yesterday's winner becomes lunch.",
+      "scienceBreakdown": "Observed directly in pocket mice living across New Mexico lava flows: light sand favors tan coats while dark basalt strongly selects melanic MC1R variants.",
+      "chapterId": "evo-ch1",
+      "likeSeed": 389,
+      "brainSeed": 154
+    },
+    {
+      "id": "reel-cs-dna",
+      "kind": "reel",
+      "authorId": "member-2",
+      "authorName": "Rafiul Islam",
+      "authorHandle": "@rafi_curious",
+      "avatarColor": "#d97706",
+      "createdAt": "1d ago",
+      "tag": "#Bioinformatics",
+      "image": "./thumb-algorithms.jpg",
+      "caption": "When you realize Git merge history and DNA phylogenetics run the exact same diff logic.",
+      "scienceBreakdown": "Both software version control and shared neutral mutations (like inactivated GULO vitamin-C deletions) reconstruct branching history by spotting identical inherited edits.",
+      "chapterId": "bioinfo-ch1",
+      "likeSeed": 294,
+      "brainSeed": 198,
+      "reelSlides": [
+        {
+          "badge": "Step 1 · Forking",
+          "headline": "One base repo splits into 2 teams",
+          "subtext": "An ancestral genome splits into two isolated gene pools after a river or canyon forms.",
+          "image": "./thumb-algorithms.jpg"
+        },
+        {
+          "badge": "Step 2 · Old Commit Typos",
+          "headline": "Every old bug stays inside both forks",
+          "subtext": "Shared junk pseudogenes prove two species copied from one shared ancestral commit before branching.",
+          "image": "./thumb-biology.jpg"
+        },
+        {
+          "badge": "Step 3 · Git Blame -> Tree",
+          "headline": "Needleman-Wunsch aligns the commits",
+          "subtext": "Dynamic programming aligns ACTG bases cleanly to reconstruct the branching family history.",
+          "image": "./thumb-bioinformetrics.jpg"
+        }
+      ]
+    },
+    {
+      "id": "thought-random-myth",
+      "kind": "thought",
+      "authorId": "student-1",
+      "authorName": "Amina Rahman",
+      "authorHandle": "@amina_bio",
+      "avatarColor": "#059669",
+      "createdAt": "2d ago",
+      "tag": "#NaturalSelection",
+      "caption": "Hot take for dinner arguments: Evolution is NOT random chance building a Boeing 747 in a junkyard. Mutations shuffle the deck randomly; Natural Selection keeps only winning hands step by step across millions of rounds.",
+      "scienceBreakdown": "Richard Dawkins (1986) and Nilsson & Pelger (1994) showed how cumulative selection reaches camera-eye optics from a light-sensitive spot in roughly 364,000 generations without needing saltation.",
+      "chapterId": "evo-ch3",
+      "likeSeed": 276,
+      "brainSeed": 211
+    }
+  ]
+}

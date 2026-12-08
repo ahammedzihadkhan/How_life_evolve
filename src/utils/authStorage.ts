@@ -13,6 +13,9 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
   {
     id: 'admin-1',
     name: 'Site Admin',
+    handle: '@site_admin',
+    bio: 'Managing open biology publishing and community review.',
+    avatarColor: '#0f766e',
     email: 'admin@howlifeevolves.org',
     password: 'admin123',
     role: 'admin',
@@ -21,6 +24,9 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
   {
     id: 'blogger-1',
     name: 'Tariq Hasan (Blogger)',
+    handle: '@tariq_essays',
+    bio: 'Long-form essays on molecular evolution and bioinformatics.',
+    avatarColor: '#0284c7',
     email: 'blogger@howlifeevolves.org',
     password: 'blogger123',
     role: 'blogger',
@@ -29,10 +35,46 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
   {
     id: 'student-1',
     name: 'Amina Rahman',
+    handle: '@amina_bio',
+    bio: 'Genetics undergrad turning lab papers into bite-sized visual memes.',
+    avatarColor: '#059669',
     email: 'student@howlifeevolves.org',
     password: 'student123',
     role: 'member',
     createdAt: '2026-12-02',
+  },
+  {
+    id: 'member-2',
+    name: 'Rafiul Islam',
+    handle: '@rafi_curious',
+    bio: 'CS student learning evolutionary trees and natural selection via reels.',
+    avatarColor: '#d97706',
+    email: 'rafi@howlifeevolves.org',
+    password: 'member123',
+    role: 'member',
+    createdAt: '2026-12-04',
+  },
+  {
+    id: 'member-3',
+    name: 'Nabila Chowdhury',
+    handle: '@nabila_med',
+    bio: 'Medical student tracking bacterial resistance & Lenski LTEE data.',
+    avatarColor: '#e11d48',
+    email: 'nabila@howlifeevolves.org',
+    password: 'member123',
+    role: 'member',
+    createdAt: '2026-12-05',
+  },
+  {
+    id: 'member-4',
+    name: 'Sohan Ahmed',
+    handle: '@sohan_fossils',
+    bio: 'Fossil nerd debunking classic evolution myths with dry humor.',
+    avatarColor: '#4f46e5',
+    email: 'sohan@howlifeevolves.org',
+    password: 'member123',
+    role: 'member',
+    createdAt: '2026-12-06',
   },
 ];
 
@@ -99,7 +141,15 @@ export function loadAccounts(): UserAccount[] {
     safeWrite(ACCOUNTS_KEY, DEFAULT_ACCOUNTS);
     return DEFAULT_ACCOUNTS;
   }
-  return stored;
+  const byId = new globalThis.Map<string, UserAccount>();
+  for (const def of DEFAULT_ACCOUNTS) {
+    byId.set(def.id, def);
+  }
+  for (const acc of stored) {
+    const base = byId.get(acc.id);
+    byId.set(acc.id, base ? { ...base, ...acc } : acc);
+  }
+  return Array.from(byId.values());
 }
 
 export function saveAccounts(accounts: UserAccount[]): void {
