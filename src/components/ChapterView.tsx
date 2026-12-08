@@ -109,11 +109,11 @@ export function ChapterView({
   return (
     <article
       key={chapter.id}
-      className="chapter-enter page-wrap py-8 sm:py-10"
+      className="chapter-enter page-wrap py-5 sm:py-10"
       style={{ fontSize: `${fontSize}px` }}
     >
       {/* Chapter Header */}
-      <header className="mb-10 pb-8 hairline-b">
+      <header className="mb-6 pb-5 sm:mb-10 sm:pb-8 hairline-b">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
             <span className="font-code tabular-nums">

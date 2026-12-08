@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { type ProofSectionTab } from './components/EvolutionProofView';
 import { type TreeRoomTab } from './components/TreeRoomView';
 import { HomePage } from './components/HomePage';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { OneZoomExplorer } from './components/OneZoomExplorer';
 import { SidebarToc } from './components/SidebarToc';
 import { SiteFooter } from './components/SiteFooter';
@@ -191,7 +192,8 @@ export function App() {
   const allPosts = useMemo(() => {
     const customApproved = customPosts.filter((p) => (p.status ?? 'approved') === 'approved');
     const seen = new Set(customApproved.map((p) => p.id));
-    return [...customApproved, ...BLOG_POSTS.filter((p) => !seen.has(p.id))];
+    const merged = [...customApproved, ...BLOG_POSTS.filter((p) => !seen.has(p.id))];
+    return merged.sort((a, b) => b.date.localeCompare(a.date));
   }, [customPosts]);
 
   // Live active Reading Time tracker (increments every 5s when reading a chapter or blog post)
@@ -1234,6 +1236,10 @@ export function App() {
                   onOpenTreeRoom={handleOpenTreeRoom}
                   onOpenOneZoom={() => setShowOneZoomModal(true)}
                   onOpenCommons={handleOpenCommons}
+                  onOpenBlogger={() => {
+                    setViewMode('blogger');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 />
               ) : (
                 <Suspense
@@ -1455,6 +1461,46 @@ export function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenOneZoom={() => setShowOneZoomModal(true)}
+          />
+          <MobileBottomNav
+            allChapters={localizedChapters}
+            tracks={localizedTracks}
+            activeTrackMeta={activeTrackMeta}
+            onSelectTrack={handleSelectTrack}
+            activeView={viewMode}
+            onGoHome={() => {
+              setViewMode('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenEvo101={handleOpenEvo101}
+            onOpenTreeRoom={handleOpenTreeRoom}
+            onOpenTeachLearn={handleOpenTeachLearn}
+            onOpenCommons={handleOpenCommons}
+            onOpenProofTab={handleOpenProof}
+            showVisualMap={viewMode === 'map'}
+            onToggleVisualMap={() =>
+              setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
+            }
+            showWorkbench={viewMode === 'workbench'}
+            onToggleWorkbench={() =>
+              setViewMode((v) => (v === 'workbench' ? 'home' : 'workbench'))
+            }
+            showBlog={viewMode === 'blog'}
+            onToggleBlog={() => {
+              setActiveBlogId(null);
+              setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
+            }}
+            showProof={viewMode === 'proof'}
+            showOneZoom={showOneZoomModal}
+            onToggleOneZoom={() => setShowOneZoomModal((v) => !v)}
+            onOpenBlogger={() => {
+              setViewMode('blogger');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenAdmin={() => {
+              setViewMode('admin');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
           {showOneZoomModal && (
             <OneZoomExplorer

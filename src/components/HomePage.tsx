@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Atom,
@@ -16,14 +16,16 @@ import {
   Globe,
   Heart,
   Layers,
+  MessageCircle,
   Network,
+  PenTool,
   PlaySquare,
   ShieldCheck,
   Star,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { BIOINFORMETRICS_ARCHIVE } from '../data/blogPosts';
+import { BIOINFORMETRICS_ARCHIVE, type BlogPost } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
@@ -49,6 +51,30 @@ interface HomePageProps {
   onOpenTreeRoom?: (tab?: 'primer' | 'misinterpretations' | 'field-guide') => void;
   onOpenOneZoom?: () => void;
   onOpenCommons?: () => void;
+  onOpenBlogger?: () => void;
+}
+
+const VISITOR_SEEN_KEY = 'hle_visitor_seen_v1';
+
+function getBlogCoverImage(post: BlogPost, idx: number): string {
+  if (post.category === 'bioinformetrics') return './thumb-bioinformetrics.jpg';
+  if (post.id.includes('ltee') || post.id.includes('experiment')) return './thumb-biology.jpg';
+  const pool = [
+    './hero-specimen.jpg',
+    './thumb-evolution.jpg',
+    './thumb-biology.jpg',
+    './thumb-algorithms.jpg',
+  ];
+  return pool[idx % pool.length];
+}
+
+function hasVideoOrLab(post: BlogPost): boolean {
+  return Boolean(
+    post.blocks?.some(
+      (b) => b.type === 'video' || /\[lab:[a-z-]+\]/.test(b.contentEn)
+    ) ||
+      (post.htmlEn && /\[lab:[a-z-]+\]/.test(post.htmlEn))
+  );
 }
 
 interface TopicCardSpec {
@@ -157,6 +183,7 @@ export function HomePage({
   onOpenTreeRoom,
   onOpenOneZoom,
   onOpenCommons,
+  onOpenBlogger,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -164,6 +191,45 @@ export function HomePage({
   const [leafPointer, setLeafPointer] = useState<LeafPointerState | null>(null);
   const [viewedStoriesCount, setViewedStoriesCount] = useState(0);
   const [votedPollsCount, setVotedPollsCount] = useState(0);
+  const [isReturningReader, setIsReturningReader] = useState(false);
+  const [homeFocus, setHomeFocus] = useState<'auto' | 'selection' | 'articles'>('auto');
+  const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformetrics'>('all');
+
+  useEffect(() => {
+    let timer: number | undefined;
+    try {
+      const previouslyVisited = window.localStorage.getItem(VISITOR_SEEN_KEY) === '1';
+      setIsReturningReader(
+        previouslyVisited || actor.role !== 'visitor' || completedChapters.length > 0
+      );
+      if (!previouslyVisited) {
+        timer = window.setTimeout(() => {
+          try {
+            window.localStorage.setItem(VISITOR_SEEN_KEY, '1');
+          } catch {
+            // Ignore storage write failure
+          }
+        }, 12000);
+      }
+    } catch {
+      setIsReturningReader(actor.role !== 'visitor' || completedChapters.length > 0);
+    }
+    return () => {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [actor.role, completedChapters.length]);
+
+  const showArticlesFirst =
+    homeFocus === 'articles' || (homeFocus === 'auto' && isReturningReader);
+
+  const filteredHomePosts =
+    articleCategory === 'all'
+      ? allPosts
+      : allPosts.filter((p) => p.category === articleCategory);
+  const leadArticle = filteredHomePosts[0] ?? allPosts[0];
+  const secondaryArticles = filteredHomePosts.slice(1, 5);
 
   const discoveryXp =
     completedChapters.length * 40 +
@@ -260,8 +326,517 @@ export function HomePage({
     },
   ];
 
+  const naturalSelectionSection = (
+    <section
+      aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+        const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+      }}
+      className="surface-specimen relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
+    >
+      <picture>
+        <img
+          src="./thumb-evolution.jpg"
+          alt=""
+          aria-hidden="true"
+          className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
+        />
+      </picture>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(560px circle at var(--mx, 28%) var(--my, 22%), rgba(84, 185, 134, 0.14), transparent 65%), linear-gradient(180deg, rgba(24, 29, 23, 0.88) 0%, rgba(24, 29, 23, 0.96) 100%)',
+        }}
+      />
+
+      {/* Top Full-Span Cover Intro Canopy with Camouflaged Leaf Creatures */}
+      <div
+        onMouseMove={(e) => updateLeafPointer(e.clientX, e.clientY, e.currentTarget)}
+        onMouseLeave={() => setLeafPointer(null)}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (t) updateLeafPointer(t.clientX, t.clientY, e.currentTarget);
+        }}
+        className="relative -mx-2 -mt-2 rounded-[14px] px-2 pt-2 pb-1 sm:-mx-3 sm:-mt-3 sm:px-3 sm:pt-3"
+      >
+        <HeroLeafCreatures pointer={leafPointer} />
+
+        <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
+              <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
+              <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
+            </div>
+            <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
+              <span className="block overflow-hidden">
+                <span className="hero-line-reveal">
+                  {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span className="hero-line-reveal-delay">
+                  {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
+                </span>
+              </span>
+            </h1>
+
+            <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+              {isBn ? (
+                <>
+                  বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
+                  বেঁচে থাকে। নিচের{' '}
+                  <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
+                  <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
+                  চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে।
+                </>
+              ) : (
+                <>
+                  Evolution has no blueprint, different habitats favor different survivors. Switch
+                  between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
+                  <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
+                  watch who blends in and who gets spotted.
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
+            <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
+              {isBn
+                ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
+                : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onSelectChapter('evo-ch1')}
+                className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
+                style={{
+                  backgroundColor: 'var(--inv-accent)',
+                  color: 'var(--inv-on-accent)',
+                }}
+              >
+                <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
+                <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSelectChapter(activeChapter.id)}
+                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
+                style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
+              >
+                <span>
+                  {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenRoadmap}
+                className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
+              >
+                <Compass className="h-4 w-4" strokeWidth={1.6} />
+                <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Live 60fps Evolution & Biology Graphic Motion Strip */}
+      <EvolutionMotionStrip />
+
+      {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
+      <div
+        id="natural-selection-live"
+        className="relative z-10 w-full rounded-[14px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
+        style={{
+          border: '1px solid var(--hairline-strong)',
+          boxShadow: 'inset 0 1px 0 var(--specular)',
+        }}
+      >
+        <WrightFisherLab />
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#cfd6ce]">
+        <span className="font-code text-[11px] text-[#9fd1b3]">
+          {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('featured-documentary')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+          >
+            <PlaySquare className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+            <span>{isBn ? '৪কে প্রামাণ্যচিত্র' : '4K Documentary'}</span>
+            <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('evolutionary-tree-live')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+          >
+            <GitBranch className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+            <span>{isBn ? 'প্রাইমেট বৃক্ষ (৪০ Ma)' : 'Primate Ancestry Tree'}</span>
+            <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('onezoom-life-tree')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+          >
+            <Globe className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+            <span>{isBn ? 'OneZoom প্রাণবৃক্ষ' : 'OneZoom Life Tree'}</span>
+            <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+          </button>
+          {onOpenProof && (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenProof('experiments')}
+                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+              >
+                <FlaskConical className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                <span>{isBn ? '৭৫,০০০ প্রজন্মের LTEE' : '75,000-Gen LTEE'}</span>
+                <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenProof('experiments')}
+                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
+              >
+                <Dna className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
+                <span>{isBn ? 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব' : 'Antibiotic & DNA Labs'}</span>
+                <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+
+  const latestArticlesSection = leadArticle ? (
+    <section
+      id="latest-blog-articles"
+      aria-label={isBn ? 'নতুন ব্লগ ও প্রবন্ধ' : 'Latest Blog Posts and Articles'}
+      className="feed-card p-4 sm:p-5 space-y-4 scroll-mt-[76px]"
+    >
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.8} />
+          <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
+            {isBn ? 'নতুন ব্লগ ও প্রবন্ধ' : 'Latest Blog Posts & Articles'}
+          </h2>
+          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[11px] font-medium text-[var(--accent-ink)] tabular-nums">
+            {allPosts.length}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setHomeFocus(showArticlesFirst ? 'selection' : 'articles')
+            }
+            className="btn-transition inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+          >
+            <span>
+              {showArticlesFirst
+                ? isBn
+                  ? 'প্রাকৃতিক নির্বাচন আগে দেখো'
+                  : 'Natural Selection First'
+                : isBn
+                  ? 'নতুন প্রবন্ধ আগে দেখো'
+                  : 'Latest Articles First'}
+            </span>
+          </button>
+
+          {(actor.role === 'blogger' || actor.role === 'admin') && onOpenBlogger && (
+            <button
+              type="button"
+              onClick={onOpenBlogger}
+              className="btn-transition inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]"
+            >
+              <PenTool className="h-3 w-3" strokeWidth={1.7} />
+              <span>{isBn ? 'লিখুন' : 'Write'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onOpenBlog()}
+            className="btn-transition inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+          >
+            <span>{isBn ? 'সবগুলো পড়ো' : 'View all'}</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </button>
+        </div>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(
+          [
+            { id: 'all', en: 'All', bn: 'সব' },
+            { id: 'evolution', en: 'Evolution', bn: 'বিবর্তন' },
+            { id: 'bioinformetrics', en: 'Bioinformetrics', bn: 'বায়োইনফরমেট্রিক্স' },
+          ] as const
+        ).map((cat) => {
+          const active = articleCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setArticleCategory(cat.id)}
+              aria-pressed={active}
+              className="btn-transition rounded-full px-3 py-1 text-xs font-medium"
+              style={
+                active
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
+              }
+            >
+              {isBn ? cat.bn : cat.en}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Featured Newest Article Lead Card */}
+      {(() => {
+        const leadEng = getEngagement(leadArticle.id);
+        const leadTags = isBn ? leadArticle.tagsBn : leadArticle.tags;
+        return (
+          <article className="group grid overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-raised)] md:grid-cols-12">
+            <button
+              type="button"
+              onClick={() => onOpenBlog(leadArticle.id)}
+              className="relative aspect-[16/9] w-full overflow-hidden bg-[#11181c] text-left md:col-span-5 md:aspect-auto md:min-h-[200px]"
+            >
+              <img
+                src={getBlogCoverImage(leadArticle, 0)}
+                alt={isBn ? leadArticle.titleBn : leadArticle.title}
+                className="m-zoom-img h-full w-full object-cover opacity-85"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(17,24,28,0.12) 0%, rgba(17,24,28,0.72) 100%)',
+                }}
+              />
+              <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-code text-[10px] font-medium text-[var(--on-accent)]">
+                  {isBn ? 'নতুন' : 'Latest'}
+                </span>
+                {hasVideoOrLab(leadArticle) && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-0.5 font-code text-[10px] text-white">
+                    <PlaySquare className="h-3 w-3" />
+                    <span>{isBn ? 'ভিডিও ও ল্যাব' : 'Video & Lab'}</span>
+                  </span>
+                )}
+              </div>
+            </button>
+
+            <div className="flex flex-col justify-between gap-3 p-4 sm:p-5 md:col-span-7">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-code text-[var(--ink-muted)]">
+                  <span className="text-[var(--accent-ink)]">
+                    {leadArticle.category === 'evolution'
+                      ? isBn
+                        ? 'বিবর্তন'
+                        : 'Evolution'
+                      : isBn
+                        ? 'বায়োইনফরমেট্রিক্স'
+                        : 'Bioinformetrics'}{' '}
+                    · {leadArticle.date} · {leadArticle.readMinutes}{' '}
+                    {isBn ? 'মিনিট' : 'min'}
+                  </span>
+                  {leadArticle.authorName && (
+                    <span className="truncate">{leadArticle.authorName}</span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenBlog(leadArticle.id)}
+                  className="text-left"
+                >
+                  <h3 className="font-display text-lg sm:text-xl leading-snug text-[var(--ink-primary)] hover:text-[var(--accent-ink)]">
+                    {isBn ? leadArticle.titleBn : leadArticle.title}
+                  </h3>
+                </button>
+
+                <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)] line-clamp-3">
+                  {isBn ? leadArticle.excerptBn : leadArticle.excerpt}
+                </p>
+
+                {leadTags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {leadTags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] px-2 py-0.5 font-code text-[10px] text-[var(--ink-muted)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-2.5">
+                <div className="flex items-center gap-3 font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 text-[var(--semantic-warn)]" strokeWidth={1.7} />
+                    {leadEng.stars}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="h-3.5 w-3.5 text-[var(--like-color)]" strokeWidth={1.7} />
+                    {leadEng.likes}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    {leadEng.comments.length}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenBlog(leadArticle.id)}
+                  className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[9px] px-3.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }}
+                >
+                  <span>{isBn ? 'পুরো প্রবন্ধ পড়ো' : 'Read Full Article'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })()}
+
+      {/* Recent Articles 2-Column Grid */}
+      {secondaryArticles.length > 0 && (
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {secondaryArticles.map((post) => {
+            const pEng = getEngagement(post.id);
+            return (
+              <button
+                key={post.id}
+                type="button"
+                onClick={() => onOpenBlog(post.id)}
+                className="btn-transition flex flex-col justify-between gap-2 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3.5 text-left hover:border-[var(--accent)]"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 font-code text-[10px] text-[var(--ink-muted)]">
+                    <span className="text-[var(--accent-ink)]">
+                      {post.category === 'evolution'
+                        ? isBn
+                          ? 'বিবর্তন'
+                          : 'Evolution'
+                        : isBn
+                          ? 'বায়োইনফরমেট্রিক্স'
+                          : 'Bioinformetrics'}
+                    </span>
+                    <span>
+                      {post.date} · {post.readMinutes}m
+                    </span>
+                  </div>
+
+                  <div className="line-clamp-2 text-xs sm:text-[13px] font-medium leading-snug text-[var(--ink-primary)]">
+                    {isBn ? post.titleBn : post.title}
+                  </div>
+
+                  <p className="line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                    {isBn ? post.excerptBn : post.excerpt}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-2 font-code text-[10px] text-[var(--ink-muted)] tabular-nums">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex items-center gap-0.5">
+                      <Star className="h-3 w-3" strokeWidth={1.7} />
+                      {pEng.stars}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5">
+                      <Heart className="h-3 w-3" strokeWidth={1.7} />
+                      {pEng.likes}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5">
+                      <MessageCircle className="h-3 w-3" strokeWidth={1.7} />
+                      {pEng.comments.length}
+                    </span>
+                  </div>
+                  <span className="text-[var(--accent-ink)]">
+                    {isBn ? 'পড়ো' : 'Read'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Quick Anchor Bar for Returning Readers */}
+      {showArticlesFirst && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2 text-xs">
+          <span className="text-[var(--ink-secondary)]">
+            {isBn
+              ? 'নতুন বা সরাসরি প্রাকৃতিক নির্বাচন সিমুলেটর চালাতে চাইলে নিচে নামুন:'
+              : 'Interactive Natural Selection simulator & live cover sit right below:'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('natural-selection-live')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="btn-transition inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+          >
+            <span>{isBn ? 'প্রাকৃতিক নির্বাচন দেখুন' : 'Jump to Natural Selection'}</span>
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+    </section>
+  ) : null;
+
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
+    <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
       <div className="grid gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
             LEFT RAIL, Streak XP + Learn Evolution + Bioinformetrics Student Archive
@@ -416,221 +991,22 @@ export function HomePage({
           />
 
           {/* ============================================================
-          FULL-WIDTH NATURAL SELECTION COVER, Narrative Header + Full Interactive Lab
+          DYNAMIC HOMEPAGE TOP ORDER:
+          New visitors ALWAYS see Natural Selection first;
+          Returning / signed-in readers see Latest Articles promoted first
+          with Natural Selection preserved directly below.
          ============================================================ */}
-          <section
-            aria-label={isBn ? 'প্রাকৃতিক নির্বাচন প্রচ্ছদ' : 'Natural Selection Cover'}
-            onMouseMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-              const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-              e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
-              e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
-            }}
-            className="surface-specimen relative isolate overflow-hidden rounded-[16px] p-4 sm:rounded-[20px] sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
-          >
-            <picture>
-              <img
-                src="./thumb-evolution.jpg"
-                alt=""
-                aria-hidden="true"
-                className="hero-plate-settle hero-parallax-plate pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-24 select-none"
-              />
-            </picture>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(560px circle at var(--mx, 28%) var(--my, 22%), rgba(84, 185, 134, 0.14), transparent 65%), linear-gradient(180deg, rgba(24, 29, 23, 0.88) 0%, rgba(24, 29, 23, 0.96) 100%)',
-              }}
-            />
-
-            {/* Top Full-Span Cover Intro Canopy with Camouflaged Leaf Creatures */}
-            <div
-              onMouseMove={(e) => updateLeafPointer(e.clientX, e.clientY, e.currentTarget)}
-              onMouseLeave={() => setLeafPointer(null)}
-              onTouchStart={(e) => {
-                const t = e.touches[0];
-                if (t) updateLeafPointer(t.clientX, t.clientY, e.currentTarget);
-              }}
-              className="relative -mx-2 -mt-2 rounded-[14px] px-2 pt-2 pb-1 sm:-mx-3 sm:-mt-3 sm:px-3 sm:pt-3"
-            >
-              <HeroLeafCreatures pointer={leafPointer} />
-
-              <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div className="space-y-2.5">
-                  <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
-                    <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
-                    <span>{isBn ? 'বিবর্তন ও জীববিজ্ঞান হাব · ডিএনএ থেকে প্রজাতি' : 'Evolution & Biology Hub · DNA to Speciation'}</span>
-                  </div>
-                  <h1 className="font-display text-[24px] leading-[1.12] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
-                    <span className="block overflow-hidden">
-                      <span className="hero-line-reveal">
-                        {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
-                      </span>
-                    </span>
-                    <span className="block overflow-hidden">
-                      <span className="hero-line-reveal-delay">
-                        {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
-                      </span>
-                    </span>
-                  </h1>
-
-                  <p className="prose-reading max-w-[68ch] text-[15px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
-                    {isBn ? (
-                      <>
-                        বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
-                        বেঁচে থাকে। নিচের{' '}
-                        <strong className="font-medium text-[#f8f5ef]">সবুজ পাতা</strong>,{' '}
-                        <strong className="font-medium text-[#f8f5ef]">শুকনো বালু</strong>,{' '}
-                        <strong className="font-medium text-[#f8f5ef]">আগ্নেয়গিরির পাথর</strong> আর{' '}
-                        <strong className="font-medium text-[#f8f5ef]">শরতের পাতা</strong> বদলে নিজের
-                        চোখেই দেখো কীভাবে শুরুর বিরল পোকাটিই শেষমেশ টিকে থাকে।
-                      </>
-                    ) : (
-                      <>
-                        Evolution has no blueprint, different habitats favor different survivors. Switch
-                        between <strong className="font-medium text-[#f8f5ef]">Green Leaf</strong>,{' '}
-                        <strong className="font-medium text-[#f8f5ef]">Dry Sand</strong>,{' '}
-                        <strong className="font-medium text-[#f8f5ef]">Volcanic Rock</strong>, and{' '}
-                        <strong className="font-medium text-[#f8f5ef]">Autumn Canopy</strong> below to
-                        watch who blends in and who gets spotted.
-                      </>
-                    )}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
-                  <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
-                    {isBn
-                      ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
-                      : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onSelectChapter('evo-ch1')}
-                      className="btn-transition inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[13px] font-medium"
-                      style={{
-                        backgroundColor: 'var(--inv-accent)',
-                        color: 'var(--inv-on-accent)',
-                      }}
-                    >
-                      <PlaySquare className="h-4 w-4" strokeWidth={1.75} />
-                      <span>{isBn ? 'অধ্যায় ১ + ভিডিও দেখো' : 'Open Ch. 01 + Video'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectChapter(activeChapter.id)}
-                      className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
-                      style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
-                    >
-                      <span>
-                        {isBn ? `আগের পড়া · ${activeChapter.shortTitle}` : `Resume ${activeChapter.shortTitle}`}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onOpenRoadmap}
-                      className="btn-transition inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
-                    >
-                      <Compass className="h-4 w-4" strokeWidth={1.6} />
-                      <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Live 60fps Evolution & Biology Graphic Motion Strip */}
-            <EvolutionMotionStrip />
-
-            {/* Full-Width Playable 4-Environment Natural Selection Simulator */}
-            <div
-              id="natural-selection-live"
-              className="relative z-10 w-full rounded-[14px] bg-[var(--bg-card)] p-4 sm:p-6 text-[var(--ink-primary)]"
-              style={{
-                border: '1px solid var(--hairline-strong)',
-                boxShadow: 'inset 0 1px 0 var(--specular)',
-              }}
-            >
-              <WrightFisherLab />
-            </div>
-
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#cfd6ce]">
-              <span className="font-code text-[11px] text-[#9fd1b3]">
-                {isBn ? 'আরও লাইভ পরীক্ষা' : 'Flagship proof labs'}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    document
-                      .getElementById('featured-documentary')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                >
-                  <PlaySquare className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                  <span>{isBn ? '৪কে প্রামাণ্যচিত্র' : '4K Documentary'}</span>
-                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    document
-                      .getElementById('evolutionary-tree-live')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                >
-                  <GitBranch className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                  <span>{isBn ? 'প্রাইমেট বৃক্ষ (৪০ Ma)' : 'Primate Ancestry Tree'}</span>
-                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    document
-                      .getElementById('onezoom-life-tree')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                >
-                  <Globe className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                  <span>{isBn ? 'OneZoom প্রাণবৃক্ষ' : 'OneZoom Life Tree'}</span>
-                  <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                </button>
-                {onOpenProof && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onOpenProof('experiments')}
-                      className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                    >
-                      <FlaskConical className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                      <span>{isBn ? '৭৫,০০০ প্রজন্মের LTEE' : '75,000-Gen LTEE'}</span>
-                      <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenProof('experiments')}
-                      className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
-                    >
-                      <Dna className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
-                      <span>{isBn ? 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব' : 'Antibiotic & DNA Labs'}</span>
-                      <ArrowRight className="h-2.5 w-2.5 opacity-60" />
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
+          {showArticlesFirst ? (
+            <>
+              {latestArticlesSection}
+              {naturalSelectionSection}
+            </>
+          ) : (
+            <>
+              {naturalSelectionSection}
+              {latestArticlesSection}
+            </>
+          )}
 
           {/* ============================================================
               SOCIAL DISCOVERY FEED (Polls + Interactive Primate Tree + Visual Carousels + OneZoom + Essays)

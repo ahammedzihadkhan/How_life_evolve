@@ -4,83 +4,98 @@
       "id": "gen0",
       "gen": 0,
       "year": 1988,
-      "title": "Twelve identical ancestor flasks launch in 1988",
-      "summary": "Richard Lenski founded 12 identical E. coli cultures from one single ancestor clone in DM25 minimal medium containing low glucose and abundant citrate.",
-      "mechanism": "Under oxygen-rich conditions, wild-type E. coli cannot pull external citrate across its membrane. Six Ara- (red colonies) and six Ara+ (white colonies) flasks serve as blind replicates starting at relative fitness 1.00.",
-      "proofTakeaway": "All 12 lines begin genetically identical (zero pre-existing adaptations)."
+      "title": "Day 1: Twelve Identical Ancestor Flasks Begin",
+      "summary": "In 1988, Richard Lenski poured 12 identical flasks of E. coli from one ancestor clone into a simple sugar-starved broth (DM25) containing a little glucose and 11x more citrate.",
+      "mechanism": "Think of citrate like locked treasure floating right in front of the bacteria: normal E. coli cannot open the membrane gate for citrate while oxygen is around. Six flasks use red colonies (Ara-1 to Ara-6) and six use white colonies (Ara+1 to Ara+6) as balanced replicates starting at fitness 1.00.",
+      "proofTakeaway": "All 12 flasks start with identical DNA and zero pre-existing upgrades."
     },
     {
       "id": "gen2000",
       "gen": 2000,
       "year": 1989,
-      "title": "Early parallel adaptation and larger bacterial cells by Gen 2,000",
-      "summary": "All 12 flasks jump rapidly from fitness 1.00 to ~1.25 through independent beneficial mutations in shared cellular growth targets.",
-      "mechanism": "Cell volume expands rapidly as faster sugar-processing lineages outcompete slower cousins during daily 1:100 dilution transfers. Ara-2 becomes the first line to evolve a mutator DNA-repair defect around generation 2,550.",
-      "proofTakeaway": "Even without extra glucose, identical populations find beneficial DNA upgrades quickly."
+      "title": "Faster Runners and Larger Cells Appear in Every Flask",
+      "summary": "In under two years, every flask jumps from fitness 1.00 to ~1.26, and bacterial cells swell visibly larger under the microscope.",
+      "mechanism": "Each day only 1% of cells survive into tomorrow's flask (~6.64 doublings/day), creating a non-stop race for scarce glucose. Cell-wall mutations (pbpA) make cells plump and better at competing, while Ara-2 suffers a DNA-repair breakdown around gen 2,550 and becomes the first hypermutator.",
+      "proofTakeaway": "Separated populations repeatedly discover parallel winning solutions."
     },
     {
       "id": "gen20000",
       "gen": 20000,
       "year": 1997,
-      "title": "Silent potentiating mutations build inside Flask Ara-3",
-      "summary": "All 12 lines reach ~1.45 relative fitness, while flask Ara-3 quietly picks up potentiating mutations that set the chromosomal stage for citrate eating.",
-      "mechanism": "Frozen fossil tubes saved every 500 generations at -80 C allow scientists to rewind evolutionary history later. Mutations in citrate-processing enzymes like gltA occur inside Ara-3 without yet unlocking external citrate transport.",
-      "proofTakeaway": "Complex adaptations often depend on earlier neutral or minor stepping-stone mutations."
+      "title": "Silent Stepping-Stone Mutations Prime Flask Ara-3",
+      "summary": "By 20,000 generations, populations grow ~70% faster than their frozen 1988 ancestor, while Ara-3 quietly picks up potentiating DNA changes.",
+      "mechanism": "Every 500 generations (75 days), samples are frozen at -80 C to create a real frozen fossil record. Inside Ara-3, mutations in citrate synthase (gltA) slightly tune acetate metabolism, unintentionally paving a safe landing pad for a future citrate-eating mutation.",
+      "proofTakeaway": "Big breakthroughs often depend on quiet earlier stepping-stone mutations (potentiation)."
     },
     {
       "id": "gen31500",
       "gen": 31500,
       "year": 2003,
-      "title": "Citrate-eating E. coli evolve in Flask Ara-3 at Gen 31,500",
-      "summary": "Flask Ara-3 suddenly turns thick and cloudy as E. coli evolves the novel ability to consume abundant citrate in oxygen, multiplying optical population density ~6x.",
-      "mechanism": "A 2,933-base tandem gene duplication pastes the active aerobic rnk promoter directly ahead of the normally silent citT transporter gene (rnk-citT), giving the cell a brand-new nutrient channel.",
-      "proofTakeaway": "Direct genomic refutation of the myth that mutations can only lose functions and never invent new biochemical abilities."
+      "title": "Breakthrough: Ara-3 Learns to Eat Citrate in Oxygen",
+      "summary": "Around gen 31,500 to 33,127, Flask Ara-3 suddenly turns thick and cloudy as bacteria unlock the locked citrate buffet and multiply density ~6x.",
+      "mechanism": "A 2,933-bp head-to-tail DNA tandem copy pastes the active daytime promoter (rnk) right in front of the sleeping citrate gate gene (citT). Later booster mutations in dctA let cells recycle released molecules, upgrading weak Cit+ into powerful Cit++ growth.",
+      "proofTakeaway": "Gene duplication creates brand-new biological capabilities rather than only breaking things."
     },
     {
-      "id": "gen50000",
-      "gen": 50000,
-      "year": 2010,
-      "title": "Power-law fitness gains continue past Gen 50,000",
-      "summary": "Even after 50,000 generations in an unchanging sugar broth, mean fitness keeps climbing along a mathematical power-law trajectory (~1.67x).",
-      "mechanism": "Wiser et al. (2013) demonstrated that fitness follows W(t) = (b*t + 1)^c rather than halting at a fixed ceiling, driven by ongoing clonal interference between competing beneficial mutations.",
-      "proofTakeaway": "Evolution continues refining lineages indefinitely even inside a perfectly constant environment."
+      "id": "gen44000",
+      "gen": 44000,
+      "year": 2008,
+      "title": "Cross-Feeding Ecology and Birth of the 13th Line (Ara-7)",
+      "summary": "Even after Cit+ takes over Ara-3, a glucose-loving Cit- sub-lineage survives by eating leaked nutrients until a rare perturbation wipes it out near gen 44,000.",
+      "mechanism": "As Cit+ bacteria pump citrate inside, they leak succinate, malate, and fumarate outside, feeding Cit- neighbors in a tiny self-made ecosystem. Thawing frozen Gen 43,000 fossils rescues coexistence in all 20 replay flasks, one of which joins LTEE as Ara-7.",
+      "proofTakeaway": "Natural selection builds food webs and niche diversity inside a single glass flask."
     },
     {
-      "id": "gen75000",
-      "gen": 75000,
-      "year": 2022,
-      "title": "Living frozen fossil record passes 75,000 generations",
-      "summary": "Across more than 75,000 generations (equivalent to roughly two million years of human reproduction), frozen aliquots preserve every branching sweep.",
-      "mechanism": "Half of the 12 populations maintain basal mutation rates while six evolved hypermutator states (loss of mutS, mutT, or mutL repair genes), creating parallel evolutionary clocks.",
-      "proofTakeaway": "Lenski's LTEE stands as the clearest continuous real-time demonstration of evolutionary change ever recorded in a laboratory."
+      "id": "gen60000",
+      "gen": 60000,
+      "year": 2015,
+      "title": "No Ceiling Yet: Fitness Climbs on a Mathematical Power Law",
+      "summary": "After 60,000 generations and >1,100 head-to-head fitness assays, adaptation still has not stopped or flattened out.",
+      "mechanism": "Instead of hitting an asymptote, fitness follows an unbounded power law W(t) = (0.00515*t + 1)^0.095 (Wiser et al., 2013). Hundreds of small beneficial variants keep competing and combining inside unchanging DM25 broth.",
+      "proofTakeaway": "Evolution continues refining populations indefinitely even when the environment stays constant."
+    },
+    {
+      "id": "gen80000",
+      "gen": 80000,
+      "year": 2024,
+      "title": "Past 80,000 Generations: Hypermutators & New Proto-Genes",
+      "summary": "Running since 1988 across UC Irvine, MSU, and UT Austin (now overseen by Jeffrey Barrick back at MSU in 2025), LTEE crossed 80,000 generations in August 2024.",
+      "mechanism": "Six flasks now run hypermutator clocks (mutS/mutT/mutL defects), Ara-2 maintains co-existing S/L ecotypes, and 2024 whole-genome scans even uncovered fresh candidate proto-genes born de novo from previously non-coding DNA.",
+      "proofTakeaway": "Roughly equivalent to 2 million+ years of human reproduction observed live in the lab."
     }
   ],
   "flasks": [
-    { "id": "Ara-1", "mutatorGen": 26500, "citPlusGen": null, "note": "Classic reference line used in early global fitness & power-law assays." },
-    { "id": "Ara-2", "mutatorGen": 2550, "citPlusGen": null, "note": "Earliest hypermutator defect (~2,550 gen); diverged into balanced L/S ecotypes." },
-    { "id": "Ara-3", "mutatorGen": 32600, "citPlusGen": 31500, "note": "Evolved aerobic citrate eating (Cit+) at 31,500 gen via rnk-citT duplication." },
-    { "id": "Ara-4", "mutatorGen": 8850, "citPlusGen": null, "note": "Mutator lineage accumulating thousands of molecular sweeps across DM25 transfers." },
-    { "id": "Ara-5", "mutatorGen": null, "citPlusGen": null, "note": "Retained ancestral low mutation rate; steady parallel adaptation." },
-    { "id": "Ara-6", "mutatorGen": null, "citPlusGen": null, "note": "Non-mutator lineage tracking classic glucose transporter optimizations." },
-    { "id": "Ara+1", "mutatorGen": null, "citPlusGen": null, "note": "Retained ancestral low mutation rate (~0.001/genome/gen) and large cell volume." },
-    { "id": "Ara+2", "mutatorGen": null, "citPlusGen": null, "note": "Coexisting small-colony and large-colony subpopulations emerged cleanly." },
-    { "id": "Ara+3", "mutatorGen": 3250, "citPlusGen": null, "note": "Early mutator defect around gen 3,250 accelerating neutral & selective turnover." },
-    { "id": "Ara+4", "mutatorGen": null, "citPlusGen": null, "note": "Steady non-mutator line tracking power-law fitness rise to 75,000 generations." },
-    { "id": "Ara+5", "mutatorGen": null, "citPlusGen": null, "note": "Non-mutator line demonstrating parallel mutations in pykF, nadR, and spoT." },
-    { "id": "Ara+6", "mutatorGen": 6500, "citPlusGen": null, "note": "Mutator lineage evolving ~6,500 gen with repeated chromosomal rearrangements." }
+    { "id": "Ara-1", "mutatorGen": 26500, "citPlusGen": null, "note": "Reference line sequenced for clock-like linear mutation accumulation (Barrick 2009)." },
+    { "id": "Ara-2", "mutatorGen": 2550, "citPlusGen": null, "note": "Earliest hypermutator (~2,550 gen); split into coexisting Small (S) & Large (L) ecotypes." },
+    { "id": "Ara-3", "mutatorGen": 32600, "citPlusGen": 31500, "note": "Unlocked aerobic citrate eating (Cit+) at 31,500 gen via 2,933-bp rnk-citT tandem copy." },
+    { "id": "Ara-4", "mutatorGen": 8850, "citPlusGen": null, "note": "Hypermutator since ~8,850 gen with rapid genomic turnover across DM25 transfers." },
+    { "id": "Ara-5", "mutatorGen": null, "citPlusGen": null, "note": "Maintained wild-type low mutation rate with steady parallel fitness gains." },
+    { "id": "Ara-6", "mutatorGen": null, "citPlusGen": null, "note": "Non-mutator line optimizing glucose transport and cell-wall timing." },
+    { "id": "Ara+1", "mutatorGen": null, "citPlusGen": null, "note": "Non-mutator line showing ~2x cell volume enlargement without elevated mutation." },
+    { "id": "Ara+2", "mutatorGen": null, "citPlusGen": null, "note": "Evolved balanced small- and large-colony subpopulations sharing the broth." },
+    { "id": "Ara+3", "mutatorGen": 3250, "citPlusGen": null, "note": "Early mutator defect around gen 3,250 speeding neutral and selective sweeps." },
+    { "id": "Ara+4", "mutatorGen": null, "citPlusGen": null, "note": "Steady non-mutator line climbing cleanly past 80,000 generations." },
+    { "id": "Ara+5", "mutatorGen": null, "citPlusGen": null, "note": "Parallel adaptations in core metabolic hubs pykF, nadR, and spoT." },
+    { "id": "Ara+6", "mutatorGen": 6500, "citPlusGen": null, "note": "Hypermutator (~6,500 gen) rich in IS-element chromosomal rearrangements." }
   ],
   "replayScenarios": [
     {
       "id": "before-potentiation",
-      "label": "Replay 12 Tubes from Gen 5,000 (-80 C Freezer)",
+      "label": "Gen 5,000 Freezer (Pre-Potentiation)",
       "citPlusWells": 0,
-      "summary": "Thawing pre-potentiated Gen 5,000 Ara-3 fossils yields 0 Cit+ colonies across repeat runs: the chromosomal background lacked key stepping-stone changes."
+      "summary": "Thawing un-potentiated Gen 5,000 Ara-3 fossils yields 0 Cit+ wells across repeated trials: the earlier gltA/background mutations had not appeared yet."
     },
     {
       "id": "after-potentiation",
-      "label": "Replay 12 Tubes from Gen 20,000 (Potentiated Ara-3)",
+      "label": "Gen 20,000 Freezer (Potentiated Ara-3)",
       "citPlusWells": 5,
-      "summary": "Thawing potentiated Gen 20,000 Ara-3 cells reliably reproduces new Cit+ mutants (~5 of 12 wells in our simulation replay), proving historical contingency."
+      "summary": "Thawing potentiated Gen 20,000 Ara-3 cells reliably births independent Cit+ mutants (~5 of 12 replay wells here), proving evolution depends on prior history."
+    },
+    {
+      "id": "cit-minus-coexistence",
+      "label": "Gen 43,000 Freezer (Ara-7 Rescue)",
+      "citPlusWells": 12,
+      "summary": "Restarting Ara-3 right before the 44k Cit- extinction shows Cit- cross-feeders survive in 100% of replicates; one replay became the 13th line, Ara-7."
     }
   ],
   "citations": [
@@ -91,18 +106,28 @@
     },
     {
       "num": 2,
+      "text": "Barrick, J. E., Yu, D. S., Yoon, S. H., Jeong, H., Oh, T. K., Schneider, D., Lenski, R. E., & Kim, J. F. (2009). Genome evolution and adaptation in a long-term experiment with Escherichia coli. Nature, 461, 1243-1247.",
+      "url": "https://doi.org/10.1038/nature08480"
+    },
+    {
+      "num": 3,
       "text": "Blount, Z. D., Barrick, J. E., Davidson, C. J., & Lenski, R. E. (2012). Genomic analysis of a key innovation in an experimental Escherichia coli population. Nature, 489(7417), 513-518.",
       "url": "https://doi.org/10.1038/nature11514"
     },
     {
-      "num": 3,
+      "num": 4,
       "text": "Wiser, M. J., Ribeck, N., & Lenski, R. E. (2013). Long-Term Dynamics of Adaptation in Asexual Populations. Science, 342(6164), 1364-1367.",
       "url": "https://doi.org/10.1126/science.1243357"
     },
     {
-      "num": 4,
-      "text": "Good, B. H., McDonald, M. J., Barrick, J. E., Lenski, R. E., & Desai, M. M. (2017). The dynamics of molecular evolution over 60,000 generations. Nature, 551(7678), 45-50.",
-      "url": "https://doi.org/10.1038/nature24287"
+      "num": 5,
+      "text": "Quandt, E. M., Deatherage, D. E., Ellington, A. D., Georgiou, G., & Barrick, J. E. (2015). Recursive genomewide recombination and sequencing reveals a key refinement step in the evolution of a metabolic innovation in Escherichia coli. PNAS / eLife.",
+      "url": "https://doi.org/10.7554/eLife.09696"
+    },
+    {
+      "num": 6,
+      "text": "Wikipedia contributors. E. coli long-term evolution experiment (CC BY-SA 4.0, updated past 80,000 generations).",
+      "url": "https://en.wikipedia.org/wiki/E._coli_long-term_evolution_experiment"
     }
   ]
 }

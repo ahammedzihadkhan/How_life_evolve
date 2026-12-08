@@ -609,14 +609,21 @@ export function SocialDiscoveryFeed({
                   : isBn
                     ? 'বায়োইনফরমেট্রিক্স'
                     : 'Bioinformetrics'}{' '}
-                · {post.readMinutes} {isBn ? 'মিনিট' : 'min read'}
+                · {post.date} · {post.readMinutes} {isBn ? 'মিনিট' : 'min read'}
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 font-code text-[11px] text-[var(--ink-muted)]">
-            <Star className="h-3 w-3 text-[var(--semantic-warn)]" />
-            {getEngagement(post.id).stars}
-          </span>
+          <div className="flex items-center gap-2">
+            {idx === 0 && (
+              <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)]">
+                {isBn ? 'নতুন' : 'New'}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 font-code text-[11px] text-[var(--ink-muted)]">
+              <Star className="h-3 w-3 text-[var(--semantic-warn)]" />
+              {getEngagement(post.id).stars}
+            </span>
+          </div>
         </div>
 
         <button
@@ -818,19 +825,21 @@ export function SocialDiscoveryFeed({
         </span>
       </div>
 
-      {/* FOR YOU: Rich Mixed Social Stream (Polls + Downloaded Memes + Interactive Primate Tree + Visual Carousels + OneZoom + Essays) */}
+      {/* FOR YOU: Rich Mixed Social Stream (Polls + Latest Essays + Downloaded Memes + Interactive Primate Tree + Visual Carousels + OneZoom) */}
       {feedTab === 'for-you' && (
         <div className="space-y-5">
           {polls[0] && renderPollCard(polls[0])}
+          {posts[0] && renderEssayCard(posts[0], 0)}
           {featuredMemes[0] && renderMemeHighlightCard(featuredMemes[0])}
           {primateTreeSlot}
           {visualCards[0] && renderVisualCarouselCard(visualCards[0])}
           {polls[1] && renderPollCard(polls[1])}
+          {posts[1] && renderEssayCard(posts[1], 1)}
           {featuredMemes[1] && renderMemeHighlightCard(featuredMemes[1])}
           {oneZoomSlot}
           {polls[2] && renderPollCard(polls[2])}
           {visualCards[1] && renderVisualCarouselCard(visualCards[1])}
-          {posts.slice(0, 3).map((post, i) => renderEssayCard(post, i))}
+          {posts[2] && renderEssayCard(posts[2], 2)}
         </div>
       )}
 
@@ -848,7 +857,7 @@ export function SocialDiscoveryFeed({
 
       {feedTab === 'essays' && (
         <div className="space-y-4">
-          {posts.slice(0, 6).map((post, i) => renderEssayCard(post, i))}
+          {posts.map((post, i) => renderEssayCard(post, i))}
         </div>
       )}
 

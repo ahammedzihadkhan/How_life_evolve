@@ -32,7 +32,7 @@ export function SiteFooter({
   const isBn = lang === 'bn';
 
   return (
-    <footer className="mt-10 hairline-t bg-[var(--bg-deep)] text-xs text-[var(--ink-secondary)]">
+    <footer className="mobile-nav-clearance mt-10 hairline-t bg-[var(--bg-deep)] text-xs text-[var(--ink-secondary)]">
       <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Evolution 101 */}

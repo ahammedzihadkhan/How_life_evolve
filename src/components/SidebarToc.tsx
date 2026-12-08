@@ -368,7 +368,7 @@ export function SidebarToc({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 h-full w-[264px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-[264px] max-w-[85vw] pb-[env(safe-area-inset-bottom,0px)]">
             {sidebarBody}
           </div>
         </div>

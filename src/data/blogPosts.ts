@@ -46,6 +46,128 @@ export interface ArchiveResource {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    id: 'kolkata-hotel-mystery-fact-vs-theory',
+    date: '2026-12-08',
+    readMinutes: 4,
+    category: 'evolution',
+    series: 'myth-vs-science',
+    status: 'approved',
+    authorName: 'Zihad Khan',
+    title: 'A Detective Mystery in a Kolkata Hotel That Explains Facts, Hypotheses, and Evolutionary Theory',
+    titleBn: 'কলকাতার হোটেলে এক সুন্দরীর মৃত্যু এবং বিজ্ঞান কীভাবে ফ্যাক্ট থেকে তত্ত্ব বানায়',
+    excerpt:
+      'For readers new to science: a detective story starting with a shoe label in a Kolkata hotel makes the difference between a scientific fact, a hypothesis, a theory, and evolution crystal clear.',
+    excerptBn:
+      'যাদের বিজ্ঞান সম্পর্কে ধারণা কম তাদের জন্য একটি সহজ গোয়েন্দা গল্প: কলকাতার হোটেলে জুতোর এক সূত্র ধরে পুলিশি তদন্তের ভেতর দিয়েই বুঝে নিন ফ্যাক্ট, হাইপোথিসিস, তত্ত্ব এবং বিবর্তনের আসল অর্থ।',
+    paragraphs: [
+      '(Written for readers who are new to science.) In a renowned hotel in Kolkata, the lifeless body of a young woman is recovered. Police find no ID card on her, and facial recognition against national databases turns up nothing. Suddenly, a sharp-eyed officer notices a label inside her shoe: "Made in Bangladesh." Following that clue, investigators deduce she may have traveled from Bangladesh, and further checks confirm that this is true: she was indeed a resident of Bangladesh.',
+      'Now the main question becomes how she arrived and died in that Kolkata hotel. In step 1, one officer notices the newly launched Dhaka-Kolkata "Kamala Rocket" steamer arrived three days earlier, the hotel sits right by the launch ghat, and there is mud on her shoes. That sounds plausible, yet lacks solid proof, so it is a hypothesis. It is soon overturned when hotel logs show she checked in four days earlier accompanied by a gentleman.',
+      'In step 2, Kolkata Police coordinate with the Bangladesh Embassy, match her fingerprints and photo to national records, and confirm she flew in from Bangladesh ten days earlier aboard a US-Bangla flight with her husband. Interviews with friends reveal a relationship conflict, and her husband is missing, pointing to an initial theory backed by some evidence yet still incomplete. In step 3, deeper records show they left for Chennai two days after arriving, where she allegedly killed her husband and returned alone to Kolkata, refining earlier assumptions into a revised theory that closes earlier gaps while investigation continues.',
+      'That the woman came from Bangladesh is a verified Fact. Evolution works the exact same way: evolution itself is a Fact supported by vast evidence across the fossil record, genetics, biogeography, and direct observation. Scientists propose hypotheses and build overarching theories to explain how it happened, constantly refining them as new evidence emerges until a comprehensive, well-tested theory stands.',
+    ],
+    paragraphsBn: [
+      '(যাদের বিজ্ঞান সম্পর্কে ধারণা কম তাদের জন্য) কলকাতার একটি বিখ্যাত হোটেলে এক অপরূপা নারীর নিথর দেহ উদ্ধার করা হয়। পুলিশ তদন্ত করে তার কোনো আইডি প্রুফ খুঁজে পায় না এবং জাতীয় ডেটাবেসে ছবি মিলিয়েও ব্যর্থ হয়। হঠাৎ একজন সতর্ক পুলিশ কর্মকর্তা লক্ষ্য করেন তার জুতায় লেখা "Made in Bangladesh"। এই সূত্র ধরে তারা অনুমান করেন যে মহিলাটি সম্ভবত বাংলাদেশ থেকে এসেছিলেন, এবং তদন্তে জানা যায় ধারণাটি সঠিক ছিল; তিনি আসলেই বাংলাদেশের একজন বাসিন্দা ছিলেন।',
+      '১. এক পুলিশ কর্মকর্তা ধারণা করলেন, ঢাকা-কলকাতা স্টিমার সার্ভিস নতুন করে চালু হয়েছে। তিন দিন আগেই ঢাকা থেকে প্রথম "কমলা রকেট" স্টিমার কলকাতা এসেছে, হোটেলটিও লঞ্চ ঘাটের ঠিক কাছেই অবস্থিত, আর মেয়েটির জুতায় কাদামাটিও পাওয়া গেছে। তবে দ্রুতই তার এই ধারণা সম্পূর্ণ ভুল প্রমাণিত হলো যখন বেরিয়ে আসে চার দিন আগে এক ভদ্রলোকের সাথে তিনি এই হোটেলে আসেন।',
+      '২. কলকাতা পুলিশ বাংলাদেশ দূতাবাসের সাথে যোগাযোগ করে ছবি ও আঙুলের ছাপ বাংলাদেশের ন্যাশনাল রেকর্ডের সাথে মিলিয়ে নিশ্চিত হয় যে তিনি বাংলাদেশি এবং দশ দিন আগে ইউএস-বাংলা বিমানে চড়ে স্বামীর সাথে কলকাতায় রওনা হয়েছিলেন। পরিবার ও বন্ধুদের সূত্রে জানা যায় তাদের মধ্যে সম্পর্কজনিত সমস্যা চলছিল এবং স্বামীরও খোঁজ মিলছে না। ৩. আরও তদন্তে জানা যায় দশ দিন আগে কলকাতায় আসলেও দুই দিন পরেই তারা চেন্নাই চলে যান, সেখানে স্বামীকে হত্যা করে তিনি একাই কলকাতায় ফিরে আসেন।',
+      'এই যে মেয়েটি বাংলাদেশি এবং বাংলাদেশ থেকে কলকাতায় এসেছে, এটা সত্য ও একটি ফ্যাক্ট। কীভাবে এসেছে তা নিয়ে প্রথমটি হাইপোথিসিস, দ্বিতীয়টি প্রাথমিক তত্ত্ব এবং তৃতীয়টি হলো সংশোধিত তত্ত্ব। ঠিক একইভাবে বিবর্তন একটি ফ্যাক্ট যা জীবাশ্ম রেকর্ড, জিনগত তথ্য, ভৌগোলিক বিতরণ এবং পর্যবেক্ষণযোগ্য প্রমাণ দ্বারা সমর্থিত; আর বিজ্ঞানীরা নতুন প্রমাণের ভিত্তিতে বিবর্তন ব্যাখ্যাকারী তত্ত্বগুলো ক্রমাগত পরিমার্জন করে চলেছেন। (এক্সপার্টরা সংশোধন করে দিবেন)',
+    ],
+    blocks: [
+      {
+        id: 'khm-intro-note',
+        type: 'paragraph',
+        contentEn: '(Written especially for readers who have little background in formal science.)',
+        contentBn: '(যাদের বিজ্ঞান সম্পর্কে ধারণা কম তাদের জন্য)',
+      },
+      {
+        id: 'khm-h1',
+        type: 'heading',
+        contentEn: 'A Mysterious Death Inside a Kolkata Hotel',
+        contentBn: 'কলকাতার হোটেলে এক সুন্দরীর মৃত্যু!',
+      },
+      {
+        id: 'khm-p1',
+        type: 'paragraph',
+        contentEn:
+          'Inside a famous hotel in Kolkata, the lifeless body of a young woman is discovered. Police search her room and find no ID cards, and matching her photograph against national databases fails. Suddenly, an observant police officer notices "Made in Bangladesh" stamped on her shoes. Following that lead, detectives suspect the woman may have traveled from Bangladesh. Subsequent checks confirm that this lead was right: the woman really was a resident of Bangladesh.',
+        contentBn:
+          'কলকাতার একটি বিখ্যাত হোটেলে এক অপরূপা নারীর lifeless body উদ্ধার করা হয়। পুলিশ তদন্ত করে তার কোনো আইডি প্রুফ খুঁজে পায় না। জাতীয় ডেটাবেসে তার ছবি মিলিয়েও ব্যর্থ হয়। হঠাৎ, একজন সতর্ক পুলিশ কর্মকর্তা লক্ষ্য করেন তার জুতায় "Made in Bangladesh" লেখা। এই সূত্র ধরে তারা অনুমান করে যে মহিলাটি সম্ভবত বাংলাদেশ থেকে এসেছিলেন। তদন্তে জানা যায় যে ধারণাটি সঠিক ছিল, মহিলাটি আসলেই বাংলাদেশের একজন বাসিন্দা ছিলেন।',
+      },
+      {
+        id: 'khm-p2',
+        type: 'paragraph',
+        contentEn:
+          'Yet how did she die in that Kolkata hotel? That is now the central question, and police launch a rigorous investigation to uncover the mystery.',
+        contentBn:
+          'কিন্তু তিনি কলকাতার হোটেলে কীভাবে মারা গেলেন? এটিই এখন প্রধান প্রশ্ন। পুলিশ জোর তদন্ত শুরু করেছে মৃত্যুর রহস্য উন্মোচন করতে।',
+      },
+      {
+        id: 'khm-h-clues',
+        type: 'heading',
+        contentEn: 'Three Stages of Evidence Inside the Police Investigation',
+        contentBn: 'তদন্তের তিন ধাপ এবং পরিবর্তিত ধারণা',
+      },
+      {
+        id: 'khm-p-step1',
+        type: 'paragraph',
+        contentEn:
+          '1. One officer guesses that because the Dhaka-Kolkata steamer service recently resumed, the first "Kamala Rocket" steamer arrived three days ago in all the headlines, the hotel stands right beside the launch terminal, and mud clings to her shoes, she probably arrived by river boat. Yet who was she with, and what was the motive? Very quickly this initial guess is disproved: hotel records reveal she arrived four days earlier accompanied by a gentleman.',
+        contentBn:
+          '১. এক পুলিশ কর্মকর্তা ধারণা করলেন, ঢাকা-কলকাতা স্টিমার সার্ভিস নতুন করে চালু হয়েছে। তিন দিন আগেই ঢাকা থেকে প্রথম "কমলা রকেট" স্টিমার কলকাতা এসেছে, তা আমরা সকলেই খবরের শিরোনামে দেখেছি। আবার হোটেলটিও লঞ্চ ঘাটের ঠিক কাছে অবস্থিত। মেয়েটির জুতায় কাদামাটিও পাওয়া গেছে। তাই ধারণা করা যেতে পারে, হয়তো সে লঞ্চ করেই এসেছে। কিন্তু কার সাথে এসেছিল এবং খুনের কারণ কী? দ্রুতই তার এই ধারণা সম্পূর্ণ ভুল প্রমাণিত হলো। তদন্তে বেরিয়ে আসে চার দিন আগে একজন ভদ্রলোকের সাথে তিনি এই হোটেলে আসেন।',
+      },
+      {
+        id: 'khm-p-step2',
+        type: 'paragraph',
+        contentEn:
+          '2. Kolkata Police coordinate with the Bangladesh Embassy, cross-check her photograph and fingerprints against Bangladesh national records, and confirm both her identity and that she flew out of Dhaka ten days ago on a US-Bangla flight with her husband. Family and friends report she was seeing another man and that tensions were rising over it, while her husband cannot be traced. Suspicion now turns toward her husband.',
+        contentBn:
+          '২. কলকাতা পুলিশ বাংলাদেশ দূতাবাসের সাথে যোগাযোগ করে বিভিন্ন তথ্য, তার ছবি, আঙুলের ছাপ বাংলাদেশের ন্যাশনাল রেকর্ডের সাথে মিলিয়ে নিশ্চিত হয় যে সে বাংলাদেশি এবং দশ দিন আগে US Bangla বিমানে চেপে তার স্বামীর সাথে কলকাতার উদ্দেশ্যে রওনা দেয়। মেয়েটির পরিবার ও বন্ধুদের সূত্র ধরে জানা গেল যে, তার অন্য এক ছেলের সাথে সম্পর্ক ছিল এবং এই বিষয়টি নিয়ে তাদের মধ্যে সমস্যা চলছিল। এদিকে তার স্বামীর সন্ধান পাওয়া যাচ্ছে না। এখন পুলিশের সন্দেহ চলে যায় তার স্বামীর দিকে।',
+      },
+      {
+        id: 'khm-p-step3',
+        type: 'paragraph',
+        contentEn:
+          '3. Further investigation reveals that although the couple landed in Kolkata ten days ago, they traveled on to Chennai two days later. There she murdered her husband and returned alone to Kolkata. Why did she come back to Kolkata, and who killed her there? The investigation remains open.',
+        contentBn:
+          '৩. তদন্তে জানা গেল যে, তারা দশ দিন আগে কলকাতা আসলেও দুই দিন পরেই তারা চেন্নাই চলে যান। সেখানে তিনি তার স্বামীকে হত্যা করেন এবং একা কলকাতায় ফিরে আসেন। সে কেনই বা আবার কলকাতা আসলেন আর তাকে কেন কে হত্যা করল?',
+      },
+      {
+        id: 'khm-h-science',
+        type: 'heading',
+        contentEn: 'How This Mystery Mirrors Fact, Hypothesis, and Theory in Evolution',
+        contentBn: 'ফ্যাক্ট, হাইপোথিসিস, তত্ত্ব এবং বিবর্তনের সম্পর্ক',
+      },
+      {
+        id: 'khm-p-mapping',
+        type: 'paragraph',
+        contentEn:
+          'That the young woman was Bangladeshi and traveled from Bangladesh to Kolkata is undeniable truth: that is a Fact. Yet three explanations emerged for how she arrived and died. The first was a plausible guess without supporting evidence, making it a Hypothesis. The second was an initial Theory, more reasoned and backed by airline and embassy evidence, yet still unable to explain the whole puzzle. The third is a Revised Theory that resolves the gaps of the second on the basis of stronger evidence, while detectives continue searching for the final pieces.',
+        contentBn:
+          'এই যে মেয়েটি বাংলাদেশি এবং সে বাংলাদেশ থেকে কলকাতায় এসেছে, এটা সত্য এবং এটা হচ্ছে ফ্যাক্ট। কিন্তু সে কীভাবে কলকাতায় এসেছে, সেটা নিয়ে তিন ধরনের ব্যাখ্যা দাঁড়িয়েছে। প্রথমটি একটা অনুমান, যা যুক্তিসঙ্গত হলেও এর স্বপক্ষে কোনো প্রমাণ নেই, তাই এটি একটি হাইপোথিসিস। দ্বিতীয়টি তত্ত্ব, যা প্রথম ধারণার চেয়ে বেশি যুক্তিসঙ্গত এবং কিছু প্রমাণ পাওয়া গেলেও ঘটনাটির সম্পূর্ণ ব্যাখ্যা দিতে পারে না। তৃতীয় ধারণাটি হলো সংশোধিত তত্ত্ব, বিভিন্ন প্রমাণের ভিত্তিতে যা দ্বিতীয় তত্ত্বের সীমাবদ্ধতাগুলো দূর করে। ঘটনাটির রহস্য উদঘাটনে তদন্ত চলমান।',
+      },
+      {
+        id: 'khm-p-evo',
+        type: 'paragraph',
+        contentEn:
+          'Evolution is a Fact supported by overwhelming evidence from the fossil record, genetics, the geographic distribution of organisms, and directly observed evolutionary change. To explain how evolution occurred, scientists propose hypotheses and build scientific theories that fit together coherently and are continually refined with new discoveries. Just as in this police investigation, scientific explanations grow and sharpen as fresh clues arrive until the full picture stands as an established theory. (Feedback and corrections from science experts are warmly welcome.)',
+        contentBn:
+          'বিবর্তন একটি ফ্যাক্ট যা প্রচুর প্রমাণ দ্বারা সমর্থিত। জীবাশ্ম রেকর্ড, জিনগত তথ্য, জীবের ভৌগোলিক বিতরণ এবং পর্যবেক্ষণযোগ্য বিবর্তনসহ বিভিন্ন উৎস থেকে এই প্রমাণ পাওয়া যায়। বিবর্তন কীভাবে ঘটেছে তা ব্যাখ্যা করার জন্য বিজ্ঞানীরা বিভিন্ন হাইপোথিসিস এবং তত্ত্ব তৈরি করেছেন। এই তত্ত্বগুলো একে অপরের সাথে সামঞ্জস্যপূর্ণ এবং ক্রমাগত নতুন তথ্য দ্বারা পরিমার্জিত হচ্ছে। এটি আমাদের মনে করিয়ে দেয় যে তথ্য এবং প্রমাণের ভিত্তিতে ধারণা ও তত্ত্ব তৈরি হয় এবং সেগুলো সময়ের সাথে সাথে পরিবর্তিত হতে পারে। যেমন এই তদন্তে দেখা যাচ্ছে, বিভিন্ন প্রমাণ ও সূত্রের ভিত্তিতে নানা ধারণা ও তত্ত্ব উঠে আসছে এবং সেগুলো ক্রমাগত পরিমার্জিত হচ্ছে। এক পর্যায়ে গিয়ে হত্যাকাণ্ডের আসামি ও কারণ উদঘাটন হলে সেটি তখন প্রতিষ্ঠিত তত্ত্বে পরিণত হবে। (এক্সপার্টরা সংশোধন করে দিবেন)',
+      },
+    ],
+    references: [
+      'National Academy of Sciences & Institute of Medicine (2008). Science, Evolution, and Creationism (Fact vs. Hypothesis vs. Theory).',
+      'UC Berkeley Museum of Paleontology. Understanding Science: How Science Works and What Counts as a Theory.',
+    ],
+    referenceUrls: [
+      'https://nap.nationalacademies.org/catalog/11876/science-evolution-and-creationism',
+      'https://undsci.berkeley.edu/understanding-science-101/how-science-works/',
+    ],
+    relatedChapterId: 'evo-ch1',
+    relatedLabel: 'Ch 01: Darwin & Natural Selection',
+    relatedLabelBn: 'অধ্যায় ০১: ডারউইন ও প্রাকৃতিক নির্বাচন',
+    tags: ['Fact vs Theory', 'Hypothesis', 'Scientific Method', 'Beginner Guide'],
+    tagsBn: ['ফ্যাক্ট বনাম তত্ত্ব', 'হাইপোথিসিস', 'বৈজ্ঞানিক পদ্ধতি', 'সহজ বিবর্তন'],
+  },
+  {
     id: 'ecoli-long-term-evolution-experiment',
     date: '2026-12-08',
     readMinutes: 9,

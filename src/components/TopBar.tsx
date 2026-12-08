@@ -56,19 +56,19 @@ interface TopBarProps {
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
   activeView:
-    | 'home'
-    | 'evo101'
-    | 'treeroom'
-    | 'teach'
-    | 'commons'
-    | 'chapter'
-    | 'map'
-    | 'workbench'
-    | 'blog'
-    | 'proof'
-    | 'auth'
-    | 'blogger'
-    | 'admin';
+  | 'home'
+  | 'evo101'
+  | 'treeroom'
+  | 'teach'
+  | 'commons'
+  | 'chapter'
+  | 'map'
+  | 'workbench'
+  | 'blog'
+  | 'proof'
+  | 'auth'
+  | 'blogger'
+  | 'admin';
   onGoHome: () => void;
   onOpenEvo101: (unitId?: string) => void;
   onOpenTreeRoom: (tab?: TreeRoomTab) => void;
@@ -212,7 +212,7 @@ export function TopBar({
   const isBn = lang === 'bn';
 
   return (
-    <header className="topbar-glass sticky top-0 z-30 h-[60px] shrink-0 overflow-visible hairline-b">
+    <header className="topbar-glass sticky top-0 z-30 h-[54px] shrink-0 overflow-visible hairline-b lg:h-[60px]">
       <div
         aria-hidden="true"
         className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
@@ -220,7 +220,7 @@ export function TopBar({
       />
       <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
         {/* Left Navigation & Brand Logo Only */}
-        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-start">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-start">
           {activeView === 'chapter' && (
             <>
               <button
@@ -288,7 +288,7 @@ export function TopBar({
           </button>
 
           {/* Chapter Search Popover */}
-          <div ref={containerRef} className="relative">
+          <div ref={containerRef} className="relative min-w-0 flex-1 max-w-[210px] sm:max-w-[240px] lg:flex-none lg:max-w-none">
             <div className="relative flex items-center">
               <Search
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
@@ -305,7 +305,7 @@ export function TopBar({
                 }}
                 placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
                 aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
-                className="h-9 w-20 rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 focus:w-32 sm:w-32 sm:pl-8 sm:pr-7 sm:focus:w-44 lg:w-40 lg:focus:w-52 xl:w-52 xl:focus:w-64 hairline-all focus:border-[var(--accent)]"
+                className="h-9 w-full rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 sm:pl-8 sm:pr-7 sm:text-xs lg:w-40 lg:focus:w-52 xl:w-52 xl:focus:w-64 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button
@@ -328,7 +328,7 @@ export function TopBar({
 
             {searchFocused && query.trim().length > 0 && (
               <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 overflow-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-96"
+                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto overflow-x-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-96 lg:top-[64px] lg:sm:top-11"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 {searchResults.length === 0 ? (
@@ -374,10 +374,10 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Center Primary Navigation: Floating Icon-Only Dock (Hover/Focus shows Page Title) */}
+        {/* Center Primary Navigation: Floating Icon-Only Dock on Desktop (lg+); Bottom Bar handles < lg */}
         <nav
           aria-label={isBn ? 'মূল নেভিগেশন' : 'Primary navigation'}
-          className="inline-flex items-center justify-center gap-0.5 rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] px-1 py-1 sm:gap-1 lg:justify-self-center"
+          className="hidden lg:inline-flex items-center justify-center gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] px-1 py-1 lg:justify-self-center"
           style={{ boxShadow: 'var(--shadow-sm)' }}
         >
           {/* Home */}
@@ -390,12 +390,12 @@ export function TopBar({
             style={
               activeView === 'home'
                 ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
                 : {
-                    color: 'var(--ink-secondary)',
-                  }
+                  color: 'var(--ink-secondary)',
+                }
             }
           >
             <Home className="h-4 w-4" strokeWidth={1.7} />
@@ -425,12 +425,12 @@ export function TopBar({
               style={
                 activeView === 'evo101' || evo101MenuOpen
                   ? {
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
                   : {
-                      color: 'var(--ink-secondary)',
-                    }
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <Layers className="h-4 w-4" strokeWidth={1.7} />
@@ -500,12 +500,12 @@ export function TopBar({
             style={
               activeView === 'treeroom'
                 ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
                 : {
-                    color: 'var(--ink-secondary)',
-                  }
+                  color: 'var(--ink-secondary)',
+                }
             }
           >
             <GitBranch className="h-4 w-4" strokeWidth={1.7} />
@@ -535,12 +535,12 @@ export function TopBar({
               style={
                 activeView === 'teach' || showProof || showVisualMap || teachMenuOpen
                   ? {
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
                   : {
-                      color: 'var(--ink-secondary)',
-                    }
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <GraduationCap className="h-4 w-4" strokeWidth={1.7} />
@@ -643,9 +643,9 @@ export function TopBar({
                       style={
                         active
                           ? {
-                              backgroundColor: 'var(--accent-soft)',
-                              color: 'var(--accent-ink)',
-                            }
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent-ink)',
+                          }
                           : { color: 'var(--ink-primary)' }
                       }
                     >
@@ -677,12 +677,12 @@ export function TopBar({
               style={
                 activeView === 'commons'
                   ? {
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
                   : {
-                      color: 'var(--ink-secondary)',
-                    }
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <Clapperboard className="h-4 w-4" strokeWidth={1.7} />
@@ -708,12 +708,12 @@ export function TopBar({
             style={
               showBlog
                 ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
                 : {
-                    color: 'var(--ink-secondary)',
-                  }
+                  color: 'var(--ink-secondary)',
+                }
             }
           >
             <FileText className="h-4 w-4" strokeWidth={1.7} />
@@ -738,12 +738,12 @@ export function TopBar({
             style={
               showWorkbench
                 ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
                 : {
-                    color: 'var(--ink-secondary)',
-                  }
+                  color: 'var(--ink-secondary)',
+                }
             }
           >
             <Network className="h-4 w-4" strokeWidth={1.7} />
@@ -769,12 +769,12 @@ export function TopBar({
               style={
                 showOneZoom
                   ? {
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
                   : {
-                      color: 'var(--ink-secondary)',
-                    }
+                    color: 'var(--ink-secondary)',
+                  }
               }
             >
               <Globe className="h-4 w-4" strokeWidth={1.7} />
@@ -792,18 +792,18 @@ export function TopBar({
         </nav>
 
         {/* Right Utility Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:justify-self-end">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:justify-self-end">
           {/* Language Switcher (EN | বাংলা) */}
           <div
             role="group"
             aria-label={isBn ? 'ভাষা নির্বাচন' : 'Language selection'}
-            className="inline-flex h-9 items-center rounded-[8px] bg-[var(--bg-card)] p-0.5 hairline-all"
+            className="inline-flex h-8 items-center rounded-[8px] bg-[var(--bg-card)] p-0.5 hairline-all sm:h-9"
           >
             <button
               type="button"
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
-              className="btn-transition h-full rounded-[6px] px-2 text-xs font-medium"
+              className="btn-transition h-full rounded-[6px] px-1.5 text-[11px] font-medium sm:px-2 sm:text-xs"
               style={
                 lang === 'en'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -816,7 +816,7 @@ export function TopBar({
               type="button"
               onClick={() => setLang('bn')}
               aria-pressed={lang === 'bn'}
-              className="btn-transition h-full rounded-[6px] px-2.5 text-xs font-medium"
+              className="btn-transition h-full rounded-[6px] px-2 text-[11px] font-medium sm:px-2.5 sm:text-xs"
               style={
                 lang === 'bn'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
@@ -827,8 +827,8 @@ export function TopBar({
             </button>
           </div>
 
-          {/* Bangla Text-to-Voice AI Studio Popover */}
-          <div ref={voiceMenuRef} className="relative">
+          {/* Bangla Text-to-Voice AI Studio Popover (hidden on < sm; surfaced inside Mobile More sheet) */}
+          <div ref={voiceMenuRef} className="relative hidden sm:block">
             <button
               type="button"
               onClick={() => {
@@ -863,7 +863,7 @@ export function TopBar({
 
             {voiceMenuOpen && (
               <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-3.5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96"
+                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto rounded-[12px] p-3.5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96 lg:top-[64px] lg:sm:top-11"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 <VoiceReaderBar
@@ -886,14 +886,14 @@ export function TopBar({
               style={
                 sizeMenuOpen
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
                   : {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline)',
-                    }
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
               }
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -906,7 +906,7 @@ export function TopBar({
 
             {sizeMenuOpen && (
               <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-4 space-y-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80"
+                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto rounded-[12px] p-4 space-y-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80 lg:top-[64px] lg:sm:top-11"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
@@ -1089,14 +1089,14 @@ export function TopBar({
                         style={
                           depthMode === opt.id
                             ? {
-                                backgroundColor: 'var(--accent-soft)',
-                                borderColor: 'var(--accent)',
-                                color: 'var(--accent-ink)',
-                              }
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-ink)',
+                            }
                             : {
-                                borderColor: 'var(--hairline)',
-                                color: 'var(--ink-muted)',
-                              }
+                              borderColor: 'var(--hairline)',
+                              color: 'var(--ink-muted)',
+                            }
                         }
                       >
                         {isBn ? opt.labelBn : opt.labelEn}
@@ -1124,10 +1124,10 @@ export function TopBar({
               activeView === 'auth'
                 ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
                 : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--hairline)',
+                }
             }
           >
             {actor.role === 'admin' ? (
@@ -1151,15 +1151,15 @@ export function TopBar({
               type="button"
               onClick={onOpenBlogger}
               aria-label={isBn ? 'ব্লগার স্টুডিও' : 'Blogger Studio'}
-              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
+              className="nav-tooltip-trigger btn-transition hidden h-8 w-8 items-center justify-center rounded-[10px] sm:inline-flex sm:h-9 sm:w-9"
               style={
                 activeView === 'blogger'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
                   : {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline)',
-                    }
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
               }
             >
               <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
@@ -1174,14 +1174,14 @@ export function TopBar({
               type="button"
               onClick={onOpenAdmin}
               aria-label={isBn ? 'অ্যাডমিন প্যানেল' : 'Admin Panel'}
-              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
+              className="nav-tooltip-trigger btn-transition hidden h-8 w-8 items-center justify-center rounded-[10px] sm:inline-flex sm:h-9 sm:w-9"
               style={
                 activeView === 'admin'
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
                   : {
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-ink)',
-                    }
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
               }
             >
               <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />

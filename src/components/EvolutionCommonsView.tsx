@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   Bookmark,
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clapperboard,
@@ -143,9 +144,9 @@ export function EvolutionCommonsView({
   const [heartBurstId, setHeartBurstId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Composer state
+  // Composer state (collapsed by default as a clean dropdown menu)
   const [composerKind, setComposerKind] = useState<CommonsPostKind>('meme');
-  const [composerOpen, setComposerOpen] = useState(true);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [memeTemplate, setMemeTemplate] = useState(MEME_TEMPLATES[0].src);
   const [customImageUrl, setCustomImageUrl] = useState('');
   const [topText, setTopText] = useState('');
@@ -414,6 +415,7 @@ export function EvolutionCommonsView({
       setScienceText('');
       setCustomImageUrl('');
       setComposerError('');
+      setComposerOpen(false);
       return;
     }
 
@@ -487,6 +489,7 @@ export function EvolutionCommonsView({
       setCaptionText('');
       setScienceText('');
       setComposerError('');
+      setComposerOpen(false);
       return;
     }
 
@@ -527,6 +530,7 @@ export function EvolutionCommonsView({
     setCaptionText('');
     setScienceText('');
     setComposerError('');
+    setComposerOpen(false);
   };
 
   const allCommonsPosts = useMemo(() => {
@@ -624,7 +628,7 @@ export function EvolutionCommonsView({
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
+    <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-6 sm:py-6 chapter-enter">
       <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)_255px] xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
         {/* ============================================================
             LEFT RAIL: Normal People Profile IDs, Create Handle, Topics
@@ -837,9 +841,13 @@ export function EvolutionCommonsView({
             </p>
           </header>
 
-          {/* Interactive Meme & Reel Post Composer */}
-          <section className="feed-card p-4 sm:p-5 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 hairline-b">
+          {/* Interactive Meme & Reel Post Composer Dropdown */}
+          <section className="feed-card p-3.5 sm:p-4 space-y-3.5">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 ${
+                composerOpen ? 'pb-3 hairline-b' : ''
+              }`}
+            >
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
@@ -849,14 +857,18 @@ export function EvolutionCommonsView({
                   ] as const
                 ).map((mode) => {
                   const Icon = mode.icon;
-                  const active = composerKind === mode.id;
+                  const active = composerOpen && composerKind === mode.id;
                   return (
                     <button
                       key={mode.id}
                       type="button"
                       onClick={() => {
-                        setComposerKind(mode.id);
-                        setComposerOpen(true);
+                        if (composerOpen && composerKind === mode.id) {
+                          setComposerOpen(false);
+                        } else {
+                          setComposerKind(mode.id);
+                          setComposerOpen(true);
+                        }
                       }}
                       className="btn-transition inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
                       style={
@@ -874,10 +886,26 @@ export function EvolutionCommonsView({
 
               <button
                 type="button"
+                aria-expanded={composerOpen}
                 onClick={() => setComposerOpen((o) => !o)}
-                className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                className="btn-transition inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)]"
               >
-                {composerOpen ? (isBn ? 'গুটিয়ে রাখুন' : 'Hide') : isBn ? 'লিখুন' : 'Expand'}
+                <span>
+                  {composerOpen
+                    ? isBn
+                      ? 'বন্ধ করুন'
+                      : 'Close'
+                    : isBn
+                      ? 'পোস্ট লিখুন'
+                      : 'Create Post'}
+                </span>
+                <ChevronDown
+                  className="h-3.5 w-3.5 text-[var(--ink-muted)]"
+                  style={{
+                    transform: composerOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 160ms ease',
+                  }}
+                />
               </button>
             </div>
 
@@ -885,38 +913,41 @@ export function EvolutionCommonsView({
               <form onSubmit={handlePublishPost} className="space-y-3">
                 {composerKind === 'meme' && (
                   <>
-                    {/* Template selector + URL + upload */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {MEME_TEMPLATES.map((tpl) => {
-                        const chosen = !customImageUrl && memeTemplate === tpl.src;
-                        return (
-                          <button
-                            key={tpl.id}
-                            type="button"
-                            onClick={() => {
-                              setCustomImageUrl('');
-                              setMemeTemplate(tpl.src);
-                            }}
-                            className="btn-transition rounded-[8px] border px-2 py-1 text-[11px] font-medium"
-                            style={
-                              chosen
-                                ? {
-                                    borderColor: 'var(--accent)',
-                                    backgroundColor: 'var(--accent-soft)',
-                                    color: 'var(--accent-ink)',
-                                  }
-                                : {
-                                    borderColor: 'var(--hairline)',
-                                    backgroundColor: 'var(--bg-raised)',
-                                    color: 'var(--ink-secondary)',
-                                  }
-                            }
-                          >
-                            {tpl.label}
-                          </button>
-                        );
-                      })}
-                      <label className="btn-transition inline-flex cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]">
+                    {/* Compact Template Dropdown + Preview + Photo Upload */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-medium text-[var(--ink-secondary)]">
+                          {isBn ? 'টেমপ্লেট:' : 'Template:'}
+                        </span>
+                        <img
+                          src={customImageUrl.trim() || memeTemplate}
+                          alt="Selected meme template"
+                          className="h-7 w-10 rounded-[6px] object-cover border border-[var(--hairline)] bg-[#11181c]"
+                        />
+                        <select
+                          aria-label={isBn ? 'মিম টেমপ্লেট বেছে নিন' : 'Choose meme template'}
+                          value={customImageUrl ? '' : memeTemplate}
+                          onChange={(e) => {
+                            if (!e.target.value) return;
+                            setCustomImageUrl('');
+                            setMemeTemplate(e.target.value);
+                          }}
+                          className="h-8 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
+                        >
+                          {customImageUrl && (
+                            <option value="">
+                              {isBn ? 'কাস্টম ছবি নির্বাচিত' : 'Custom Image Selected'}
+                            </option>
+                          )}
+                          {MEME_TEMPLATES.map((tpl) => (
+                            <option key={tpl.id} value={tpl.src}>
+                              {tpl.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <label className="btn-transition inline-flex h-8 cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-[11px] font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]">
                         <Plus className="h-3 w-3" />
                         <span>{isBn ? 'ছবি আপলোড' : 'Upload Photo'}</span>
                         <input
