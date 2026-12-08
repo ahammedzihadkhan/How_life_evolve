@@ -608,6 +608,20 @@ input[type="range"]::-moz-range-thumb {
   will-change: transform;
 }
 
+@keyframes leafCreatureBreathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(110, 212, 159, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(242, 202, 120, 0.34));
+  }
+}
+
+.leaf-creature-breathe {
+  animation: leafCreatureBreathe 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lang-cinematic-enter {
     animation: none;
@@ -649,7 +663,8 @@ input[type="range"]::-moz-range-thumb {
   .chapter-enter,
   .hero-line-reveal,
   .hero-line-reveal-delay,
-  .hero-plate-settle {
+  .hero-plate-settle,
+  .leaf-creature-breathe {
     animation: none;
   }
 }

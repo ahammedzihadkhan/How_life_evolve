@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   Atom,
@@ -26,6 +27,7 @@ import type { ProofSectionTab } from './EvolutionProofView';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
+import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
 import { OneZoomExplorer } from './OneZoomExplorer';
 
 interface HomePageProps {
@@ -146,6 +148,21 @@ export function HomePage({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const { actor, allPosts, readingStats, getEngagement } = useAuth();
+  const [leafPointer, setLeafPointer] = useState<LeafPointerState | null>(null);
+
+  const updateLeafPointer = (clientX: number, clientY: number, el: HTMLDivElement) => {
+    const rect = el.getBoundingClientRect();
+    const xPx = clientX - rect.left;
+    const yPx = clientY - rect.top;
+    setLeafPointer({
+      xPx,
+      yPx,
+      width: rect.width,
+      height: rect.height,
+      xPct: (xPx / Math.max(1, rect.width)) * 100,
+      yPct: (yPx / Math.max(1, rect.height)) * 100,
+    });
+  };
 
   const evolutionModules = [
     {
@@ -325,8 +342,19 @@ export function HomePage({
               }}
             />
 
-            {/* Top Full-Span Cover Intro Row */}
-            <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            {/* Top Full-Span Cover Intro Canopy with Camouflaged Leaf Creatures */}
+            <div
+              onMouseMove={(e) => updateLeafPointer(e.clientX, e.clientY, e.currentTarget)}
+              onMouseLeave={() => setLeafPointer(null)}
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                if (t) updateLeafPointer(t.clientX, t.clientY, e.currentTarget);
+              }}
+              className="relative -mx-2 -mt-2 rounded-[14px] px-2 pt-2 pb-1 sm:-mx-3 sm:-mt-3 sm:px-3 sm:pt-3"
+            >
+              <HeroLeafCreatures pointer={leafPointer} />
+
+              <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="space-y-2.5">
                 <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
                   <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
@@ -411,6 +439,7 @@ export function HomePage({
                     <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
                   </button>
                 </div>
+              </div>
               </div>
             </div>
 
