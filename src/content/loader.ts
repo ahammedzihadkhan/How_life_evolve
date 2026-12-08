@@ -10,6 +10,8 @@ import lteeEn from '../../content/en/ltee-experiment.json';
 import lteeBn from '../../content/bn/ltee-experiment.json';
 import berkeleyEn from '../../content/en/berkeley-structure.json';
 import berkeleyBn from '../../content/bn/berkeley-structure.json';
+import socialFeedEn from '../../content/en/social-feed.json';
+import socialFeedBn from '../../content/bn/social-feed.json';
 import type { Language } from '../types/textbook';
 
 export interface CitationRef {
@@ -203,6 +205,65 @@ export interface BerkeleyStructureData {
   };
 }
 
+export interface StorySlide {
+  headline: string;
+  caption: string;
+  statBadge: string;
+}
+
+export interface StoryItem {
+  id: string;
+  handle: string;
+  shortTitle: string;
+  image: string;
+  accentColor: string;
+  actionLabel: string;
+  actionTarget: string;
+  slides: StorySlide[];
+}
+
+export interface FeedPollOption {
+  id: string;
+  label: string;
+  seedVotes: number;
+  isCorrect: boolean;
+}
+
+export interface FeedPollItem {
+  id: string;
+  handle: string;
+  timeAgo: string;
+  avatarImage: string;
+  question: string;
+  options: FeedPollOption[];
+  revealFact: string;
+  actionLabel: string;
+  actionTarget: string;
+}
+
+export interface VisualPostSlide {
+  image: string;
+  tag: string;
+  headline: string;
+  caption: string;
+}
+
+export interface VisualFeedPost {
+  id: string;
+  handle: string;
+  verifiedLabel: string;
+  timeAgo: string;
+  chapterId: string;
+  likeSeed: number;
+  slides: VisualPostSlide[];
+}
+
+export interface SocialFeedData {
+  stories: StoryItem[];
+  polls: FeedPollItem[];
+  visualCards: VisualFeedPost[];
+}
+
 export function getStage0Lessons(lang: Language): Stage0Lesson[] {
   const list = lang === 'bn' ? stage0Bn : stage0En;
   return list as Stage0Lesson[];
@@ -299,4 +360,8 @@ export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
   }
 
   return berkeleyEn as BerkeleyStructureData;
+}
+
+export function getSocialFeedData(lang: Language): SocialFeedData {
+  return (lang === 'bn' ? socialFeedBn : socialFeedEn) as SocialFeedData;
 }

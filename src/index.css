@@ -73,74 +73,77 @@
   --font-display: Arial, "Kalpurush", "Helvetica Neue", Helvetica, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Clay & Pine Botanical Monograph Ramp (Light) */
-  --bg-deep: #e2d9cb;
-  --bg-page: #efe9e0;
-  --bg-card: #f8f5ef;
-  --bg-raised: #e6dfd3;
-  --hairline: rgba(34, 38, 31, 0.10);
-  --hairline-strong: rgba(34, 38, 31, 0.19);
-  --ink-primary: #141712;
-  --ink-secondary: #2c3128;
-  --ink-muted: #4a4e45;
+  /* Vibrant Social Discovery Ramp (Light) */
+  --bg-deep: #e8ecf1;
+  --bg-page: #f0f2f5;
+  --bg-card: #ffffff;
+  --bg-raised: #f4f6f9;
+  --hairline: rgba(15, 23, 42, 0.08);
+  --hairline-strong: rgba(15, 23, 42, 0.16);
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #556478;
 
-  /* Botanical Pine Accent & Accessible Semantics (Light) */
-  --accent: #2e5b44;
-  --accent-ink: #234935;
-  --on-accent: #f8f5ef;
-  --accent-soft: rgba(46, 91, 68, 0.10);
-  --semantic-pos: #1f7a4c;
-  --semantic-neg: #b91c1c;
-  --semantic-warn: #9a5b07;
+  /* Vivid Emerald-Teal Accent & Social Semantics (Light) */
+  --accent: #0f766e;
+  --accent-ink: #0d5f59;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(15, 118, 110, 0.10);
+  --like-color: #e11d48;
+  --story-ring: linear-gradient(135deg, #10b981 0%, #0ea5e9 38%, #f59e0b 72%, #f43f5e 100%);
+  --semantic-pos: #059669;
+  --semantic-neg: #e11d48;
+  --semantic-warn: #d97706;
 
   /* Inverse Specimen Surface Tokens (Landing Cover & Code Blocks) */
-  --inv-bg: #181d17;
-  --inv-surface: #22261f;
-  --inv-ink: #efe9e0;
-  --inv-muted: #b0b7ac;
-  --inv-hairline: rgba(239, 233, 224, 0.12);
-  --inv-accent: #54b986;
-  --inv-on-accent: #102118;
+  --inv-bg: #11181c;
+  --inv-surface: #1a2429;
+  --inv-ink: #f8fafc;
+  --inv-muted: #94a3b8;
+  --inv-hairline: rgba(248, 250, 252, 0.12);
+  --inv-accent: #14b8a6;
+  --inv-on-accent: #042f2e;
 
   /* Elevation & Motion Grammar */
-  --specular: rgba(255, 255, 255, 0.72);
-  --bg-header-glass: rgba(239, 233, 224, 0.86);
-  --shadow-sm: 0 1px 2px rgba(24, 29, 23, 0.05), inset 0 1px 0 var(--specular);
-  --shadow-card-lifted: 0 14px 32px -16px rgba(24, 29, 23, 0.16), inset 0 1px 0 var(--specular);
-  --shadow-hover: 0 12px 26px -12px rgba(34, 38, 31, 0.16);
-  --shadow-popover: 0 16px 36px -10px rgba(34, 38, 31, 0.14);
+  --specular: rgba(255, 255, 255, 0.85);
+  --bg-header-glass: rgba(255, 255, 255, 0.88);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), inset 0 1px 0 var(--specular);
+  --shadow-card-lifted: 0 10px 28px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--specular);
+  --shadow-hover: 0 14px 30px -12px rgba(15, 23, 42, 0.14);
+  --shadow-popover: 0 18px 40px -10px rgba(15, 23, 42, 0.16);
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-shot: cubic-bezier(0.65, 0, 0.1, 1);
 }
 
 .dark {
-  /* Obsidian Pine Botanical Ramp (Dark) */
-  --bg-deep: #111411;
-  --bg-page: #161915;
-  --bg-card: #1d211b;
-  --bg-raised: #242922;
-  --hairline: rgba(239, 233, 224, 0.09);
-  --hairline-strong: rgba(239, 233, 224, 0.18);
-  --ink-primary: #f5f2eb;
-  --ink-secondary: #d4cfc4;
-  --ink-muted: #aba69b;
+  /* Crisp Social Obsidian Ramp (Dark) */
+  --bg-deep: #090c0e;
+  --bg-page: #0c0f12;
+  --bg-card: #161b20;
+  --bg-raised: #1e252c;
+  --hairline: rgba(248, 250, 252, 0.08);
+  --hairline-strong: rgba(248, 250, 252, 0.16);
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
 
-  /* Living Moss Accent & Semantics (Dark) */
-  --accent: #54b986;
-  --accent-ink: #6ed49f;
-  --on-accent: #102118;
-  --accent-soft: rgba(84, 185, 134, 0.13);
-  --semantic-pos: #54b986;
-  --semantic-neg: #f06e6e;
-  --semantic-warn: #e0a63b;
+  /* Luminous Teal-Emerald Accent & Social Semantics (Dark) */
+  --accent: #14b8a6;
+  --accent-ink: #2dd4bf;
+  --on-accent: #042f2e;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --like-color: #fb7185;
+  --semantic-pos: #34d399;
+  --semantic-neg: #fb7185;
+  --semantic-warn: #fbbf24;
 
   --specular: rgba(255, 255, 255, 0.06);
-  --bg-header-glass: rgba(22, 25, 21, 0.84);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 var(--specular);
-  --shadow-card-lifted: 0 18px 36px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--specular);
-  --shadow-hover: 0 16px 32px -12px rgba(0, 0, 0, 0.45);
-  --shadow-popover: 0 18px 40px -8px rgba(0, 0, 0, 0.56);
+  --bg-header-glass: rgba(12, 15, 18, 0.86);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--specular);
+  --shadow-card-lifted: 0 16px 36px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--specular);
+  --shadow-hover: 0 18px 34px -12px rgba(0, 0, 0, 0.48);
+  --shadow-popover: 0 20px 44px -8px rgba(0, 0, 0, 0.6);
 }
 
 *,
@@ -622,8 +625,74 @@ input[type="range"]::-moz-range-thumb {
   animation: leafCreatureBreathe 2.8s ease-in-out infinite;
 }
 
+/* Instagram / Facebook Social Discovery Feed Primitives */
+.feed-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.story-ring-unread {
+  background: var(--story-ring);
+  padding: 2.5px;
+}
+
+.story-ring-seen {
+  background: var(--hairline-strong);
+  padding: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes heartBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56%) scale(1.24);
+  }
+}
+
+.heart-burst {
+  animation: heartBurst 680ms var(--ease-ui) forwards;
+}
+
+@keyframes storyProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.story-progress-fill {
+  transform-origin: left center;
+  animation: storyProgress 6000ms linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lang-cinematic-enter {
+  .lang-cinematic-enter,
+  .heart-burst,
+  .story-progress-fill {
     animation: none;
   }
 }

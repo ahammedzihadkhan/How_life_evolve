@@ -1,0 +1,321 @@
+{
+  "stories": [
+    {
+      "id": "natural-selection",
+      "handle": "@NaturalSelection",
+      "shortTitle": "Camouflage",
+      "image": "./thumb-evolution.jpg",
+      "accentColor": "#10b981",
+      "actionLabel": "Run Leaf Lab",
+      "actionTarget": "home",
+      "slides": [
+        {
+          "headline": "Why habitats act like a sieve",
+          "caption": "Green beetles thrive on lush leaves, but the exact same trait turns fatal on dark volcanic rock.",
+          "statBadge": "Fitness depends 100% on habitat"
+        },
+        {
+          "headline": "No blueprint required",
+          "caption": "Predators only spot the mismatch. Survivors simply leave more DNA copies to the next generation.",
+          "statBadge": "Verified in wild mice & moths"
+        }
+      ]
+    },
+    {
+      "id": "chimps-myth",
+      "handle": "@PrimateTree",
+      "shortTitle": "Why Chimps?",
+      "image": "./hero-specimen.jpg",
+      "accentColor": "#0ea5e9",
+      "actionLabel": "Inspect 40 Ma Tree",
+      "actionTarget": "primate",
+      "slides": [
+        {
+          "headline": "Cousins, never grandparents",
+          "caption": "Asking why chimpanzees still exist is like asking why your cousins exist after you were born.",
+          "statBadge": "~6-7 Ma shared Miocene ancestor"
+        },
+        {
+          "headline": "98.8% shared sequence",
+          "caption": "Our common ancestor population went extinct millions of years ago, leaving two living sister twigs.",
+          "statBadge": "0% linear evolution ladder"
+        }
+      ]
+    },
+    {
+      "id": "chr2-fusion",
+      "handle": "@GenomeForensics",
+      "shortTitle": "46 vs 48 Chr",
+      "image": "./thumb-biology.jpg",
+      "accentColor": "#f59e0b",
+      "actionLabel": "See Chr 2 Proof",
+      "actionTarget": "primate",
+      "slides": [
+        {
+          "headline": "The missing chromosome stitched in plain sight",
+          "caption": "Great apes carry 48 chromosomes. Humans carry 46 because two ancestral ape chromosomes fused end-to-end.",
+          "statBadge": "Human Chr 2 = 2A + 2B fusion"
+        },
+        {
+          "headline": "Telomeres dead-center inside DNA",
+          "caption": "Human band 2q13 preserves head-to-head TTAGGG repeats plus a fossil second centromere.",
+          "statBadge": "IJdo et al. 1991, PNAS"
+        }
+      ]
+    },
+    {
+      "id": "ltee-75k",
+      "handle": "@LenskiLab",
+      "shortTitle": "75,000 Gen",
+      "image": "./thumb-algorithms.jpg",
+      "accentColor": "#f43f5e",
+      "actionLabel": "Replay 12 Flasks",
+      "actionTarget": "ltee",
+      "slides": [
+        {
+          "headline": "One experiment running since 1988",
+          "caption": "Twelve identical E. coli flasks transferred every morning have logged over 75,000 generations of live adaptation.",
+          "statBadge": "2x bigger cells · +70% faster"
+        },
+        {
+          "headline": "Evolution caught inventing new metabolism",
+          "caption": "Around Generation 31,500, Ara-3 duplicated the citT gene and unlocked citrate feeding in oxygen.",
+          "statBadge": "-80 C frozen fossil replay proved it"
+        }
+      ]
+    },
+    {
+      "id": "superbug-race",
+      "handle": "@MicrobeWatch",
+      "shortTitle": "Superbugs",
+      "image": "./thumb-biology.jpg",
+      "accentColor": "#ef4444",
+      "actionLabel": "Test Antibiotic Dish",
+      "actionTarget": "myths",
+      "slides": [
+        {
+          "headline": "Why skipping doses breeds resistance",
+          "caption": "A partial antibiotic course wipes out weak bacteria while leaving slightly mutated survivors wide open space to multiply.",
+          "statBadge": "Evolution measured in 11 days"
+        },
+        {
+          "headline": "Hospital Mega-Plate time-lapse",
+          "caption": "Baym et al. filmed bacteria stepping across 1,000x stronger antibiotic bands mutation by mutation.",
+          "statBadge": "Science 2016 landmark study"
+        }
+      ]
+    },
+    {
+      "id": "onezoom-tree",
+      "handle": "@OneZoom",
+      "shortTitle": "2.2M Species",
+      "image": "./thumb-bioinformetrics.jpg",
+      "accentColor": "#06b6d4",
+      "actionLabel": "Open OneZoom",
+      "actionTarget": "onezoom",
+      "slides": [
+        {
+          "headline": "Every known species on one zoomable map",
+          "caption": "Pinch or scroll continuously from bacteria and fungi through birds, whales, and Homo sapiens.",
+          "statBadge": "2,235,000+ living leaves"
+        }
+      ]
+    },
+    {
+      "id": "eye-steps",
+      "handle": "@EvoDevo",
+      "shortTitle": "How Eyes Form",
+      "image": "./thumb-evolution.jpg",
+      "accentColor": "#14b8a6",
+      "actionLabel": "Read Evo 101",
+      "actionTarget": "evo101",
+      "slides": [
+        {
+          "headline": "5% of an eye already saves your life",
+          "caption": "Even a flat light-spot tells shadows from predators. Cuplike pits reveal direction; pinhole eyes sharpen focus.",
+          "statBadge": "All 5 intermediates alive today"
+        }
+      ]
+    }
+  ],
+  "polls": [
+    {
+      "id": "poll-chimps",
+      "handle": "@PrimateGenomics",
+      "timeAgo": "Quick Myth Check",
+      "avatarImage": "./hero-specimen.jpg",
+      "question": "If humans and chimpanzees evolved from a shared ancestor ~6.5 million years ago, why do chimpanzees still exist today?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Because chimpanzees branched off as our evolutionary cousins, just like your cousin stays alive after you are born.",
+          "seedVotes": 312,
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "label": "Because chimps got stuck halfway up the evolution ladder and stopped mutating.",
+          "seedVotes": 48,
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "label": "Because modern humans will eventually replace every other primate species.",
+          "seedVotes": 29,
+          "isCorrect": false
+        }
+      ],
+      "revealFact": "Correct! Evolution is a branching bush, never a ladder. Both humans (Homo) and chimpanzees (Pan) evolved independently for ~6.5 million years from an extinct Miocene ape.",
+      "actionLabel": "Inspect 40 Ma Tree Below",
+      "actionTarget": "primate"
+    },
+    {
+      "id": "poll-random",
+      "handle": "@PopulationGen",
+      "timeAgo": "2-Second Challenge",
+      "avatarImage": "./thumb-evolution.jpg",
+      "question": "True or False: Evolution happens completely by random luck, so complex eyes and wings are just lucky accidents.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mutations arise randomly, but Natural Selection is a non-random filter tuned to survival.",
+          "seedVotes": 284,
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "label": "Both DNA copying errors and survival are 100% blind dice rolls.",
+          "seedVotes": 41,
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "label": "Animals intentionally rewrite their own DNA when the climate changes.",
+          "seedVotes": 53,
+          "isCorrect": false
+        }
+      ],
+      "revealFact": "Mutations supply raw variation without foresight, while environmental filtering consistently keeps variants that boost survival or reproduction.",
+      "actionLabel": "Read Mechanisms Unit",
+      "actionTarget": "evo101"
+    },
+    {
+      "id": "poll-ltee",
+      "handle": "@LenskiLabData",
+      "timeAgo": "Lab Experiment",
+      "avatarImage": "./thumb-algorithms.jpg",
+      "question": "In Richard Lenski's 35+ year E. coli experiment (75,000 generations), which unexpected trait evolved inside Flask Ara-3?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bacteria evolved the ability to eat citrate in oxygen (Cit+) via tandem promoter duplication.",
+          "seedVotes": 247,
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "label": "The bacteria stayed 100% unchanged after Generation 500.",
+          "seedVotes": 19,
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "label": "They turned into multicellular yeast cells.",
+          "seedVotes": 34,
+          "isCorrect": false
+        }
+      ],
+      "revealFact": "At Gen 31,500, Ara-3 duplicated its citT transporter under the aerobically active rnk promoter, turning invisible buffer citrate into an energy feast.",
+      "actionLabel": "Watch LTEE Animation",
+      "actionTarget": "ltee"
+    },
+    {
+      "id": "poll-chr2",
+      "handle": "@Cytogenetics",
+      "timeAgo": "DNA Smoking Gun",
+      "avatarImage": "./thumb-biology.jpg",
+      "question": "Chimps, gorillas, and orangutans all have 48 chromosomes while humans have 46. What happened to the 'missing' pair?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Two ancestral ape chromosomes (2A + 2B) fused head-to-head to form Human Chromosome 2.",
+          "seedVotes": 295,
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "label": "Humans permanently deleted an entire chromosome of genes.",
+          "seedVotes": 37,
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "label": "Humans are unrelated to other great apes.",
+          "seedVotes": 21,
+          "isCorrect": false
+        }
+      ],
+      "revealFact": "Human chromosome 2 carries a fused telomere junction at band 2q13 and an inactivated extra centromere, matching ape chromosomes 2p and 2q base for base.",
+      "actionLabel": "Inspect DNA Proof Labs",
+      "actionTarget": "myths"
+    }
+  ],
+  "visualCards": [
+    {
+      "id": "card-chr2-proof",
+      "handle": "@GenomeForensics",
+      "verifiedLabel": "Genomics Carousel · 3 slides",
+      "timeAgo": "Featured Visual",
+      "chapterId": "evo-ch4",
+      "likeSeed": 418,
+      "slides": [
+        {
+          "image": "./thumb-biology.jpg",
+          "tag": "Slide 1/3 · Chromosome Count",
+          "headline": "Where Did Human Chromosomes 47 & 48 Go?",
+          "caption": "Every other great ape packs its genome into 24 pairs (48 total). Humans have 23 pairs (46), yet we carry the same giant coding blocks."
+        },
+        {
+          "image": "./hero-specimen.jpg",
+          "tag": "Slide 2/3 · The Fossil Junction",
+          "headline": "Telomeres Shouldn't Sit in the Middle",
+          "caption": "Normally TTAGGG caps only chromosome tips. Inside Human Chr 2 (band 2q13), inverted telomere repeats sit fused head-to-head."
+        },
+        {
+          "image": "./thumb-bioinformetrics.jpg",
+          "tag": "Slide 3/3 · Shared GULO Scar",
+          "headline": "Broken Typos Prove Shared Inheritance",
+          "caption": "Even broken vitamin-C genes (GULO) carry the exact same exon deletions at identical coordinates across humans, chimps, and gorillas."
+        }
+      ]
+    },
+    {
+      "id": "card-ltee-powerlaw",
+      "handle": "@LenskiExperiment",
+      "verifiedLabel": "Real-Time Evolution · 3 slides",
+      "timeAgo": "75,000 Gen Milestone",
+      "chapterId": "evo-ch2",
+      "likeSeed": 362,
+      "slides": [
+        {
+          "image": "./thumb-algorithms.jpg",
+          "tag": "Slide 1/3 · 12 Daily Flasks",
+          "headline": "Since Feb 1988 Without Skipping a Day",
+          "caption": "Every 24 hours, 1% of each E. coli flask moves into fresh low-glucose medium, adding ~6.64 generations per day."
+        },
+        {
+          "image": "./thumb-evolution.jpg",
+          "tag": "Slide 2/3 · Frozen Time Machine",
+          "headline": "-80 C Freezers Revive Any Ancestor",
+          "caption": "Scientists thaw Generation 0 alongside Generation 50,000 in one flask and race them side-by-side to measure exact fitness gains."
+        },
+        {
+          "image": "./thumb-biology.jpg",
+          "tag": "Slide 3/3 · Historic Contingency",
+          "headline": "History Primed the Cit+ Breakthrough",
+          "caption": "Thawing frozen fossils at Gen 20,000 re-evolved Cit+ repeatedly, whereas Gen 0 almost never could, proving earlier mutations unlocked the path."
+        }
+      ]
+    }
+  ]
+}

@@ -747,6 +747,9 @@ export function App() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   onOpenProof={handleOpenProof}
+                  onOpenEvo101={handleOpenEvo101}
+                  onOpenTreeRoom={handleOpenTreeRoom}
+                  onOpenOneZoom={() => setShowOneZoomModal(true)}
                 />
               ) : (
                 <Suspense
