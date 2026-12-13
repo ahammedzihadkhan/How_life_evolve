@@ -1,0 +1,38 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB_NAME: howlifeevolves
+      USE_MOCK_DB: "false"
+      JWT_SECRET: ${JWT_SECRET:-dev-local-secret-change-in-production-32chars}
+      APP_ENV: ${APP_ENV:-development}
+      ALLOW_DEMO_SWITCH: ${ALLOW_DEMO_SWITCH:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+volumes:
+  mongo_data:

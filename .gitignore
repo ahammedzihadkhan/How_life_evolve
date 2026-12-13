@@ -11,6 +11,15 @@ books/
 server/data/
 server/uploads/
 
+# Python FastAPI backend virtualenvs, caches & uploads
+backend/.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/uploads/
+__pycache__/
+*.pyc
+*.egg-info/
+
 # Local UI tooling state
 .impeccable/
 .taste-skill/
