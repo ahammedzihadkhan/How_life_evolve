@@ -163,7 +163,7 @@ export function BooksLibraryView({
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
           </h1>
-          <p className="max-w-[70ch] text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading max-w-[70ch] text-sm text-[var(--ink-secondary)]">
             {isBn
               ? 'প্রতিটি খণ্ড আলাদা পূর্ণাঙ্গ বই হিসেবে সাজানো। পড়ার সময় সাইডবারে শুধু চলমান বইয়ের অধ্যায়ই দেখা যাবে, আর এখান থেকে যেকোনো নতুন বা চলমান বই বেছে নিতে পারবেন।'
               : 'Browse every textbook volume in one shelf. While reading a book, the sidebar stays focused solely on that book’s chapters; return here anytime to switch or start another volume.'}
@@ -267,7 +267,7 @@ export function BooksLibraryView({
       {/* Scalable Books Grid */}
       {booksData.length === 0 ? (
         <div className="surface-card rounded-[16px] p-8 text-center space-y-3">
-          <p className="text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading text-center text-sm text-[var(--ink-secondary)]">
             {isBn
               ? 'আপনার খোঁজের সাথে মেলে এমন কোনো বই পাওয়া যায়নি।'
               : 'No books matched your current search or filter.'}
@@ -362,7 +362,7 @@ export function BooksLibraryView({
                       <h2 className="font-display text-lg sm:text-xl leading-snug text-[var(--ink-primary)]">
                         {track.title}
                       </h2>
-                      <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                      <p className="prose-reading text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
                         {track.description}
                       </p>
                     </div>

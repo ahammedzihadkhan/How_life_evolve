@@ -11,6 +11,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useResizablePane } from '../hooks/useResizablePane';
+import { ResizeSash } from './ResizeSash';
 
 export interface OneZoomTaxonPreset {
   id: string;
@@ -117,6 +119,18 @@ export function OneZoomExplorer({
 
   const lensOverlayRef = useRef<HTMLDivElement | null>(null);
   const isOverlay = variant === 'modal' || isExpanded;
+
+  const {
+    size: frameHeight,
+    isDragging: isResizingFrame,
+    sashProps: frameSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_onezoom_h',
+    defaultSize: 540,
+    min: 320,
+    max: 860,
+    orientation: 'horizontal',
+  });
 
   useEffect(() => {
     if (!isOverlay && !hoverLensActive) return;
@@ -412,9 +426,10 @@ export function OneZoomExplorer({
         className={`onezoom-frame relative overflow-hidden bg-[#141712] ${
           isOverlay
             ? 'min-h-0 flex-1'
-            : 'h-[380px] w-full rounded-[12px] border sm:h-[540px] lg:h-[640px]'
+            : 'w-full rounded-[12px] border'
         }`}
         style={{
+          height: isOverlay ? undefined : frameHeight,
           borderColor:
             isFrameHovered || hoverLensActive
               ? 'var(--accent)'
@@ -554,6 +569,16 @@ export function OneZoomExplorer({
           </button>
         </div>
       </div>
+
+      {!isOverlay && (
+        <ResizeSash
+          orientation="horizontal"
+          isDragging={isResizingFrame}
+          label={isBn ? 'OneZoom উইন্ডোর উচ্চতা বদলাও' : 'Resize OneZoom tree panel height'}
+          className="-mt-1"
+          {...frameSashProps}
+        />
+      )}
 
       {/* Attribution Footer */}
       <div

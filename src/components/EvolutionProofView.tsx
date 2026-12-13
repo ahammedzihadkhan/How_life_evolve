@@ -216,7 +216,7 @@ export function EvolutionProofView({
               ? 'কেন বিবর্তন সত্য, এবং এটি ছাড়া আধুনিক চিকিৎসা ও প্রাণবিজ্ঞান অচল'
               : 'Why Evolution Is True, and Why Modern Life Science Depends on It'}
           </h1>
-          <p className="max-w-[70ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="prose-reading max-w-[70ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn
               ? 'জীববিজ্ঞানের কোনো কঠিন পরিভাষা ছাড়াই ৫ মিনিটে মূল যুক্তি বুঝে নিন, লাইভ পরীক্ষায় ফলাফল দেখুন, আর গবেষণাপত্রের তথ্যসূত্র-সহ ১০টি প্রচলিত ভুল ধারণার উত্তর জানুন।'
               : 'Start from everyday analogies in five minutes, run live bacterial and DNA ancestry experiments yourself, and inspect peer-reviewed answers to the ten most common myths.'}
@@ -290,7 +290,7 @@ export function EvolutionProofView({
                 <h2 className="font-display text-xl sm:text-2xl text-[var(--ink-primary)]">
                   {currentLesson.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {currentLesson.summary}
                 </p>
                 <div className="rounded-[10px] bg-[var(--bg-raised)] p-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -524,7 +524,7 @@ export function EvolutionProofView({
                 <p className="rounded-[8px] bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium leading-relaxed text-[var(--accent-ink)]">
                   {pillar.headlineFact}
                 </p>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {pillar.explanation}
                 </p>
                 <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
@@ -608,7 +608,7 @@ export function EvolutionProofView({
                 {item.shortAnswer}
               </div>
 
-              <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
+              <p className="prose-reading text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {item.evidenceStory}
               </p>
 
@@ -707,7 +707,7 @@ export function EvolutionProofView({
                   <Dna className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>{entry.term}</span>
                 </div>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {entry.plainMeaning}
                 </p>
                 <div className="rounded-[8px] bg-[var(--bg-raised)] px-2.5 py-1.5 text-[11px] text-[var(--ink-muted)]">

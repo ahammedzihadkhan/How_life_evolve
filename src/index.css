@@ -239,6 +239,23 @@ figure svg:not(.svg-unbounded),
   font-family: var(--font-serif);
   line-height: 1.68;
   text-wrap: pretty;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+button .prose-reading,
+.prose-reading.text-left {
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+.prose-reading.text-center {
+  text-align: center;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 .heading-balance {
@@ -712,6 +729,10 @@ input[type="range"]::-moz-range-thumb {
 .gdocs-prose p {
   margin: 0.55rem 0;
   line-height: 1.72;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .gdocs-prose ul {
@@ -726,6 +747,13 @@ input[type="range"]::-moz-range-thumb {
   margin: 0.6rem 0;
 }
 
+.gdocs-prose li {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .gdocs-prose blockquote {
   border-left: 3px solid var(--accent);
   padding: 0.35rem 0.9rem;
@@ -733,6 +761,10 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-secondary);
   background: var(--bg-raised);
   border-radius: 0 8px 8px 0;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .gdocs-prose a {
@@ -1062,4 +1094,37 @@ input[type="range"]::-moz-range-thumb {
   height: 1px;
   width: 100%;
   background: linear-gradient(90deg, var(--accent) 0%, var(--hairline-strong) 24%, transparent 100%);
+}
+
+/* VS Code-style Resizable Split Windows & Sashes */
+html[data-resizing="col"],
+html[data-resizing="col"] * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+html[data-resizing="row"],
+html[data-resizing="row"] * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+
+html[data-resizing] iframe {
+  pointer-events: none !important;
+}
+
+@media (min-width: 1024px) {
+  .home-resizable-grid {
+    grid-template-columns: var(--home-left-w, 245px) 10px minmax(0, 1fr) 10px var(--home-right-w, 265px);
+  }
+
+  .evo101-resizable-grid {
+    grid-template-columns: var(--evo101-side-w, 310px) 10px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .chapter-workbench-grid {
+    grid-template-columns: minmax(0, 1fr) 10px var(--chapter-lab-w, 520px);
+  }
 }

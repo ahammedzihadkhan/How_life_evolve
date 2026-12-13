@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,9 +15,11 @@ import {
 } from 'lucide-react';
 import { getBerkeleyStructure, type Evo101Unit } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
+import { useResizablePane } from '../hooks/useResizablePane';
 import type { ChapterData } from '../types/textbook';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import type { ProofSectionTab } from './EvolutionProofView';
+import { ResizeSash } from './ResizeSash';
 import { VoiceReaderBar } from './VoiceReaderBar';
 
 interface Evolution101ViewProps {
@@ -50,6 +52,20 @@ export function Evolution101View({
   const [activeId, setActiveId] = useState<string>(initialUnitId);
   const [isSideOpen, setIsSideOpen] = useState<boolean>(true);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
+
+  const {
+    size: sideWidth,
+    isDragging: isResizingSide,
+    sashProps: sideSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_evo101_side',
+    defaultSize: 310,
+    min: 220,
+    max: 460,
+    orientation: 'vertical',
+    snapCollapseThreshold: 150,
+    onSnapCollapse: () => setIsSideOpen(false),
+  });
 
   useEffect(() => {
     if (initialUnitId && evo101Units.some((u) => u.id === initialUnitId)) {
@@ -197,7 +213,7 @@ export function Evolution101View({
               ? 'পৃথিবীতে প্রাণ কীভাবে পরিবর্তিত হয় এবং নতুন শাখা গড়ে তোলে'
               : 'How life evolves and branches across Earth history'}
           </h1>
-          <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="prose-reading max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn
               ? '৭টি ধাপে সাজানো মূল বিবর্তন পাঠ্যক্রম: প্রতিটি ইউনিটের সাথে সরাসরি ইন্টার‍্যাক্টিভ ল্যাব, বাংলা ও ইংরেজি অধ্যায় এবং গবেষণাপত্র যুক্ত আছে।'
               : 'Seven structured units guiding learners from basic descent with modification and phylogenetic patterns through evolutionary mechanisms, speciation, macroevolution, and modern genomic metrics.'}
@@ -205,13 +221,18 @@ export function Evolution101View({
         </div>
       </header>
 
-      {/* Berkeley Two-Column Unit Layout with Collapsible Side Window */}
+      {/* Berkeley Two-Column Unit Layout with Collapsible Resizable Side Window */}
       <div
         className={`grid grid-cols-1 gap-4 sm:gap-5 lg:items-start ${
           isSideOpen
-            ? 'lg:grid-cols-[310px_minmax(0,1fr)]'
+            ? 'evo101-resizable-grid lg:gap-2'
             : 'lg:grid-cols-[58px_minmax(0,1fr)]'
         }`}
+        style={
+          isSideOpen
+            ? ({ '--evo101-side-w': `${sideWidth}px` } as CSSProperties)
+            : undefined
+        }
       >
         {/* Desktop Collapsible Side Window (Expanded list or 58px Docked Unit Rail) */}
         <aside
@@ -326,6 +347,16 @@ export function Evolution101View({
           )}
         </aside>
 
+        {isSideOpen && (
+          <ResizeSash
+            orientation="vertical"
+            isDragging={isResizingSide}
+            label={isBn ? 'পাঠ্যক্রম সাইড উইন্ডো চওড়া করো' : 'Resize curriculum sidebar'}
+            className="hidden lg:flex lg:sticky lg:top-[76px] lg:h-[min(560px,calc(100vh-100px))]"
+            {...sideSashProps}
+          />
+        )}
+
         {/* Mobile / Tablet Compact Trigger Bar + Main Learning Panel */}
         <div className="min-w-0 space-y-3">
           <div className="lg:hidden">
@@ -391,7 +422,7 @@ export function Evolution101View({
             <p className="text-xs sm:text-sm font-medium text-[var(--ink-muted)]">
               {activeUnit.subtitle}
             </p>
-            <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <p className="prose-reading text-sm leading-relaxed text-[var(--ink-secondary)]">
               {activeUnit.summary}
             </p>
             <div className="pt-1">
@@ -417,7 +448,7 @@ export function Evolution101View({
             <div className="font-code text-[11px] font-medium text-[var(--accent-ink)]">
               {isBn ? 'মূল বৈজ্ঞানিক ধারণা' : 'Core Scientific Takeaway'}
             </div>
-            <p className="text-xs sm:text-sm font-medium leading-relaxed text-[var(--ink-primary)]">
+            <p className="prose-reading text-xs sm:text-sm font-medium leading-relaxed text-[var(--ink-primary)]">
               {activeUnit.keyIdea}
             </p>
           </div>
@@ -436,7 +467,7 @@ export function Evolution101View({
                   <div className="text-xs font-medium text-[var(--ink-primary)]">
                     {topic.title}
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {topic.detail}
                   </p>
                 </div>

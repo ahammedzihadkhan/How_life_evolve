@@ -827,7 +827,7 @@ export function EvolutionCommonsView({
                 ? 'মিম ও রিলসের মাধ্যমে বিবর্তন শিখুন এবং শেয়ার করুন'
                 : 'Learn and Share Evolution Through Smart Memes & Short Reels'}
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+            <p className="prose-reading text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
               {isBn
                 ? 'যেকোনো সাধারণ মানুষ নিজের @ID দিয়ে মিম তৈরি করতে, শর্টস/রিলস পোস্ট করতে এবং প্রতিটি মিমের পেছনের আসল বিজ্ঞান পড়ে বুঝতে পারেন।'
                 : 'Anyone with a normal @handle can make memes, publish 9:16 science reels, debate real evolutionary mechanisms, and tap "Science Behind This Meme" to trace peer-reviewed chapters.'}
@@ -1452,7 +1452,7 @@ export function EvolutionCommonsView({
                     )}
 
                     {/* Caption */}
-                    <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-primary)]">
+                    <p className="prose-reading text-xs sm:text-sm leading-relaxed text-[var(--ink-primary)]">
                       {post.caption}
                     </p>
 
@@ -1483,7 +1483,7 @@ export function EvolutionCommonsView({
 
                         {scienceOpen && (
                           <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3.5 space-y-2 text-xs">
-                            <p className="leading-relaxed text-[var(--ink-secondary)]">
+                            <p className="prose-reading leading-relaxed text-[var(--ink-secondary)]">
                               {post.scienceBreakdown}
                             </p>
                             {post.chapterId && (

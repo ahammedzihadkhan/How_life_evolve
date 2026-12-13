@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { useLanguage } from '../context/LanguageContext';
+import { useResizablePane } from '../hooks/useResizablePane';
 import { TRACKS } from '../data/tracks';
 import type { ChapterData, DepthMode, QuizResult } from '../types/textbook';
 import { copyToClipboard, formatChapterApa, formatChapterBibtex } from '../utils/citations';
@@ -25,6 +26,7 @@ import { LabFrame } from './LabFrame';
 import { LabRenderer } from './LabRenderer';
 import { MathFormula } from './MathFormula';
 import { QuizSection } from './QuizSection';
+import { ResizeSash } from './ResizeSash';
 import { VoiceReaderBar } from './VoiceReaderBar';
 import { YouTubeEmbed } from './YouTubeEmbed';
 
@@ -77,6 +79,19 @@ export function ChapterView({
   const [isLabExpanded, setIsLabExpanded] = useState(false);
   const [copiedKind, setCopiedKind] = useState<'apa' | 'bib' | 'link' | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
+
+  const {
+    size: labWidth,
+    isDragging: isResizingLab,
+    sashProps: labSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_chapter_lab',
+    defaultSize: 520,
+    min: 340,
+    max: 820,
+    orientation: 'vertical',
+    invert: true,
+  });
 
   const trackMeta = TRACKS.find((t) => t.id === chapter.trackId);
 
@@ -332,7 +347,12 @@ export function ChapterView({
         className={
           isLabExpanded
             ? 'space-y-12'
-            : 'grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(440px,1.06fr)] xl:items-start xl:gap-8'
+            : 'chapter-workbench-grid grid gap-10 xl:items-start xl:gap-3'
+        }
+        style={
+          !isLabExpanded
+            ? ({ '--chapter-lab-w': `${labWidth}px` } as CSSProperties)
+            : undefined
         }
       >
         {/* Left Reading Column */}
@@ -586,6 +606,16 @@ export function ChapterView({
             )}
           </section>
         </div>
+
+        {!isLabExpanded && (
+          <ResizeSash
+            orientation="vertical"
+            isDragging={isResizingLab}
+            label={isBn ? 'ল্যাব ওয়ার্কবেঞ্চ চওড়া করো' : 'Resize live lab workbench'}
+            className="hidden xl:flex xl:sticky xl:top-[76px] xl:h-[calc(100vh-5.75rem)]"
+            {...labSashProps}
+          />
+        )}
 
         {/* Right Sticky Workbench Column */}
         <aside

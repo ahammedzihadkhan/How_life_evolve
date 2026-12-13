@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
   ArrowRight,
   Atom,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useResizablePane } from '../hooks/useResizablePane';
 import { BIOINFORMATICS_ARCHIVE, BLOG_POSTS, type BlogPost } from '../data/blogPosts';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
@@ -36,6 +37,7 @@ import { EvolutionStoriesBar } from './EvolutionStoriesBar';
 import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
 import { MiniAlignmentBench } from './MiniAlignmentBench';
 import { OneZoomExplorer } from './OneZoomExplorer';
+import { ResizeSash } from './ResizeSash';
 import { SocialDiscoveryFeed } from './SocialDiscoveryFeed';
 import { YouTubeEmbed } from './YouTubeEmbed';
 
@@ -184,6 +186,31 @@ export function HomePage({
   const [homeFocus, setHomeFocus] = useState<'auto' | 'selection' | 'articles'>('auto');
   const [heroPillar, setHeroPillar] = useState<'evolution' | 'bioinformatics'>('evolution');
   const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformatics'>('all');
+
+  const {
+    size: homeLeftWidth,
+    isDragging: isResizingLeftRail,
+    sashProps: leftRailSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_home_left',
+    defaultSize: 245,
+    min: 185,
+    max: 380,
+    orientation: 'vertical',
+  });
+
+  const {
+    size: homeRightWidth,
+    isDragging: isResizingRightRail,
+    sashProps: rightRailSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_home_right',
+    defaultSize: 265,
+    min: 200,
+    max: 400,
+    orientation: 'vertical',
+    invert: true,
+  });
 
   useEffect(() => {
     let timer: number | undefined;
@@ -969,7 +996,15 @@ export function HomePage({
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[215px_minmax(0,1fr)_230px] xl:grid-cols-[245px_minmax(0,1fr)_265px] 2xl:grid-cols-[265px_minmax(0,1fr)_285px] lg:items-start">
+      <div
+        className="home-resizable-grid grid grid-cols-1 gap-4 sm:gap-5 lg:gap-2 lg:items-start"
+        style={
+          {
+            '--home-left-w': `${homeLeftWidth}px`,
+            '--home-right-w': `${homeRightWidth}px`,
+          } as CSSProperties
+        }
+      >
         {/* ============================================================
             LEFT RAIL, Streak XP + Learn Evolution + Bioinformatics Student Archive
            ============================================================ */}
@@ -1107,11 +1142,19 @@ export function HomePage({
           </div>
         </aside>
 
+        <ResizeSash
+          orientation="vertical"
+          isDragging={isResizingLeftRail}
+          label={isBn ? 'বাম সাইডবার চওড়া করো' : 'Resize left rail'}
+          className="hidden lg:flex lg:order-2 lg:sticky lg:top-[76px] lg:h-[calc(100vh-88px)]"
+          {...leftRailSashProps}
+        />
+
         {/* ============================================================
             CENTER MAIN STAGE, Compact Width Preserved by Default
            ============================================================ */}
         <div
-          className="order-1 mx-auto w-full min-w-0 space-y-6 lg:order-2"
+          className="order-1 mx-auto w-full min-w-0 space-y-6 lg:order-3"
           style={{
             maxWidth: 'clamp(640px, calc(1040px * var(--graphics-scale, 0.85)), 1180px)',
           }}
@@ -1747,10 +1790,18 @@ export function HomePage({
           })()}
         </div>
 
+        <ResizeSash
+          orientation="vertical"
+          isDragging={isResizingRightRail}
+          label={isBn ? 'ডান সাইডবার চওড়া করো' : 'Resize right rail'}
+          className="hidden lg:flex lg:order-4 lg:sticky lg:top-[76px] lg:h-[calc(100vh-88px)]"
+          {...rightRailSashProps}
+        />
+
         {/* ============================================================
             RIGHT RAIL, Evolution Blog & Public Teaching Mission
            ============================================================ */}
-        <aside className="rail-scroll order-3 min-w-0 space-y-4 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
+        <aside className="rail-scroll order-3 min-w-0 space-y-4 lg:order-5 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5 lg:pb-6">
           <div className="feed-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 hairline-b">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">

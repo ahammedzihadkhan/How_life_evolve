@@ -12,7 +12,9 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useResizablePane } from '../hooks/useResizablePane';
 import type { ChapterData, QuizResult, TrackMeta } from '../types/textbook';
+import { ResizeSash } from './ResizeSash';
 
 interface SidebarTocProps {
   activeTrackMeta: TrackMeta;
@@ -60,6 +62,22 @@ export function SidebarToc({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
+
+  const {
+    size: sidebarWidth,
+    isDragging: isResizingSidebar,
+    sashProps: sidebarSashProps,
+  } = useResizablePane({
+    storageKey: 'hle_pane_sidebar_toc',
+    defaultSize: 272,
+    min: 200,
+    max: 460,
+    orientation: 'vertical',
+    snapCollapseThreshold: 145,
+    onSnapCollapse: () => {
+      if (isOpenDesktop) onToggleDesktop();
+    },
+  });
 
   const trackChapters = useMemo(
     () => chapters.filter((c) => c.trackId === activeTrackMeta.id),
@@ -320,18 +338,36 @@ export function SidebarToc({
     <>
       <aside
         aria-hidden={!isOpenDesktop}
-        className="hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:block"
-        style={{ width: isOpenDesktop ? 272 : 0 }}
+        className={`hidden shrink-0 overflow-hidden motion-reduce:transition-none lg:block ${
+          isResizingSidebar
+            ? ''
+            : 'transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        }`}
+        style={{ width: isOpenDesktop ? sidebarWidth : 0 }}
       >
         <div
-          className="sticky top-[60px] h-[calc(100vh-60px)] w-[272px] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className={`relative sticky top-[60px] h-[calc(100vh-60px)] motion-reduce:transition-none ${
+            isResizingSidebar
+              ? ''
+              : 'transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+          }`}
           style={{
+            width: sidebarWidth,
             transform: isOpenDesktop ? 'translateX(0)' : 'translateX(-24px)',
             opacity: isOpenDesktop ? 1 : 0,
             pointerEvents: isOpenDesktop ? 'auto' : 'none',
           }}
         >
           {sidebarBody}
+          {isOpenDesktop && (
+            <ResizeSash
+              orientation="vertical"
+              isDragging={isResizingSidebar}
+              label={isBn ? 'সাইডবার চওড়া করো' : 'Resize chapter sidebar'}
+              className="absolute right-0 top-0 bottom-0 z-20"
+              {...sidebarSashProps}
+            />
+          )}
         </div>
       </aside>
 
@@ -358,9 +394,13 @@ export function SidebarToc({
               ? 'সূচিপত্র খুলুন'
               : 'Expand sidebar'
         }
-        className="fixed top-[74px] z-30 hidden h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-card)] text-[var(--ink-secondary)] shadow-sm transition-[left,background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:inline-flex"
+        className={`fixed top-[74px] z-30 hidden h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-card)] text-[var(--ink-secondary)] shadow-sm motion-reduce:transition-none hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:inline-flex ${
+          isResizingSidebar
+            ? ''
+            : 'transition-[left,background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        }`}
         style={{
-          left: isOpenDesktop ? 256 : 12,
+          left: isOpenDesktop ? sidebarWidth - 16 : 12,
         }}
       >
         <ChevronLeft

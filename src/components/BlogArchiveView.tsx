@@ -786,7 +786,7 @@ export function BlogArchiveView({
                 <div className="text-sm font-medium text-[var(--ink-primary)]">
                   {isBn ? item.topicBn : item.topic}
                 </div>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {isBn ? item.summaryBn : item.summary}
                 </p>
               </div>

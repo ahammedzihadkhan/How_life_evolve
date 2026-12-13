@@ -123,7 +123,7 @@ export function TeachLearnView({
               ? 'সব বয়স ও স্তরের জন্য বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স শেখার মঞ্চ'
               : 'Teach & Learn Evolution, Biology, and Bioinformatics Algorithms'}
           </h1>
-          <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="prose-reading max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn
               ? 'একদম শুরু থেকে গবেষক পর্যায় পর্যন্ত ধাপে ধাপে শেখার গাইড, মূল ধারণা কাঠামো, হাতেকলমে Digging Data অনুশীলন এবং সব ৪টি বইয়ে সরাসরি প্রবেশ।'
               : 'Structured teaching pathways, a five-pillar conceptual framework, Digging Data investigations powered by live sequence experiments, and instant access to all four interactive volumes.'}
@@ -151,7 +151,7 @@ export function TeachLearnView({
                 <h3 className="font-display text-base text-[var(--ink-primary)]">
                   {guide.audience}
                 </h3>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {guide.goal}
                 </p>
               </div>
@@ -235,7 +235,7 @@ export function TeachLearnView({
                 <h3 className="font-display text-base text-[var(--ink-primary)]">
                   {act.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {act.question}
                 </p>
               </div>
