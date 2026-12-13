@@ -345,7 +345,7 @@ export function SimulationWindow({
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-1">
             {eyebrow && (
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-code text-[var(--accent-ink)]">
+              <div className="font-ui inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent-ink)]">
                 <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[var(--accent)]" />
                 {icon && <span className="shrink-0">{icon}</span>}
                 <span>{eyebrow}</span>
@@ -440,7 +440,7 @@ export function SimulationWindow({
       {/* Standardized Telemetry KPI Strip */}
       {metrics && metrics.length > 0 && (
         <div
-          className={`grid gap-2 font-code text-xs ${
+          className={`grid gap-2 text-xs ${
             metrics.length === 2
               ? 'grid-cols-2'
               : metrics.length === 3
@@ -453,12 +453,12 @@ export function SimulationWindow({
               key={m.label}
               className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-2"
             >
-              <div className="flex items-center gap-1 text-[10px] text-[var(--ink-muted)] truncate">
+              <div className="font-ui flex items-center gap-1 text-[10px] text-[var(--ink-muted)] truncate">
                 {m.icon && <span className="shrink-0">{m.icon}</span>}
                 <span className="truncate">{m.label}</span>
               </div>
               <div
-                className={`mt-0.5 text-sm font-semibold tabular-nums truncate ${metricColorClass(
+                className={`mt-0.5 font-math text-sm font-semibold tabular-nums truncate ${metricColorClass(
                   m.tone
                 )}`}
               >

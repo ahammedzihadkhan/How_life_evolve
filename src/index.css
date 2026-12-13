@@ -69,8 +69,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --font-sans: Arial, "Kalpurush", "Helvetica Neue", Helvetica, system-ui, sans-serif;
-  --font-display: Arial, "Kalpurush", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  --font-serif: "Times New Roman", Times, "Kalpurush", Georgia, serif;
+  --font-display: "Times New Roman", Times, "Kalpurush", Georgia, serif;
+  --font-ui: Arial, "Kalpurush", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  --font-sans: var(--font-ui);
+  --font-math: "KaTeX_Main", "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Vibrant Social Discovery Ramp (Light) */
@@ -153,7 +156,7 @@
 }
 
 html {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   -webkit-font-smoothing: subpixel-antialiased;
   -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;
@@ -175,10 +178,11 @@ body,
 }
 
 body {
+  font-family: var(--font-serif);
   background-color: var(--bg-page);
   color: var(--ink-primary);
   margin: 0;
-  line-height: 1.62;
+  line-height: 1.66;
   font-weight: 400;
   caret-color: var(--accent);
 }
@@ -218,31 +222,91 @@ figure svg:not(.svg-unbounded),
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.028em;
-  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-weight: 700;
   text-wrap: balance;
 }
 
 .prose-reading {
-  font-family: var(--font-sans);
-  line-height: 1.65;
+  font-family: var(--font-serif);
+  line-height: 1.68;
   text-wrap: pretty;
 }
 
 .heading-balance {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   line-height: 1.25;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
+.font-ui,
+.topbar-glass,
+nav,
+button,
+input,
+select,
+textarea,
+label,
+[role="tooltip"],
+[role="menu"],
+[role="listbox"],
+[role="tablist"],
+.nav-tooltip {
+  font-family: var(--font-ui);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+blockquote,
+button h1,
+button h2,
+button h3,
+button h4,
+button p,
+button .font-display,
+button .prose-reading,
+nav h1,
+nav h2,
+nav h3 {
+  font-family: var(--font-serif);
+}
+
+.font-math,
+.tabular-nums,
+.font-code:not(pre):not(code):not(input):not(textarea),
+button .tabular-nums,
+button .font-code,
+nav .tabular-nums,
+nav .font-code,
+output,
+data,
+input[type="number"],
+.katex,
+.katex-display {
+  font-family: var(--font-math);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .font-code {
+  font-family: var(--font-math);
+}
+
+pre,
+code,
+pre *,
+code *,
+input.font-code:not([type="number"]),
+textarea.font-code {
   font-family: var(--font-mono);
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .surface-card {

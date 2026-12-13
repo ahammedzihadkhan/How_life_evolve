@@ -12,7 +12,7 @@ from app.config import settings
 from app.core.security import ApiError
 from app.db.mongo import create_mongo_client, ensure_indexes
 from app.db.seed import seed_database
-from app.routers import auth, blogs, commons, curriculum, health, progress, social, uploads
+from app.routers import auth, blogs, commons, compute, curriculum, health, progress, social, uploads
 
 
 def create_app(
@@ -77,6 +77,7 @@ def create_app(
         commons.router,
         uploads.router,
         social.router,
+        compute.router,
     ):
         app.include_router(r)
 
