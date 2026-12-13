@@ -11,7 +11,6 @@ import {
   Layers,
   Library,
   Map,
-  Menu,
   Minus,
   Moon,
   PenTool,
@@ -29,6 +28,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, DepthMode, TrackMeta } from '../types/textbook';
 import { searchChapters } from '../utils/textbook';
+import type { AppViewMode } from '../utils/router';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
 import { VoiceReaderBar } from './VoiceReaderBar';
@@ -43,22 +43,8 @@ interface TopBarProps {
   onSetFontSize: (next: number) => void;
   graphicsScale: number;
   onSetGraphicsScale: (next: number) => void;
-  onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
-  activeView:
-  | 'home'
-  | 'evo101'
-  | 'treeroom'
-  | 'teach'
-  | 'commons'
-  | 'books'
-  | 'chapter'
-  | 'map'
-  | 'blog'
-  | 'proof'
-  | 'auth'
-  | 'blogger'
-  | 'admin';
+  activeView: AppViewMode;
   onGoHome: () => void;
   onOpenBooks: () => void;
   onOpenEvo101: (unitId?: string) => void;
@@ -90,7 +76,6 @@ export function TopBar({
   onSetFontSize,
   graphicsScale,
   onSetGraphicsScale,
-  onOpenMobileSidebar,
   onJumpToChapter,
   activeView,
   onGoHome,
@@ -203,23 +188,9 @@ export function TopBar({
         className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
         style={{ backgroundColor: 'var(--accent)' }}
       />
-      <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
+      <div className="mx-auto flex h-full w-full max-w-none items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
         {/* Left Navigation & Brand Logo Only */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-start">
-          {activeView === 'chapter' && (
-            <button
-              type="button"
-              onClick={onOpenMobileSidebar}
-              aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
-              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] sm:h-9 sm:w-9 lg:hidden"
-            >
-              <Menu className="h-4 w-4" strokeWidth={1.6} />
-              <span role="tooltip" className="nav-tooltip nav-tooltip-left">
-                {isBn ? 'সূচিপত্র খুলুন' : 'Table of Contents'}
-              </span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={onGoHome}

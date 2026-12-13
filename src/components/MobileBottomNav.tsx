@@ -20,26 +20,14 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { TrackMeta } from '../types/textbook';
+import type { AppViewMode } from '../utils/router';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
 import { VoiceReaderBar } from './VoiceReaderBar';
 
 interface MobileBottomNavProps {
   tracks: TrackMeta[];
-  activeView:
-    | 'home'
-    | 'evo101'
-    | 'treeroom'
-    | 'teach'
-    | 'commons'
-    | 'books'
-    | 'chapter'
-    | 'map'
-    | 'blog'
-    | 'proof'
-    | 'auth'
-    | 'blogger'
-    | 'admin';
+  activeView: AppViewMode;
   onGoHome: () => void;
   onOpenBooks: () => void;
   onOpenEvo101: (unitId?: string) => void;

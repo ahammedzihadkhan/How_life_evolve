@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { type ProofSectionTab } from './components/EvolutionProofView';
 import { type TreeRoomTab } from './components/TreeRoomView';
+import { type GossipTopicId } from './data/evolutionGossipStories';
 import { HomePage } from './components/HomePage';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OneZoomExplorer } from './components/OneZoomExplorer';
@@ -94,6 +95,9 @@ const CourseVisualMap = lazy(() =>
 const EvolutionProofView = lazy(() =>
   import('./components/EvolutionProofView').then((m) => ({ default: m.EvolutionProofView }))
 );
+const EvolutionGossipView = lazy(() =>
+  import('./components/EvolutionGossipView').then((m) => ({ default: m.EvolutionGossipView }))
+);
 const Evolution101View = lazy(() =>
   import('./components/Evolution101View').then((m) => ({ default: m.Evolution101View }))
 );
@@ -176,12 +180,16 @@ export function App() {
     loadReadingStats(activeUserId ?? 'visitor')
   );
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
+  const [isFloatingSidebarOpen, setIsFloatingSidebarOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<AppViewMode>(() => initialRoute?.viewMode ?? 'home');
   const [activeBlogId, setActiveBlogId] = useState<string | null>(() => initialRoute?.blogId ?? null);
   const [proofTab, setProofTab] = useState<ProofSectionTab>(() => initialRoute?.proofTab ?? 'stage0');
   const [evo101Unit, setEvo101Unit] = useState<string>(() => initialRoute?.evo101Unit ?? 'intro');
   const [treeRoomTab, setTreeRoomTab] = useState<TreeRoomTab>(() => initialRoute?.treeRoomTab ?? 'primer');
+  const [gossipTopicId, setGossipTopicId] = useState<GossipTopicId>(
+    () => initialRoute?.gossipTopicId ?? 'genetic-drift'
+  );
   const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
   const [liveDbMode, setLiveDbMode] = useState<'api' | 'supabase' | 'local'>(dbMode);
@@ -191,6 +199,10 @@ export function App() {
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
   useCinematicScroll(`${viewMode}-${progress.activeChapterId}-${activeBlogId ?? ''}-${lang}`);
+
+  useEffect(() => {
+    setIsFloatingSidebarOpen(false);
+  }, [viewMode]);
 
   const allPosts = useMemo(() => {
     const customApproved = customPosts.filter((p) => (p.status ?? 'approved') === 'approved');
@@ -262,12 +274,23 @@ export function App() {
               ? { viewMode: 'evo101', evo101Unit }
               : viewMode === 'treeroom'
                 ? { viewMode: 'treeroom', treeRoomTab }
-                : { viewMode };
+                : viewMode === 'gossip'
+                  ? { viewMode: 'gossip', gossipTopicId }
+                  : { viewMode };
     const nextHash = buildRouteHash(route);
     if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
     }
-  }, [viewMode, progress.activeChapterId, activeBlogId, proofTab, evo101Unit, treeRoomTab, allPosts]);
+  }, [
+    viewMode,
+    progress.activeChapterId,
+    activeBlogId,
+    proofTab,
+    evo101Unit,
+    treeRoomTab,
+    gossipTopicId,
+    allPosts,
+  ]);
 
   // Sync browser Back/Forward hash navigation -> React state
   useEffect(() => {
@@ -298,6 +321,8 @@ export function App() {
         setEvo101Unit(parsed.evo101Unit);
       } else if (parsed.viewMode === 'treeroom' && parsed.treeRoomTab) {
         setTreeRoomTab(parsed.treeRoomTab);
+      } else if (parsed.viewMode === 'gossip' && parsed.gossipTopicId) {
+        setGossipTopicId(parsed.gossipTopicId);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -333,6 +358,8 @@ export function App() {
                     ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
                     : viewMode === 'books'
                       ? 'Books Library | How Life Evolves'
+                      : viewMode === 'gossip'
+                        ? 'Evolution Gossip Stories | How Life Evolves'
                       : lang === 'bn'
                         ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
                         : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
@@ -1146,7 +1173,6 @@ export function App() {
             onSetFontSize={handleSetFontSize}
             graphicsScale={progress.graphicsScale ?? 0.85}
             onSetGraphicsScale={handleSetGraphicsScale}
-            onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
             onJumpToChapter={handleSelectChapter}
             activeView={viewMode}
             onGoHome={() => {
@@ -1191,29 +1217,38 @@ export function App() {
           />
 
           <div className="flex min-w-0 flex-1">
-            {viewMode === 'chapter' && (
-              <SidebarToc
-                activeTrackMeta={activeTrackMeta}
-                chapters={localizedChapters}
-                activeChapterId={activeChapter.id}
-                onSelectChapter={handleSelectChapter}
-                completedChapters={progress.completedChapters}
-                bookmarks={progress.bookmarks}
-                quizScores={progress.quizScores}
-                isOpenDesktop={isDesktopSidebarOpen}
-                isOpenMobile={isMobileSidebarOpen}
-                onCloseMobile={() => setIsMobileSidebarOpen(false)}
-                onToggleDesktop={() => setIsDesktopSidebarOpen((o) => !o)}
-                onGoHome={() => {
-                  setViewMode('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onOpenBooks={() => {
-                  setViewMode('books');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            )}
+            <SidebarToc
+              mode={viewMode === 'chapter' ? 'docked' : 'floating'}
+              activeTrackMeta={activeTrackMeta}
+              chapters={localizedChapters}
+              activeChapterId={activeChapter.id}
+              onSelectChapter={(chapterId) => {
+                setIsFloatingSidebarOpen(false);
+                handleSelectChapter(chapterId);
+              }}
+              completedChapters={progress.completedChapters}
+              bookmarks={progress.bookmarks}
+              quizScores={progress.quizScores}
+              isOpenDesktop={viewMode === 'chapter' ? isDesktopSidebarOpen : isFloatingSidebarOpen}
+              isOpenMobile={isMobileSidebarOpen}
+              onToggleMobile={() => setIsMobileSidebarOpen((o) => !o)}
+              onCloseMobile={() => setIsMobileSidebarOpen(false)}
+              onToggleDesktop={() =>
+                viewMode === 'chapter'
+                  ? setIsDesktopSidebarOpen((o) => !o)
+                  : setIsFloatingSidebarOpen((o) => !o)
+              }
+              onGoHome={() => {
+                setIsFloatingSidebarOpen(false);
+                setViewMode('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenBooks={() => {
+                setIsFloatingSidebarOpen(false);
+                setViewMode('books');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
 
             <main className="min-w-0 flex-1">
               {viewMode === 'home' ? (
@@ -1337,6 +1372,19 @@ export function App() {
                         setViewMode('map');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
+                    />
+                  ) : viewMode === 'gossip' ? (
+                    <EvolutionGossipView
+                      topicId={gossipTopicId}
+                      onSelectTopic={(id) => {
+                        setGossipTopicId(id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onBackToSim={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenChapter={handleSelectChapter}
                     />
                   ) : viewMode === 'auth' ? (
                     <AuthPage

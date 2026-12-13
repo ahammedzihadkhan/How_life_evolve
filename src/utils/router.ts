@@ -1,5 +1,9 @@
 import type { ProofSectionTab } from '../components/EvolutionProofView';
 import type { TreeRoomTab } from '../components/TreeRoomView';
+import {
+  EVOLUTION_GOSSIP_ORDER,
+  type GossipTopicId,
+} from '../data/evolutionGossipStories';
 
 export type AppViewMode =
   | 'home'
@@ -12,6 +16,7 @@ export type AppViewMode =
   | 'map'
   | 'blog'
   | 'proof'
+  | 'gossip'
   | 'auth'
   | 'blogger'
   | 'admin';
@@ -23,6 +28,7 @@ export interface ParsedRoute {
   proofTab?: ProofSectionTab;
   evo101Unit?: string;
   treeRoomTab?: TreeRoomTab;
+  gossipTopicId?: GossipTopicId;
 }
 
 const VALID_PROOF_TABS = new Set<ProofSectionTab>([
@@ -38,6 +44,8 @@ const VALID_TREEROOM_TABS = new Set<TreeRoomTab>([
   'misinterpretations',
   'field-guide',
 ]);
+
+const VALID_GOSSIP_TOPICS = new Set<GossipTopicId>(EVOLUTION_GOSSIP_ORDER);
 
 export function parseHashRoute(rawHash: string): ParsedRoute | null {
   const cleaned = rawHash.replace(/^#\/?/, '').trim();
@@ -76,6 +84,13 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
         viewMode: 'proof',
         proofTab: VALID_PROOF_TABS.has(arg as ProofSectionTab) ? (arg as ProofSectionTab) : 'stage0',
       };
+    case 'gossip':
+      return {
+        viewMode: 'gossip',
+        gossipTopicId: VALID_GOSSIP_TOPICS.has(arg as GossipTopicId)
+          ? (arg as GossipTopicId)
+          : 'genetic-drift',
+      };
     case 'roadmap':
       return { viewMode: 'map' };
     case 'workbench':
@@ -111,6 +126,8 @@ export function buildRouteHash(route: ParsedRoute): string {
       return route.blogId ? `#/blog/${encodeURIComponent(route.blogId)}` : '#/blog';
     case 'proof':
       return `#/proof/${route.proofTab ?? 'stage0'}`;
+    case 'gossip':
+      return `#/gossip/${route.gossipTopicId ?? 'genetic-drift'}`;
     case 'map':
       return '#/roadmap';
     case 'auth':

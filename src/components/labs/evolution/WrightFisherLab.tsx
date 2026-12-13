@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   Dna,
   Droplets,
@@ -16,11 +17,17 @@ import {
   Sun,
 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import type { GossipTopicId } from '../../../data/evolutionGossipStories';
 import {
   SimulationSelect,
   SimulationSegmentedMenu,
   SimulationWindow,
 } from '../SimulationTemplate';
+
+function openGossipTopic(topicId: GossipTopicId) {
+  window.location.hash = `#/gossip/${topicId}`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 function mulberry32(seed: number) {
   let t = seed + 0x6d2b79f5;
@@ -2045,119 +2052,181 @@ export function WrightFisherLab() {
 
           {/* Live Telemetry: Drift vs Selection & Mutation Readout */}
           <div className="grid gap-3 sm:grid-cols-3 text-xs">
-            <div className="surface-tonal rounded-[10px] p-3">
-              <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
-                <span>{isBn ? 'জেনেটিক ড্রিফট (ভাগ্যের খেলা)' : 'Genetic Drift (Chance)'}</span>
-                <span className="font-code text-[var(--accent-ink)] tabular-nums">
-                  {predationS < 0.25 || popSize * predationS < 4
-                    ? isBn
-                      ? 'সক্রিয়'
-                      : 'Dominant'
-                    : isBn
-                      ? 'গৌণ'
-                      : 'Minor'}
-                </span>
+            <button
+              type="button"
+              onClick={() => openGossipTopic('genetic-drift')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
+                  <span>{isBn ? 'জেনেটিক ড্রিফট (ভাগ্যের খেলা)' : 'Genetic Drift (Chance)'}</span>
+                  <span className="font-code text-[var(--accent-ink)] tabular-nums">
+                    {predationS < 0.25 || popSize * predationS < 4
+                      ? isBn
+                        ? 'সক্রিয়'
+                        : 'Dominant'
+                      : isBn
+                        ? 'গৌণ'
+                        : 'Minor'}
+                  </span>
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                  {isBn
+                    ? `ছোট দল (N=${popSize}) বা কম শিকার চাপে (s=${predationS.toFixed(2)}) কিংবা দুর্যোগে ${lastGenDriftLoss}টি পোকা অন্ধ ভাগ্যে বাদ পড়েছে।`
+                    : `When N=${popSize} is small, selection is weak (s=${predationS.toFixed(2)}), or hazards strike (${lastGenDriftLoss} lost), survival ignores color.`}
+                </p>
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {isBn
-                  ? `ছোট দল (N=${popSize}) বা কম শিকার চাপে (s=${predationS.toFixed(2)}) কিংবা দুর্যোগে ${lastGenDriftLoss}টি পোকা অন্ধ ভাগ্যে বাদ পড়েছে।`
-                  : `When N=${popSize} is small, selection is weak (s=${predationS.toFixed(2)}), or hazards strike (${lastGenDriftLoss} lost), survival ignores color.`}
-              </p>
-            </div>
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
+              </div>
+            </button>
 
-            <div className="surface-tonal rounded-[10px] p-3">
-              <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
-                <span>{isBn ? 'হঠাৎ মিউটেশন (DNA বদল)' : 'Random Mutation (DNA Flip)'}</span>
-                <span className="font-code text-[var(--semantic-warn)] tabular-nums">
-                  +{lastGenMutants} {isBn ? 'নতুন' : 'mutants'}
-                </span>
+            <button
+              type="button"
+              onClick={() => openGossipTopic('random-mutation')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="flex items-center justify-between font-medium text-[var(--ink-primary)]">
+                  <span>{isBn ? 'হঠাৎ মিউটেশন (DNA বদল)' : 'Random Mutation (DNA Flip)'}</span>
+                  <span className="font-code text-[var(--semantic-warn)] tabular-nums">
+                    +{lastGenMutants} {isBn ? 'নতুন' : 'mutants'}
+                  </span>
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                  {isBn
+                    ? `সোনালি-বেগুনি বৃত্তে ঘেরা পোকাগুলোর ডিএনএ কপি করতে গিয়ে হঠাৎ রঙ বদলে গেছে (হার ${Math.round(mutRate * 100)}%)।`
+                    : `Beetles inside glowing gold-violet DNA rings arose from random DNA copy flips (rate ${Math.round(mutRate * 100)}%).`}
+                </p>
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {isBn
-                  ? `সোনালি-বেগুনি বৃত্তে ঘেরা পোকাগুলোর ডিএনএ কপি করতে গিয়ে হঠাৎ রঙ বদলে গেছে (হার ${Math.round(mutRate * 100)}%)।`
-                  : `Beetles inside glowing gold-violet DNA rings arose from random DNA copy flips (rate ${Math.round(mutRate * 100)}%).`}
-              </p>
-            </div>
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
+              </div>
+            </button>
 
-            <div className="surface-tonal rounded-[10px] p-3">
-              <div className="font-medium text-[var(--ink-primary)]">
-                {isBn ? `প্রজন্ম ${arenaGen}: রঙের সংখ্যা` : `Generation ${arenaGen}: Morph Shares`}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {MORPH_ORDER.map((m) => {
-                  const latest = history[history.length - 1];
-                  const pct = latest ? Math.round(latest[m] * 100) : 0;
-                  return (
-                    <span
-                      key={m}
-                      className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--bg-card)] px-2 py-0.5 font-code text-[11px] text-[var(--ink-primary)] hairline-all tabular-nums"
-                    >
+            <button
+              type="button"
+              onClick={() => openGossipTopic('morph-shares')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="font-medium text-[var(--ink-primary)]">
+                  {isBn ? `প্রজন্ম ${arenaGen}: রঙের সংখ্যা` : `Generation ${arenaGen}: Morph Shares`}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {MORPH_ORDER.map((m) => {
+                    const latest = history[history.length - 1];
+                    const pct = latest ? Math.round(latest[m] * 100) : 0;
+                    return (
                       <span
-                        className="h-2.5 w-2.5 rounded-full border"
-                        style={{
-                          backgroundColor: MORPHS[m].fill,
-                          borderColor: MORPHS[m].stroke,
-                        }}
-                      />
-                      <span>{isBn ? MORPHS[m].shortBn : MORPHS[m].label}</span>
-                      <span className="text-[var(--ink-muted)]">{pct}%</span>
-                    </span>
-                  );
-                })}
+                        key={m}
+                        className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--bg-card)] px-2 py-0.5 font-code text-[11px] text-[var(--ink-primary)] hairline-all tabular-nums"
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full border"
+                          style={{
+                            backgroundColor: MORPHS[m].fill,
+                            borderColor: MORPHS[m].stroke,
+                          }}
+                        />
+                        <span>{isBn ? MORPHS[m].shortBn : MORPHS[m].label}</span>
+                        <span className="text-[var(--ink-muted)]">{pct}%</span>
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
+              </div>
+            </button>
           </div>
 
           {/* Live 3-Step Natural Selection Explainer Strip */}
           <div className="grid gap-3 md:grid-cols-3 text-xs">
-            <div className="surface-tonal rounded-[10px] p-3.5">
-              <div className="font-medium text-[var(--ink-primary)]">
-                {isBn ? '১. শুরুর দলে বিরল টিকে থাকা রঙ' : '1. Rare Survivor in Initial Mix'}
+            <button
+              type="button"
+              onClick={() => openGossipTopic('rare-survivor')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3.5 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="font-medium text-[var(--ink-primary)]">
+                  {isBn ? '১. শুরুর দলে বিরল টিকে থাকা রঙ' : '1. Rare Survivor in Initial Mix'}
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                  {isBn
+                    ? `প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে, যেখানে টিকে থাকা রঙটি (${activeEnv.survivorNameBn}) থাকে খুবই কম, মাত্র ২–৩টি (~৭%)!`
+                    : `Generation 1 starts as a mixed crowd where the future survivor (${activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.`}
+                </p>
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {isBn
-                  ? `প্রথম প্রজন্মে চার রঙের মিশ্র দল থাকে, যেখানে টিকে থাকা রঙটি (${activeEnv.survivorNameBn}) থাকে খুবই কম, মাত্র ২–৩টি (~৭%)!`
-                  : `Generation 1 starts as a mixed crowd where the future survivor (${activeEnv.survivorName}) is very rare (~7%, just 2–3 individuals) among exposed colors.`}
-              </p>
-            </div>
-            <div className="surface-tonal rounded-[10px] p-3.5">
-              <div className="font-medium text-[var(--ink-primary)]">
-                {isBn ? '২. বেমানান রঙগুলো শিকার হচ্ছে' : '2. Contrasting Variants Eaten'}
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {predationS < 0.1
-                  ? isBn
-                    ? 'শিকারের চাপ প্রায় শূন্য, পাখি একদম আন্দাজে ধরছে (একেই বলে জেনেটিক ড্রিফট)।'
-                    : 'Selection is near zero, predators catch prey purely by luck (Genetic Drift).'
-                  : isBn
-                    ? activeEnv.selectionDescBn
-                    : activeEnv.selectionDesc}
-              </p>
-            </div>
-            <div className="surface-tonal rounded-[10px] p-3.5">
-              <div className="font-medium text-[var(--ink-primary)]">
-                {isBn ? '৩. বংশবৃদ্ধি ও অন্য রঙ বিলুপ্তি' : '3. Takeover & Extinction'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openGossipTopic('contrasting-eaten')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3.5 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="font-medium text-[var(--ink-primary)]">
+                  {isBn ? '২. বেমানান রঙগুলো শিকার হচ্ছে' : '2. Contrasting Variants Eaten'}
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                  {predationS < 0.1
+                    ? isBn
+                      ? 'শিকারের চাপ প্রায় শূন্য, পাখি একদম আন্দাজে ধরছে (একেই বলে জেনেটিক ড্রিফট)।'
+                      : 'Selection is near zero, predators catch prey purely by luck (Genetic Drift).'
+                    : isBn
+                      ? activeEnv.selectionDescBn
+                      : activeEnv.selectionDesc}
+                </p>
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {isBn ? (
-                  <>
-                    কয়েক প্রজন্মের মধ্যেই বিরল{' '}
-                    <strong className="font-medium text-[var(--ink-primary)]">
-                      {activeEnv.survivorNameBn}
-                    </strong>{' '}
-                    পোকাগুলো ১০০% জায়গা দখল করে নেয়, আর বেমানান রঙগুলো পুরোপুরি বিলুপ্ত (০%) হয়ে যায়।
-                  </>
-                ) : (
-                  <>
-                    Over a few generations, the rare{' '}
-                    <strong className="font-medium text-[var(--ink-primary)]">
-                      {activeEnv.survivorName}
-                    </strong>{' '}
-                    line multiplies to 100% while unprotected variants go extinct (0%).
-                  </>
-                )}
-              </p>
-            </div>
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openGossipTopic('takeover-extinction')}
+              className="surface-tonal group flex h-full w-full flex-col justify-between rounded-[10px] border border-transparent p-3.5 text-left cursor-pointer btn-transition hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <div>
+                <div className="font-medium text-[var(--ink-primary)]">
+                  {isBn ? '৩. বংশবৃদ্ধি ও অন্য রঙ বিলুপ্তি' : '3. Takeover & Extinction'}
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
+                  {isBn ? (
+                    <>
+                      কয়েক প্রজন্মের মধ্যেই বিরল{' '}
+                      <strong className="font-medium text-[var(--ink-primary)]">
+                        {activeEnv.survivorNameBn}
+                      </strong>{' '}
+                      পোকাগুলো ১০০% জায়গা দখল করে নেয়, আর বেমানান রঙগুলো পুরোপুরি বিলুপ্ত (০%) হয়ে যায়।
+                    </>
+                  ) : (
+                    <>
+                      Over a few generations, the rare{' '}
+                      <strong className="font-medium text-[var(--ink-primary)]">
+                        {activeEnv.survivorName}
+                      </strong>{' '}
+                      line multiplies to 100% while unprotected variants go extinct (0%).
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] group-hover:underline">
+                <span>{isBn ? 'আড্ডার গল্পে পড়ো' : 'Read the gossip story'}</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.8} />
+              </div>
+            </button>
           </div>
 
         </div>
