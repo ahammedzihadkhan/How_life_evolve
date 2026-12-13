@@ -229,7 +229,7 @@ export function StructureVolcanoLab() {
     }
 
     ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
-    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.font = '11px Arial, sans-serif';
     ctx.fillText('log2(Fold Change)', padL + plotW / 2 - 50, height - 8);
   }, [tab, fcCutoff, pCutoff, selectedGene]);
 

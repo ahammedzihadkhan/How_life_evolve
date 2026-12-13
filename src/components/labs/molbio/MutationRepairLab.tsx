@@ -250,7 +250,7 @@ export function MutationRepairLab() {
 
     // 5'/3' strand labels
     ctx.fillStyle = inkMuted;
-    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.font = '10px Arial, sans-serif';
     ctx.fillText('5′', startX - 40, getYs(0).yTop + 4);
     ctx.fillText('3′', startX - 40, getYs(0).yBot + 4);
 
@@ -292,7 +292,7 @@ export function MutationRepairLab() {
       ctx.strokeStyle = topDamaged ? danger : accent;
       ctx.stroke();
       ctx.fillStyle = topDamaged ? danger : inkPrimary;
-      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.font = '600 12px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(topBase, bx, yTop + 0.5);
@@ -327,7 +327,7 @@ export function MutationRepairLab() {
         ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.fillStyle = accent;
-        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.font = '600 10px Arial, sans-serif';
         ctx.fillText(d1Base, bx, yTop + 29.5);
 
         // Daughter 2 new partner (above yBot)
@@ -363,7 +363,7 @@ export function MutationRepairLab() {
         ctx.save();
         ctx.globalAlpha = aAlpha;
         ctx.fillStyle = warn;
-        ctx.font = '600 11px JetBrains Mono, monospace';
+        ctx.font = '600 11px Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('-NH₂ ejected', hitX + 16, baseBotY + 26 + floatUp * 0.45);
         ctx.restore();
@@ -384,7 +384,7 @@ export function MutationRepairLab() {
       ctx.lineTo(x2 - 10, yKink + 13);
       ctx.stroke();
       ctx.fillStyle = warn;
-      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.font = '600 10px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('T=T kink', (x1 + x2) / 2, yKink + 36);
       ctx.restore();
@@ -395,7 +395,7 @@ export function MutationRepairLab() {
       ctx.save();
       ctx.globalAlpha = damageVisible;
       ctx.fillStyle = danger;
-      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.font = '600 10px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('+CA bulge loop', hitX, yB + 27);
       ctx.restore();
@@ -414,7 +414,7 @@ export function MutationRepairLab() {
       ctx.setLineDash([4, 3]);
       ctx.strokeRect(sweepX - 24, 62, 48, 102);
       ctx.fillStyle = lesionRescued ? accent : warn;
-      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.font = '600 10px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(lesionRescued ? spec.repairLabel : 'No Repair', sweepX, 53);
       ctx.restore();
@@ -431,7 +431,7 @@ export function MutationRepairLab() {
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = inkMuted;
-      ctx.font = '10px IBM Plex Sans, sans-serif';
+      ctx.font = '10px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Helicase', Math.min(width - 140, helicaseX + 2), 137);
       ctx.restore();
@@ -453,11 +453,11 @@ export function MutationRepairLab() {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = inkPrimary;
-      ctx.font = '500 11px IBM Plex Sans, sans-serif';
+      ctx.font = '500 11px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Daughter 1', rx + rw / 2, 42);
       ctx.fillStyle = accent;
-      ctx.font = '600 10.5px JetBrains Mono, monospace';
+      ctx.font = '600 10.5px Arial, sans-serif';
       ctx.fillText(spec.daughterWild, rx + rw / 2, 60);
 
       // Daughter 2 box
@@ -472,10 +472,10 @@ export function MutationRepairLab() {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = inkPrimary;
-      ctx.font = '500 11px IBM Plex Sans, sans-serif';
+      ctx.font = '500 11px Arial, sans-serif';
       ctx.fillText('Daughter 2', rx + rw / 2, 168);
       ctx.fillStyle = lesionRescued ? accent : danger;
-      ctx.font = '600 10.5px JetBrains Mono, monospace';
+      ctx.font = '600 10.5px Arial, sans-serif';
       ctx.fillText(lesionRescued ? spec.daughterWild : spec.daughterMut, rx + rw / 2, 186);
       ctx.restore();
     }

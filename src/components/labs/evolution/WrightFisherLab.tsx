@@ -1527,7 +1527,7 @@ export function WrightFisherLab() {
       });
 
       ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
-      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.font = '10px Arial, sans-serif';
       ctx.fillText('1.0', 12, padT + 6);
       ctx.fillText('0.0', 12, padT + plotH);
       ctx.fillText(`Gen 0 → Gen ${limit} / ${sim.gens} (2Ne Binomial Drift)`, padL + 8, height - 8);

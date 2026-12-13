@@ -94,7 +94,7 @@ export function HmmViterbiLab() {
     const stepX = T > 1 ? plotW / (T - 1) : plotW;
     const rowY = [65, 118, 171];
 
-    ctx.font = '500 11px IBM Plex Sans, sans-serif';
+    ctx.font = '500 11px Arial, sans-serif';
     ctx.textBaseline = 'middle';
     STATES.forEach((st, idx) => {
       ctx.fillStyle = st.id === 1 && isDark ? '#4cc38a' : st.color;
@@ -107,7 +107,7 @@ export function HmmViterbiLab() {
       ctx.stroke();
     });
 
-    ctx.font = '500 10px JetBrains Mono, monospace';
+    ctx.font = '500 10px Arial, sans-serif';
     ctx.textAlign = 'center';
     for (let t = 0; t < T; t++) {
       const x = padL + t * stepX;

@@ -121,7 +121,7 @@ export function SequenceExplorerLab() {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#a8a49c' : '#78756e';
-      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.font = '11px Arial, sans-serif';
       ctx.fillText(`${val}%`, 6, y + 4);
     }
 
@@ -165,7 +165,7 @@ export function SequenceExplorerLab() {
     ctx.setLineDash([]);
 
     ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.font = '11px IBM Plex Sans, sans-serif';
+    ctx.font = '11px Arial, sans-serif';
     ctx.fillText(', Sliding GC%', padL, 14);
     ctx.fillStyle = isDark ? '#4cc38a' : '#1b6b56';
     ctx.fillText('■ Phred Score (Q)', padL + 115, 14);

@@ -1,10 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/newsreader/400.css";
-@import "@fontsource/newsreader/500.css";
-@import "@fontsource/newsreader/600.css";
-@import "@fontsource/newsreader/700.css";
 @import "katex/dist/katex.min.css";
 
 @font-face {
@@ -16,69 +10,15 @@
   unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
 }
 
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Host Grotesk";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("./assets/fonts/host-grotesk-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --font-serif: "Newsreader", "Kalpurush", Georgia, serif;
-  --font-display: "Newsreader", "Kalpurush", Georgia, serif;
-  --font-ui: "Host Grotesk", "Kalpurush", system-ui, sans-serif;
+  --font-serif: "Times New Roman", "Kalpurush", serif;
+  --font-display: "Times New Roman", "Kalpurush", serif;
+  --font-ui: Arial, "Kalpurush", sans-serif;
   --font-sans: var(--font-ui);
-  --font-math: "KaTeX_Main", "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-math: "Cambria Math", "Times New Roman", serif;
+  --font-mono: Arial, "Kalpurush", sans-serif;
 
   /* Archival Vellum & Specimen Linen Ramp (Light) */
   --bg-deep: #ebe6dc;
@@ -207,7 +147,7 @@ a {
 .page-wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: clamp(900px, calc(1280px * var(--graphics-scale, 0.85)), 1440px);
+  max-width: 100%;
   padding-inline: 0.875rem;
 }
 
@@ -218,13 +158,13 @@ figure svg:not(.svg-unbounded),
 
 @media (min-width: 640px) {
   .page-wrap {
-    padding-inline: 1.75rem;
+    padding-inline: 1.25rem;
   }
 }
 
 @media (min-width: 1024px) {
   .page-wrap {
-    padding-inline: 2.5rem;
+    padding-inline: 1.5rem;
   }
 }
 
@@ -239,23 +179,6 @@ figure svg:not(.svg-unbounded),
   font-family: var(--font-serif);
   line-height: 1.68;
   text-wrap: pretty;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-}
-
-button .prose-reading,
-.prose-reading.text-left {
-  text-align: left;
-  hyphens: none;
-  -webkit-hyphens: none;
-}
-
-.prose-reading.text-center {
-  text-align: center;
-  hyphens: none;
-  -webkit-hyphens: none;
 }
 
 .heading-balance {
@@ -302,8 +225,15 @@ nav h3 {
 }
 
 .font-math,
+.katex,
+.katex-display,
+.katex * {
+  font-family: var(--font-math);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .tabular-nums,
-.font-code:not(pre):not(code):not(input):not(textarea),
+.font-code,
 button .tabular-nums,
 button .font-code,
 nav .tabular-nums,
@@ -311,23 +241,14 @@ nav .font-code,
 output,
 data,
 input[type="number"],
-.katex,
-.katex-display {
-  font-family: var(--font-math);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.font-code {
-  font-family: var(--font-math);
-}
-
 pre,
 code,
 pre *,
 code *,
 input.font-code:not([type="number"]),
 textarea.font-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .tabular-nums {
@@ -729,10 +650,6 @@ input[type="range"]::-moz-range-thumb {
 .gdocs-prose p {
   margin: 0.55rem 0;
   line-height: 1.72;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
 }
 
 .gdocs-prose ul {
@@ -747,13 +664,6 @@ input[type="range"]::-moz-range-thumb {
   margin: 0.6rem 0;
 }
 
-.gdocs-prose li {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-}
-
 .gdocs-prose blockquote {
   border-left: 3px solid var(--accent);
   padding: 0.35rem 0.9rem;
@@ -761,10 +671,6 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-secondary);
   background: var(--bg-raised);
   border-radius: 0 8px 8px 0;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
 }
 
 .gdocs-prose a {
@@ -1125,6 +1031,6 @@ html[data-resizing] iframe {
 
 @media (min-width: 1280px) {
   .chapter-workbench-grid {
-    grid-template-columns: minmax(0, 1fr) 10px var(--chapter-lab-w, 520px);
+    grid-template-columns: minmax(0, 1fr) 10px clamp(340px, var(--chapter-lab-w, 600px), calc(100% - 360px));
   }
 }

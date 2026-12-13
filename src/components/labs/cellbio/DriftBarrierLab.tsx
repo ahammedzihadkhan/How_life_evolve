@@ -68,7 +68,7 @@ export function DriftBarrierLab() {
       ctx.arc(px, py, 4, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
       ctx.fill();
-      ctx.font = '10px IBM Plex Sans, sans-serif';
+      ctx.font = '10px Arial, sans-serif';
       ctx.fillText(pt.label, px + 6, py + 3);
     });
 
@@ -81,7 +81,7 @@ export function DriftBarrierLab() {
     ctx.fill();
 
     ctx.fillStyle = isDark ? '#a8a49c' : '#57554e';
-    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.font = '10px Arial, sans-serif';
     ctx.fillText('log10(Ne) Small Mammals (4) → Bacteria (8.5)', padL + 8, height - 8);
   }, [logNe, eqMetrics]);
 

@@ -99,7 +99,7 @@ export function DotPlotLab() {
     const cellW = gridW / cleanX.length;
     const cellH = gridH / cleanY.length;
 
-    ctx.font = '500 10px JetBrains Mono, monospace';
+    ctx.font = '500 10px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
