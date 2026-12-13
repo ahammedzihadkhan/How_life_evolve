@@ -26,23 +26,15 @@ export function LabFrame({
   return (
     <div className="surface-card rounded-[16px]">
       <div className="px-4 py-3.5 sm:px-5 sm:py-4 hairline-b space-y-2.5">
-        <div className="flex flex-wrap items-start justify-between gap-2.5">
-          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex min-w-0 items-center gap-2">
             <FlaskConical
-              className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]"
+              className="h-4 w-4 shrink-0 text-[var(--accent)]"
               strokeWidth={1.65}
             />
-            <div className="min-w-0 space-y-1">
-              <div className="font-code text-[10px] font-medium text-[var(--accent-ink)]">
-                {isBn ? 'ইন্টারেক্টিভ ল্যাব টেমপ্লেট' : 'Interactive Lab Template'}
-              </div>
-              <h3 className="heading-balance font-display text-base sm:text-lg font-medium text-[var(--ink-primary)]">
-                {title}
-              </h3>
-              <p className="prose-reading text-xs sm:text-sm text-[var(--ink-secondary)]">
-                {subtitle}
-              </p>
-            </div>
+            <span className="font-code text-[11px] font-medium text-[var(--accent-ink)]">
+              {isBn ? 'ইন্টারেক্টিভ ল্যাব টেমপ্লেট' : 'Interactive Lab Template'}
+            </span>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -114,6 +106,15 @@ export function LabFrame({
               </button>
             )}
           </div>
+        </div>
+
+        <div className="space-y-1">
+          <h3 className="font-display text-base sm:text-lg font-medium leading-snug text-[var(--ink-primary)]">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {subtitle}
+          </p>
         </div>
 
         {guideOpen && instructions && (
