@@ -36,9 +36,6 @@ import { VoiceReaderBar } from './VoiceReaderBar';
 interface TopBarProps {
   allChapters: ChapterData[];
   tracks: TrackMeta[];
-  activeTrackMeta: TrackMeta;
-  completedCountTotal: number;
-  totalChapterCount: number;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   fontSize: number;
@@ -86,9 +83,6 @@ interface TopBarProps {
 export function TopBar({
   allChapters,
   tracks,
-  activeTrackMeta,
-  completedCountTotal,
-  totalChapterCount,
   theme,
   onToggleTheme,
   fontSize,
@@ -200,7 +194,6 @@ export function TopBar({
     return searchChapters(query, allChapters).slice(0, 8);
   }, [allChapters, query]);
 
-  const isHome = activeView === 'home';
   const isBn = lang === 'bn';
 
   return (
@@ -248,18 +241,7 @@ export function TopBar({
               <path d="M8 8h8M8 16h8" opacity="0.65" />
             </svg>
             <span role="tooltip" className="nav-tooltip nav-tooltip-left">
-              <span>{isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}</span>
-              {!isHome && (
-                <span className="ml-1.5 opacity-70 font-code text-[10px]">
-                  ·{' '}
-                  {showVisualMap
-                    ? isBn
-                      ? 'রোডম্যাপ'
-                      : 'Roadmap'
-                    : activeTrackMeta.englishTitle}{' '}
-                  ({completedCountTotal}/{totalChapterCount})
-                </span>
-              )}
+              {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
             </span>
           </button>
 

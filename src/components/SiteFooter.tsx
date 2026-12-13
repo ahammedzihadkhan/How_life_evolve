@@ -1,4 +1,4 @@
-import { ExternalLink, GitBranch, Globe } from 'lucide-react';
+import { ExternalLink, GitBranch, Github, Globe } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
@@ -244,10 +244,22 @@ export function SiteFooter({
                 : 'How Life Evolves Bilingual Evolution, Biology & Bioinformatics Hub'}
             </span>
           </span>
-          <span>
-            {isBn
-              ? 'পাঠ্যক্রমের কাঠামো UC Berkeley Understanding Evolution-এর অনুপ্রেরণায় বিন্যস্ত'
-              : 'Curriculum taxonomy inspired by UC Berkeley Understanding Evolution'}
+          <span className="font-ui inline-flex flex-wrap items-center gap-1.5">
+            <span>
+              {isBn
+                ? 'নির্মাতা: আহাম্মেদ জিহাদ খান · সিএস, এমএল ও বায়োইনফরমেটিক্স ·'
+                : 'Built by Ahammed Zihad Khan · CS, ML & Bioinformatics ·'}
+            </span>
+            <a
+              href="https://github.com/ahammedzihadkhan"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+            >
+              <Github className="h-3 w-3 shrink-0" strokeWidth={1.8} />
+              <span>@ahammedzihadkhan</span>
+              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+            </a>
           </span>
         </div>
       </div>

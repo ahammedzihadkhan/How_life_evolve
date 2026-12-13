@@ -37,10 +37,10 @@ const TIER_GROUPS: Array<{
   titleEn: string;
   titleBn: string;
 }> = [
-  { level: 'beginner', titleEn: 'Foundations', titleBn: 'শুরুর ধাপ' },
-  { level: 'intermediate', titleEn: 'Intermediate', titleBn: 'মাঝারি ধাপ' },
-  { level: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
-];
+    { level: 'beginner', titleEn: 'Foundations', titleBn: 'শুরুর ধাপ' },
+    { level: 'intermediate', titleEn: 'Intermediate', titleBn: 'মাঝারি ধাপ' },
+    { level: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
+  ];
 
 export function SidebarToc({
   activeTrackMeta,
@@ -183,13 +183,13 @@ export function SidebarToc({
             style={
               filterMode === 'all'
                 ? {
-                    color: 'var(--ink-primary)',
-                    borderBottom: '2px solid var(--accent)',
-                  }
+                  color: 'var(--ink-primary)',
+                  borderBottom: '2px solid var(--accent)',
+                }
                 : {
-                    color: 'var(--ink-muted)',
-                    borderBottom: '2px solid transparent',
-                  }
+                  color: 'var(--ink-muted)',
+                  borderBottom: '2px solid transparent',
+                }
             }
           >
             {isBn ? `সব (${trackChapters.length})` : `All (${trackChapters.length})`}
@@ -201,13 +201,13 @@ export function SidebarToc({
             style={
               filterMode === 'saved'
                 ? {
-                    color: 'var(--ink-primary)',
-                    borderBottom: '2px solid var(--accent)',
-                  }
+                  color: 'var(--ink-primary)',
+                  borderBottom: '2px solid var(--accent)',
+                }
                 : {
-                    color: 'var(--ink-muted)',
-                    borderBottom: '2px solid transparent',
-                  }
+                  color: 'var(--ink-muted)',
+                  borderBottom: '2px solid transparent',
+                }
             }
           >
             <Bookmark className="h-3 w-3" strokeWidth={1.6} />
@@ -260,15 +260,15 @@ export function SidebarToc({
                           style={
                             isActive
                               ? {
-                                  backgroundColor: 'var(--bg-card)',
-                                  color: 'var(--ink-primary)',
-                                  border: '1px solid var(--hairline-strong)',
-                                  boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
-                                }
+                                backgroundColor: 'var(--bg-card)',
+                                color: 'var(--ink-primary)',
+                                border: '1px solid var(--hairline-strong)',
+                                boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.14)',
+                              }
                               : {
-                                  color: 'var(--ink-secondary)',
-                                  border: '1px solid transparent',
-                                }
+                                color: 'var(--ink-secondary)',
+                                border: '1px solid transparent',
+                              }
                           }
                         >
                           <span className="w-5 shrink-0 font-code text-xs tabular-nums text-[var(--ink-muted)]">
@@ -276,11 +276,10 @@ export function SidebarToc({
                           </span>
 
                           <span
-                            className={`min-w-0 flex-1 truncate text-[13px] ${
-                              isActive
+                            className={`min-w-0 flex-1 truncate text-[13px] ${isActive
                                 ? 'font-medium text-[var(--ink-primary)]'
                                 : 'font-normal'
-                            }`}
+                              }`}
                           >
                             {ch.shortTitle}
                           </span>

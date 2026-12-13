@@ -334,8 +334,8 @@ export function App() {
                     : viewMode === 'books'
                       ? 'Books Library | How Life Evolves'
                       : lang === 'bn'
-                      ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
-                      : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
+                        ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
+                        : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
@@ -1139,9 +1139,6 @@ export function App() {
           <TopBar
             allChapters={localizedChapters}
             tracks={localizedTracks}
-            activeTrackMeta={activeTrackMeta}
-            completedCountTotal={progress.completedChapters.length}
-            totalChapterCount={ALL_CHAPTERS.length}
             theme={progress.theme}
             onToggleTheme={handleToggleTheme}
             fontSize={progress.fontSize}

@@ -199,7 +199,7 @@ export function Evolution101View({
           </h1>
           <p className="max-w-[74ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             {isBn
-              ? 'ইউসি বার্কলে Understanding Evolution কাঠামো অনুযায়ী ৭টি ধাপে সাজানো মূল পাঠ্যক্রম: প্রতিটি ইউনিটের সাথে সরাসরি ইন্টার‍্যাক্টিভ ল্যাব, বাংলা ও ইংরেজি অধ্যায় এবং গবেষণাপত্র যুক্ত আছে।'
+              ? '৭টি ধাপে সাজানো মূল বিবর্তন পাঠ্যক্রম: প্রতিটি ইউনিটের সাথে সরাসরি ইন্টার‍্যাক্টিভ ল্যাব, বাংলা ও ইংরেজি অধ্যায় এবং গবেষণাপত্র যুক্ত আছে।'
               : 'Seven structured units guiding learners from basic descent with modification and phylogenetic patterns through evolutionary mechanisms, speciation, macroevolution, and modern genomic metrics.'}
           </p>
         </div>

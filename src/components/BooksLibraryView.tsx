@@ -138,7 +138,7 @@ export function BooksLibraryView({
   return (
     <div className="mx-auto w-full max-w-[1220px] px-2.5 py-4 sm:px-6 sm:py-8 space-y-5 sm:space-y-6 chapter-enter">
       {/* Header Bar */}
-      <header className="surface-card rounded-[16px] p-4 sm:p-6 space-y-4">
+      <header className="surface-card specimen-grid-bg rounded-[16px] p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -299,6 +299,9 @@ export function BooksLibraryView({
             }) => {
               const Icon = getBookIcon(track.id);
               const isExpanded = Boolean(expandedBookIds[track.id]);
+              const isBioinfo = track.id === 'bioinformatics';
+              const accentColor = isBioinfo ? 'var(--accent-amber)' : 'var(--accent)';
+              const accentSoft = isBioinfo ? 'var(--accent-amber-soft)' : 'var(--accent-soft)';
 
               return (
                 <article
@@ -307,7 +310,7 @@ export function BooksLibraryView({
                   style={
                     isCurrent
                       ? {
-                          borderColor: 'var(--accent)',
+                          borderColor: accentColor,
                         }
                       : undefined
                   }
@@ -319,11 +322,11 @@ export function BooksLibraryView({
                         <span
                           className="inline-flex h-8 w-8 items-center justify-center rounded-[10px]"
                           style={{
-                            backgroundColor: isCurrent
-                              ? 'var(--accent-soft)'
+                            backgroundColor: isCurrent || isBioinfo
+                              ? accentSoft
                               : 'var(--bg-raised)',
-                            color: isCurrent
-                              ? 'var(--accent)'
+                            color: isCurrent || isBioinfo
+                              ? accentColor
                               : 'var(--ink-secondary)',
                           }}
                         >
