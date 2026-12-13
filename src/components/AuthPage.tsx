@@ -3,6 +3,10 @@ import {
   ArrowLeft,
   BookOpen,
   Clock,
+  ExternalLink,
+  Github,
+  Globe,
+  Info,
   LogIn,
   LogOut,
   PenTool,
@@ -102,12 +106,12 @@ export function AuthPage({
             <span>{isBn ? 'হোম পেজে ফেরাও' : 'Back to Home'}</span>
           </button>
           <h1 className="mt-1 font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
-            {isBn ? 'সাইন ইন, অ্যাকাউন্ট ও পড়ার ট্র্যাকার' : 'Sign In, Accounts & Study Tracker'}
+            {isBn ? 'প্রোফাইল, অ্যাকাউন্ট ও পড়ার ট্র্যাকার' : 'Profile, Accounts & Study Tracker'}
           </h1>
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">
             {isBn
-              ? 'সাধারণ শিক্ষার্থী, ব্লগার (লেখক) অথবা অ্যাডমিন হিসেবে প্রবেশ করুন।'
-              : 'Sign in as a Student, Blogger (writer), or Admin, or browse freely as a Visitor.'}
+              ? 'সাধারণ শিক্ষার্থী, ব্লগার অথবা অ্যাডমিন হিসেবে প্রবেশ করুন, এবং নিচে এই ওয়েবসাইট ও নির্মাতার পরিচিতি দেখুন।'
+              : 'Sign in as a Student, Blogger, or Admin, and read about this platform and its creator below.'}
           </p>
         </div>
 
@@ -475,6 +479,66 @@ export function AuthPage({
           </div>
         )}
       </div>
+
+      {/* About the Website & Creator Section */}
+      <section
+        aria-label={isBn ? 'ওয়েবসাইট ও নির্মাতা পরিচিতি' : 'About Website & Creator'}
+        className="grid gap-4 md:grid-cols-2"
+      >
+        <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-ink)]">
+            <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>{isBn ? 'এই ওয়েবসাইট সম্পর্কে' : 'About This Website'}</span>
+          </div>
+          <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
+            {isBn
+              ? 'প্রাণ কীভাবে বদলায়: বাংলা ও ইংরেজি ইন্টারেক্টিভ বিজ্ঞান মঞ্চ'
+              : 'How Life Evolves: Bilingual Interactive Biology & Bioinformatics'}
+          </h2>
+          <p className="prose-reading text-justify text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
+            {isBn
+              ? 'এই ওয়েবসাইটটি বিবর্তন, আণবিক জীববিজ্ঞান, কোষ জীববিজ্ঞান এবং বায়োইনফরমেটিক্স অ্যালগরিদমকে সহজভাবে ও হাতেকলমে শেখার জন্য তৈরি করা হয়েছে। চারটি পূর্ণাঙ্গ বইয়ে সাজানো ২৫টি অধ্যায়, ৩০টি লাইভ সিমুলেশন ল্যাব, বাংলা ও ইংরেজি প্রবন্ধ এবং কুইজের মাধ্যমে যেকোনো বয়স ও ব্যাকগ্রাউন্ডের পাঠক নিজেই পরীক্ষা করে বিজ্ঞান বুঝতে পারেন।'
+              : 'How Life Evolves is an open-access bilingual learning platform built to make Evolutionary Biology, Molecular Biology, Cell Biology, and Bioinformatics algorithms deeply intuitive. Across 4 volumes and 25 chapters, readers explore live population simulations, DNA sequence alignment benches, 3D hominid comparisons, and clear bilingual essays.'}
+          </p>
+        </div>
+
+        <div className="surface-card rounded-[16px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-amber-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-amber)]">
+              <Info className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{isBn ? 'আমার সম্পর্কে (নির্মাতা)' : 'About Me'}</span>
+            </div>
+            <div>
+              <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
+                Ahammed Zihad Khan
+              </h2>
+              <div className="mt-1 font-code text-[11px] text-[var(--accent-ink)]">
+                {isBn
+                  ? 'কম্পিউটার সায়েন্স · মেশিন লার্নিং · বায়োইনফরমেটিক্স ও বিবর্তন'
+                  : 'Computer Science · Machine Learning · Bioinformatics & Evolution'}
+              </div>
+            </div>
+            <p className="prose-reading text-justify text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
+              {isBn
+                ? 'আমি আহাম্মেদ জিহাদ খান। কম্পিউটেশনাল সায়েন্স, মেশিন লার্নিং ও প্রাণবিজ্ঞানের মেলবন্ধনে তৈরি দৃশ্যমান ও ইন্টারেক্টিভ শিক্ষা-সরঞ্জাম নিয়ে কাজ করি। বাংলা ভাষাভাষী ও আন্তর্জাতিক শিক্ষার্থীদের কাছে আধুনিক বিবর্তন এবং জিনোমিক্স অ্যালগরিদমকে মুখস্থ করার বদলে সরাসরি অনুভব করার উপযোগী করে তোলাই এই প্রকল্পের মূল লক্ষ্য।'
+                : 'I am Ahammed Zihad Khan, working at the intersection of Computer Science, Machine Learning, Bioinformatics, and Evolutionary Biology. I designed this platform so learners in both Bangla and English can experiment directly with natural selection, genetic drift, phylogenetic trees, and sequence algorithms rather than just reading static formulas.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--hairline)]">
+            <a
+              href="https://github.com/ahammedzihadkhan"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]"
+            >
+              <Github className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span>@ahammedzihadkhan</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
