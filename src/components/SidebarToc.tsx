@@ -25,7 +25,7 @@ interface SidebarTocProps {
   isOpenDesktop: boolean;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
-  onCollapseDesktop: () => void;
+  onToggleDesktop: () => void;
   onGoHome: () => void;
   onOpenBooks: () => void;
 }
@@ -53,7 +53,7 @@ export function SidebarToc({
   isOpenDesktop,
   isOpenMobile,
   onCloseMobile,
-  onCollapseDesktop,
+  onToggleDesktop,
   onGoHome,
   onOpenBooks,
 }: SidebarTocProps) {
@@ -107,15 +107,6 @@ export function SidebarToc({
 
         <button
           type="button"
-          onClick={onCollapseDesktop}
-          aria-label={isBn ? 'সূচিপত্র গুটিয়ে রাখো' : 'Collapse table of contents'}
-          className="btn-transition hidden h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] lg:inline-flex"
-        >
-          <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
-        </button>
-
-        <button
-          type="button"
           onClick={onCloseMobile}
           aria-label={isBn ? 'সূচিপত্র বন্ধ করো' : 'Close table of contents'}
           className="btn-transition inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:hidden"
@@ -139,9 +130,9 @@ export function SidebarToc({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-code text-[var(--ink-muted)]">
                 <ActiveIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
-                <span className="truncate">{activeTrackMeta.volumeLabel}</span>
-                <span>·</span>
-                <span className="truncate">{activeTrackMeta.badge}</span>
+                <span className="truncate font-medium text-[var(--ink-secondary)]">
+                  {activeTrackMeta.badge}
+                </span>
               </div>
               <button
                 type="button"
@@ -329,12 +320,58 @@ export function SidebarToc({
   return (
     <>
       <aside
-        className={`hidden shrink-0 overflow-hidden lg:block ${
-          isOpenDesktop ? 'w-[264px]' : 'w-0'
-        }`}
+        aria-hidden={!isOpenDesktop}
+        className="hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:block"
+        style={{ width: isOpenDesktop ? 272 : 0 }}
       >
-        <div className="sticky top-0 h-screen w-[264px]">{sidebarBody}</div>
+        <div
+          className="sticky top-[60px] h-[calc(100vh-60px)] w-[272px] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{
+            transform: isOpenDesktop ? 'translateX(0)' : 'translateX(-24px)',
+            opacity: isOpenDesktop ? 1 : 0,
+            pointerEvents: isOpenDesktop ? 'auto' : 'none',
+          }}
+        >
+          {sidebarBody}
+        </div>
       </aside>
+
+      {/* Unified Floating Edge Toggle Handle (Desktop lg+) */}
+      <button
+        type="button"
+        onClick={onToggleDesktop}
+        aria-expanded={isOpenDesktop}
+        aria-label={
+          isOpenDesktop
+            ? isBn
+              ? 'সূচিপত্র গুটিয়ে রাখো'
+              : 'Collapse table of contents'
+            : isBn
+              ? 'সূচিপত্র খুলুন'
+              : 'Expand table of contents'
+        }
+        title={
+          isOpenDesktop
+            ? isBn
+              ? 'সূচিপত্র গুটিয়ে রাখো'
+              : 'Collapse sidebar'
+            : isBn
+              ? 'সূচিপত্র খুলুন'
+              : 'Expand sidebar'
+        }
+        className="fixed top-[74px] z-30 hidden h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-card)] text-[var(--ink-secondary)] shadow-sm transition-[left,background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:inline-flex"
+        style={{
+          left: isOpenDesktop ? 256 : 12,
+        }}
+      >
+        <ChevronLeft
+          className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          strokeWidth={1.85}
+          style={{
+            transform: isOpenDesktop ? 'rotate(0deg)' : 'rotate(180deg)',
+          }}
+        />
+      </button>
 
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 flex lg:hidden">

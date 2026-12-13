@@ -1149,8 +1149,6 @@ export function App() {
             onSetFontSize={handleSetFontSize}
             graphicsScale={progress.graphicsScale ?? 0.85}
             onSetGraphicsScale={handleSetGraphicsScale}
-            isDesktopSidebarOpen={isDesktopSidebarOpen}
-            onOpenDesktopSidebar={() => setIsDesktopSidebarOpen(true)}
             onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
             onJumpToChapter={handleSelectChapter}
             activeView={viewMode}
@@ -1208,7 +1206,7 @@ export function App() {
                 isOpenDesktop={isDesktopSidebarOpen}
                 isOpenMobile={isMobileSidebarOpen}
                 onCloseMobile={() => setIsMobileSidebarOpen(false)}
-                onCollapseDesktop={() => setIsDesktopSidebarOpen(false)}
+                onToggleDesktop={() => setIsDesktopSidebarOpen((o) => !o)}
                 onGoHome={() => {
                   setViewMode('home');
                   window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -14,7 +14,6 @@ import {
   Menu,
   Minus,
   Moon,
-  PanelLeftOpen,
   PenTool,
   Plus,
   Search,
@@ -47,8 +46,6 @@ interface TopBarProps {
   onSetFontSize: (next: number) => void;
   graphicsScale: number;
   onSetGraphicsScale: (next: number) => void;
-  isDesktopSidebarOpen: boolean;
-  onOpenDesktopSidebar: () => void;
   onOpenMobileSidebar: () => void;
   onJumpToChapter: (chapterId: string) => void;
   activeView:
@@ -99,8 +96,6 @@ export function TopBar({
   onSetFontSize,
   graphicsScale,
   onSetGraphicsScale,
-  isDesktopSidebarOpen,
-  onOpenDesktopSidebar,
   onOpenMobileSidebar,
   onJumpToChapter,
   activeView,
@@ -219,33 +214,17 @@ export function TopBar({
         {/* Left Navigation & Brand Logo Only */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-start">
           {activeView === 'chapter' && (
-            <>
-              <button
-                type="button"
-                onClick={onOpenMobileSidebar}
-                aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
-                className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] sm:h-9 sm:w-9 lg:hidden"
-              >
-                <Menu className="h-4 w-4" strokeWidth={1.6} />
-                <span role="tooltip" className="nav-tooltip nav-tooltip-left">
-                  {isBn ? 'সূচিপত্র খুলুন' : 'Table of Contents'}
-                </span>
-              </button>
-
-              {!isDesktopSidebarOpen && (
-                <button
-                  type="button"
-                  onClick={onOpenDesktopSidebar}
-                  aria-label={isBn ? 'সূচিপত্র বড় করুন' : 'Expand table of contents'}
-                  className="nav-tooltip-trigger btn-transition hidden h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] lg:inline-flex"
-                >
-                  <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
-                  <span role="tooltip" className="nav-tooltip nav-tooltip-left">
-                    {isBn ? 'সূচিপত্র বড় করুন' : 'Expand Sidebar'}
-                  </span>
-                </button>
-              )}
-            </>
+            <button
+              type="button"
+              onClick={onOpenMobileSidebar}
+              aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
+              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] sm:h-9 sm:w-9 lg:hidden"
+            >
+              <Menu className="h-4 w-4" strokeWidth={1.6} />
+              <span role="tooltip" className="nav-tooltip nav-tooltip-left">
+                {isBn ? 'সূচিপত্র খুলুন' : 'Table of Contents'}
+              </span>
+            </button>
           )}
 
           <button
