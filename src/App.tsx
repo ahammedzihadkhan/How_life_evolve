@@ -339,30 +339,7 @@ export function App() {
     root.lang = lang;
     root.style.fontSize = `${progress.fontSize}px`;
     root.style.setProperty('--graphics-scale', String(progress.graphicsScale ?? 0.85));
-    const currentCh = ALL_CHAPTERS.find((c) => c.id === progress.activeChapterId);
-    const currentPost = allPosts.find((p) => p.id === (activeBlogId ?? allPosts[0]?.id));
-    document.title =
-      viewMode === 'chapter' && currentCh
-        ? `${currentCh.title} | How Life Evolves`
-        : viewMode === 'blog' && currentPost
-          ? `${currentPost.title} | Evolution Blog`
-          : viewMode === 'proof'
-            ? 'Why Evolution Is True & 10 Myths Debunked | How Life Evolves'
-            : viewMode === 'evo101'
-              ? 'Evolution 101 Curriculum | How Life Evolves'
-              : viewMode === 'treeroom'
-                ? 'The Tree Room · Phylogenetic Trees | How Life Evolves'
-                : viewMode === 'teach'
-                  ? 'Teach & Learn Evolution | How Life Evolves'
-                  : viewMode === 'commons'
-                    ? 'EvoCommons · Evolutionary Memes & Reels | How Life Evolves'
-                    : viewMode === 'books'
-                      ? 'Books Library | How Life Evolves'
-                      : viewMode === 'gossip'
-                        ? 'Evolution Gossip Stories | How Life Evolves'
-                      : lang === 'bn'
-                        ? 'প্রাণ কীভাবে বদলায় | ইন্টার‍্যাক্টিভ বিবর্তন, জীববিজ্ঞান ও বায়োইনফরমেটিক্স'
-                        : 'How Life Evolves | Interactive Evolution, Biology, and Bioinformatics';
+    document.title = 'How Life Evolves';
     if (actor.role === 'visitor') {
       saveProgress(progress);
     } else {
