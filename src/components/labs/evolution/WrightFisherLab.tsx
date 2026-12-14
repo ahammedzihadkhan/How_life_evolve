@@ -7,6 +7,7 @@ import {
   Droplets,
   Flame,
   Flower2,
+  Globe,
   Leaf,
   Mountain,
   Pause,
@@ -17,7 +18,9 @@ import {
   Sun,
 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { computeWrightFisher, type WrightFisherRes } from '../../../db/computeClient';
 import type { GossipTopicId } from '../../../data/evolutionGossipStories';
+import { DrilldownInspector, type DrilldownPayload } from '../../DrilldownInspector';
 import {
   SimulationSelect,
   SimulationSegmentedMenu,
@@ -1393,6 +1396,9 @@ export function WrightFisherLab() {
   const [seed, setSeed] = useState(1);
   const [genLimit, setGenLimit] = useState(90);
   const [playing, setPlaying] = useState(false);
+  const [apiWf, setApiWf] = useState<WrightFisherRes | null>(null);
+  const [wfBusy, setWfBusy] = useState(false);
+  const [wfStatusNote, setWfStatusNote] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -1546,6 +1552,75 @@ export function WrightFisherLab() {
     slate: 0.25,
     crimson: 0.25,
   };
+
+  const runFastApiEnsemble = async () => {
+    setWfBusy(true);
+    setWfStatusNote(null);
+    const res = await computeWrightFisher({
+      ne,
+      p0,
+      s: selS,
+      h: 0.5,
+      generations: 90,
+      replicates: 24,
+      seed,
+    });
+    setWfBusy(false);
+    if (res.ok && res.data) {
+      setApiWf(res.data);
+      setWfStatusNote(
+        `FastAPI verified 24 Python NumPy replicates: P_fix empirical=${(res.data.empiricalFixationProb * 100).toFixed(1)}%, Kimura=${(res.data.kimuraFixationProb * 100).toFixed(1)}%`
+      );
+    } else {
+      setApiWf(null);
+      setWfStatusNote('FastAPI backend offline; displaying local Kimura & 12-lineage drift math.');
+    }
+  };
+
+  const driftDrilldown: DrilldownPayload = useMemo(() => {
+    const gen = Math.min(genLimit, sim.gens);
+    const meanLocalP =
+      sim.paths.reduce((acc, pArr) => acc + (pArr[gen] ?? p0), 0) / Math.max(1, sim.paths.length);
+    const meanP = apiWf ? apiWf.meanTrajectory[gen] ?? meanLocalP : meanLocalP;
+    const wBar = 1 + 2 * selS * meanP;
+    const deltaSel = (selS * meanP * (1 - meanP)) / Math.max(1e-6, wBar);
+    const samplingSd = Math.sqrt((meanP * (1 - meanP)) / (2 * ne));
+    const pFix = apiWf ? apiWf.kimuraFixationProb : sim.kimuraPfix;
+
+    return {
+      badge: `Generation ${gen} / ${sim.gens}`,
+      computeSource: apiWf ? 'fastapi' : 'local',
+      title: `Kimura Diffusion & Sampling Noise at t = ${gen}`,
+      subtitle: `4·Ne·s = ${(4 * ne * selS).toFixed(2)} (selection dominates when |4·Ne·s| >> 1)`,
+      latex: `u(p_0) = \\frac{1 - e^{-4 N_e s p_0}}{1 - e^{-4 N_e s}} = ${(pFix * 100).toFixed(1)}\\%`,
+      terms: [
+        {
+          label: 'Mean Frequency p(t)',
+          value: meanP.toFixed(3),
+          note: `Delta_sel = ${deltaSel >= 0 ? '+' : ''}${deltaSel.toFixed(4)} / gen`,
+          isWinner: Math.abs(4 * ne * selS) >= 4,
+        },
+        {
+          label: 'Binomial Drift SD',
+          value: `+/- ${samplingSd.toFixed(4)}`,
+          note: `sqrt(p(1-p) / 2Ne) with 2Ne=${2 * ne}`,
+          tone: Math.abs(4 * ne * selS) < 4 ? 'amber' : 'neutral',
+          isWinner: Math.abs(4 * ne * selS) < 4,
+        },
+        {
+          label: 'Kimura P_fix',
+          value: `${(pFix * 100).toFixed(1)}%`,
+          note: apiWf
+            ? `Empirical (24 runs): ${(apiWf.empiricalFixationProb * 100).toFixed(1)}%`
+            : `Local (12 runs): ${sim.fixedCount}/12`,
+        },
+      ],
+      summary:
+        Math.abs(4 * ne * selS) >= 4
+          ? `Selection pressure exceeds sampling variance (|4·Ne·s| = ${Math.abs(4 * ne * selS).toFixed(1)}), driving expected trajectory drift of ${deltaSel.toFixed(4)} per generation.`
+          : `Sampling noise (+/- ${samplingSd.toFixed(4)} per generation) rivals selection (|4·Ne·s| = ${Math.abs(4 * ne * selS).toFixed(1)}), letting random genetic drift steer fate.`,
+    };
+  }, [genLimit, sim, ne, p0, selS, apiWf]);
 
   const arenaOptionalControls = (
     <div className="space-y-3">
@@ -1725,16 +1800,14 @@ export function WrightFisherLab() {
 
         <div className="font-code text-xs text-[var(--ink-muted)] tabular-nums">
           {isBn
-            ? `N·s = ${(popSize * predationS).toFixed(1)} (${
-                predationS < 0.25 || popSize * predationS < 4
-                  ? 'ড্রিফট প্রধান'
-                  : 'নির্বাচন প্রধান'
-              })`
-            : `N·s = ${(popSize * predationS).toFixed(1)} (${
-                predationS < 0.25 || popSize * predationS < 4
-                  ? 'Drift dominates'
-                  : 'Selection dominates'
-              })`}
+            ? `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
+              ? 'ড্রিফট প্রধান'
+              : 'নির্বাচন প্রধান'
+            })`
+            : `N·s = ${(popSize * predationS).toFixed(1)} (${predationS < 0.25 || popSize * predationS < 4
+              ? 'Drift dominates'
+              : 'Selection dominates'
+            })`}
         </div>
       </div>
     </div>
@@ -2239,7 +2312,20 @@ export function WrightFisherLab() {
                 {Math.abs(4 * ne * selS).toFixed(1)}
               </strong>
             </span>
+            <button
+              type="button"
+              disabled={wfBusy}
+              onClick={runFastApiEnsemble}
+              className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)] disabled:opacity-50"
+            >
+              <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{wfBusy ? 'Simulating...' : 'Run 24-Lineage FastAPI Ensemble'}</span>
+            </button>
           </div>
+
+          {wfStatusNote && (
+            <div className="font-code text-[11px] text-[var(--ink-muted)]">{wfStatusNote}</div>
+          )}
 
           <div className="rounded-[12px] surface-tonal p-3">
             <canvas ref={canvasRef} className="block h-[240px] w-full" />
@@ -2265,6 +2351,8 @@ export function WrightFisherLab() {
               </div>
             </div>
           </div>
+
+          <DrilldownInspector payload={driftDrilldown} />
         </div>
       )}
     </SimulationWindow>

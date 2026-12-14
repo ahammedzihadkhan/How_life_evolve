@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,8 +9,10 @@ import {
   Copy,
   ExternalLink,
   HelpCircle,
+  Layers,
   Link2,
   PlaySquare,
+  Sigma,
 } from 'lucide-react';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { useLanguage } from '../context/LanguageContext';
@@ -22,11 +24,13 @@ import { getShareableUrl } from '../utils/router';
 import { formatLevelLabel } from '../utils/textbook';
 import { AnalogyDiagram, MechanismDiagram } from './ChapterVisualGraphics';
 import { CodeBlock } from './CodeBlock';
+import { DrilldownInspector, type DrilldownPayload } from './DrilldownInspector';
 import { LabFrame } from './LabFrame';
 import { LabRenderer } from './LabRenderer';
 import { MathFormula } from './MathFormula';
 import { QuizSection } from './QuizSection';
 import { ResizeSash } from './ResizeSash';
+import { ScrollyStage, type ScrollyStepItem } from './ScrollyStage';
 import { VoiceReaderBar } from './VoiceReaderBar';
 import { YouTubeEmbed } from './YouTubeEmbed';
 
@@ -77,8 +81,83 @@ export function ChapterView({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [isLabExpanded, setIsLabExpanded] = useState(false);
+  const [showScrolly, setShowScrolly] = useState(true);
+  const [inspectedMath, setInspectedMath] = useState<DrilldownPayload | null>(null);
+  const [formulaInspect, setFormulaInspect] = useState<DrilldownPayload | null>(null);
   const [copiedKind, setCopiedKind] = useState<'apa' | 'bib' | 'link' | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
+
+  useEffect(() => {
+    setInspectedMath(null);
+    setFormulaInspect(null);
+  }, [chapter.id]);
+
+  const scrollySteps: ScrollyStepItem[] = useMemo(() => {
+    const analogySteps: ScrollyStepItem[] = [
+      {
+        id: `${chapter.id}-scrolly-intro`,
+        eyebrow: isBn ? 'মূল কাঠামো' : 'Pipeline Overview',
+        title: chapter.analogy.title,
+        body: chapter.analogy.keyTakeaway,
+        badge: isBn ? 'ইনপুট → ফলাফল' : 'Input → Output',
+        formulaLatex: chapter.coreConcept.formulas[0]?.latex,
+        highlightNote: `${chapter.visualPipeline.input} → ${chapter.visualPipeline.engine} → ${chapter.visualPipeline.output}`,
+      },
+      ...chapter.analogy.sceneItems.slice(0, 3).map((item, i) => ({
+        id: `${chapter.id}-scrolly-scene-${i}`,
+        eyebrow: item.tag,
+        title: item.label,
+        body: item.mapsTo,
+        badge: isBn ? 'রূপক ও বিজ্ঞান' : 'Intuition Map',
+      })),
+    ];
+
+    const mechanismSteps: ScrollyStepItem[] = chapter.coreConcept.workflowSteps.map((ws, idx) => {
+      const f = chapter.coreConcept.formulas[idx] ?? chapter.coreConcept.formulas[0];
+      return {
+        id: `${chapter.id}-scrolly-step-${ws.step}`,
+        eyebrow: isBn ? `ধাপ ০${ws.step}` : `Mechanism Step 0${ws.step}`,
+        title: ws.title,
+        body: ws.description,
+        badge: f ? f.label : undefined,
+        formulaLatex: f?.latex,
+      };
+    });
+
+    return [...analogySteps, ...mechanismSteps];
+  }, [chapter, isBn]);
+
+  const analogyStepCount = 1 + Math.min(3, chapter.analogy.sceneItems.length);
+  const isBioinfoTrack = chapter.trackId === 'bioinformatics';
+
+  const openStepInspector = (step: ScrollyStepItem) => {
+    const matchedFormula =
+      chapter.coreConcept.formulas.find((f) => f.latex === step.formulaLatex) ??
+      chapter.coreConcept.formulas[0];
+    setInspectedMath({
+      badge: step.eyebrow ?? (isBn ? 'অধ্যায় বিশ্লেষণ' : 'Chapter Step'),
+      title: step.title,
+      subtitle: matchedFormula?.label ?? chapter.title,
+      latex: step.formulaLatex ?? matchedFormula?.latex,
+      summary: matchedFormula ? matchedFormula.explanation : step.body,
+      computeSource: 'local',
+      terms: [
+        {
+          label: isBn ? 'ইনপুট' : 'Input',
+          value: chapter.visualPipeline.input,
+        },
+        {
+          label: isBn ? 'ইঞ্জিন / প্রক্রিয়া' : 'Engine / Mechanism',
+          value: chapter.visualPipeline.engine,
+          isWinner: true,
+        },
+        {
+          label: isBn ? 'আউটপুট' : 'Output',
+          value: chapter.visualPipeline.output,
+        },
+      ],
+    });
+  };
 
   const {
     size: labWidth,
@@ -86,9 +165,9 @@ export function ChapterView({
     sashProps: labSashProps,
   } = useResizablePane({
     storageKey: 'hle_pane_chapter_lab',
-    defaultSize: 520,
+    defaultSize: 600,
     min: 340,
-    max: 820,
+    max: 1040,
     orientation: 'vertical',
     invert: true,
   });
@@ -257,10 +336,10 @@ export function ChapterView({
         </div>
 
         {/* Display Headline First */}
-        <h1 className="font-display max-w-[30ch] text-[30px] leading-[1.15] sm:text-[38px] text-[var(--ink-primary)]">
+        <h1 className="font-display max-w-[44ch] text-[30px] leading-[1.15] sm:text-[38px] text-[var(--ink-primary)]">
           {chapter.title}
         </h1>
-        <p className="prose-reading mt-3 max-w-[68ch] text-base text-[var(--ink-secondary)]">
+        <p className="prose-reading mt-3 max-w-[90ch] text-base text-[var(--ink-secondary)]">
           {chapter.subtitle}
         </p>
 
@@ -341,6 +420,89 @@ export function ChapterView({
       </header>
 
       {/* ============================================================
+          MLU-EXPLAIN STYLE SCROLLYTELLING STAGE (ALL 25 CHAPTERS)
+         ============================================================ */}
+      <div className="mb-10 pb-8 border-b border-[var(--hairline)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 font-code text-xs text-[var(--accent-ink)]">
+            <Layers className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>
+              {isBn
+                ? `ইন্টার‍্যাক্টিভ স্ক্রলিটেলিং ও সূত্র বিশ্লেষণ · ${scrollySteps.length} ধাপ`
+                : `Interactive Scrollytelling & Math Drilldown · ${scrollySteps.length} Steps`}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={showScrolly}
+            onClick={() => setShowScrolly((v) => !v)}
+            className="btn-transition rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+          >
+            {showScrolly
+              ? isBn
+                ? 'স্ক্রল গাইড লুকাও'
+                : 'Hide Guide'
+              : isBn
+                ? 'স্ক্রল গাইড দেখাও'
+                : 'Show Scrollytelling Guide'}
+          </button>
+        </div>
+
+        {showScrolly && (
+          <ScrollyStage
+            heading={
+              isBn
+                ? 'ধাপে ধাপে ধারণা ও প্রক্রিয়া (স্ক্রল বা ক্লিক করুন)'
+                : 'Guided Visual Walkthrough (Scroll or Click Steps)'
+            }
+            subheading={chapter.subtitle}
+            steps={scrollySteps}
+            accentColor={isBioinfoTrack ? 'amber' : 'emerald'}
+            isBn={isBn}
+            onInspectStep={(_, step) => openStepInspector(step)}
+            renderVisual={(activeIdx, activeStep) => {
+              const showAnalogy = activeIdx < analogyStepCount;
+              return (
+                <div className="space-y-3">
+                  {showAnalogy ? (
+                    <AnalogyDiagram chapterId={chapter.id} />
+                  ) : (
+                    <MechanismDiagram chapterId={chapter.id} />
+                  )}
+                  <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2 font-code text-[11px] text-[var(--accent-ink)]">
+                      <span>{activeStep.eyebrow ?? activeStep.title}</span>
+                      <span>
+                        {showAnalogy
+                          ? isBn
+                            ? 'দৃশ্যমান রূপক'
+                            : 'Intuition Model'
+                          : isBn
+                            ? 'গাণিতিক প্রক্রিয়া'
+                            : 'Mechanism View'}
+                      </span>
+                    </div>
+                    <p className="prose-reading text-justify text-[12.5px] text-[var(--ink-secondary)]">
+                      {activeStep.body}
+                    </p>
+                  </div>
+                </div>
+              );
+            }}
+          />
+        )}
+
+        {inspectedMath && (
+          <DrilldownInspector
+            payload={inspectedMath}
+            onClose={() => setInspectedMath(null)}
+            isBn={isBn}
+          />
+        )}
+      </div>
+
+      {/* ============================================================
           PRIMARY SPLIT WORKBENCH, Notes & Visuals Left | Live Lab Right
          ============================================================ */}
       <div
@@ -367,7 +529,7 @@ export function ChapterView({
                 <h3 className="heading-balance text-base font-medium text-[var(--ink-primary)]">
                   {chapter.analogy.title}
                 </h3>
-                <p className="prose-reading mt-2.5 max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                <p className="prose-reading mt-2.5 text-[var(--ink-secondary)] whitespace-pre-line">
                   {chapter.analogy.story}
                 </p>
               </div>
@@ -456,28 +618,53 @@ export function ChapterView({
                 <div className="mt-5 space-y-6">
                   <MechanismDiagram chapterId={chapter.id} />
 
-                  <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                  <p className="prose-reading text-[var(--ink-secondary)] whitespace-pre-line">
                     {chapter.coreConcept.summary}
                   </p>
 
                   {chapter.coreConcept.formulas.length > 0 && (
                     <div className="space-y-3 pt-4 hairline-t">
                       <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
-                        {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
+                        {isBn ? 'গাণিতিক সূত্র (বিস্তারিত দেখতে ক্লিক করুন)' : 'Mathematical formulation (click any formula to inspect)'}
                       </h3>
                       <div className="grid gap-3 md:grid-cols-2">
                         {chapter.coreConcept.formulas.map((f, idx) => (
-                          <div key={idx} className="rounded-[10px] p-4 surface-tonal">
-                            <div className="text-xs font-medium text-[var(--ink-secondary)]">
-                              {f.label}
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() =>
+                              setFormulaInspect({
+                                badge: isBn ? `সূত্র ০${idx + 1}` : `Formula 0${idx + 1}`,
+                                title: f.label,
+                                subtitle: chapter.title,
+                                latex: f.latex,
+                                summary: f.explanation,
+                                computeSource: 'local',
+                              })
+                            }
+                            className="btn-transition rounded-[10px] border border-transparent p-4 surface-tonal text-left hover:border-[var(--accent)]"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+                              <span>{f.label}</span>
+                              <span className="inline-flex items-center gap-1 font-code text-[10.5px] text-[var(--accent-ink)]">
+                                <Sigma className="h-3 w-3" />
+                                <span>{isBn ? 'বিশ্লেষণ' : 'Inspect'}</span>
+                              </span>
                             </div>
                             <MathFormula latex={f.latex} displayMode />
                             <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
                               {f.explanation}
                             </p>
-                          </div>
+                          </button>
                         ))}
                       </div>
+                      {formulaInspect && (
+                        <DrilldownInspector
+                          payload={formulaInspect}
+                          onClose={() => setFormulaInspect(null)}
+                          isBn={isBn}
+                        />
+                      )}
                     </div>
                   )}
 
@@ -532,28 +719,53 @@ export function ChapterView({
               <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-6">
                 <MechanismDiagram chapterId={chapter.id} />
 
-                <p className="prose-reading max-w-[68ch] text-[var(--ink-secondary)] whitespace-pre-line">
+                <p className="prose-reading text-[var(--ink-secondary)] whitespace-pre-line">
                   {chapter.coreConcept.summary}
                 </p>
 
                 {chapter.coreConcept.formulas.length > 0 && (
                   <div className="space-y-3 pt-4 hairline-t">
                     <h3 className="heading-balance text-sm font-medium text-[var(--ink-primary)]">
-                      {isBn ? 'গাণিতিক সূত্র' : 'Mathematical formulation'}
+                      {isBn ? 'গাণিতিক সূত্র (বিস্তারিত দেখতে ক্লিক করুন)' : 'Mathematical formulation (click any formula to inspect)'}
                     </h3>
                     <div className="grid gap-3 md:grid-cols-2">
                       {chapter.coreConcept.formulas.map((f, idx) => (
-                        <div key={idx} className="rounded-[10px] p-4 surface-tonal">
-                          <div className="text-xs font-medium text-[var(--ink-secondary)]">
-                            {f.label}
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            setFormulaInspect({
+                              badge: isBn ? `সূত্র ০${idx + 1}` : `Formula 0${idx + 1}`,
+                              title: f.label,
+                              subtitle: chapter.title,
+                              latex: f.latex,
+                              summary: f.explanation,
+                              computeSource: 'local',
+                            })
+                          }
+                          className="btn-transition rounded-[10px] border border-transparent p-4 surface-tonal text-left hover:border-[var(--accent)]"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+                            <span>{f.label}</span>
+                            <span className="inline-flex items-center gap-1 font-code text-[10.5px] text-[var(--accent-ink)]">
+                              <Sigma className="h-3 w-3" />
+                              <span>{isBn ? 'বিশ্লেষণ' : 'Inspect'}</span>
+                            </span>
                           </div>
                           <MathFormula latex={f.latex} displayMode />
                           <p className="prose-reading mt-1 text-xs text-[var(--ink-muted)]">
                             {f.explanation}
                           </p>
-                        </div>
+                        </button>
                       ))}
                     </div>
+                    {formulaInspect && (
+                      <DrilldownInspector
+                        payload={formulaInspect}
+                        onClose={() => setFormulaInspect(null)}
+                        isBn={isBn}
+                      />
+                    )}
                   </div>
                 )}
 
@@ -624,7 +836,7 @@ export function ChapterView({
           className={
             isLabExpanded
               ? 'scroll-mt-20'
-              : 'scroll-mt-20 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-5.75rem)] xl:overflow-y-auto xl:pr-1'
+              : 'rail-scroll scroll-mt-20 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-5.75rem)] xl:overflow-y-auto xl:overscroll-contain xl:pr-1'
           }
         >
           <div className="mb-4 flex items-baseline justify-between gap-2 xl:sr-only">

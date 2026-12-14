@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pause, Play, RefreshCw } from 'lucide-react';
+import { Globe, Pause, Play, RefreshCw } from 'lucide-react';
+import { computeCoalescent, type CoalescentRes } from '../../../db/computeClient';
+import { DrilldownInspector, type DrilldownPayload } from '../../DrilldownInspector';
 
 function seededRng(seed: number) {
   let s = seed * 7919 + 104729;
@@ -18,12 +20,27 @@ interface CoalNode {
   muts: number;
 }
 
+interface InternalCoalNode {
+  id: number;
+  x: number;
+  t: number;
+  lineagesK: number;
+  waitObserved: number;
+  expectedWait: number;
+  leftMuts: number;
+  rightMuts: number;
+}
+
 export function CoalescentTreeLab() {
   const [nSamples, setNSamples] = useState(6);
   const [theta, setTheta] = useState(5.0);
   const [seed, setSeed] = useState(3);
   const [traceFrac, setTraceFrac] = useState(1);
   const [playing, setPlaying] = useState(false);
+  const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null);
+  const [apiCoal, setApiCoal] = useState<CoalescentRes | null>(null);
+  const [apiBusy, setApiBusy] = useState(false);
+  const [apiStatusNote, setApiStatusNote] = useState<string | null>(null);
 
   const tree = useMemo(() => {
     const rng = seededRng(seed * 31 + nSamples * 17 + Math.round(theta * 10));
@@ -42,6 +59,7 @@ export function CoalescentTreeLab() {
     let totalBranch = 0;
     let totalMuts = 0;
     let nextId = nSamples + 1;
+    const internalNodes: InternalCoalNode[] = [];
 
     while (active.length > 1) {
       const k = active.length;
@@ -83,6 +101,16 @@ export function CoalescentTreeLab() {
         right: n2,
         muts: 0,
       };
+      internalNodes.push({
+        id: parent.id,
+        x: parent.x,
+        t: parent.t,
+        lineagesK: k,
+        waitObserved: wait,
+        expectedWait: 1 / rate,
+        leftMuts: n1.muts,
+        rightMuts: n2.muts,
+      });
 
       active = active.filter((_, idx) => idx !== idx1 && idx !== idx2);
       active.push(parent);
@@ -109,8 +137,67 @@ export function CoalescentTreeLab() {
     }
     walk(root);
 
-    return { root, edges, maxT, totalBranch, totalMuts, watterson, mapY };
+    return { root, internalNodes, edges, maxT, totalBranch, totalMuts, watterson, mapY };
   }, [nSamples, theta, seed]);
+
+  const activeNode =
+    tree.internalNodes.find((n) => n.id === selectedNodeId) ??
+    tree.internalNodes[tree.internalNodes.length - 1];
+
+  const runFastApiCoalescent = async () => {
+    setApiBusy(true);
+    setApiStatusNote(null);
+    const res = await computeCoalescent({
+      sample_size: nSamples,
+      theta,
+      seed,
+    });
+    setApiBusy(false);
+    if (res.ok && res.data) {
+      setApiCoal(res.data);
+      setApiStatusNote(
+        `FastAPI verified: pi=${res.data.pi.toFixed(2)}, Tajima D=${res.data.tajimaD.toFixed(3)}`
+      );
+    } else {
+      setApiCoal(null);
+      setApiStatusNote('FastAPI backend offline; displaying local Kingman coalescent math.');
+    }
+  };
+
+  const nodeDrilldown: DrilldownPayload = useMemo(() => {
+    const k = activeNode.lineagesK;
+    const pairs = (k * (k - 1)) / 2;
+    const isRoot = activeNode.id === tree.root.id;
+    return {
+      badge: isRoot ? `MRCA Node #${activeNode.id}` : `Coalescent Event k=${k}`,
+      computeSource: apiCoal ? 'fastapi' : 'local',
+      title: `Kingman Coalescence at k = ${k} Active Lineages`,
+      subtitle: 'Click any internal amber/emerald node circle on the tree to inspect its waiting time and Poisson mutations.',
+      latex: `E[T_{${k}}] = \\frac{1}{\\binom{${k}}{2}} = \\frac{2}{${k} \\times ${k - 1}} = ${activeNode.expectedWait.toFixed(3)}\\;(2N_e)`,
+      terms: [
+        {
+          label: 'Observed vs Expected Wait',
+          value: `${activeNode.waitObserved.toFixed(3)} vs ${activeNode.expectedWait.toFixed(3)}`,
+          note: `${pairs} unordered pairs competing`,
+          isWinner: true,
+        },
+        {
+          label: 'Child Branch SNPs',
+          value: `${activeNode.leftMuts} + ${activeNode.rightMuts} = ${activeNode.leftMuts + activeNode.rightMuts}`,
+          note: 'Poisson(branch × theta/2)',
+        },
+        {
+          label: apiCoal ? 'FastAPI Tajima D / pi' : 'Watterson thetaW',
+          value: apiCoal
+            ? `D = ${apiCoal.tajimaD.toFixed(3)} (pi=${apiCoal.pi.toFixed(2)})`
+            : `${tree.watterson.toFixed(2)} (S=${tree.totalMuts})`,
+          note: apiCoal ? `T_MRCA = ${apiCoal.mrcaTime.toFixed(2)}` : 'S / harmonic(n-1)',
+          tone: 'amber',
+        },
+      ],
+      summary: `With ${k} surviving ancestral lineages, there are ${pairs} possible pairs that can merge next, giving an exponential waiting rate of ${pairs}.`,
+    };
+  }, [activeNode, tree.root.id, tree.watterson, tree.totalMuts, apiCoal]);
 
   useEffect(() => {
     if (!playing) return;
@@ -160,6 +247,8 @@ export function CoalescentTreeLab() {
             type="button"
             onClick={() => {
               setSeed((s) => s + 1);
+              setSelectedNodeId(null);
+              setApiCoal(null);
               setTraceFrac(0);
               setPlaying(true);
             }}
@@ -168,8 +257,21 @@ export function CoalescentTreeLab() {
             <RefreshCw className="h-4 w-4" strokeWidth={1.5} />
             <span>Generate new genealogy</span>
           </button>
+          <button
+            type="button"
+            disabled={apiBusy}
+            onClick={runFastApiCoalescent}
+            className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)] disabled:opacity-50"
+          >
+            <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>{apiBusy ? 'Computing...' : "Compute Tajima's D (FastAPI)"}</span>
+          </button>
         </div>
       </div>
+
+      {apiStatusNote && (
+        <div className="font-code text-[11px] text-[var(--ink-muted)]">{apiStatusNote}</div>
+      )}
 
       <div className="surface-raised grid gap-3 rounded-[12px] p-4 sm:grid-cols-2">
         <div>
@@ -226,8 +328,43 @@ export function CoalescentTreeLab() {
           })}
           {traceFrac >= 0.98 && (
             <g>
-              <circle cx={tree.root.x} cy={tree.mapY(tree.root.t)} r={5} fill="#d97706" />
-              <text x={tree.root.x} y={tree.mapY(tree.root.t) - 10} textAnchor="middle" fill="var(--semantic-warn)" className="font-code text-[10px] font-medium">
+              {tree.internalNodes.map((node) => {
+                const isSelected = node.id === activeNode.id;
+                const isRoot = node.id === tree.root.id;
+                const ny = tree.mapY(node.t);
+                return (
+                  <g
+                    key={node.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Inspect coalescent node k=${node.lineagesK}`}
+                    onClick={() => setSelectedNodeId(node.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedNodeId(node.id);
+                      }
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <circle
+                      cx={node.x}
+                      cy={ny}
+                      r={isSelected ? 8 : 6}
+                      fill={isSelected ? 'rgba(217,119,6,0.22)' : 'transparent'}
+                      stroke={isSelected ? '#d97706' : 'transparent'}
+                      strokeWidth={1.5}
+                    />
+                    <circle
+                      cx={node.x}
+                      cy={ny}
+                      r={isRoot ? 5 : 4}
+                      fill={isRoot ? '#d97706' : 'var(--accent)'}
+                    />
+                  </g>
+                );
+              })}
+              <text x={tree.root.x} y={tree.mapY(tree.root.t) - 12} textAnchor="middle" fill="var(--semantic-warn)" className="font-code text-[10px] font-medium">
                 MRCA ({tree.root.t.toFixed(2)} x 2Ne)
               </text>
             </g>
@@ -249,6 +386,8 @@ export function CoalescentTreeLab() {
           <div className="mt-0.5 text-base font-medium text-[var(--ink-primary)] tabular-nums">{tree.watterson.toFixed(2)} (true {theta.toFixed(1)})</div>
         </div>
       </div>
+
+      <DrilldownInspector payload={nodeDrilldown} />
     </div>
   );
 }

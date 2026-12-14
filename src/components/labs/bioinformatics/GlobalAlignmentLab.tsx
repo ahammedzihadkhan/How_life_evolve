@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Play, RotateCcw, StepForward } from 'lucide-react';
+import { Globe, Play, RotateCcw, StepForward } from 'lucide-react';
+import { computeAlignment, type AlignRes } from '../../../db/computeClient';
+import { DrilldownInspector, type DrilldownPayload } from '../../DrilldownInspector';
 
 type Dir = 'diag' | 'up' | 'left' | 'none';
 
@@ -21,6 +23,9 @@ export function GlobalAlignmentLab() {
   const [filledCount, setFilledCount] = useState(999);
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedCell, setSelectedCell] = useState<[number, number] | null>(null);
+  const [apiAlign, setApiAlign] = useState<AlignRes | null>(null);
+  const [apiBusy, setApiBusy] = useState(false);
+  const [apiStatusNote, setApiStatusNote] = useState<string | null>(null);
 
   const a = useMemo(() => seqA.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9) || 'GATTACA', [seqA]);
   const b = useMemo(() => seqB.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9) || 'GCATGC', [seqB]);
@@ -111,6 +116,84 @@ export function GlobalAlignmentLab() {
   const activeInspect = selectedCell ?? [a.length, b.length];
   const inspCell = matrix[activeInspect[0]]?.[activeInspect[1]];
 
+  const runFastApiVerify = async () => {
+    setApiBusy(true);
+    setApiStatusNote(null);
+    const res = await computeAlignment({
+      seq1: a,
+      seq2: b,
+      mode: 'global',
+      scoring: 'dna',
+      match: matchScore,
+      mismatch: mismatchScore,
+      gap: gapPenalty,
+    });
+    setApiBusy(false);
+    if (res.ok && res.data) {
+      setApiAlign(res.data);
+      setApiStatusNote(
+        `FastAPI verified: score ${res.data.score}, identity ${res.data.identityPct.toFixed(1)}%`
+      );
+    } else {
+      setApiAlign(null);
+      setApiStatusNote('FastAPI backend offline; showing exact local client DP matrix.');
+    }
+  };
+
+  const cellDrilldown: DrilldownPayload = useMemo(() => {
+    const [ci, cj] = activeInspect;
+    if (ci > 0 && cj > 0 && inspCell) {
+      const chA = a[ci - 1];
+      const chB = b[cj - 1];
+      const subScore = inspCell.isMatch ? matchScore : mismatchScore;
+      const diagParent = matrix[ci - 1][cj - 1].score;
+      const upParent = matrix[ci - 1][cj].score;
+      const leftParent = matrix[ci][cj - 1].score;
+      const apiProv = apiAlign?.provenance?.[ci]?.[cj] ?? null;
+
+      return {
+        badge: `DP Cell (${ci}, ${cj})`,
+        computeSource: apiAlign ? 'fastapi' : 'local',
+        title: `Recurrence Breakdown for (${chA} vs ${chB})`,
+        subtitle: `Click any cell in the matrix above to inspect its 3 parent receptive-field cells highlighted in amber.`,
+        latex: `M(${ci},${cj}) = \\max\\Big(\\underbrace{${diagParent} + (${subScore})}_{\\text{diag}},\\; \\underbrace{${upParent} + (${gapPenalty})}_{\\text{up}},\\; \\underbrace{${leftParent} + (${gapPenalty})}_{\\text{left}}\\Big) = ${inspCell.score}`,
+        terms: [
+          {
+            label: `Diagonal (${chA} vs ${chB})`,
+            value: `${diagParent} + (${subScore}) = ${inspCell.diagVal}`,
+            note: inspCell.isMatch ? 'Character match' : 'Substitution mismatch',
+            isWinner: inspCell.dir === 'diag',
+          },
+          {
+            label: `Up (gap in Seq 2)`,
+            value: `${upParent} + (${gapPenalty}) = ${inspCell.upVal}`,
+            note: `Aligns ${chA} with gap -`,
+            isWinner: inspCell.dir === 'up',
+          },
+          {
+            label: `Left (gap in Seq 1)`,
+            value: `${leftParent} + (${gapPenalty}) = ${inspCell.leftVal}`,
+            note: `Aligns - with ${chB}`,
+            isWinner: inspCell.dir === 'left',
+          },
+        ],
+        summary: `Needleman-Wunsch chooses the highest of the 3 predecessor transitions into cell (${ci}, ${cj}), recording pointer "${inspCell.dir}" for traceback.`,
+        footnote: apiProv
+          ? `Python FastAPI cross-check: chosen=${apiProv.chosen}, sub=${apiProv.subScore}`
+          : undefined,
+      };
+    }
+
+    return {
+      badge: `Boundary Cell (${ci}, ${cj})`,
+      computeSource: apiAlign ? 'fastapi' : 'local',
+      title: `Initialization Edge Cell (${ci}, ${cj})`,
+      latex: `M(${ci},${cj}) = ${ci > 0 ? ci : cj} \\times (${gapPenalty}) = ${inspCell?.score ?? 0}`,
+      summary:
+        'Boundary cells represent pure leading gaps before the first interior match comparison. Click any interior cell to inspect its 3 candidate predecessor transitions.',
+    };
+  }, [activeInspect, inspCell, a, b, matchScore, mismatchScore, gapPenalty, matrix, apiAlign]);
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
@@ -125,8 +208,9 @@ export function GlobalAlignmentLab() {
               onChange={(e) => {
                 setSeqA(e.target.value);
                 setSelectedCell(null);
+                setApiAlign(null);
               }}
-              className="font-code surface-card h-10 w-full rounded-[8px] px-3 text-xs uppercase text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="font-code surface-card h-10 w-full rounded-[8px] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
           <div>
@@ -139,8 +223,9 @@ export function GlobalAlignmentLab() {
               onChange={(e) => {
                 setSeqB(e.target.value);
                 setSelectedCell(null);
+                setApiAlign(null);
               }}
-              className="font-code surface-card h-10 w-full rounded-[8px] px-3 text-xs uppercase text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="font-code surface-card h-10 w-full rounded-[8px] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
         </div>
@@ -214,7 +299,21 @@ export function GlobalAlignmentLab() {
           <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
           <span>Clear</span>
         </button>
+
+        <button
+          type="button"
+          disabled={apiBusy}
+          onClick={runFastApiVerify}
+          className="btn-transition inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)] disabled:opacity-50"
+        >
+          <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <span>{apiBusy ? 'Verifying...' : 'Verify via FastAPI'}</span>
+        </button>
       </div>
+
+      {apiStatusNote && (
+        <div className="font-code text-[11px] text-[var(--ink-muted)]">{apiStatusNote}</div>
+      )}
 
       <div className="surface-card overflow-x-auto rounded-[12px] p-3">
         <table className="mx-auto border-collapse font-code text-xs">
@@ -240,6 +339,12 @@ export function GlobalAlignmentLab() {
                   const visible = seqIdx === -1 || seqIdx < clampedFilled;
                   const onPath = isComplete && pathCells.has(`${i},${j}`);
                   const isSelected = activeInspect[0] === i && activeInspect[1] === j;
+                  const isParentNeighbor =
+                    activeInspect[0] > 0 &&
+                    activeInspect[1] > 0 &&
+                    ((i === activeInspect[0] - 1 && j === activeInspect[1] - 1) ||
+                      (i === activeInspect[0] - 1 && j === activeInspect[1]) ||
+                      (i === activeInspect[0] && j === activeInspect[1] - 1));
                   const arrow =
                     cell.dir === 'diag' ? '↖' : cell.dir === 'up' ? '↑' : cell.dir === 'left' ? '←' : '';
 
@@ -248,11 +353,13 @@ export function GlobalAlignmentLab() {
                       <button
                         type="button"
                         onClick={() => setSelectedCell([i, j])}
-                        className={`btn-transition relative flex h-11 w-11 flex-col items-center justify-center rounded-[8px] border text-xs font-medium tabular-nums ${onPath
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-                          : isSelected
-                            ? 'border-amber-500 bg-amber-500/15 text-[var(--ink-primary)]'
-                            : 'surface-raised text-[var(--ink-primary)] hover:border-[var(--accent)]'
+                        className={`btn-transition relative flex h-11 w-11 flex-col items-center justify-center rounded-[8px] border text-xs font-medium tabular-nums ${isSelected
+                          ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--ink-primary)] ring-2 ring-[var(--accent-amber)]/40'
+                          : isParentNeighbor
+                            ? 'border-[var(--accent-amber)]/70 bg-[var(--accent-amber-soft)]/50 text-[var(--ink-primary)]'
+                            : onPath
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+                              : 'surface-raised text-[var(--ink-primary)] hover:border-[var(--accent)]'
                           }`}
                       >
                         {visible ? (
@@ -273,43 +380,20 @@ export function GlobalAlignmentLab() {
         </table>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="surface-raised rounded-[12px] p-4 text-xs">
-          <div className="mb-1.5 font-medium text-[var(--ink-primary)] tabular-nums">
-            Cell ({activeInspect[0]}, {activeInspect[1]}) breakdown
-          </div>
-          {inspCell && activeInspect[0] > 0 && activeInspect[1] > 0 ? (
-            <div className="space-y-1 font-code text-[var(--ink-secondary)]">
-              <div>
-                ↖ Diagonal ({a[activeInspect[0] - 1]} vs {b[activeInspect[1] - 1]}):{' '}
-                <span className="font-medium text-[var(--ink-primary)]">{inspCell.diagVal}</span>
-              </div>
-              <div>
-                ↑ Up (gap): <span className="font-medium text-[var(--ink-primary)]">{inspCell.upVal}</span>
-              </div>
-              <div>
-                ← Left (gap): <span className="font-medium text-[var(--ink-primary)]">{inspCell.leftVal}</span>
-              </div>
-              <div className="pt-1 font-sans font-medium text-[var(--accent)]">
-                Winner (max) = {inspCell.score}
-              </div>
-            </div>
-          ) : (
-            <div className="text-[var(--ink-muted)]">
-              Click any interior cell to inspect its 3 candidate scores.
-            </div>
-          )}
-        </div>
+      <DrilldownInspector payload={cellDrilldown} />
 
-        <div className="rounded-[12px] border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--accent)]">
-            <span>Optimal global alignment (traceback)</span>
-            <span className="tabular-nums">Score: {matrix[a.length][b.length].score}</span>
-          </div>
-          <pre className="font-code text-sm leading-snug tracking-widest text-[var(--ink-primary)]">
-            {`${alignedA}\n${midLine}\n${alignedB}`}
-          </pre>
+      <div className="rounded-[12px] border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">
+        <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--accent-ink)]">
+          <span>Optimal global alignment (traceback)</span>
+          <span className="tabular-nums">
+            Score: {apiAlign ? apiAlign.score : matrix[a.length][b.length].score}
+          </span>
         </div>
+        <pre className="font-code text-sm leading-snug text-[var(--ink-primary)] overflow-x-auto">
+          {apiAlign
+            ? `${apiAlign.alignedSeq1}\n${apiAlign.midline}\n${apiAlign.alignedSeq2}`
+            : `${alignedA}\n${midLine}\n${alignedB}`}
+        </pre>
       </div>
     </div>
   );
