@@ -20,7 +20,7 @@ export const molbioCh05: ChapterData = {
   analogy: {
     title: 'Disk-Space Visualizer Packed with Self-Replicating Quines & Legacy Repo Forks',
     story:
-      'Run a disk-usage analyzer on human DNA and you are in for a plot twist: only ~1.5% of our 3.1 Gb genome is compiled protein-coding business logic. Almost HALF (~45%) is stuffed with self-copying genomic "quines", transposons like LINE-1 and Alu that copy-and-paste themselves into vacant introns using reverse transcription (copying RNA back into DNA)!\n\nOn top of that, ancient whole-genome duplications (the famous vertebrate 2R event) accidentally forked entire developmental toolkits like the HOXA/B/C/D clusters four times over, handing evolution spare backup branches to hack new body plans without breaking production.',
+      'Running a disk-usage breakdown on human DNA reveals a striking split: only ~1.5% of our 3.1 Gb genome encodes protein-coding exons. Nearly half (~45%) consists of self-copying transposons such as LINE-1 and Alu that copy-and-paste themselves into introns via reverse transcription (copying RNA back into DNA).\n\nOn top of that, ancient whole-genome duplications (the vertebrate 2R event) duplicated entire developmental toolkits like the HOXA/B/C/D clusters four times over, giving evolution spare copies to diversify body plans without breaking core development.',
     keyTakeaway:
       'Complex genomes look way less like sleek, hand-crafted engineering and way more like bloated legacy monorepos shaped by selfish copy-paste transposons, whole-genome duplications, and neutral drift.',
     sceneItems: [
@@ -70,7 +70,7 @@ export const molbioCh05: ChapterData = {
         title: 'V(D)J Immune Ancestry',
         badge: 'Domesticated TE',
         detail:
-          'Plot twist of the century: your RAG1/RAG2 immune enzymes that shuffle antibody genes actually evolved by taming a selfish cut-and-paste DNA transposase (Weaver Ch. 23)!',
+          'Your RAG1/RAG2 immune enzymes that shuffle antibody genes evolved by domesticating a cut-and-paste DNA transposase (Weaver Ch. 23).',
       },
       {
         title: 'CNVs & Human Phenotypes',
@@ -166,7 +166,7 @@ print("Paralog B:", classify_paralog(11, False, False))`,
       ],
       correctIndex: 0,
       explanation:
-        'Ultimate genome plot twist (Weaver Ch. 23): vertebrates literally domesticated an ancient DNA transposon\'s cut-and-paste transposase machinery to build the RAG1/RAG2 somatic V(D)J recombination engine that generates our antibody diversity!',
+        'Vertebrates domesticated an ancient DNA transposon\'s cut-and-paste transposase machinery to build the RAG1/RAG2 somatic V(D)J recombination engine that generates antibody diversity (Weaver Ch. 23).',
     },
   ],
 };

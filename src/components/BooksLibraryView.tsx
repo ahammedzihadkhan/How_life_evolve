@@ -2,22 +2,18 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  Atom,
-  BookOpen,
   Bookmark,
   Check,
   ChevronDown,
   ChevronUp,
   Clock,
-  Dna,
-  FlaskConical,
-  GitBranch,
   Library,
   Search,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
+import { BookCover } from './BookCover';
 
 interface BooksLibraryViewProps {
   tracks: TrackMeta[];
@@ -32,18 +28,22 @@ interface BooksLibraryViewProps {
 
 type StatusFilter = 'all' | 'in-progress' | 'completed';
 
-function getBookIcon(trackId: string) {
+function getBookSubjectLabel(trackId: string, liveCount: number, totalCount: number, isBn: boolean): string {
   switch (trackId) {
     case 'molbio':
-      return FlaskConical;
+      return isBn ? 'আণবিক জীববিজ্ঞান' : 'Molecular Biology';
     case 'evolution':
-      return GitBranch;
+      return isBn ? 'বিবর্তনীয় জিনোমিক্স' : 'Evolutionary Genomics';
     case 'cellbio':
-      return Atom;
+      return isBn ? 'কোষ জীববিজ্ঞান' : 'Cell Biology';
     case 'bioinformatics':
-      return Dna;
+      return isBn ? 'বায়োইনফরমেটিক্স' : 'Bioinformatics';
+    case 'futuyma':
+      return isBn
+        ? `৫ম সংস্করণ · ${liveCount}/${totalCount} লাইভ`
+        : `5th Edition · ${liveCount}/${totalCount} Live`;
     default:
-      return BookOpen;
+      return isBn ? 'পাঠ্যবই' : 'Textbook';
   }
 }
 
@@ -68,28 +68,40 @@ export function BooksLibraryView({
     [tracks, activeChapter.trackId]
   );
 
+  const activeTrackChapters = useMemo(
+    () => chapters.filter((c) => c.trackId === activeChapter.trackId),
+    [chapters, activeChapter.trackId]
+  );
+
+  const activeLiveCount = useMemo(
+    () => activeTrackChapters.filter((c) => !c.comingSoon).length,
+    [activeTrackChapters]
+  );
+
   const booksData = useMemo(() => {
     const q = query.trim().toLowerCase();
     return tracks
-      .map((track, index) => {
+      .map((track) => {
         const bookChapters = chapters.filter((c) => c.trackId === track.id);
-        const doneCount = bookChapters.filter((c) =>
+        const liveChapters = bookChapters.filter((c) => !c.comingSoon);
+        const targetChapters = liveChapters.length > 0 ? liveChapters : bookChapters;
+        const doneCount = targetChapters.filter((c) =>
           completedChapters.includes(c.id)
         ).length;
         const savedCount = bookChapters.filter((c) =>
           bookmarks.includes(c.id)
         ).length;
-        const totalMinutes = bookChapters.reduce(
+        const totalMinutes = targetChapters.reduce(
           (sum, c) => sum + (c.estimatedMinutes ?? 0),
           0
         );
         const pct =
-          bookChapters.length > 0
-            ? Math.round((doneCount / bookChapters.length) * 100)
+          targetChapters.length > 0
+            ? Math.round((doneCount / targetChapters.length) * 100)
             : 0;
         const isCurrent = track.id === activeChapter.trackId;
         const isCompletedBook =
-          bookChapters.length > 0 && doneCount === bookChapters.length;
+          targetChapters.length > 0 && doneCount === targetChapters.length;
         const isInProgress =
           !isCompletedBook && (doneCount > 0 || isCurrent);
 
@@ -98,7 +110,6 @@ export function BooksLibraryView({
           track.title.toLowerCase().includes(q) ||
           track.englishTitle.toLowerCase().includes(q) ||
           track.description.toLowerCase().includes(q) ||
-          track.badge.toLowerCase().includes(q) ||
           bookChapters.some(
             (c) =>
               c.title.toLowerCase().includes(q) ||
@@ -114,8 +125,8 @@ export function BooksLibraryView({
 
         return {
           track,
-          index,
           bookChapters,
+          liveCount: liveChapters.length,
           doneCount,
           savedCount,
           totalMinutes,
@@ -163,10 +174,10 @@ export function BooksLibraryView({
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
           </h1>
-          <p className="prose-reading max-w-[70ch] text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading max-w-[74ch] text-sm text-[var(--ink-secondary)]">
             {isBn
-              ? 'প্রতিটি খণ্ড আলাদা পূর্ণাঙ্গ বই হিসেবে সাজানো। পড়ার সময় সাইডবারে শুধু চলমান বইয়ের অধ্যায়ই দেখা যাবে, আর এখান থেকে যেকোনো নতুন বা চলমান বই বেছে নিতে পারবেন।'
-              : 'Browse every textbook volume in one shelf. While reading a book, the sidebar stays focused solely on that book’s chapters; return here anytime to switch or start another volume.'}
+              ? 'প্রতিটি বই প্রচ্ছদসহ আলাদা পূর্ণাঙ্গ পাঠ্য হিসেবে সাজানো। পড়ার সময় সাইডবারে শুধু চলমান বইয়ের অধ্যায়ই দেখা যাবে, আর গ্রন্থাগার থেকে যেকোনো নতুন বা চলমান বই বেছে নিতে পারবেন।'
+              : 'Browse every book on the shelf with its hardcover jacket. While reading a book, the sidebar stays focused solely on that book’s chapters; return to the library anytime to open or switch books.'}
           </p>
         </div>
 
@@ -231,21 +242,33 @@ export function BooksLibraryView({
         </div>
       </header>
 
-      {/* Currently Reading Banner */}
+      {/* Currently Reading Banner with Miniature Cover */}
       {activeTrackMeta && (
         <section className="surface-card rounded-[16px] p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--accent-ink)]">
-              <span className="font-code font-medium">
-                {isBn ? 'এখন পড়ছেন' : 'Currently Reading'}
-              </span>
-              <span className="text-[var(--ink-muted)]">·</span>
-              <span className="text-[var(--ink-secondary)] truncate">
-                {activeTrackMeta.title}
-              </span>
-            </div>
-            <div className="text-sm sm:text-base font-medium text-[var(--ink-primary)] truncate">
-              {isBn ? `অধ্যায় ${activeChapter.number}` : `Ch. ${String(activeChapter.number).padStart(2, '0')}`} · {activeChapter.title}
+          <div className="flex min-w-0 items-center gap-3.5">
+            <BookCover
+              track={activeTrackMeta}
+              chapterCount={activeTrackChapters.length}
+              liveCount={activeLiveCount}
+              isBn={isBn}
+              size="thumb"
+            />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--accent-ink)]">
+                <span className="font-code font-medium">
+                  {isBn ? 'এখন পড়ছেন' : 'Currently Reading'}
+                </span>
+                <span className="text-[var(--ink-muted)]">·</span>
+                <span className="text-[var(--ink-secondary)] truncate">
+                  {activeTrackMeta.title}
+                </span>
+              </div>
+              <div className="text-sm sm:text-base font-medium text-[var(--ink-primary)] truncate">
+                {isBn
+                  ? `অধ্যায় ${activeChapter.number}`
+                  : `Ch. ${String(activeChapter.number).padStart(2, '0')}`}{' '}
+                · {activeChapter.title}
+              </div>
             </div>
           </div>
 
@@ -264,7 +287,7 @@ export function BooksLibraryView({
         </section>
       )}
 
-      {/* Scalable Books Grid */}
+      {/* Library Bookshelf Grid with Hardcover Book Jackets */}
       {booksData.length === 0 ? (
         <div className="surface-card rounded-[16px] p-8 text-center space-y-3">
           <p className="prose-reading text-center text-sm text-[var(--ink-secondary)]">
@@ -284,12 +307,12 @@ export function BooksLibraryView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {booksData.map(
             ({
               track,
-              index,
               bookChapters,
+              liveCount,
               doneCount,
               savedCount,
               totalMinutes,
@@ -297,11 +320,15 @@ export function BooksLibraryView({
               isCurrent,
               isCompletedBook,
             }) => {
-              const Icon = getBookIcon(track.id);
               const isExpanded = Boolean(expandedBookIds[track.id]);
               const isBioinfo = track.id === 'bioinformatics';
               const accentColor = isBioinfo ? 'var(--accent-amber)' : 'var(--accent)';
-              const accentSoft = isBioinfo ? 'var(--accent-amber-soft)' : 'var(--accent-soft)';
+              const subjectLabel = getBookSubjectLabel(
+                track.id,
+                liveCount,
+                bookChapters.length,
+                isBn
+              );
 
               return (
                 <article
@@ -315,28 +342,36 @@ export function BooksLibraryView({
                       : undefined
                   }
                 >
-                  <div className="space-y-3">
-                    {/* Top Row: Volume + Badge + Reading Time */}
+                  <div className="space-y-4">
+                    {/* Clickable Hardcover Book Cover Stage */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        isCurrent
+                          ? onSelectChapter(activeChapter.id)
+                          : onSelectTrack(track.id)
+                      }
+                      aria-label={
+                        isBn
+                          ? `${track.title} বইটি খুলুন`
+                          : `Open ${track.title}`
+                      }
+                      className="group block w-full rounded-[14px] bg-[var(--bg-raised)] px-5 py-5 hairline-all focus:outline-none focus:border-[var(--accent)]"
+                    >
+                      <BookCover
+                        track={track}
+                        chapterCount={bookChapters.length}
+                        liveCount={liveCount}
+                        isBn={isBn}
+                        size="card"
+                      />
+                    </button>
+
+                    {/* Clean Metadata Row (No Volume Label) */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-[10px]"
-                          style={{
-                            backgroundColor: isCurrent || isBioinfo
-                              ? accentSoft
-                              : 'var(--bg-raised)',
-                            color: isCurrent || isBioinfo
-                              ? accentColor
-                              : 'var(--ink-secondary)',
-                          }}
-                        >
-                          <Icon className="h-4 w-4" strokeWidth={1.7} />
-                        </span>
-                        <span className="font-code text-xs font-medium text-[var(--ink-muted)]">
-                          {isBn ? `খণ্ড ${index + 1}` : `Vol. ${index + 1}`}
-                        </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded-[6px] bg-[var(--bg-raised)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] hairline-all">
-                          {track.badge}
+                          {subjectLabel}
                         </span>
                         {isCurrent && (
                           <span className="rounded-[6px] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-ink)]">
@@ -345,7 +380,7 @@ export function BooksLibraryView({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2.5 text-[11px] font-code text-[var(--ink-muted)] tabular-nums">
+                      <div className="flex items-center gap-2 text-[11px] font-code text-[var(--ink-muted)] tabular-nums">
                         <span>
                           {bookChapters.length}{' '}
                           {isBn ? 'অধ্যায়' : bookChapters.length === 1 ? 'ch' : 'chs'}
@@ -357,7 +392,7 @@ export function BooksLibraryView({
                       </div>
                     </div>
 
-                    {/* Title & Description */}
+                    {/* Title & Justified Book Synopsis */}
                     <div className="space-y-1.5">
                       <h2 className="font-display text-lg sm:text-xl leading-snug text-[var(--ink-primary)]">
                         {track.title}
@@ -402,7 +437,7 @@ export function BooksLibraryView({
 
                     {/* Optional Expandable Chapters Drawer for Direct Jump */}
                     {isExpanded && bookChapters.length > 0 && (
-                      <div className="rounded-[12px] bg-[var(--bg-raised)] p-2 space-y-1 hairline-all">
+                      <div className="max-h-72 overflow-y-auto rounded-[12px] bg-[var(--bg-raised)] p-2 space-y-1 hairline-all">
                         {bookChapters.map((ch) => {
                           const isDone = completedChapters.includes(ch.id);
                           const isCurrentCh = ch.id === activeChapter.id;
@@ -427,7 +462,18 @@ export function BooksLibraryView({
                               <span className="min-w-0 flex-1 truncate font-medium">
                                 {ch.title}
                               </span>
-                              {isDone && (
+                              {ch.comingSoon ? (
+                                <span className="shrink-0 rounded-[5px] bg-[var(--bg-card)] px-1.5 py-0.5 font-code text-[10px] text-[var(--ink-muted)] hairline-all">
+                                  {isBn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
+                                </span>
+                              ) : (
+                                ch.fullTextSource && (
+                                  <span className="shrink-0 rounded-[5px] bg-[var(--accent-soft)] px-1.5 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)]">
+                                    {isBn ? 'লাইভ' : 'Live'}
+                                  </span>
+                                )
+                              )}
+                              {isDone && !ch.comingSoon && (
                                 <Check
                                   className="h-3.5 w-3.5 shrink-0"
                                   strokeWidth={1.85}

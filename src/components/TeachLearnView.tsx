@@ -260,7 +260,7 @@ export function TeachLearnView({
       <section className="surface-card rounded-[16px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--hairline)]">
           <h2 className="font-display text-base text-[var(--ink-primary)]">
-            {isBn ? 'পূর্ণাঙ্গ গ্রন্থাগার ও ৪ খণ্ডের বই' : 'Teaching Library & All 4 Volumes'}
+            {isBn ? 'পূর্ণাঙ্গ গ্রন্থাগার ও সব বই' : 'Teaching Library & All Books'}
           </h2>
           <div className="flex flex-wrap gap-2">
             <button
@@ -299,7 +299,7 @@ export function TeachLearnView({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {tracks.map((track, idx) => {
+          {tracks.map((track) => {
             const list = chapters.filter((c) => c.trackId === track.id);
             const done = list.filter((c) => completedChapters.includes(c.id)).length;
             return (
@@ -310,7 +310,7 @@ export function TeachLearnView({
                 className="btn-transition rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left hover:border-[var(--accent)] space-y-1"
               >
                 <div className="flex items-center justify-between font-code text-[11px] text-[var(--accent-ink)]">
-                  <span>{isBn ? `খণ্ড ${idx + 1}` : `Vol. ${idx + 1}`}</span>
+                  <span>{track.badge}</span>
                   <span className="tabular-nums text-[var(--ink-muted)]">
                     {done}/{list.length}
                   </span>

@@ -38,7 +38,7 @@ export const bioinfoCh08: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the biggest algorithmic mic-drop in bioinformatics: Waterman Ch. 6–7 models shotgun clone arrivals as a Poisson process ("oceans, islands, and anchors") and proves Shortest Superstring is NP-complete (while greedy merging only guarantees ~3.5x–4x optimal). To scale to millions of reads, Pavel Pevzner’s Eulerian De Bruijn paradigm (Jones & Pevzner Ch. 8.3–8.9) stores reads directly on edges instead of vertices.\n\nAnd remember Vol 1 Ch. 5’s transposons and tandem repeats? Only repeats longer than k turn into indeg/outdeg > 1 traffic circles, explaining why bumping k or switching to long reads untangles the knot!',
+      'Waterman Ch. 6–7 models shotgun clone arrivals as a Poisson process ("oceans, islands, and anchors") and proves Shortest Superstring is NP-complete, while greedy merging only guarantees ~3.5x–4x optimal length. To scale to millions of reads, Pavel Pevzner’s Eulerian De Bruijn method (Jones & Pevzner Ch. 8.3–8.9) places reads on graph edges rather than vertices.\n\nOnly transposons and tandem repeats longer than k turn into indeg/outdeg > 1 branch junctions, which is why increasing k or switching to long reads untangles those assembly loops.',
     formulas: [
       {
         label: 'Lander-Waterman Uncovered Ocean Probability',

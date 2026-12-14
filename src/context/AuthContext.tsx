@@ -18,6 +18,9 @@ export interface AuthContextValue {
   accounts: UserAccount[];
   customPosts: BlogPost[];
   allPosts: BlogPost[];
+  isRefreshingPosts: boolean;
+  lastRefreshedAt: number;
+  refreshPosts: () => Promise<void>;
   engagements: Record<string, PostEngagement>;
   readingStats: ReadingStats;
   dbMode: 'api' | 'supabase' | 'local';
@@ -68,6 +71,9 @@ export const AuthContext = createContext<AuthContextValue>({
   accounts: [],
   customPosts: [],
   allPosts: [],
+  isRefreshingPosts: false,
+  lastRefreshedAt: 0,
+  refreshPosts: async () => {},
   engagements: {},
   readingStats: { totalSeconds: 0, byItemSeconds: {} },
   dbMode: 'local',

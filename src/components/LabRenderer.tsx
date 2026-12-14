@@ -19,6 +19,7 @@ import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { CoalescentTreeLab } from './labs/evolution/CoalescentTreeLab';
 import { NeutralityTestsLab } from './labs/evolution/NeutralityTestsLab';
 import { EvdStatisticsLab } from './labs/evolution/EvdStatisticsLab';
+import { FutuymaCh1Lab } from './labs/evolution/FutuymaCh1Lab';
 import { HumanEvoCasesLab } from './labs/evolution/HumanEvoCasesLab';
 
 import { DriftBarrierLab } from './labs/cellbio/DriftBarrierLab';
@@ -73,6 +74,8 @@ export function LabRenderer({ componentId }: LabRendererProps) {
       return <EvdStatisticsLab />;
     case 'evo-ch5':
       return <HumanEvoCasesLab />;
+    case 'futuyma-ch1':
+      return <FutuymaCh1Lab />;
     case 'cell-ch1':
       return <DriftBarrierLab />;
     case 'cell-ch2':

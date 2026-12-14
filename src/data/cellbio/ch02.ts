@@ -8,7 +8,7 @@ export const cellCh02: ChapterData = {
   title: 'Constructive Neutral Evolution & Subfunctionalization (DDC)',
   shortTitle: 'Subfunctionalization (DDC)',
   subtitle:
-    'Wait until you hear how lazy twin genes get permanently trapped into splitting chores, simply by breaking complementary switches with zero clever upgrades at all.',
+    'How duplicated gene copies split ancestral functions through complementary loss-of-function mutations rather than new adaptations.',
   estimatedMinutes: 14,
   keywords: ['Gene Duplication', 'Subfunctionalization', 'DDC Model', 'Constructive Neutral Evolution', 'Neofunctionalization', 'Passive Speciation'],
   sources: ['Lynch Ch. 6', 'Saitou Ch. 5'],
@@ -25,7 +25,7 @@ export const cellCh02: ChapterData = {
       'Duplication-Degeneration-Complementation (DDC) explains why complex genomes hoard thousands of duplicated genes (paralogs), not because they evolved shiny superpowers, but because lazy twin copies broke different switches.',
     sceneItems: [
       { tag: 'Freshly cloned twins', label: 'Fresh paralogs A & B', mapsTo: 'Two identical gene copies both run Brain, Gut, and Muscle switches at t = 0' },
-      { tag: 'Silent switch failure', label: 'Neutral loss-of-function', mapsTo: 'Either twin can safely drop a tissue switch while its sibling quietly covers for it' },
+      { tag: 'Silent switch failure', label: 'Neutral loss-of-function', mapsTo: 'Either twin can safely drop a tissue switch while its sibling covers for it' },
       { tag: 'Codependent lock-in', label: 'DDC subfunctionalization', mapsTo: 'Now deleting A or B breaks a vital tissue, locking both genes in forever' },
     ],
   },
@@ -48,7 +48,7 @@ export const cellCh02: ChapterData = {
       {
         label: 'Passive Origin of Reproductive Incompatibility',
         latex: '\\text{Pop 1: } [A^+, B^-] \\times \\text{Pop 2: } [A^-, B^+] \\implies \\frac{1}{16} \\text{ F}_2 \\text{ double-null hybrids die}',
-        explanation: 'Here is the wild drama: two isolated populations can solve the same duplicate pair oppositely, and when their grandkids mix (F2 hybrids), 1/16 inherit neither working copy and die, creating a species barrier by pure drift.',
+        explanation: 'Two isolated populations can resolve the same duplicate pair in opposite ways; when their F2 hybrids mix, 1/16 inherit neither working copy and fail, forming a reproductive barrier through drift.',
       },
     ],
     breakdowns: [
@@ -116,7 +116,7 @@ print("Monte Carlo duplicate fates:", sim_ddc(n_enhancers=3, trials=5000))`,
         'Polymerase skips methylated introns',
       ],
       correctIndex: 0,
-      explanation: 'Plot twist: the moment each lazy twin owns a piece of the territory nobody else backs up, deleting either copy becomes instantly fatal, so natural selection suddenly steps in as a bodyguard for both!',
+      explanation: 'Once each twin uniquely covers one essential tissue, losing either copy becomes lethal, so purifying selection protects both genes from further damage.',
     },
     {
       id: 'qc2-3',

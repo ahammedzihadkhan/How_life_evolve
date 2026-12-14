@@ -55,26 +55,26 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'Chance & Blind Luck',
     badgeBn: 'ভাগ্য ও কাকতাল',
     readMinutes: 3,
-    titleEn: 'The VIP Beetle That Got Squished by Pure Bad Luck (Not Bad Genes)',
-    titleBn: 'সেরা জিন থেকেও যে পোকাটা স্রেফ কপালের দোষে হারিয়ে গেল',
-    subtitleEn: 'Inside genetic drift: why survival of the fittest loses to random chaos in small crowds.',
-    subtitleBn: 'জেনেটিক ড্রিফটের ভেতরের খবর: ছোট দলে সেরা রঙ থাকা সত্ত্বেও কেন অন্ধ ভাগ্য ম্যাচ জিতে নেয়।',
+    titleEn: 'Why the best-camouflaged beetle still gets wiped out',
+    titleBn: 'সেরা ছদ্মবেশ থেকেও যে পোকা কাকতালে হারিয়ে যায়',
+    subtitleEn: 'In small populations, random sampling noise overrides natural selection.',
+    subtitleBn: 'ছোট দলে সেরা রঙ থাকা সত্ত্বেও কীভাবে আকস্মিক ভাগ্য ফল বদলে দেয়।',
     hookEn:
-      'Listen closely, because Natural Selection hates when this leaks: sometimes having the absolute best camouflage in the forest will not save you from an indifferent gust of wind or a clueless boot.',
+      'Having the sharpest camouflage in the forest will not always save a beetle from a snapped branch or a random gust of wind.',
     hookBn:
       'একটা গোপন কথা শুনুন, যেটা ন্যাচারাল সিলেকশন একদমই স্বীকার করতে চায় না: বনের সবচেয়ে সেরা ছদ্মবেশ থাকার পরও অনেক সময় সামান্য ঝড়ো হাওয়া বা অন্ধ ভাগ্যের থাবায় সব পরিকল্পনা ভেস্তে যায়।',
     teaParagraphsEn: [
-      'In the beetle arena, every time you shrink population size N down to 15 or 32, selection suddenly stops acting like a strict talent judge and starts behaving like a rigged coin toss. A Leaf Green beetle perched on emerald foliage is practically invisible to birds, yet if half the twigs snap in a sudden monsoon or predators just snatch wildly when selection intensity s is tiny, a brilliant gene gets dropped cleanly from the roster.',
-      'Population geneticists call this scandalous lottery Genetic Drift. The smaller the guest list in a population, the louder sampling noise screams. Even two alleles with identical fitness will wander drunkenly up and down until one hits 0% and vanishes forever, leaving an entire island stuck with whatever random variant happened to dodge the last storm.',
-      'The wild part is the threshold rule: drift hijacks the story whenever population size multiplied by selection strength drops roughly below 1 (more loosely N × s < 1 to 4). So a genius mutation in a tiny village of 20 beetles gets tossed around by blind luck far more than a mediocre mutation in a metropolis of 20,000.',
+      'In the beetle arena, every time you shrink population size N down to 15 or 32, selection loses its grip and survival behaves more like a coin toss. A Leaf Green beetle on green foliage hides well from birds, yet if twigs snap or predators grab randomly when selection strength s is small, a helpful gene can drop out of the population.',
+      'Population geneticists call this sampling lottery Genetic Drift. The smaller the group, the more random chance swings the totals from generation to generation. Even two alleles with identical fitness wander up and down until one hits 0% and disappears, leaving the habitat with whichever variant survived the last random bottleneck.',
+      'Drift takes over whenever population size multiplied by selection strength drops roughly below 1 (N × s < 1 to 4). A helpful mutation in a small group of 20 beetles gets tossed around by chance far more than a weak variant in a population of 20,000.',
     ],
     teaParagraphsBn: [
       'বিটল সিমুলেশনে যখনই আপনি দলের সংখ্যা N কমিয়ে ১৫ বা ৩২-এ নামান, তখন প্রকৃতি আর মেধাবী বিচারক থাকে না; সে আচরণ শুরু করে কয়েন টসের মতো। সবুজ পাতার ওপর বসে থাকা পাতা-সবুজ পোকাটি পাখির চোখ এড়িয়ে গেলেও, হঠাৎ ডাল ভেঙে পড়লে বা শিকার চাপ s কম থাকলে সেরা জিনটাও নির্দয়ভাবে দল থেকে ছিটকে পড়ে।',
       'জিনতত্ত্ববিদরা ভাগ্যের এই নিষ্ঠুর লটারিকেই বলেন জেনেটিক ড্রিফট। দলে সদস্য যত কম হয়, এলোমেলো ঝড়ের শব্দ তত জোরে শোনা যায়। এমনকি সমান দক্ষ দুটি জিনের মধ্যেও কেবল কাকতালের জোরে একটা ১০০%-এ উঠে যেতে পারে, আর অন্যটা চিরতরে ০%-এ মিলিয়ে যায়।',
       'আসল রহস্যটা লুকানো আছে N এবং s-এর গুণফলে। যখন দলের আকার ও নির্বাচনের চাপের গুণফল খুব ছোট হয়ে যায়, তখন ভাগ্যই গল্পের মূল লেখক হয়ে বসে। বিশ হাজার পোকার শহরে যে সামান্য সুবিধার জিন নিশ্চয়ই জিতত, ২০ পোকার ছোট গ্রামে সেটা ভাগ্যের ধাক্কায় হারিয়ে যেতে পারে।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: Typhoon Lengkieki & Pingelap Atoll (1775)',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: ১৭৭৫ সালের পিংগেলাপ দ্বীপের ঘূর্ণিঝড়',
+    realWorldReceiptTitleEn: 'Typhoon Lengkieki and Pingelap Atoll (1775)',
+    realWorldReceiptTitleBn: '১৭৭৫ সালের পিংগেলাপ দ্বীপের ঘূর্ণিঝড়',
     realWorldReceiptEn:
       'When Typhoon Lengkieki slammed into the tiny Pacific island of Pingelap in 1775, only about 20 survivors made it through. Purely by chance, one survivor carried a rare recessive variant for complete color blindness (achromatopsia). Because the recovering population rebuilt from that tiny crew, around 10% of Pingelap residents today share that color-blindness allele, more than 3,000 times higher than anywhere else on Earth.',
     realWorldReceiptBn:
@@ -103,26 +103,26 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'DNA Typo Drama',
     badgeBn: 'ডিএনএ কপি-ভুল নাটক',
     readMinutes: 3,
-    titleEn: 'Your Cells Made a Spelling Typo, and Suddenly Everyone Wants the Remixed Coat',
-    titleBn: 'কোষের কপি করতে সামান্য বানান ভুল, আর তাতেই বদলে গেল পুরো বংশের চেহারা',
-    subtitleEn: 'Why glowing mutant rings in the arena never read the environment memo before popping up.',
+    titleEn: 'Where new beetle colors come from',
+    titleBn: 'ডিএনএ কপি করতে সামান্য ভুলে নতুন রঙের জন্ম',
+    subtitleEn: 'Mutations arise during DNA copying without knowing which color will help later.',
     subtitleBn: 'সিমুলেশনের সোনালি-বেগুনি রিংয়ের মিউট্যান্টরা কেন পরিবেশের চাহিদা না জেনেই জন্ম নেয়।',
     hookEn:
-      'Here is the biggest plot twist in genetics: DNA polymerase does not look out the window to check if beetles are living on dark basalt rock or green leaves before making a copy.',
+      'DNA polymerase does not check whether beetles live on dark basalt rock or green leaves before copying a genome.',
     hookBn:
       'জিনতত্ত্বের সবচেয়ে বড় চমক হলো: ডিএনএ কপি করার এনজাইম কখনোই জানালা দিয়ে উঁকি দিয়ে দেখে না পোকাটা কালো পাথরে বসে আছে নাকি সবুজ পাতায়!',
     teaParagraphsEn: [
-      'Those glowing gold-violet halos you spot in the simulation appear blindly. Whenever a beetle copies its genome to make offspring, a molecular typo (say, switching a single nucleotide in a pigmentation gene like Mc1r) happens at your chosen mutation rate, completely oblivious to whether the new wing color helps or gets the poor beetle eaten in five seconds.',
-      'Think of mutation as nature’s messy rough-draft generator, not a wish-fulfillment genie. Even after Leaf Green beetles reach 100% and look unstoppable, random DNA flips quietly sprinkle fresh Desert Tan or Autumn Crimson outliers back into the forest. Usually predators immediately clear them out, unless the climate suddenly flips.',
-      'And when the scenery DOES flip (like volcanic ash blanketing a green valley), natural selection does not sit down and invent a dark coat from scratch. It simply shops from the accidental typos mutation already leaked into the crowd.',
+      'Those glowing gold-violet halos in the simulation appear blindly. Whenever a beetle copies its genome for offspring, a single-base error (for instance, in a pigmentation gene like Mc1r) happens at your chosen mutation rate, regardless of whether the new wing color helps or gets the beetle spotted right away.',
+      'Mutation generates raw errors rather than planned solutions. Even after Leaf Green beetles reach 100%, random DNA flips continue introducing occasional Desert Tan or Autumn Crimson outliers into the forest. Predators usually clear them out unless the habitat changes.',
+      'When the background turns to dark volcanic ash, natural selection does not invent a dark coat on demand. It filters the accidental variants mutation has already put into the crowd.',
     ],
     teaParagraphsBn: [
       'সিমুলেশনে যে সোনালি-বেগুনি আলোর বৃত্তে ঘেরা নতুন পোকা দেখছেন, ওগুলো কিন্তু কোনো পরিকল্পনা ছাড়াই জন্মায়। প্রতিটি প্রজন্মে ডিএনএ কপি হওয়ার সময় সামান্য এক-দুটি অক্ষর বদলে যায়, তা সেই নতুন রঙ পোকাটার উপকার করুক আর পাঁচ সেকেন্ডের মধ্যে পাখির পেটে যাক।',
       'মিউটেশনকে জাদুর প্রদীপ ভাববেন না; এটি মূলত প্রকৃতির অগোছালো খসড়া লেখক। পাতা-সবুজ পোকারা ১০০% জায়গা দখল করে নেওয়ার পরও হঠাৎ ডিএনএ ফ্লিপের কারণে মাঝে মাঝেই মরু-বাদামি বা শরৎ-লাল ছানা জন্ম নেয়। পরিবেশ স্থির থাকলে শিকারি ওদের ধরে নেয়, কিন্তু পরিবেশ বদলালেই খেলা ঘুরে যায়।',
       'হঠাৎ বন পুড়ে কালো ছাই হলে প্রকৃতি বসে বসে নতুন করে কালো রঙ বানায় না। বরং আগে থেকেই ডিএনএ-র বানান ভুলে যে কালো পোকাগুলো মাঝে মাঝে জন্মাচ্ছিল, তাদেরকেই হাতে তুলে নায়ক বানিয়ে দেয়।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: Luria-Delbruck Fluctuation Test & Rock Pocket Mice',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: লুরিয়া-ডেলব্রুক পরীক্ষা ও পাথুরে ইঁদুর',
+    realWorldReceiptTitleEn: 'Luria-Delbruck Fluctuation Test and Rock Pocket Mice',
+    realWorldReceiptTitleBn: 'লুরিয়া-ডেলব্রুক পরীক্ষা ও পাথুরে ইঁদুর',
     realWorldReceiptEn:
       'In 1943, Salvador Luria and Max Delbruck proved bacteria develop antibiotic/phage-resistance mutations BEFORE ever touching the threat. Decades later in New Mexico, biologists showed single-letter DNA typos in the Mc1r pigment gene spontaneously turn sandy pocket mice pitch black, making them instant heroes on ancient dark lava flows.',
     realWorldReceiptBn:
@@ -151,26 +151,26 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'Population Scoreboard',
     badgeBn: 'জনসংখ্যার লাইভ স্কোরবোর্ড',
     readMinutes: 3,
-    titleEn: 'Reading the Forest Scoreboard: Why Percentages Never Lie About Evolution',
-    titleBn: 'বনের লাইভ স্কোরবোর্ড: শতকরা হিসাব যেভাবে বিবর্তনের আসল গল্প ফাঁস করে দেয়',
-    subtitleEn: 'Forget individual drama for one second: evolution literally means the morph share bars moved.',
+    titleEn: 'What the Morph Shares scoreboard measures',
+    titleBn: 'বনের লাইভ স্কোরবোর্ডে রঙের শতকরা হিসাব',
+    subtitleEn: 'Single animals live and die with their genes, while population percentages shift across generations.',
     subtitleBn: 'একটি পোকার গল্প নয়, পুরো দলের শতকরা অনুপাতের বদলই হলো বিজ্ঞানের ভাষায় বিবর্তন।',
     hookEn:
-      'Want to sound instantly smarter than half the internet? Here is the tea: single organisms never evolve during their lifetime. Only those four percentage pills on the Morph Shares scoreboard actually evolve.',
+      'Single organisms do not evolve during their lifetime. Only the percentages across a population change from one generation to the next.',
     hookBn:
       'একটা দারুণ সত্যি জানেন? কোনো একটা নির্দিষ্ট প্রাণী সারাজীবনে কখনোই "বিবর্তিত" হয় না। বিবর্তন ঘটে কেবল এই স্কোরবোর্ডের শতকরা অনুপাতগুলোতে!',
     teaParagraphsEn: [
-      'A single Volcanic Slate beetle cannot grit its teeth and repaint its shell Leaf Green before noon. It lives and dies wearing the shell genetics gave it. What shifts from Generation 1 to Generation 61 is the share of Leaf Green vs. Desert Tan vs. Autumn Crimson vs. Volcanic Slate across the whole crowd.',
-      'Those four live percentages are literally allele or genotype frequencies in action. Before selection starts, Hardy-Weinberg math acts like a frozen scoreboard: without selection, mutation, drift, or migration, those percentages would stay glued at 7% and 93% until the end of time.',
-      'Watch those pills closely while tweaking your sliders: the moment any morph’s share climbs steadily generation after generation, you are watching directional evolution live in real time, measurable down to the exact decimal.',
+      'A single Volcanic Slate beetle cannot repaint its shell Leaf Green before noon. It lives and dies with the shell genetics gave it. What shifts from Generation 1 to Generation 61 is the share of Leaf Green, Desert Tan, Autumn Crimson, and Volcanic Slate across the whole group.',
+      'Those four live percentages track allele or phenotype frequencies. Without selection, mutation, drift, or migration, Hardy-Weinberg equilibrium keeps those shares fixed at 7% and 93% generation after generation.',
+      'Watch those bars when you move the sliders. Whenever one color climbs steadily over generations, directional evolution is happening across the population.',
     ],
     teaParagraphsBn: [
       'একটা কালো ভলক্যানিক পোকা সারাদিন চেষ্টা করলেও নিজের খোলসটা সবুজ রঙ করতে পারবে না। জিনের দেওয়া রঙ নিয়েই তাকে বাঁচতে বা মরতে হবে। কিন্তু ১ম প্রজন্ম থেকে ৬১তম প্রজন্মে যেতে যেতে পুরো দলে সবুজ বনাম বাদামি বনাম লাল পোকার শতকরা ভাগটাই আমূল বদলে যায়।',
       'এই চারটি লাইভ শতাংশই আসলে অ্যালিল বা ফিনোটাইপ ফ্রিকোয়েন্সি। যদি কোনো নির্বাচন, মিউটেশন বা ভাগ্যের খেলা না থাকত, তবে হার্ডি-ওয়াইনবার্গ সূত্র অনুযায়ী এই স্কোরবোর্ড অনন্তকাল ধরে একই সংখ্যায় জমে থাকত।',
       'স্লাইডার সরিয়ে অনুপাতগুলোর দিকে তাকান: যখনই কোনো এক রঙের শেয়ার ধারাবাহিকভাবে চড়তে থাকে, বুঝবেন আপনার চোখের সামনেই শতকরা অঙ্কের হিসাবে বিবর্তন ঘটছে।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: CoVariants Genome Dashboard (SARS-CoV-2 Variants)',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: কো-ভ্যারিয়েন্টস ড্যাশবোর্ডে করোনা ভ্যারিয়েন্টের শতকরা হিসাব',
+    realWorldReceiptTitleEn: 'CoVariants SARS-CoV-2 Genome Tracking (2021–2022)',
+    realWorldReceiptTitleBn: 'কো-ভ্যারিয়েন্টস ড্যাশবোর্ডে করোনা ভ্যারিয়েন্টের শতকরা হিসাব',
     realWorldReceiptEn:
       'During 2021–2022, epidemiologists tracked SARS-CoV-2 the exact same way these morph pills work: plotting weekly shares of Alpha, Delta, and Omicron across sequenced genomes. Within months, Omicron’s scoreboard bar shot from under 1% to nearly 100%, outcompeting Delta worldwide.',
     realWorldReceiptBn:
@@ -199,26 +199,26 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'Act I · Standing Variation',
     badgeBn: 'প্রথম অঙ্ক · লুকানো নায়ক',
     readMinutes: 4,
-    titleEn: 'Nobody Invited the ~7% Weirdo Morph, Until Everything Caught Fire',
-    titleBn: 'শুরুতে যাদের কেউ পাত্তা দেয়নি, সেই ৭% ব্যতিক্রমী দলই যখন গল্পের মোড় ঘুরিয়ে দিল',
-    subtitleEn: 'Why "standing genetic variation" at Generation 1 is evolution’s favorite emergency backup drive.',
+    titleEn: 'How a rare 7% variant rescues the population',
+    titleBn: 'শুরুর মাত্র ৭% ব্যতিক্রমী দল যেভাবে পুরো প্রজাতি বাঁচায়',
+    subtitleEn: 'Standing genetic variation in Generation 1 provides an emergency genetic backup when the environment shifts.',
     subtitleBn: 'কেন শুরুর দলে লুকিয়ে থাকা ২–৩টি ভিন্ন রঙের পোকাই বিপদের দিনে পুরো প্রজাতিকে বাঁচিয়ে দেয়।',
     hookEn:
-      'Picture Generation 1 like the opening scene of a heist movie: 93% of the beetles look flashy and comfortable for yesterday’s scenery, while two or three oddballs sit awkwardly in the corner wearing ~7% rare camouflage.',
+      'At Generation 1, about 93% of the beetles match the old scenery while two or three individuals (around 7%) carry a rare color that stands out.',
     hookBn:
       '১ম প্রজন্মের শুরুটা অনেকটা থ্রিলার সিনেমার মতো: দলের ৯৩% পোকা পুরনো দিনের পরিবেশে বেশ আরামে আছে, আর কোণায় চুপচাপ বসে আছে মাত্র ২–৩টি (~৭%) অদ্ভুত রঙের পোকা।',
     teaParagraphsEn: [
-      'Why does any population keep rare variants around before a crisis even starts? Because genomes are messy archives full of standing genetic variation: old alleles, heterozygous carriers, and subtle pigmentation tweaks left over from past generations.',
-      'If a forest suddenly switches from lush canopy to dry desert sand or crimson autumn leaf litter, a genetically uniform clone army of 100% Green beetles would be wiped out overnight. Those unassuming 2 or 3 rare survivors already standing in the crowd act like an insurance policy.',
-      'Of course, being rare has its own drama! When only two individuals carry the winning tint at Generation 1, one clumsy accident before they mate can erase the savior lineage completely (remember Genetic Drift!). That is why initial survival is always a cliffhanger.',
+      'Populations carry rare variants before any crisis starts because genomes hold standing genetic variation: old alleles, heterozygous carriers, and small pigmentation differences kept from earlier generations.',
+      'If a forest shifts from green canopy to dry desert sand or autumn leaf litter, a genetically uniform group of 100% Green beetles faces extinction. The two or three rare survivors already in the population prevent a complete wipeout.',
+      'Being rare is still risky. When only two beetles carry the helpful tint in Generation 1, a single accident before mating can erase the lineage before selection has time to act.',
     ],
     teaParagraphsBn: [
       'সংকট শুরু হওয়ার আগেই একটা দলে এত রকম বৈচিত্র্য জমে থাকে কীভাবে? কারণ প্রতিটি প্রাণীর জিনোমে অতীতের নানা প্রজন্মের স্মৃতি ও সুপ্ত জিন লুকানো থাকে, যাকে বলে স্ট্যান্ডিং জেনেটিক ভেরিয়েশন।',
       'হঠাৎ বনের সব পাতা শুকিয়ে মরুভূমির বালু বা শরতের লাল পাতায় ভরে গেলে যদি দলের ১০০% পোকাই একই সবুজ রঙের হতো, তবে এক রাতেই পুরো প্রজাতি শেষ হয়ে যেত। শুরুর সেই মাত্র ২–৩টি বিরল পোকা যেন পুরো দলের জন্য জীবনবিমা হিসেবে কাজ করে।',
       'তবে শুরুতে সংখ্যালঘু হওয়ার ঝুঁকিও বিশাল! মাত্র দু-তিনটি পোকা থাকায় বংশবৃদ্ধির আগেই ওরা দুর্ঘটনায় মারা পড়লে পুরো জয়ী লাইনটাই প্রথম প্রজন্মে হারিয়ে যেতে পারে। তাই শুরুর অধ্যায়টা সব সময়ই টানটান উত্তেজনার।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: Oceanic Sticklebacks Invading Freshwater Lakes',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: সমুদ্র থেকে মিঠাপানির হ্রদে আসা স্টিকলব্যাক মাছ',
+    realWorldReceiptTitleEn: 'Oceanic Sticklebacks Colonizing Freshwater Lakes',
+    realWorldReceiptTitleBn: 'সমুদ্র থেকে মিঠাপানির হ্রদে আসা স্টিকলব্যাক মাছ',
     realWorldReceiptEn:
       'When Ice Age glaciers melted and marine threespine stickleback fish got trapped in freshwater lakes, biologists wondered how they rapidly shed heavy armor plating in just decades. DNA sequencing revealed the low-armor Eda allele was already hiding at ~1% frequency as rare standing variation inside ocean populations.',
     realWorldReceiptBn:
@@ -247,12 +247,12 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'Act II · Differential Survival',
     badgeBn: 'দ্বিতীয় অঙ্ক · শিকারির চোখ',
     readMinutes: 3,
-    titleEn: 'Predators Are Not Biologists: They Just Eat Whoever Pops Out Against the Floor',
-    titleBn: 'পাখিরা জিনতত্ত্ব পড়ে না: পটভূমির সাথে যার রঙ মেলে না, তাকেই আগে ধরে খায়',
-    subtitleEn: 'How visual contrast creates selective mortality s, turning camouflage into cold math.',
+    titleEn: 'How predators sort colors by visual contrast',
+    titleBn: 'পটভূমির বৈসাদৃশ্যে শিকারি পাখির বাছাই',
+    subtitleEn: 'Contrast against the forest floor creates selective mortality s against mismatched beetles.',
     subtitleBn: 'রঙের বৈসাদৃশ্য কীভাবে সিলেকশন চাপ তৈরি করে এবং পটভূমির সাথে মিশে যাওয়াকে টিকে থাকার চাবিকাঠি বানায়।',
     hookEn:
-      'If you ever feel bad watching Leaf Green or Volcanic Slate beetles vanish in Act II of the simulation, remember: birds are not evil villains holding a grudge. They are hungry hunters taking the easiest snack on screen.',
+      'When Leaf Green or Volcanic Slate beetles vanish in Act II, birds are simply catching whichever beetles stand out most against the ground.',
     hookBn:
       'সিমুলেশনের দ্বিতীয় ধাপে বেমানান রঙের পোকাগুলোকে হারিয়ে যেতে দেখে মন খারাপ হলে মনে রাখবেন: পাখিগুলো কারো ওপর রাগ করে শিকার করছে না, তারা কেবল যে খাবারটা সবচেয়ে সহজে চোখে পড়ে, সেটাই বেছে নিচ্ছে।',
     teaParagraphsEn: [
@@ -265,8 +265,8 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
       'এই অসম শিকার হওয়ার হার থেকেই তৈরি হয় সিলেকশন সহগ s। যখন s = 0 থাকে, পাখি রঙ না দেখেই আন্দাজে ধরে (অর্থাৎ জেনেটিক ড্রিফট)। কিন্তু s বাড়ালেই ভুল রঙ পরা মানে প্রতি প্রজন্মে বংশবিস্তারের আগেই ধরা পড়ার চড়া দাম গোনা।',
       'সিমুলেশনে বাসস্থানটা বদলে সবুজ পাতা থেকে মরুভূমি বা কালো লাভায় নিয়ে দেখুন: গতকালের নায়ক এক মুহূর্তে শিকারির সহজ টার্গেট হয়ে যাবে! বিবর্তনে কোনো রঙই চিরস্থায়ীভাবে "সেরা" নয়; পরিবেশের সাথে মানিয়ে যাওয়াই আসল।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: Manchester Peppered Moths (H.B.D. Kettlewell & M. Majerus)',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: শিল্পবিপ্লবের ম্যানচেস্টারের পেপার্ড মথ',
+    realWorldReceiptTitleEn: 'Manchester Peppered Moths (Kettlewell and Majerus)',
+    realWorldReceiptTitleBn: 'শিল্পবিপ্লবের ম্যানচেস্টারের পেপার্ড মথ',
     realWorldReceiptEn:
       'Before factories darkened English oak bark with soot in the 1800s, speckled pale peppered moths hid effortlessly while dark melanic mutants were eaten fast by birds. By 1895, 98% of Manchester moths were pitch dark. When Clean Air laws brought pale lichen back after 1970, birds ate the dark ones again and pale moths surged right back.',
     realWorldReceiptBn:
@@ -295,26 +295,26 @@ export const EVOLUTION_GOSSIP_STORIES: Record<GossipTopicId, EvolutionGossipStor
     badgeEn: 'Act III · Selective Sweep',
     badgeBn: 'তৃতীয় অঙ্ক · চূড়ান্ত দখল',
     readMinutes: 4,
-    titleEn: 'How the 7% Underdog Quietly Took Over 100% of the Forest (No Mercy Left)',
-    titleBn: 'কীভাবে মাত্র ৭% থেকে শুরু করা এক দল নীরবে বনের ১০০% রাজত্ব দখল করে নিল',
-    subtitleEn: 'Compounding reproduction curves, S-shaped fixation, and why winning wipes out old diversity.',
+    titleEn: 'How one favored variant reaches 100%',
+    titleBn: 'মাত্র ৭% থেকে একটি রঙের ১০০% দখল',
+    subtitleEn: 'Compounding reproduction drives an S-shaped sweep that replaces competing colors.',
     subtitleBn: 'চক্রবৃদ্ধি হারে বংশবৃদ্ধি, S-আকৃতির গ্রাফ এবং কেন একটির চূড়ান্ত জয়ে বাকি রঙগুলো ০% হয়ে যায়।',
     hookEn:
-      'Do not blink between Generation 10 and Generation 40: compound interest works for DNA even harder than it works for Wall Street, turning a tiny edge into a clean 100% sweep.',
+      'Between Generation 10 and Generation 40, a small survival advantage compounds across generations until the favored color fills the habitat.',
     hookBn:
       '১০ থেকে ৪০ প্রজন্মের মাঝখানে চোখ সরাবেন না: ব্যাংকের চক্রবৃদ্ধি সুদের চেয়েও দ্রুত কাজ করে ডিএনএ-র বংশবৃদ্ধি, যা সামান্য সুবিধাকেও কয়েক প্রজন্মেই ১০০% একচ্ছত্র আধিপত্যে বদলে দেয়।',
     teaParagraphsEn: [
-      'Watch the live area chart inside the lab and you will notice an unmistakable S-curve. When the winning morph is very rare (near 5%), takeoff feels sluggish because there simply are not many parents carrying it yet. Once it hits the messy middle around 50%, diversity peaks and change shoots upward at maximum speed.',
-      'Afterward, the runners-up face compounding starvation for breeding spots. Even if they escape predators half the time, fixed population space means every extra Autumn Crimson hatchling leaves one fewer seat for Leaf Green or Volcanic Slate. Within dozens of generations, the losing colors hit 0% and go locally extinct.',
-      'And here is the twist biologists obsess over: a selective sweep actually erases genetic diversity in the short run! When one morph hits fixation (100%), the forest becomes uniform, ready for mutation and migration to slowly rebuild variation before the next environmental surprise hits.',
+      'The live area chart inside the lab traces an S-curve. When the winning morph is rare (near 5%), growth starts slowly because few parents carry that color yet. Near 50%, diversity peaks and change speeds up.',
+      'Runners-up then run out of breeding spots. Even if they escape predators half the time, fixed space means each extra Autumn Crimson hatchling leaves one fewer spot for Leaf Green or Volcanic Slate. Within dozens of generations, the losing colors hit 0%.',
+      'A selective sweep reduces genetic diversity in the short run. Once one color reaches 100%, the population becomes uniform until mutation and migration rebuild variety before the next environmental shift.',
     ],
     teaParagraphsBn: [
       'ল্যাবের লাইভ গ্রাফটার দিকে তাকালে দেখবেন সেটা ঠিক ইংরেজি S অক্ষরের মতো এগোচ্ছে। জয়ী রঙ যখন খুব কম (~৫%) থাকে, তখন সংখ্যা ধীরে বাড়ে; কারণ ছানা দেওয়ার মতো মা-বাবা তখনো কম। কিন্তু একবার ৫০%-এর কাছাকাছি পৌঁছালেই বৈচিত্র্য সর্বোচ্চ হয় এবং পরিবর্তনের গতি রকেটের মতো উঠে যায়।',
       'এরপর হেরে যাওয়া রঙগুলোর জন্য প্রজন্মের পর প্রজন্ম টিকে থাকা অসম্ভব হয়ে পড়ে। সীমিত জায়গায় জয়ী রঙের প্রতিটি নতুন ছানা মানে অন্য রঙের একজনের জায়গা কমে যাওয়া। এভাবেই কয়েক ডজন প্রজন্মের ভেতর বেমানান রঙগুলো ০%-এ নেমে বিলুপ্ত হয়ে যায়।',
       'আর এখানেই মজার বৈপরীত্য: প্রাকৃতিক নির্বাচন কিন্তু শেষ ধাপে জেনেটিক বৈচিত্র্য কমিয়ে ১০০% একরূপতা তৈরি করে! এরপর আবার অনেক বছর ধরে নতুন মিউটেশন জমে দলটিকে ভবিষ্যতের অজানা পরিবর্তনের জন্য প্রস্তুত করতে থাকে।',
     ],
-    realWorldReceiptTitleEn: 'Real-World Receipt: Adult Lactase Persistence & Delta-to-Omicron Sweeps',
-    realWorldReceiptTitleBn: 'বাস্তব প্রমাণ: মানুষের ল্যাকটেজ জিন ও করোনার ওমিক্রন দখল',
+    realWorldReceiptTitleEn: 'Adult Lactase Persistence and Viral Variant Sweeps',
+    realWorldReceiptTitleBn: 'মানুষের ল্যাকটেজ জিন ও করোনার ওমিক্রন দখল',
     realWorldReceiptEn:
       'About 7,500–10,000 years ago, cattle herding turned adult milk digestion (lactase persistence) into a huge survival edge (~s = 0.05). Within roughly 300–400 generations, rare lactase-persistence alleles swept to ~98% across northern Europe. Modern viral sweeps happen even faster: Omicron swept close to 100% globally inside a single winter.',
     realWorldReceiptBn:

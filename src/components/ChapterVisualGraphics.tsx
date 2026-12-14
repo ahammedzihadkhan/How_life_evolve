@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BioinfoAnalogySvg, BioinfoMechanismSvg } from './visuals/BioinfoVisuals';
 import { CellbioAnalogySvg, CellbioMechanismSvg } from './visuals/CellbioVisuals';
 import { EvolutionAnalogySvg, EvolutionMechanismSvg } from './visuals/EvolutionVisuals';
+import { FutuymaAnalogySvg, FutuymaMechanismSvg } from './visuals/FutuymaVisuals';
 import { MolbioAnalogySvg, MolbioMechanismSvg } from './visuals/MolbioVisuals';
 
 export function SvgShell({
@@ -118,6 +119,9 @@ export function AnalogyDiagram({ chapterId }: { chapterId: string }) {
   if (chapterId.startsWith('cell-')) {
     return <CellbioAnalogySvg chapterId={chapterId} />;
   }
+  if (chapterId.startsWith('futuyma-')) {
+    return <FutuymaAnalogySvg chapterId={chapterId} />;
+  }
   return <BioinfoAnalogySvg chapterId={chapterId} />;
 }
 
@@ -133,6 +137,9 @@ export function MechanismDiagram({ chapterId }: { chapterId: string }) {
   }
   if (chapterId.startsWith('cell-')) {
     return <CellbioMechanismSvg chapterId={chapterId} />;
+  }
+  if (chapterId.startsWith('futuyma-')) {
+    return <FutuymaMechanismSvg chapterId={chapterId} />;
   }
   return <BioinfoMechanismSvg chapterId={chapterId} />;
 }

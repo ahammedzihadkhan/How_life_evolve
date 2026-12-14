@@ -8,7 +8,7 @@ export const molbioCh02: ChapterData = {
   title: 'Bacterial Operons & Boolean Regulatory Circuits',
   shortTitle: 'Operons & gene logic gates',
   subtitle:
-    'Wait until I spill the tea on how cheap E. coli bacteria wire metabolic genes into physical AND/NOT boolean circuits (the lac and trp operons) using shape-shifting switches and abort hairpins.',
+    'How E. coli bacteria wire metabolic genes into physical AND/NOT boolean circuits (the lac and trp operons) using shape-shifting switches and termination hairpins.',
   estimatedMinutes: 13,
   keywords: ['Operon', 'lac Operon', 'trp Operon', 'CAP-cAMP', 'LacI', 'Attenuation', 'Allostery'],
   sources: ['Weaver Ch. 7 & 9'],
@@ -20,7 +20,7 @@ export const molbioCh02: ChapterData = {
   analogy: {
     title: 'Hardware Middleware Logic Gates Running Microservice Gene Clusters',
     story:
-      'Wait until I tell you how ruthlessly stingy E. coli bacteria are with their energy budget. First, an operon is basically a cluster of related metabolic genes wired behind one shared promoter switch, like bundling related microservices behind a single API flag so the cell toggles the whole crew at once.\n\nE. coli refuses to burn precious ATP compiling heavy lactose-digesting enzymes when easy, ready-to-eat glucose is already sitting in RAM. So it hardwires the lac operon like a physical AND-gate: "Lactose is present (kick off the LacI roadblock)" AND "Glucose is empty (summon the CAP-cAMP booster)" must BOTH evaluate True before RNA Polymerase spins up full blast.',
+      'E. coli bacteria protect their energy budget strictly. An operon is a cluster of related metabolic genes wired behind one shared promoter switch, letting the cell toggle the whole pathway together.\n\nE. coli will not spend ATP building lactose-digesting enzymes when ready-to-eat glucose is already available. Instead, it wires the lac operon like a physical AND-gate: Lactose present (remove the LacI roadblock) AND Glucose absent (summon the CAP-cAMP activator) must both hold true before RNA Polymerase runs at full speed.',
     keyTakeaway:
       'Tiny metabolite molecules act like conformational config flags, snapping onto transcription-factor proteins to bend them ON or OFF in microseconds without changing a single byte of DNA.',
     sceneItems: [

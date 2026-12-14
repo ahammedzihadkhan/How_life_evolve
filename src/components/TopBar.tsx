@@ -105,14 +105,12 @@ export function TopBar({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
   const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
-  const [evo101MenuOpen, setEvo101MenuOpen] = useState(false);
   const [teachMenuOpen, setTeachMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
   const voiceMenuRef = useRef<HTMLDivElement>(null);
-  const evo101MenuRef = useRef<HTMLDivElement>(null);
   const teachMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -159,12 +157,6 @@ export function TopBar({
         setVoiceMenuOpen(false);
       }
       if (
-        evo101MenuRef.current &&
-        !evo101MenuRef.current.contains(e.target as Node)
-      ) {
-        setEvo101MenuOpen(false);
-      }
-      if (
         teachMenuRef.current &&
         !teachMenuRef.current.contains(e.target as Node)
       ) {
@@ -182,12 +174,7 @@ export function TopBar({
   const isBn = lang === 'bn';
 
   return (
-    <header className="topbar-glass sticky top-0 z-30 h-[54px] shrink-0 overflow-visible hairline-b lg:h-[60px]">
-      <div
-        aria-hidden="true"
-        className="scroll-playhead-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
-        style={{ backgroundColor: 'var(--accent)' }}
-      />
+    <header className="topbar-glass font-ui sticky top-0 z-30 h-[46px] shrink-0 overflow-visible lg:h-[60px]">
       <div className="mx-auto flex h-full w-full max-w-none items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
         {/* Left Navigation & Brand Logo Only */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-start">
@@ -195,13 +182,13 @@ export function TopBar({
             type="button"
             onClick={onGoHome}
             aria-label={isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
-            className="nav-tooltip-trigger btn-transition inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] sm:h-10 sm:w-10"
+            className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] sm:h-10 sm:w-10 sm:rounded-[12px]"
             style={{ boxShadow: 'var(--shadow-sm)' }}
           >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0"
+              className="h-4 w-4 shrink-0 sm:h-5 sm:w-5"
               fill="none"
               stroke="var(--accent)"
               strokeWidth="1.9"
@@ -226,7 +213,7 @@ export function TopBar({
           </button>
 
           {/* Desktop/Tablet Inline Chapter Search Popover (sm+) */}
-          <div ref={containerRef} className="relative hidden min-w-0 flex-1 max-w-[240px] sm:block lg:flex-none lg:max-w-none">
+          <div ref={containerRef} className="relative hidden min-w-0 flex-1 max-w-[280px] sm:block lg:flex-none lg:max-w-none">
             <div className="relative flex items-center">
               <Search
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
@@ -241,9 +228,9 @@ export function TopBar({
                   setQuery(e.target.value);
                   setSearchFocused(true);
                 }}
-                placeholder={isBn ? 'খুঁজুন...' : 'Search...'}
-                aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
-                className="h-9 w-full rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 sm:pl-8 sm:pr-7 sm:text-xs lg:w-40 lg:focus:w-52 xl:w-52 xl:focus:w-64 hairline-all focus:border-[var(--accent)]"
+                placeholder={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন' : 'Search How Life Evolves'}
+                aria-label={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন' : 'Search How Life Evolves'}
+                className="h-9 w-full rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 sm:pl-8 sm:pr-7 sm:text-xs lg:w-52 lg:focus:w-60 xl:w-60 xl:focus:w-72 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button
@@ -266,7 +253,7 @@ export function TopBar({
 
             {searchFocused && query.trim().length > 0 && (
               <div
-                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto overflow-x-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-96 lg:top-[64px] lg:sm:top-11"
+                className="surface-card fixed inset-x-3 top-[50px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto overflow-x-hidden rounded-[12px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-96 lg:top-[64px] lg:sm:top-11"
                 style={{ boxShadow: 'var(--shadow-popover)' }}
               >
                 {searchResults.length === 0 ? (
@@ -348,85 +335,39 @@ export function TopBar({
             </span>
           </button>
 
-          {/* Evolution 101 Dropdown */}
-          <div ref={evo101MenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setEvo101MenuOpen((o) => !o);
-                setTeachMenuOpen(false);
-                setSizeMenuOpen(false);
-              }}
-              aria-expanded={evo101MenuOpen}
-              aria-label={isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
-              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
-              style={
-                activeView === 'evo101' || evo101MenuOpen
-                  ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
-                  : {
-                    color: 'var(--ink-secondary)',
-                  }
-              }
-            >
-              <Layers className="h-4 w-4" strokeWidth={1.7} />
-              <ChevronDown
+          {/* Evolution 101 Direct Entry (Chapters appear in the Evolution 101 Explorer Sidebar) */}
+          <button
+            type="button"
+            onClick={() => {
+              setTeachMenuOpen(false);
+              setSizeMenuOpen(false);
+              onOpenEvo101('intro');
+            }}
+            aria-pressed={activeView === 'evo101'}
+            aria-label={isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-9"
+            style={
+              activeView === 'evo101'
+                ? {
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-ink)',
+                }
+                : {
+                  color: 'var(--ink-secondary)',
+                }
+            }
+          >
+            <Layers className="h-4 w-4" strokeWidth={1.7} />
+            {activeView === 'evo101' && (
+              <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-1 bottom-1 h-2.5 w-2.5 opacity-65"
-                strokeWidth={2}
+                className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
-              {(activeView === 'evo101' || evo101MenuOpen) && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
-                />
-              )}
-              {!evo101MenuOpen && (
-                <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-                  {isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
-                </span>
-              )}
-            </button>
-
-            {evo101MenuOpen && (
-              <div
-                className="surface-card fixed inset-x-3 top-[64px] z-50 rounded-[12px] p-2 space-y-1 sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 sm:w-72"
-                style={{ boxShadow: 'var(--shadow-popover)' }}
-              >
-                <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] border-b border-[var(--hairline)]">
-                  {isBn ? 'বিবর্তন ১০১ (৭টি মূল ধাপ)' : 'Evolution 101 Curriculum'}
-                </div>
-                {[
-                  { id: 'intro', num: '01', en: 'An Introduction to Evolution', bn: 'বিবর্তনের সূচনা' },
-                  { id: 'history', num: '02', en: 'The History of Life', bn: 'প্রাণের ইতিহাস ও নকশা' },
-                  { id: 'mechanisms', num: '03', en: 'Mechanisms of Evolution', bn: 'বিবর্তনের প্রক্রিয়া' },
-                  { id: 'microevolution', num: '04', en: 'Microevolution', bn: 'মাইক্রো-ইভোলিউশন' },
-                  { id: 'speciation', num: '05', en: 'Speciation', bn: 'নতুন প্রজাতি সৃষ্টি' },
-                  { id: 'macroevolution', num: '06', en: 'Macroevolution', bn: 'ম্যাক্রো-ইভোলিউশন' },
-                  { id: 'big-issues', num: '07', en: 'The Big Issues', bn: 'গভীর প্রশ্ন ও ডেটা' },
-                ].map((unit) => (
-                  <button
-                    key={unit.id}
-                    type="button"
-                    onClick={() => {
-                      onOpenEvo101(unit.id);
-                      setEvo101MenuOpen(false);
-                    }}
-                    className="btn-transition flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
-                  >
-                    <span className="font-code text-[11px] text-[var(--accent-ink)] tabular-nums">
-                      {unit.num}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-medium">
-                      {isBn ? unit.bn : unit.en}
-                    </span>
-                  </button>
-                ))}
-              </div>
             )}
-          </div>
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
+            </span>
+          </button>
 
           {/* Books Library Page Link */}
           <button
@@ -494,7 +435,6 @@ export function TopBar({
               type="button"
               onClick={() => {
                 setTeachMenuOpen((o) => !o);
-                setEvo101MenuOpen(false);
                 setSizeMenuOpen(false);
               }}
               aria-expanded={teachMenuOpen}
@@ -772,7 +712,6 @@ export function TopBar({
               onClick={() => {
                 setVoiceMenuOpen((o) => !o);
                 setSizeMenuOpen(false);
-                setEvo101MenuOpen(false);
                 setTeachMenuOpen(false);
               }}
               aria-expanded={voiceMenuOpen}
@@ -1165,7 +1104,7 @@ export function TopBar({
       {/* Expandable Full-Width Mobile Search Drawer (< sm) */}
       {mobileSearchOpen && (
         <div
-          className="fixed inset-x-0 top-[54px] z-40 border-b border-[var(--hairline)] bg-[var(--bg-card)] px-3 py-2.5 sm:hidden"
+          className="fixed inset-x-0 top-[46px] z-40 border-b border-[var(--hairline)] bg-[var(--bg-card)] px-3 py-2.5 sm:hidden"
           style={{ boxShadow: 'var(--shadow-popover)' }}
         >
           <div className="relative flex items-center">
@@ -1178,8 +1117,8 @@ export function TopBar({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isBn ? 'যেকোনো অধ্যায় বা বিষয় খুঁজুন...' : 'Search chapters, labs, or topics...'}
-              aria-label={isBn ? 'অধ্যায় খুঁজুন' : 'Search chapters'}
+              placeholder={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন...' : 'Search How Life Evolves...'}
+              aria-label={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন' : 'Search How Life Evolves'}
               className="h-10 w-full rounded-full bg-[var(--bg-raised)] pl-9 pr-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] hairline-all focus:border-[var(--accent)]"
             />
             <button

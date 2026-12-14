@@ -156,7 +156,7 @@ export const BLOG_POSTS: BlogPost[] = [
         id: 'khm-p-evo',
         type: 'paragraph',
         contentEn:
-          'Evolution is a Fact supported by overwhelming evidence from the fossil record, genetics, the geographic distribution of organisms, and directly observed evolutionary change. To explain how evolution occurred, scientists propose hypotheses and build scientific theories that fit together coherently and are continually refined with new discoveries. Just as in this police investigation, scientific explanations grow and sharpen as fresh clues arrive until the full picture stands as an established theory. (Feedback and corrections from science experts are warmly welcome.)',
+          'Evolution is a fact backed by evidence from the fossil record, genetics, biogeography, and directly observed population changes. Scientists build and test hypotheses to explain how evolution works, refining theories as fresh evidence arrives. Just as in a criminal investigation, scientific explanations sharpen with new clues until they form an established theory. (Feedback and corrections from science readers are welcome.)',
         contentBn:
           'বিবর্তন একটি ফ্যাক্ট যা প্রচুর প্রমাণ দ্বারা সমর্থিত। জীবাশ্ম রেকর্ড, জিনগত তথ্য, জীবের ভৌগোলিক বিতরণ এবং পর্যবেক্ষণযোগ্য বিবর্তনসহ বিভিন্ন উৎস থেকে এই প্রমাণ পাওয়া যায়। বিবর্তন কীভাবে ঘটেছে তা ব্যাখ্যা করার জন্য বিজ্ঞানীরা বিভিন্ন হাইপোথিসিস এবং তত্ত্ব তৈরি করেছেন। এই তত্ত্বগুলো একে অপরের সাথে সামঞ্জস্যপূর্ণ এবং ক্রমাগত নতুন তথ্য দ্বারা পরিমার্জিত হচ্ছে। এটি আমাদের মনে করিয়ে দেয় যে তথ্য এবং প্রমাণের ভিত্তিতে ধারণা ও তত্ত্ব তৈরি হয় এবং সেগুলো সময়ের সাথে সাথে পরিবর্তিত হতে পারে। যেমন এই তদন্তে দেখা যাচ্ছে, বিভিন্ন প্রমাণ ও সূত্রের ভিত্তিতে নানা ধারণা ও তত্ত্ব উঠে আসছে এবং সেগুলো ক্রমাগত পরিমার্জিত হচ্ছে। এক পর্যায়ে গিয়ে হত্যাকাণ্ডের আসামি ও কারণ উদঘাটন হলে সেটি তখন প্রতিষ্ঠিত তত্ত্বে পরিণত হবে। (এক্সপার্টরা সংশোধন করে দিবেন)',
       },
@@ -188,8 +188,8 @@ export const BLOG_POSTS: BlogPost[] = [
       'Mounted skeleton comparison of Homo sapiens (left) vs. Homo neanderthalensis composite (right), Photo: Wapondaponda via Wikimedia Commons (CC BY-SA 3.0).',
     coverCaptionBn:
       'Homo sapiens (বামে) ও Homo neanderthalensis (ডানে) পূর্ণাঙ্গ কঙ্কাল প্রদর্শনী · আলোকচিত্র: Wapondaponda (CC BY-SA 3.0)।',
-    title: '3D Kebara 2 Reconstruction: How Neanderthal Skeletons Compare With Homo sapiens',
-    titleBn: '৩ডি কেবারা ২ ও নিয়ান্ডারথাল কঙ্কাল: মানুষের সাথে কোথায় মিল ও কোথায় অমিল?',
+    title: 'Kebara 2 3D Skeleton Comparison',
+    titleBn: 'কেবারা ২ ও নিয়ান্ডারথাল বনাম আধুনিক মানুষের ৩ডি কঙ্কাল',
     excerpt:
       'CT reconstructions of the Kebara 2 thorax overturn old hunched stereotypes: spin a 3D interactive comparator showing why Neanderthals had wider bell-shaped ribcages, compact limbs, and larger average brains.',
     excerptBn:
@@ -382,7 +382,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerptBn:
       'প্রাণীরা ইচ্ছে করে পাতার মতো সবুজ বা বালুর মতো সোনালি হয় না। শুরুর মিশ্র দলে লুকিয়ে থাকা ২–৩% ভাগ্যবান প্রাণী শুধু পরিবেশের সাথে মিশে বেঁচে যায়, বাকিটা পরিবেশই করে।',
     paragraphs: [
-      'One of the biggest misconceptions when people first learn evolution is thinking organisms "try" to adapt, as if a beetle sees green leaves and decides to turn green. In reality, DNA copying makes random variations long before any predator arrives.',
+      'People often assume organisms try to adapt, as if a beetle sees green leaves and decides to turn green. In reality, DNA copying introduces random variation long before any predator arrives.',
       'In the live habitat simulation on our home page, Generation 1 starts as a mixed crowd where the future survivor is rare (~7%). Birds and chameleons do not care about genetic theory, they simply eat whichever beetle stands out against the background.',
       'Switch the same population from Green Leaf to Volcanic Rock or Dry Sand, and the tables flip instantly. A color that guaranteed survival in one habitat becomes a neon target in another. Evolution has no goal; it is a real-time filter shaped by local ecology.',
       '[lab:wright-fisher]',
@@ -423,7 +423,7 @@ export const BLOG_POSTS: BlogPost[] = [
     paragraphs: [
       'Charles Darwin showed how natural selection adapts organisms to their surroundings. Yet Motoo Kimura and Sewall Wright revealed a second, equally fundamental force: Genetic Drift, random sampling error from one generation to the next.',
       'Whenever population size N times selection strength s (N·s) drops below roughly 1–4, blind luck overwhelms camouflage. A drought, flash flood, or wildfire kills individuals regardless of whether their wings match a leaf or basalt rock.',
-      'Try clicking "Test Pure Genetic Drift (s ≈ 0)" in the simulator: watch allele frequencies wander unpredictably until one lineage fixes at 100% and others go extinct, not because it was superior, but because chance rolled the dice.',
+      'Try clicking "Test Pure Genetic Drift (s ≈ 0)" in the simulator: watch allele frequencies wander unpredictably until one lineage fixes at 100% and others disappear, driven only by random chance.',
     ],
     paragraphsBn: [
       'ডারউইন দেখিয়েছিলেন কীভাবে প্রাকৃতিক নির্বাচন প্রাণীদের পরিবেশের সাথে মানিয়ে নেয়। কিন্তু সেওয়াল রাইট আর মোতো কিমুরা দেখালেন আরেকটি শক্তিশালী নিয়ম, জেনেটিক ড্রিফট, মানে এক প্রজন্ম থেকে পরের প্রজন্মে জিন যাওয়ার সময় নেহাত কাকতালীয় ভাগ্যের খেলা।',

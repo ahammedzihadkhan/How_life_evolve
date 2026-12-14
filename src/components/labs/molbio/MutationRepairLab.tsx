@@ -109,10 +109,10 @@ export function MutationRepairLab() {
       spec.id === 'deamination'
         ? 1e-7
         : spec.id === 'uv_dimer'
-        ? 1e-4
-        : spec.id === 'slippage'
-        ? 1e-4
-        : 1e-5;
+          ? 1e-4
+          : spec.id === 'slippage'
+            ? 1e-4
+            : 1e-5;
     const afterProof = proofreadingOn && spec.id === 'tautomer' ? raw * 1e-2 : raw;
     const afterMmr = excisionMmrOn ? afterProof * 1e-3 : afterProof;
     return afterMmr;
@@ -336,10 +336,10 @@ export function MutationRepairLab() {
           ? spec.id === 'deamination'
             ? 'A'
             : spec.id === 'uv_dimer'
-            ? 'G'
-            : spec.id === 'slippage'
-            ? '+G'
-            : 'C'
+              ? 'G'
+              : spec.id === 'slippage'
+                ? '+G'
+                : 'C'
           : spec.templateTop[i];
         ctx.beginPath();
         ctx.arc(bx, yBot - 29, 10, 0, Math.PI * 2);
@@ -496,11 +496,10 @@ export function MutationRepairLab() {
                 setPhase(0);
                 setIsPlaying(true);
               }}
-              className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${
-                selected === d.id
+              className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${selected === d.id
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                   : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
-              }`}
+                }`}
             >
               {d.label}
             </button>
@@ -561,11 +560,10 @@ export function MutationRepairLab() {
                   setIsPlaying(false);
                   setPhase(st.targetPhase);
                 }}
-                className={`btn-transition rounded-[6px] px-2.5 py-1 font-code text-xs ${
-                  activeStage === idx
+                className={`btn-transition rounded-[6px] px-2.5 py-1 font-code text-xs ${activeStage === idx
                     ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-ink)]'
                     : 'surface-tonal text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                }`}
+                  }`}
               >
                 {st.label}
               </button>
@@ -612,11 +610,10 @@ export function MutationRepairLab() {
               setPhase(0);
               setIsPlaying(true);
             }}
-            className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${
-              proofreadingOn
+            className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${proofreadingOn
                 ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'surface-card text-[var(--ink-muted)]'
-            }`}
+              }`}
           >
             3′→5′ Pol Proofreading: {proofreadingOn ? 'Active' : 'Disabled'}
           </button>
@@ -627,11 +624,10 @@ export function MutationRepairLab() {
               setPhase(0);
               setIsPlaying(true);
             }}
-            className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${
-              excisionMmrOn
+            className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${excisionMmrOn
                 ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'surface-card text-[var(--ink-muted)]'
-            }`}
+              }`}
           >
             BER / NER / MMR Scrubber: {excisionMmrOn ? 'Active' : 'Disabled'}
           </button>

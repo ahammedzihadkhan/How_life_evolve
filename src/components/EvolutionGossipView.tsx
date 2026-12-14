@@ -129,7 +129,7 @@ export function EvolutionGossipView({
             <div className="inline-flex items-center gap-1.5 font-code text-xs text-[var(--ink-muted)] tabular-nums">
               <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span>
-                {story.readMinutes} {isBn ? 'মিনিট পড়া' : 'min gossip read'}
+                {story.readMinutes} {isBn ? 'মিনিট পড়া' : 'min read'}
               </span>
             </div>
           </div>
@@ -147,7 +147,7 @@ export function EvolutionGossipView({
         <section className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
             <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span>{isBn ? 'ভেতরের আসল গল্পটা কী?' : 'Spilling the Evolutionary Tea'}</span>
+            <span>{isBn ? 'মূল কথা' : 'The short version'}</span>
           </div>
           <p className="prose-reading text-justify text-sm sm:text-[15.5px] font-medium text-[var(--ink-primary)]">
             {hook}
@@ -171,6 +171,9 @@ export function EvolutionGossipView({
           className="surface-tonal rounded-[14px] p-4 sm:p-5 space-y-2 border-l-4"
           style={{ borderLeftColor: 'var(--accent-amber)' }}
         >
+          <div className="font-code text-[11px] font-medium text-[var(--accent-amber)]">
+            {isBn ? 'বাস্তব উদাহরণ' : 'Real-world example'}
+          </div>
           <h2 className="font-display text-base sm:text-lg text-[var(--ink-primary)]">
             {receiptTitle}
           </h2>

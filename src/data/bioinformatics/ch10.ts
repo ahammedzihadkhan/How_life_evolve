@@ -38,7 +38,7 @@ export const bioinfoCh10: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the grand finale tying CS algorithms straight back to Vol 1–3! While 2D/3D HP protein lattice optimization is NP-complete (motivating heuristics and deep neural predictors like AlphaFold), Waterman Ch. 13 proves planar RNA secondary structure without crossing pseudoknots (hairpins, stems, multibranch loops) decomposes cleanly via O(n³) interval DP: Nussinov maximizes pairs and Zuker minimizes Delta G, while natural proteins still ride Vol 3 / Lynch Ch. 12’s marginal ΔG ≈ -5 to -15 kcal/mol drift cliff!\n\nAcross functional genomics (Weaver Ch. 25), RNA-Seq quantifies transcript spikes across ~20,000 genes, demanding both fold-change effect size and Benjamini-Hochberg False Discovery Rate control.',
+      'While 2D/3D HP protein lattice optimization is NP-complete (motivating heuristics and neural predictors like AlphaFold), Waterman Ch. 13 proves planar RNA secondary structure without crossing pseudoknots (hairpins, stems, multibranch loops) decomposes via O(n³) interval DP: Nussinov maximizes base pairs and Zuker minimizes Delta G, while natural proteins sit near Lynch Ch. 12’s marginal stability edge (ΔG ≈ -5 to -15 kcal/mol).\n\nAcross functional genomics (Weaver Ch. 25), RNA-Seq measures expression changes across ~20,000 genes using both fold-change magnitude and Benjamini-Hochberg False Discovery Rate control.',
     formulas: [
       {
         label: 'Interval RNA Folding DP (Nussinov Principle)',
@@ -52,7 +52,7 @@ export const bioinfoCh10: ChapterData = {
       },
     ],
     breakdowns: [
-      { title: 'Why Water Drives Protein Folding', badge: 'Hydrophobic core', detail: 'Plot twist: folding is mostly about water’s entropy, hiding nonpolar H sidechains inside frees ordered water cages and drops Delta G.' },
+      { title: 'Why Water Drives Protein Folding', badge: 'Hydrophobic core', detail: 'Folding is driven largely by water entropy: burying nonpolar H sidechains frees ordered water cages around them and lowers Delta G.' },
       { title: 'NP-Hard 3D Lattice Folding', badge: 'Search explosion', detail: 'Finding the minimum-energy self-avoiding 2D/3D HP lattice fold is NP-complete, explaining why physics heuristics and deep learning stepped in.' },
       { title: 'Marginal Stability Margin', badge: 'Lynch Ch. 12', detail: 'Remember Vol 3 Ch. 4? Natural proteins aren’t rock-solid, mutation-drift balance parks them at just Delta G ≈ -5 to -15 kcal/mol.' },
       { title: 'Volcano Corner Hits', badge: '|log2FC| & FDR', detail: 'Real biomarkers sit up in the wings: upper-left flags strongly suppressed genes and upper-right highlights strongly induced winners.' },

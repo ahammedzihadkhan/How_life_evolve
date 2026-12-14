@@ -1,4 +1,4 @@
-export type TrackId = 'bioinformatics' | 'molbio' | 'evolution' | 'cellbio';
+export type TrackId = 'bioinformatics' | 'molbio' | 'evolution' | 'cellbio' | 'futuyma';
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -91,6 +91,22 @@ export interface ChapterData {
   };
   practicalExample: CodeExample;
   quiz: QuizQuestion[];
+  comingSoon?: boolean;
+  comingSoonMeta?: {
+    unitLabel: string;
+    pdfPages: [number, number];
+    words: number;
+    visuals: number;
+  };
+  fullTextSource?: {
+    bookSlug: string;
+    markdownAssetUrl: string;
+    assetBaseUrl: string;
+    pdfPages: [number, number];
+    words: number;
+    authors: string;
+    edition: string;
+  };
 }
 
 export type Language = 'en' | 'bn';

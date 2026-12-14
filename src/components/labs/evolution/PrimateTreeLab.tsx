@@ -1,12 +1,18 @@
-import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import {
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   AlertTriangle,
   BookOpen,
   Box,
-  ChevronDown,
   Dna,
   ExternalLink,
   GitBranch,
+  GripHorizontal,
   Layers,
   Maximize2,
   Minimize2,
@@ -26,6 +32,109 @@ import {
 
 type TreeMode = 'tree' | 'myth' | 'chr2';
 type HudTab = 'alive' | 'ancestor' | 'analogy';
+type SelectionKind = 'species' | 'ancestor' | 'fossil' | 'interbreed';
+
+interface InterbreedingEvent {
+  id: string;
+  ma: number;
+  titleEn: string;
+  titleBn: string;
+  badgeEn: string;
+  badgeBn: string;
+  dnaShareEn: string;
+  dnaShareBn: string;
+  summaryEn: string;
+  summaryBn: string;
+  targetA: { kind: 'species' | 'fossil'; id: string; labelEn: string; labelBn: string };
+  targetB: { kind: 'species' | 'fossil'; id: string; labelEn: string; labelBn: string };
+  pathD: string;
+  startPt: { x: number; y: number };
+  endPt: { x: number; y: number };
+  midPt: { x: number; y: number };
+}
+
+const INTERBREEDING_EVENTS: InterbreedingEvent[] = [
+  {
+    id: 'sapiens-neanderthal',
+    ma: 0.05,
+    titleEn: 'Human ↔ Neanderthal Interbreeding',
+    titleBn: 'মানুষ ↔ নিয়ান্ডারথাল সংকরায়ন (জিন প্রবাহ)',
+    badgeEn: 'Gene Flow (~55 to 40 ka)',
+    badgeBn: 'জিন প্রবাহ (~৫৫-৪০ হাজার বছর আগে)',
+    dnaShareEn: '1% to 4% Neanderthal DNA in non-African genomes',
+    dnaShareBn: 'আফ্রিকার বাইরের আধুনিক মানুষে ১% থেকে ৪% নিয়ান্ডারথাল ডিএনএ',
+    summaryEn:
+      'After Homo sapiens expanded out of Africa, groups met and had children with Neanderthals in Eurasia. Those Neanderthal gene variants remain inside billions of living humans today, shaping immunity and metabolism.',
+    summaryBn:
+      'আফ্রিকা থেকে বের হওয়ার পর আধুনিক মানুষ ইউরেশিয়ায় নিয়ান্ডারথালদের সাথে মিলিত হয় এবং সন্তান জন্ম দেয়। সেই মিলনের ফলে আসা ডিএনএ অংশ আজও আমাদের রোগপ্রতিরোধ ও বিপাকে কাজ করে।',
+    targetA: { kind: 'species', id: 'human', labelEn: 'Human (0 Ma)', labelBn: 'মানুষ (০ Ma)' },
+    targetB: { kind: 'fossil', id: 'homo-neanderthalensis', labelEn: 'Neanderthal (†)', labelBn: 'নিয়ান্ডারথাল (†)' },
+    pathD: `M ${maToX(0.8)} 489 C ${maToX(0.45)} 489, ${maToX(0.3)} 465, ${maToX(0.05)} 462`,
+    startPt: { x: maToX(0.8), y: 489 },
+    endPt: { x: maToX(0.05), y: 462 },
+    midPt: { x: maToX(0.42), y: 477 },
+  },
+  {
+    id: 'chimp-bonobo',
+    ma: 0.55,
+    titleEn: 'Chimpanzee ↔ Bonobo Gene Flow',
+    titleBn: 'শিম্পাঞ্জি ↔ বোনোবো সংকরায়ন',
+    badgeEn: 'Gene Flow (~0.5 to 0.2 Ma)',
+    badgeBn: 'জিন প্রবাহ (~০.৫-০.২ Ma)',
+    dnaShareEn: '~1% ancient admixture across Congo Basin',
+    dnaShareBn: 'প্রায় ১% প্রাচীন জিন বিনিময় (কঙ্গো অববাহিকা)',
+    summaryEn:
+      'Whole-genome comparisons show central and eastern chimpanzees carry roughly 1% bonobo ancestry from brief periods when Congo River shifts allowed separated Pan populations to interbreed.',
+    summaryBn:
+      'পুরো জিনোম বিশ্লেষণে দেখা যায়, কঙ্গো নদীর গতিপথ কিছুটা সরে যাওয়ার সময় শিম্পাঞ্জি ও বোনোবো শাখাগুলোর মধ্যে প্রায় ১% জিন বিনিময় হয়েছিল।',
+    targetA: { kind: 'species', id: 'chimp', labelEn: 'Chimpanzee', labelBn: 'শিম্পাঞ্জি' },
+    targetB: { kind: 'species', id: 'bonobo', labelEn: 'Bonobo', labelBn: 'বোনোবো' },
+    pathD: `M 646 353 C 662 365, 662 380, 646 392`,
+    startPt: { x: 646, y: 353 },
+    endPt: { x: 646, y: 392 },
+    midPt: { x: 658, y: 372 },
+  },
+  {
+    id: 'early-hominin-pan',
+    ma: 5.2,
+    titleEn: 'Early Hominin ↔ Pan Split Gene Flow',
+    titleBn: 'আদি হোমিনিন ↔ প্যান বিভাজনকালীন সংকরায়ন',
+    badgeEn: 'Complex Speciation (~6.0 to 5.0 Ma)',
+    badgeBn: 'ধাপে ধাপে বিচ্ছেদ (~৬.০-৫.০ Ma)',
+    dnaShareEn: 'Ongoing hybridization before full isolation',
+    dnaShareBn: 'সম্পূর্ণ বিচ্ছিন্ন হওয়ার আগে একাধিকবার জিন বিনিময়',
+    summaryEn:
+      'Speciation is rarely an instant knife cut. Genomic divergence patterns indicate that early human and ancestral chimp lineages exchanged genes over a protracted window before separating completely.',
+    summaryBn:
+      'প্রজাতির বিভাজন এক দিনে ঘটে না। জিনোম তথ্য ইঙ্গিত দেয়, আদি মানুষ ও শিম্পাঞ্জির পূর্বপুরুষ শাখাগুলো সম্পূর্ণ আলাদা হওয়ার আগে দীর্ঘ সময় ধরে মাঝেমধ্যে সংকরায়নে জড়িয়েছিল।',
+    targetA: { kind: 'species', id: 'human', labelEn: 'Human Lineage', labelBn: 'মানব শাখা' },
+    targetB: { kind: 'species', id: 'chimp', labelEn: 'Pan Lineage', labelBn: 'শিম্পাঞ্জি শাখা' },
+    pathD: `M 505 401 C 522 417, 522 434, 505 449`,
+    startPt: { x: 505, y: 401 },
+    endPt: { x: 505, y: 449 },
+    midPt: { x: 518, y: 425 },
+  },
+];
+
+const ANCESTOR_SHORT_LABEL: Record<string, { en: string; bn: string }> = {
+  'simian-40ma': { en: 'Simian LCA', bn: 'সিমিয়ান পূর্বপুরুষ' },
+  'catarrhine-25ma': { en: 'Catarrhine LCA', bn: 'ক্যাটারাইন পূর্বপুরুষ' },
+  'hominoid-18ma': { en: 'Early Ape LCA', bn: 'আদি এপ পূর্বপুরুষ' },
+  'great-ape-14ma': { en: 'Great Ape LCA', bn: 'মহা-এপ পূর্বপুরুষ' },
+  'african-ape-9ma': { en: 'African Ape LCA', bn: 'আফ্রিকান এপ পূর্বপুরুষ' },
+  'human-chimp-lca-6-5ma': { en: 'Human–Chimp LCA', bn: 'মানুষ–শিম্পাঞ্জি পূর্বপুরুষ' },
+  'pan-lca-2ma': { en: 'Pan LCA', bn: 'প্যান পূর্বপুরুষ' },
+};
+
+const ANCESTOR_DESCENDANTS: Record<string, string[]> = {
+  'simian-40ma': ['new-world-monkey', 'baboon-monkey', 'gibbon', 'orangutan', 'gorilla', 'chimp', 'bonobo', 'human'],
+  'catarrhine-25ma': ['baboon-monkey', 'gibbon', 'orangutan', 'gorilla', 'chimp', 'bonobo', 'human'],
+  'hominoid-18ma': ['gibbon', 'orangutan', 'gorilla', 'chimp', 'bonobo', 'human'],
+  'great-ape-14ma': ['orangutan', 'gorilla', 'chimp', 'bonobo', 'human'],
+  'african-ape-9ma': ['gorilla', 'chimp', 'bonobo', 'human'],
+  'human-chimp-lca-6-5ma': ['chimp', 'bonobo', 'human'],
+  'pan-lca-2ma': ['chimp', 'bonobo'],
+};
 
 interface TreeBranchSegment {
   id: string;
@@ -330,24 +439,32 @@ export function PrimateTreeLab() {
   const [currentMa, setCurrentMa] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [showFossils, setShowFossils] = useState<boolean>(true);
+  const [showInterbreeding, setShowInterbreeding] = useState<boolean>(true);
+  const [selectionKind, setSelectionKind] = useState<SelectionKind>('species');
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<string>('chimp');
   const [selectedAncestorId, setSelectedAncestorId] = useState<string>('human-chimp-lca-6-5ma');
   const [selectedFossilId, setSelectedFossilId] = useState<string | null>(null);
+  const [selectedInterbreedId, setSelectedInterbreedId] = useState<string>(INTERBREEDING_EVENTS[0].id);
 
-  // 3D Camera & Animation Controls
-  const [view3d, setView3d] = useState<boolean>(true);
+  // Minimalistic Flat Cladogram & Optional Animation Controls
+  const [view3d, setView3d] = useState<boolean>(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 9, ry: -6 });
   const [isDraggingTilt, setIsDraggingTilt] = useState<boolean>(false);
-  const [flowParticles, setFlowParticles] = useState<boolean>(true);
+  const [flowParticles, setFlowParticles] = useState<boolean>(false);
 
-  // Floating On-Canvas HUD Popup + Modals
-  const [hudOpen, setHudOpen] = useState<boolean>(true);
+  // Collapsed by default: short explanation opens only when user clicks a branch, node, or species
+  const [hudOpen, setHudOpen] = useState<boolean>(false);
   const [hudTab, setHudTab] = useState<HudTab>('alive');
+  const [hudPos, setHudPos] = useState<{ x: number; y: number }>({ x: 14, y: 14 });
+  const [isDraggingHud, setIsDraggingHud] = useState<boolean>(false);
   const [refsPopupOpen, setRefsPopupOpen] = useState<boolean>(false);
   const [isWindowModal, setIsWindowModal] = useState<boolean>(false);
 
   const refsWrapRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const hudCardRef = useRef<HTMLDivElement>(null);
   const dragOriginRef = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null);
+  const hudDragRef = useRef<{ ptrX: number; ptrY: number; startX: number; startY: number } | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -395,10 +512,13 @@ export function PrimateTreeLab() {
   const activeAncestor =
     data.ancestors.find((a) => a.id === selectedAncestorId) ?? data.ancestors[5];
   const activeFossil = data.fossils.find((f) => f.id === selectedFossilId) ?? null;
+  const activeInterbreed =
+    INTERBREEDING_EVENTS.find((ev) => ev.id === selectedInterbreedId) ?? INTERBREEDING_EVENTS[0];
 
   const handleSelectSpecies = (speciesId: string) => {
     const sp = data.species.find((s) => s.id === speciesId);
     if (!sp) return;
+    setSelectionKind('species');
     setSelectedFossilId(null);
     setSelectedSpeciesId(sp.id);
     setSelectedAncestorId(sp.ancestorId);
@@ -406,6 +526,7 @@ export function PrimateTreeLab() {
   };
 
   const handleSelectAncestor = (ancestorId: string) => {
+    setSelectionKind('ancestor');
     setSelectedFossilId(null);
     setSelectedAncestorId(ancestorId);
     const matching = data.species.find((s) => s.ancestorId === ancestorId);
@@ -415,8 +536,74 @@ export function PrimateTreeLab() {
   };
 
   const handleSelectFossil = (fossilId: string) => {
+    setSelectionKind('fossil');
     setSelectedFossilId(fossilId);
     setHudOpen(true);
+  };
+
+  const handleSelectInterbreed = (eventId: string) => {
+    setSelectionKind('interbreed');
+    setSelectedInterbreedId(eventId);
+    setHudOpen(true);
+  };
+
+  const handleHudPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button')) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    hudDragRef.current = {
+      ptrX: e.clientX,
+      ptrY: e.clientY,
+      startX: hudPos.x,
+      startY: hudPos.y,
+    };
+    setIsDraggingHud(true);
+  };
+
+  const handleHudPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDraggingHud || !hudDragRef.current) return;
+    e.stopPropagation();
+    const dx = e.clientX - hudDragRef.current.ptrX;
+    const dy = e.clientY - hudDragRef.current.ptrY;
+    const stageRect = stageRef.current?.getBoundingClientRect();
+    const hudRect = hudCardRef.current?.getBoundingClientRect();
+    const maxX = stageRect && hudRect ? Math.max(8, stageRect.width - hudRect.width - 8) : 480;
+    const maxY = stageRect && hudRect ? Math.max(8, stageRect.height - hudRect.height - 8) : 320;
+    setHudPos({
+      x: Math.round(Math.max(8, Math.min(maxX, hudDragRef.current.startX + dx))),
+      y: Math.round(Math.max(8, Math.min(maxY, hudDragRef.current.startY + dy))),
+    });
+  };
+
+  const handleHudPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDraggingHud) return;
+    e.stopPropagation();
+    setIsDraggingHud(false);
+    hudDragRef.current = null;
+  };
+
+  const handleSelectBranch = (seg: TreeBranchSegment) => {
+    if (seg.speciesIds.length === 1) {
+      handleSelectSpecies(seg.speciesIds[0]);
+      return;
+    }
+    const matchedAncestor =
+      data.ancestors.find((a) => a.ma === seg.endMa) ??
+      data.ancestors.find((a) => a.ma === seg.startMa);
+    if (matchedAncestor) {
+      handleSelectAncestor(matchedAncestor.id);
+    } else if (seg.speciesIds[0]) {
+      handleSelectSpecies(seg.speciesIds[0]);
+    }
+  };
+
+  const handleStageClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('[data-hud-overlay]') || target?.closest('[data-interactive-node]')) {
+      return;
+    }
+    setHudOpen(false);
   };
 
   const replayFrom40Ma = () => {
@@ -451,9 +638,12 @@ export function PrimateTreeLab() {
   };
 
   const timeScrubberX = maToX(currentMa);
-  const selectValue = activeFossil ? `fossil:${activeFossil.id}` : `species:${selectedSpeciesId}`;
-  const shadowOffsetX = view3d ? Number((8 - tilt.ry * 0.6).toFixed(1)) : 4;
-  const shadowOffsetY = view3d ? Number((12 + tilt.rx * 0.5).toFixed(1)) : 6;
+  const selectValue =
+    selectionKind === 'fossil' && activeFossil
+      ? `fossil:${activeFossil.id}`
+      : selectionKind === 'ancestor'
+        ? `ancestor:${selectedAncestorId}`
+        : `species:${selectedSpeciesId}`;
 
   const renderSimulationSurface = (inModal: boolean) => (
     <SimulationWindow
@@ -476,7 +666,7 @@ export function PrimateTreeLab() {
           options={[
             {
               value: 'tree',
-              label: isBn ? '৩ডি বৃক্ষ' : '3D Tree',
+              label: isBn ? 'বৃক্ষ' : 'Tree',
               icon: <GitBranch className="h-3 w-3" />,
             },
             {
@@ -645,6 +835,28 @@ export function PrimateTreeLab() {
                 <Layers className="h-3.5 w-3.5" />
                 <span>{isBn ? 'জীবাশ্ম (†)' : 'Show Fossils (†)'}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setShowInterbreeding((v) => !v)}
+                className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-xs font-medium"
+                style={
+                  showInterbreeding
+                    ? {
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--accent-ink)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--hairline)',
+                        color: 'var(--ink-muted)',
+                      }
+                }
+              >
+                <span aria-hidden="true" className="font-code text-xs leading-none">⋯</span>
+                <span>{isBn ? 'সংকরায়ন' : 'Interbreeding'}</span>
+              </button>
             </div>
 
             <button
@@ -663,51 +875,94 @@ export function PrimateTreeLab() {
       }
     >
 
-      {/* MODE: WRONG LADDER MYTH (High-Contrast 3D Specimen Stage) */}
+      {/* MODE: WRONG LADDER MYTH (Minimalistic Card Comparison with Real Photos) */}
       {mode === 'myth' && (
-        <div className="rounded-[14px] border border-teal-500/25 bg-[#071117] p-4 space-y-3 text-slate-100">
-          <svg
-            viewBox="0 0 820 160"
-            className="svg-unbounded w-full h-auto max-h-[240px]"
-            role="img"
-            aria-label="False linear ladder diagram struck out"
-          >
-            <defs>
-              <linearGradient id="myth-card-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#122631" />
-                <stop offset="100%" stopColor="#09141a" />
-              </linearGradient>
-            </defs>
-            <rect x="20" y="24" width="180" height="64" rx="12" fill="url(#myth-card-grad)" stroke="rgba(148,163,184,0.35)" strokeWidth="1.4" />
-            <text x="110" y="51" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#f8fafc">Baboon / Monkey</text>
-            <text x="110" y="72" textAnchor="middle" fontSize="11" fill="#94a3b8">Living cousin (0 Ma)</text>
-
-            <line x1="200" y1="56" x2="310" y2="56" stroke="#fb7185" strokeWidth="3" strokeDasharray="6 4" />
-
-            <rect x="310" y="24" width="190" height="64" rx="12" fill="url(#myth-card-grad)" stroke="rgba(148,163,184,0.35)" strokeWidth="1.4" />
-            <text x="405" y="51" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#f8fafc">Chimpanzee & Bonobo</text>
-            <text x="405" y="72" textAnchor="middle" fontSize="11" fill="#94a3b8">Living cousins (0 Ma)</text>
-
-            <line x1="500" y1="56" x2="610" y2="56" stroke="#fb7185" strokeWidth="3" strokeDasharray="6 4" />
-
-            <rect x="610" y="24" width="180" height="64" rx="12" fill="url(#myth-card-grad)" stroke="#2dd4bf" strokeWidth="1.6" />
-            <text x="700" y="51" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#f8fafc">Human (0 Ma)</text>
-            <text x="700" y="72" textAnchor="middle" fontSize="11" fill="#5eead4">Sole living hominin</text>
-
-            <g stroke="#fb7185" strokeWidth="3.5" strokeLinecap="round">
-              <line x1="244" y1="42" x2="266" y2="70" />
-              <line x1="266" y1="42" x2="244" y2="70" />
-              <line x1="544" y1="42" x2="566" y2="70" />
-              <line x1="566" y1="42" x2="544" y2="70" />
-            </g>
-
-            <text x="410" y="130" textAnchor="middle" fontSize="13" fontWeight="600" fill="#fda4af">
+        <div className="rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-4">
+          <div className="space-y-1">
+            <h4 className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
               {isBn
-                ? 'আজকের জীবিত বানর বা শিম্পাঞ্জি কখনোই আমাদের পূর্বপুরুষ ছিল না, তারা আমাদের সমসাময়িক চাচাতো শাখা।'
-                : 'Living monkeys and chimps are our cousins today, never rungs on an ancestral ladder.'}
-            </text>
-          </svg>
-          <div className="flex justify-end">
+                ? 'বিবর্তন কোনো সোজা মই নয়, এটি সমান্তরাল শাখাবৃক্ষ'
+                : 'Why living monkeys and chimps are cousins, not ancestors'}
+            </h4>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {isBn
+                ? 'আজকের জীবিত বেবুন, শিম্পাঞ্জি ও মানুষ একই সময়ে (০ Ma) নিজ নিজ শাখায় বেঁচে আছে।'
+                : 'All three lineages live in parallel today (0 Ma) and trace back to shared ancestors rather than forming a linear ladder.'}
+            </p>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
+            {[
+              {
+                img: './specimens/myth-baboon.jpg',
+                alt: 'Olive baboon (Papio anubis) with juvenile in Serengeti National Park',
+                name: isBn ? 'বেবুন ও বানর' : 'Baboon / Monkey',
+                sub: isBn ? 'জীবিত শাখা · ০ Ma' : 'Living cousin · 0 Ma',
+                highlight: false,
+              },
+              {
+                img: './specimens/myth-chimp.jpg',
+                alt: 'Chimpanzee (Pan troglodytes) portrait',
+                name: isBn ? 'শিম্পাঞ্জি ও বোনোবো' : 'Chimpanzee & Bonobo',
+                sub: isBn ? 'নিকটতম জীবিত শাখা · ০ Ma' : 'Closest living cousins · 0 Ma',
+                highlight: false,
+              },
+              {
+                img: './specimens/myth-human.jpg',
+                alt: 'Homo sapiens facial and body reconstruction model',
+                name: isBn ? 'আধুনিক মানুষ (Homo sapiens)' : 'Human (Homo sapiens)',
+                sub: isBn ? 'একমাত্র জীবিত হোমিনিন · ০ Ma' : 'Sole living hominin · 0 Ma',
+                highlight: true,
+              },
+            ].map((card, idx) => (
+              <div key={card.img} className="contents">
+                <article
+                  className="overflow-hidden rounded-[12px] border bg-[var(--bg-raised)]"
+                  style={{
+                    borderColor: card.highlight ? 'var(--accent)' : 'var(--hairline)',
+                  }}
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--bg-deep)]">
+                    <img
+                      src={card.img}
+                      alt={card.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="p-3 space-y-0.5">
+                    <div className="font-display text-sm font-medium text-[var(--ink-primary)]">
+                      {card.name}
+                    </div>
+                    <div
+                      className="font-code text-[11px]"
+                      style={{
+                        color: card.highlight ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                      }}
+                    >
+                      {card.sub}
+                    </div>
+                  </div>
+                </article>
+
+                {idx < 2 && (
+                  <div
+                    aria-label={isBn ? 'সরাসরি পূর্বপুরুষ নয়' : 'Not a direct linear step'}
+                    className="mx-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--semantic-neg)]/40 bg-[var(--bg-raised)] text-[var(--semantic-neg)]"
+                  >
+                    <X className="h-4 w-4" strokeWidth={2.2} />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-3">
+            <p className="text-[11px] text-[var(--ink-muted)]">
+              {isBn
+                ? 'আলোকচিত্র (Wikimedia Commons): Giles Laurent (CC BY-SA 4.0), Thomas Lersch (CC BY-SA 3.0), Wolfgang Sauber (CC BY-SA 4.0)।'
+                : 'Photos via Wikimedia Commons: Giles Laurent (CC BY-SA 4.0), Thomas Lersch (CC BY-SA 3.0), Wolfgang Sauber (CC BY-SA 4.0).'}
+            </p>
             <button
               type="button"
               onClick={replayFrom40Ma}
@@ -715,16 +970,16 @@ export function PrimateTreeLab() {
               style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
             >
               <GitBranch className="h-3.5 w-3.5" />
-              <span>{isBn ? '৪০ Ma থেকে ৩ডি বৃক্ষ চালাও' : 'Animate 3D 40 Ma Tree'}</span>
+              <span>{isBn ? '৪০ Ma থেকে বৃক্ষ চালাও' : 'Animate 40 Ma Tree'}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* MODE: CHROMOSOME 2 FUSION (High-Contrast 3D Specimen Stage) */}
+      {/* MODE: CHROMOSOME 2 FUSION (Minimalistic Specimen Card) */}
       {mode === 'chr2' && (
-        <div className="rounded-[14px] border border-teal-500/25 bg-[#071117] p-4 space-y-2.5 text-slate-100">
-          <h4 className="font-display text-sm sm:text-base font-medium text-white">
+        <div className="rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-3 text-[var(--ink-primary)]">
+          <h4 className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
             {isBn
               ? 'কেন শিম্পাঞ্জি, গরিলা ও ওরাংওটাংয়ে ২৪ জোড়া ক্রোমোজোম আর মানুষে ২৩ জোড়া'
               : 'Why great apes have 24 chromosome pairs while humans have 23'}
@@ -744,34 +999,34 @@ export function PrimateTreeLab() {
               </linearGradient>
             </defs>
 
-            <text x="16" y="24" fontSize="12.5" fontWeight="700" fill="#e2e8f0">
+            <text x="16" y="24" fontSize="12.5" fontWeight="700" fill="var(--ink-primary)">
               Ancestral Great Ape / Living Chimp & Gorilla (24 pairs)
             </text>
 
-            <rect x="16" y="38" width="290" height="32" rx="14" fill="url(#chr-tube-3d)" stroke="#2dd4bf" strokeWidth="2" />
+            <rect x="16" y="38" width="290" height="32" rx="14" fill="url(#chr-tube-3d)" stroke="var(--accent)" strokeWidth="2" />
             <rect x="16" y="38" width="22" height="32" rx="9" fill="#f59e0b" opacity="0.9" />
             <circle cx="110" cy="54" r="8.5" fill="#14b8a6" />
             <rect x="284" y="38" width="22" height="32" rx="9" fill="#fb7185" opacity="0.9" />
             <text x="160" y="58" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#f8fafc">Ancestral Chr 2A (Active Centromere)</text>
 
-            <text x="326" y="59" textAnchor="middle" fontSize="16" fontWeight="700" fill="#5eead4">+</text>
+            <text x="326" y="59" textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--accent-ink)">+</text>
 
-            <rect x="346" y="38" width="310" height="32" rx="14" fill="url(#chr-tube-3d)" stroke="#2dd4bf" strokeWidth="2" />
+            <rect x="346" y="38" width="310" height="32" rx="14" fill="url(#chr-tube-3d)" stroke="var(--accent)" strokeWidth="2" />
             <rect x="346" y="38" width="22" height="32" rx="9" fill="#fb7185" opacity="0.9" />
             <circle cx="516" cy="54" r="8.5" fill="#64748b" />
             <rect x="634" y="38" width="22" height="32" rx="9" fill="#f59e0b" opacity="0.9" />
             <text x="500" y="58" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#f8fafc">Ancestral Chr 2B (2nd Centromere)</text>
 
-            <line x1="326" y1="78" x2="326" y2="108" stroke="#2dd4bf" strokeWidth="2.5" />
-            <polygon points="320,102 332,102 326,112" fill="#2dd4bf" />
-            <text x="344" y="99" fontSize="11.5" fontWeight="600" fill="#5eead4">
+            <line x1="326" y1="78" x2="326" y2="108" stroke="var(--accent)" strokeWidth="2.2" />
+            <polygon points="320,102 332,102 326,112" fill="var(--accent)" />
+            <text x="344" y="99" fontSize="11.5" fontWeight="600" fill="var(--accent-ink)">
               Head-to-head telomere weld inside hominin ancestor (Band 2q13)
             </text>
 
-            <text x="16" y="130" fontSize="12.5" fontWeight="700" fill="#e2e8f0">
+            <text x="16" y="130" fontSize="12.5" fontWeight="700" fill="var(--ink-primary)">
               Modern Human Chromosome 2 (23 pairs)
             </text>
-            <rect x="16" y="140" width="640" height="34" rx="15" fill="url(#chr-tube-3d)" stroke="#2dd4bf" strokeWidth="2.4" />
+            <rect x="16" y="140" width="640" height="34" rx="15" fill="url(#chr-tube-3d)" stroke="var(--accent)" strokeWidth="2.2" />
             <rect x="16" y="140" width="22" height="34" rx="9" fill="#f59e0b" opacity="0.9" />
             <circle cx="132" cy="157" r="9" fill="#14b8a6" />
             <rect x="318" y="140" width="38" height="34" fill="#fb7185" opacity="0.9" />
@@ -779,21 +1034,21 @@ export function PrimateTreeLab() {
             <rect x="634" y="140" width="22" height="34" rx="9" fill="#f59e0b" opacity="0.9" />
 
             <text x="337" y="161" textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff">WELD</text>
-            <text x="337" y="192" textAnchor="middle" fontSize="11" fontWeight="600" fill="#fda4af">
+            <text x="337" y="192" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--semantic-neg)">
               Inverted TTAGGG and CCCTAA repeats at 2q13
             </text>
-            <text x="516" y="192" textAnchor="middle" fontSize="11" fill="#94a3b8">
+            <text x="516" y="192" textAnchor="middle" fontSize="11" fill="var(--ink-muted)">
               Cryptic centromere remnant (2q21)
             </text>
           </svg>
 
-          <details className="rounded-[8px] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs">
-            <summary className="cursor-pointer select-none font-medium text-teal-300">
+          <details className="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs">
+            <summary className="cursor-pointer select-none font-medium text-[var(--accent-ink)]">
               {isBn
                 ? '১৯৯১ সালের ডিএনএ সিকোয়েন্সিং কীভাবে এই জোড়া লাগার প্রমাণ দেয়'
                 : 'How 1991 DNA sequencing proved the 2q13 fusion'}
             </summary>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
               {isBn
                 ? 'বিবর্তন সত্য হলে দুটি আদি এপ ক্রোমোজোম (২A এবং ২B) জোড়া লেগে মানুষের ২ নম্বর ক্রোমোজোম তৈরি হওয়ার কথা। ১৯৯১ সালে IJdo ও সহকর্মীরা ডিএনএ সিকোয়েন্সে মানুষের ২নং ক্রোমোজোমের ঠিক মাঝখানে (২q১৩) প্রান্তীয় টেলোমেয়ারের (TTAGGG) মুখোমুখি জোড়া ও একটি নিষ্ক্রিয় দ্বিতীয় সেন্ট্রোমেয়ার আবিষ্কার করেন।'
                 : 'If humans share a great-ape ancestor with 24 pairs, two medium ape chromosomes must have fused end-to-end into one large human chromosome. In 1991, IJdo et al. sequenced band 2q13 inside Human Chromosome 2 and uncovered head-to-head telomere repeats plus a dormant second centromere.'}
@@ -851,11 +1106,23 @@ export function PrimateTreeLab() {
               onChange={(v) => {
                 if (v.startsWith('fossil:')) {
                   handleSelectFossil(v.slice(7));
+                } else if (v.startsWith('ancestor:')) {
+                  handleSelectAncestor(v.slice(9));
                 } else if (v.startsWith('species:')) {
                   handleSelectSpecies(v.slice(8));
                 }
               }}
               options={[
+                ...data.ancestors.map((anc) => ({
+                  group: isBn ? 'সাধারণ পূর্বপুরুষ (MRCA)' : 'Common Ancestors (MRCA)',
+                  value: `ancestor:${anc.id}`,
+                  label: ANCESTOR_SHORT_LABEL[anc.id]
+                    ? isBn
+                      ? ANCESTOR_SHORT_LABEL[anc.id].bn
+                      : ANCESTOR_SHORT_LABEL[anc.id].en
+                    : anc.name,
+                  badge: `${anc.ma} Ma`,
+                })),
                 ...data.species.map((sp) => ({
                   group: isBn ? 'জীবিত প্রাইমেট শাখা' : 'Living Primate Lineages',
                   value: `species:${sp.id}`,
@@ -872,33 +1139,31 @@ export function PrimateTreeLab() {
             />
           </div>
 
-          {/* Row 3: 100% Full-Width 3D Perspective Viewport + On-Canvas Glass HUD Popup */}
+          {/* Row 3: Minimalistic Cladogram Stage + Floatable Draggable Explanation Window */}
           <div
+            ref={stageRef}
+            onClick={handleStageClick}
             onPointerDown={handleStagePointerDown}
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
             onPointerLeave={handleStagePointerUp}
-            className={`relative overflow-hidden rounded-[14px] border border-teal-500/25 p-2 sm:p-3 ${
+            className={`relative overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-card)] p-2.5 sm:p-4 ${
               view3d ? (isDraggingTilt ? 'cursor-grabbing' : 'cursor-grab') : ''
             }`}
-            style={{
-              background:
-                'radial-gradient(820px circle at 58% 44%, rgba(20, 184, 166, 0.16), rgba(7, 17, 23, 0.98) 70%), #071117',
-              perspective: '1250px',
-            }}
+            style={{ perspective: '1250px' }}
           >
-            {/* Subtle 3D Camera Drag Hint Pill (Bottom-Left) */}
+            {/* Optional 3D Tilt Hint when 3D view is turned on */}
             {view3d && (
               <div
                 data-hud-overlay=""
-                className="pointer-events-auto absolute left-3 bottom-3 z-10 hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur-sm"
+                className="pointer-events-auto absolute left-3 top-3 z-10 hidden sm:inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-[10px] text-[var(--ink-secondary)]"
               >
-                <span>{isBn ? '৩ডি কোণ ঘুরাতে টেনে ধরুন' : 'Drag canvas to tilt 3D angle'}</span>
+                <span>{isBn ? 'কোণ ঘুরাতে টেনে ধরুন' : 'Drag canvas to tilt'}</span>
                 {(Math.abs(tilt.rx - 9) > 1 || Math.abs(tilt.ry + 6) > 1) && (
                   <button
                     type="button"
                     onClick={() => setTilt({ rx: 9, ry: -6 })}
-                    className="font-medium text-teal-300 hover:underline"
+                    className="font-medium text-[var(--accent-ink)] hover:underline"
                   >
                     {isBn ? 'রিসেট' : 'Reset'}
                   </button>
@@ -906,106 +1171,247 @@ export function PrimateTreeLab() {
               </div>
             )}
 
-            {/* Floating On-Canvas 3D Glass HUD Popup (Zero Downward Scrolling Required) */}
-            {hudOpen ? (
+            {/* Floatable Draggable Explanation Window — opens when clicking a branch, node, dotted line, or species */}
+            {hudOpen && (
               <div
+                ref={hudCardRef}
                 data-hud-overlay=""
-                className="relative mb-2.5 md:mb-0 md:absolute md:left-3.5 md:top-3.5 z-20 w-full md:w-[332px] rounded-[13px] border border-teal-400/30 bg-[#07141c]/90 p-3 text-slate-100 backdrop-blur-md space-y-2"
-                style={{ boxShadow: '0 18px 42px -12px rgba(0, 0, 0, 0.72)' }}
+                className="absolute z-30 w-[min(320px,calc(100%-16px))] rounded-[12px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] text-[var(--ink-primary)]"
+                style={{
+                  left: hudPos.x,
+                  top: hudPos.y,
+                  boxShadow: 'var(--shadow-popover)',
+                }}
               >
-                {activeFossil ? (
+                {/* Drag Handle Header Bar */}
+                <div
+                  onPointerDown={handleHudPointerDown}
+                  onPointerMove={handleHudPointerMove}
+                  onPointerUp={handleHudPointerUp}
+                  onPointerCancel={handleHudPointerUp}
+                  className={`flex items-center justify-between gap-2 border-b border-[var(--hairline)] px-3 py-1.5 select-none touch-none ${
+                    isDraggingHud ? 'cursor-grabbing bg-[var(--bg-raised)]' : 'cursor-grab'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 font-code text-[10.5px] text-[var(--ink-muted)]">
+                    <GripHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{isBn ? 'উইন্ডো টেনে যেকোনো জায়গায় রাখুন' : 'Drag window anywhere'}</span>
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {(hudPos.x !== 14 || hudPos.y !== 14) && (
+                      <button
+                        type="button"
+                        onClick={() => setHudPos({ x: 14, y: 14 })}
+                        className="rounded px-1.5 py-0.5 font-code text-[10px] text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
+                        title={isBn ? 'অবস্থান রিসেট' : 'Reset position'}
+                      >
+                        {isBn ? 'রিসেট' : 'Reset'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setHudOpen(false)}
+                      aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
+                      className="rounded p-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-3.5 space-y-2.5">
+                {selectionKind === 'interbreed' ? (
                   <div className="space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded bg-amber-400/15 px-2 py-0.5 font-code text-[10px] font-medium text-amber-300">
+                      <span className="rounded bg-[var(--accent-amber-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-amber)]">
+                        {isBn ? activeInterbreed.badgeBn : activeInterbreed.badgeEn}
+                      </span>
+                    </div>
+                    <h4 className="font-display text-sm sm:text-base font-medium leading-snug text-[var(--ink-primary)]">
+                      {isBn ? activeInterbreed.titleBn : activeInterbreed.titleEn}
+                    </h4>
+                    <div className="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1.5 font-code text-[11px] text-[var(--accent-ink)]">
+                      {isBn ? activeInterbreed.dnaShareBn : activeInterbreed.dnaShareEn}
+                    </div>
+                    <p className="max-h-28 overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
+                      {isBn ? activeInterbreed.summaryBn : activeInterbreed.summaryEn}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 border-t border-[var(--hairline)] pt-2">
+                      {[activeInterbreed.targetA, activeInterbreed.targetB].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() =>
+                            t.kind === 'fossil'
+                              ? handleSelectFossil(t.id)
+                              : handleSelectSpecies(t.id)
+                          }
+                          className="rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-0.5 text-[10.5px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+                        >
+                          {isBn ? t.labelBn : t.labelEn}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : selectionKind === 'fossil' && activeFossil ? (
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-[var(--accent-amber-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-amber)]">
                         {isBn ? 'বিলুপ্ত জীবাশ্ম (†)' : 'Extinct Hominin (†)'} · ~{activeFossil.ma} Ma
                       </span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => setSelectedFossilId(null)}
-                          className="rounded border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-200 hover:bg-white/[0.12]"
+                          onClick={() => handleSelectSpecies(selectedSpeciesId)}
+                          className="rounded border border-[var(--hairline)] bg-[var(--bg-raised)] px-2 py-0.5 text-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                         >
                           {isBn ? 'জীবিত শাখা' : 'Living Cousins'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setHudOpen(false)}
-                          aria-label={isBn ? 'হুড ছোট করো' : 'Minimize popup'}
-                          className="rounded p-1 text-slate-400 hover:text-white"
+                          aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
+                          className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                         >
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <X className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
-                    <div className="font-display text-sm sm:text-base font-semibold text-white">
+                    <div className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
                       {activeFossil.name}
                     </div>
-                    <div className="font-code text-[11px] text-amber-300">
+                    <div className="font-code text-[11px] text-[var(--accent-amber)]">
                       Brain ~{activeFossil.brainCc} cc (Human 1350 cc)
                     </div>
-                    <p className="max-h-24 overflow-y-auto text-[11.5px] leading-relaxed text-slate-200 pr-1">
+                    <p className="max-h-24 overflow-y-auto text-[11.5px] leading-relaxed text-[var(--ink-secondary)] pr-1">
                       {activeFossil.significance}
                     </p>
+                  </div>
+                ) : selectionKind === 'ancestor' ? (
+                  <div className="space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)]">
+                        {isBn ? 'সাধারণ পূর্বপুরুষ (MRCA)' : 'Common Ancestor (MRCA)'} · ~{activeAncestor.ma} Ma
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setHudOpen(false)}
+                        aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
+                        className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <h4 className="font-display text-sm sm:text-base font-medium leading-snug text-[var(--ink-primary)]">
+                      {activeAncestor.name}
+                    </h4>
+
+                    <div className="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-2 space-y-0.5">
+                      <div className="text-[10px] font-medium text-[var(--accent-ink)]">
+                        {isBn ? 'মূল সাধারণ বৈশিষ্ট্য' : 'Key Shared Trait'}
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-[var(--ink-primary)]">
+                        {activeAncestor.keyTrait}
+                      </p>
+                    </div>
+
+                    <div className="max-h-32 overflow-y-auto pr-1 space-y-2 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
+                      <p>
+                        <strong className="font-medium text-[var(--ink-primary)]">
+                          {isBn ? 'বাসস্থান বিভাজন: ' : 'Habitat Split: '}
+                        </strong>
+                        {activeAncestor.habitatSplit}
+                      </p>
+                      <p>
+                        <strong className="font-medium text-[var(--ink-primary)]">
+                          {isBn ? 'জীবাশ্ম প্রেক্ষাপট: ' : 'Fossil Context: '}
+                        </strong>
+                        {activeAncestor.extinctNote}
+                      </p>
+                    </div>
+
+                    <div className="pt-1 border-t border-[var(--hairline)] space-y-1">
+                      <div className="text-[10px] font-medium text-[var(--ink-muted)]">
+                        {isBn ? 'উত্তরসূরি জীবিত প্রজাতি' : 'Living Descendants'}
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {(ANCESTOR_DESCENDANTS[activeAncestor.id] ?? []).map((spId) => {
+                          const sp = data.species.find((item) => item.id === spId);
+                          if (!sp) return null;
+                          return (
+                            <button
+                              key={sp.id}
+                              type="button"
+                              onClick={() => handleSelectSpecies(sp.id)}
+                              className="rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2 py-0.5 text-[10px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+                            >
+                              {sp.name.split(' (')[0]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-white/15 bg-[#0e222d]">
-                        <svg viewBox="0 0 38 38" className="h-8 w-8" aria-hidden="true">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)]">
+                        <svg viewBox="0 0 38 38" className="h-7 w-7" aria-hidden="true">
                           <PrimatePortrait speciesId={activeSpecies.id} />
                         </svg>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
-                          <h4 className="truncate font-display text-sm font-semibold text-white">
+                          <h4 className="truncate font-display text-sm font-medium text-[var(--ink-primary)]">
                             {activeSpecies.name}
                           </h4>
                           <button
                             type="button"
                             onClick={() => setHudOpen(false)}
-                            aria-label={isBn ? 'প্যানেল ভাঁজ করো' : 'Minimize popup'}
-                            className="shrink-0 rounded p-0.5 text-slate-400 hover:text-white"
+                            aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
+                            className="shrink-0 rounded p-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                           >
-                            <ChevronDown className="h-4 w-4" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <div className="truncate text-[10.5px] text-teal-300/90">
+                        <div className="truncate text-[10.5px] text-[var(--accent-ink)]">
                           {activeSpecies.groupLabel} ·{' '}
                           {activeSpecies.divergedMa === 0 ? '0 Ma' : `~${activeSpecies.divergedMa} Ma`}
                         </div>
                       </div>
                     </div>
 
-                    {/* 4 Compact Metric Chips */}
+                    {/* 4 Minimal Metric Chips */}
                     <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 text-center">
-                      <div className="rounded-[7px] border border-white/10 bg-white/[0.05] px-1 py-1">
-                        <div className="text-[9px] text-slate-400">DNA</div>
-                        <div className="font-code text-[11px] font-semibold text-teal-300 tabular-nums">
+                      <div className="rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-1 py-1">
+                        <div className="text-[9px] text-[var(--ink-muted)]">DNA</div>
+                        <div className="font-code text-[11px] font-medium text-[var(--accent-ink)] tabular-nums">
                           {activeSpecies.dnaPercent.toFixed(1)}%
                         </div>
                       </div>
-                      <div className="rounded-[7px] border border-white/10 bg-white/[0.05] px-1 py-1">
-                        <div className="text-[9px] text-slate-400">Chr</div>
-                        <div className="truncate font-code text-[11px] font-semibold text-white">
+                      <div className="rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-1 py-1">
+                        <div className="text-[9px] text-[var(--ink-muted)]">Chr</div>
+                        <div className="truncate font-code text-[11px] font-medium text-[var(--ink-primary)]">
                           {activeSpecies.chromosomes.split(' pairs')[0]}p
                         </div>
                       </div>
-                      <div className="rounded-[7px] border border-white/10 bg-white/[0.05] px-1 py-1">
-                        <div className="text-[9px] text-slate-400">Brain</div>
-                        <div className="font-code text-[11px] font-semibold text-amber-300">
+                      <div className="rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-1 py-1">
+                        <div className="text-[9px] text-[var(--ink-muted)]">Brain</div>
+                        <div className="font-code text-[11px] font-medium text-[var(--accent-amber)]">
                           {activeSpecies.brainCc}cc
                         </div>
                       </div>
-                      <div className="rounded-[7px] border border-white/10 bg-white/[0.05] px-1 py-1">
-                        <div className="text-[9px] text-slate-400">Tail</div>
-                        <div className="truncate text-[10.5px] font-medium text-slate-200">
+                      <div className="rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-1 py-1">
+                        <div className="text-[9px] text-[var(--ink-muted)]">Tail</div>
+                        <div className="truncate text-[10.5px] font-medium text-[var(--ink-secondary)]">
                           {activeSpecies.tail.toLowerCase().includes('no') ? 'None' : 'Yes'}
                         </div>
                       </div>
                     </div>
 
-                    {/* 3 Compact Tabs inside HUD */}
-                    <div className="flex gap-1 rounded-[8px] bg-black/35 p-0.5 text-[10.5px]">
+                    {/* 3 Compact Tabs inside Explanation Popover */}
+                    <div className="flex gap-1 rounded-[8px] bg-[var(--bg-raised)] p-0.5 text-[10.5px]">
                       {(
                         [
                           { id: 'alive', en: 'Why Alive', bn: 'কেন টিকে' },
@@ -1020,8 +1426,8 @@ export function PrimateTreeLab() {
                           className="flex-1 rounded-[6px] py-1 font-medium"
                           style={
                             hudTab === t.id
-                              ? { backgroundColor: '#14b8a6', color: '#042f2e' }
-                              : { color: '#cbd5e1' }
+                              ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                              : { color: 'var(--ink-secondary)' }
                           }
                         >
                           {isBn ? t.bn : t.en}
@@ -1029,17 +1435,17 @@ export function PrimateTreeLab() {
                       ))}
                     </div>
 
-                    <div className="max-h-24 overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-slate-200">
+                    <div className="max-h-24 overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
                       {hudTab === 'alive' && <p>{activeSpecies.whyStillExists}</p>}
                       {hudTab === 'ancestor' && (
                         <div className="space-y-1">
-                          <div className="font-medium text-teal-300">{activeAncestor.name}</div>
+                          <div className="font-medium text-[var(--accent-ink)]">{activeAncestor.name}</div>
                           <p>{activeAncestor.habitatSplit}</p>
                         </div>
                       )}
                       {hudTab === 'analogy' && (
                         <div className="space-y-1">
-                          <div className="font-code text-[10px] text-teal-300">
+                          <div className="font-code text-[10px] text-[var(--accent-ink)]">
                             {activeSpecies.livingHabitat}
                           </div>
                           <p>{activeSpecies.cousinAnalogy}</p>
@@ -1048,24 +1454,11 @@ export function PrimateTreeLab() {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
-            ) : (
-              <button
-                data-hud-overlay=""
-                type="button"
-                onClick={() => setHudOpen(true)}
-                className="mb-2 md:mb-0 md:absolute md:left-3.5 md:top-3.5 z-20 inline-flex items-center gap-2 rounded-full border border-teal-400/35 bg-[#07141c]/90 px-3 py-1.5 text-xs font-medium text-teal-200 backdrop-blur-md hover:border-teal-300"
-              >
-                <span>
-                  {activeFossil
-                    ? `† ${activeFossil.name}`
-                    : `${activeSpecies.name.split(' (')[0]} · ${activeSpecies.dnaPercent.toFixed(1)}% DNA`}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
             )}
 
-            {/* 3D Transformed Tree Stage */}
+            {/* Minimalistic Cladogram Canvas */}
             <div
               style={{
                 transform: view3d
@@ -1078,92 +1471,34 @@ export function PrimateTreeLab() {
               }}
             >
               <svg
-                viewBox="0 0 980 550"
+                viewBox="0 0 980 546"
                 className={`svg-unbounded w-full h-auto select-none ${
-                  inModal ? 'max-h-[75vh]' : 'min-h-[420px] max-h-[545px]'
+                  inModal ? 'max-h-[75vh]' : 'min-h-[400px] max-h-[530px]'
                 }`}
                 role="img"
-                aria-label="3D Animated 40-million-year Primate Evolutionary Tree"
+                aria-label="Minimalistic 40-million-year Primate Evolutionary Tree"
               >
-                <defs>
-                  <radialGradient id="sphere-accent" cx="32%" cy="28%" r="70%">
-                    <stop offset="0%" stopColor="#99f6e4" />
-                    <stop offset="45%" stopColor="#14b8a6" />
-                    <stop offset="100%" stopColor="#0f4c49" />
-                  </radialGradient>
-                  <radialGradient id="sphere-idle" cx="32%" cy="28%" r="70%">
-                    <stop offset="0%" stopColor="#cbd5e1" />
-                    <stop offset="50%" stopColor="#475569" />
-                    <stop offset="100%" stopColor="#1e293b" />
-                  </radialGradient>
-                  <radialGradient id="sphere-fossil" cx="32%" cy="28%" r="70%">
-                    <stop offset="0%" stopColor="#fde68a" />
-                    <stop offset="50%" stopColor="#d97706" />
-                    <stop offset="100%" stopColor="#78350f" />
-                  </radialGradient>
-                  <radialGradient id="sphere-particle" cx="35%" cy="35%" r="65%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="55%" stopColor="#5eead4" />
-                    <stop offset="100%" stopColor="#0d9488" />
-                  </radialGradient>
-
-                  <linearGradient id="tube-active" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#0d9488" />
-                    <stop offset="50%" stopColor="#14b8a6" />
-                    <stop offset="100%" stopColor="#2dd4bf" />
-                  </linearGradient>
-                  <linearGradient id="tube-dim" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#273e49" />
-                    <stop offset="100%" stopColor="#426373" />
-                  </linearGradient>
-
-                  <linearGradient id="card-3d-idle" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#132936" />
-                    <stop offset="100%" stopColor="#09151d" />
-                  </linearGradient>
-                  <linearGradient id="card-3d-active" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#114046" />
-                    <stop offset="100%" stopColor="#0a2429" />
-                  </linearGradient>
-                  <linearGradient id="laser-plane" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="rgba(45, 212, 191, 0)" />
-                    <stop offset="50%" stopColor="rgba(45, 212, 191, 0.25)" />
-                    <stop offset="100%" stopColor="rgba(45, 212, 191, 0)" />
-                  </linearGradient>
-
-                  <filter id="drop-shadow-3d" x="-15%" y="-15%" width="135%" height="145%">
-                    <feDropShadow dx="2" dy="6" stdDeviation="3.5" floodColor="#000000" floodOpacity="0.52" />
-                  </filter>
-                </defs>
-
-                {/* 3D Geological Strata Floor Grid */}
+                {/* Clean Vertical Epoch Guides & Footer Labels */}
                 {EPOCH_BANDS.map((ep) => {
                   const x1 = maToX(ep.startMa);
                   const x2 = maToX(ep.endMa);
                   return (
                     <g key={ep.label}>
-                      <rect
-                        x={x1}
-                        y="26"
-                        width={Math.max(1, x2 - x1)}
-                        height="478"
-                        fill={ep.fill}
-                      />
-                      <rect
-                        x={x1}
-                        y="506"
-                        width={Math.max(1, x2 - x1)}
-                        height="30"
-                        fill="#0a1820"
-                        stroke="rgba(148, 163, 184, 0.16)"
+                      <line
+                        x1={x1}
+                        y1="28"
+                        x2={x1}
+                        y2="504"
+                        stroke="var(--hairline)"
+                        strokeWidth="1"
                       />
                       <text
                         x={(x1 + x2) / 2}
-                        y="526"
+                        y="528"
                         textAnchor="middle"
-                        fontSize="11.5"
-                        fontWeight="600"
-                        fill="#cbd5e1"
+                        fontSize="11"
+                        fontWeight="500"
+                        fill="var(--ink-muted)"
                       >
                         {ep.label}
                       </text>
@@ -1171,34 +1506,28 @@ export function PrimateTreeLab() {
                   );
                 })}
 
-                {/* Horizontal Depth Rails */}
-                {Object.values(SPECIES_Y).map((y) => (
-                  <line
-                    key={y}
-                    x1="54"
-                    y1={y}
-                    x2="668"
-                    y2={y}
-                    stroke="rgba(148, 163, 184, 0.08)"
-                    strokeWidth="1"
-                  />
-                ))}
-
-                {/* Time Axis Top Ruler */}
-                <line x1={maToX(40)} y1="26" x2={maToX(0)} y2="26" stroke="rgba(148,163,184,0.3)" strokeWidth="1.5" />
+                {/* Top Time Axis Marks */}
+                <line x1={maToX(40)} y1="28" x2={maToX(0)} y2="28" stroke="var(--hairline)" strokeWidth="1" />
                 {[40, 30, 20, 10, 5, 0].map((tick) => {
                   const tx = maToX(tick);
                   return (
                     <g key={tick}>
-                      <line x1={tx} y1="26" x2={tx} y2="504" stroke="rgba(148,163,184,0.14)" strokeDasharray="4 4" />
-                      <circle cx={tx} cy="26" r="2.6" fill={tick === 0 ? '#2dd4bf' : '#94a3b8'} />
+                      <line
+                        x1={tx}
+                        y1="24"
+                        x2={tx}
+                        y2="504"
+                        stroke="var(--hairline)"
+                        strokeDasharray="3 4"
+                        strokeWidth="1"
+                      />
                       <text
                         x={tx}
-                        y="17"
+                        y="16"
                         textAnchor="middle"
-                        fontSize="11.5"
-                        fontWeight={tick === 0 ? 700 : 600}
-                        fill={tick === 0 ? '#5eead4' : '#94a3b8'}
+                        fontSize="11"
+                        fontWeight={tick === 0 ? 600 : 500}
+                        fill={tick === 0 ? 'var(--accent-ink)' : 'var(--ink-muted)'}
                       >
                         {tick === 0 ? '0 Ma' : `${tick} Ma`}
                       </text>
@@ -1206,45 +1535,20 @@ export function PrimateTreeLab() {
                   );
                 })}
 
-                {/* 3D Volumetric Time-Slice Laser Plane */}
-                <rect
-                  x={timeScrubberX - 10}
-                  y="26"
-                  width="20"
-                  height="478"
-                  fill="url(#laser-plane)"
-                  pointerEvents="none"
-                />
+                {/* Minimal Timeline Scrubber Line */}
                 <line
                   x1={timeScrubberX}
                   y1="26"
                   x2={timeScrubberX}
                   y2="504"
-                  stroke="#2dd4bf"
-                  strokeWidth="1.8"
-                  strokeDasharray="5 3"
-                  opacity="0.85"
+                  stroke="var(--accent)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                  opacity="0.7"
+                  pointerEvents="none"
                 />
 
-                {/* 3D Projected Floor Shadows Behind All Branches */}
-                <g transform={`translate(${shadowOffsetX}, ${shadowOffsetY})`} opacity="0.45">
-                  {TREE_SEGMENTS.map((seg) => {
-                    const mx = (seg.x1 + seg.x2) / 2;
-                    const d = `M ${seg.x1} ${seg.y1} C ${mx} ${seg.y1}, ${mx} ${seg.y2}, ${seg.x2} ${seg.y2}`;
-                    return (
-                      <path
-                        key={`shadow-${seg.id}`}
-                        d={d}
-                        fill="none"
-                        stroke="#000000"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                      />
-                    );
-                  })}
-                </g>
-
-                {/* 3D Volumetric Cylindrical Branches + Specular Rim Highlights + Animated DNA Flow */}
+                {/* Clickable Minimalistic Bezier Branches */}
                 {TREE_SEGMENTS.map((seg, idx) => {
                   const progress =
                     currentMa >= seg.startMa
@@ -1252,58 +1556,52 @@ export function PrimateTreeLab() {
                       : currentMa <= seg.endMa
                         ? 1
                         : (seg.startMa - currentMa) / (seg.startMa - seg.endMa);
-                  const touchesSelected =
-                    seg.speciesIds.includes(selectedSpeciesId) ||
-                    seg.speciesIds.includes('human');
+                  const descendantSet = ANCESTOR_DESCENDANTS[selectedAncestorId] ?? [];
+                  const touchesSelected = hudOpen
+                    ? selectionKind === 'ancestor'
+                      ? seg.speciesIds.some((id) => descendantSet.includes(id)) && seg.startMa <= activeAncestor.ma
+                      : seg.speciesIds.includes(selectedSpeciesId)
+                    : seg.speciesIds.includes('human');
                   const mx = (seg.x1 + seg.x2) / 2;
                   const d = `M ${seg.x1} ${seg.y1} C ${mx} ${seg.y1}, ${mx} ${seg.y2}, ${seg.x2} ${seg.y2}`;
                   return (
-                    <g key={seg.id}>
+                    <g
+                      key={seg.id}
+                      data-interactive-node=""
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectBranch(seg);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      {/* Wide transparent hit target so every branch is easy to click */}
+                      <path d={d} fill="none" stroke="transparent" strokeWidth="18" />
+                      {/* Faint full path outline */}
                       <path
                         d={d}
                         fill="none"
-                        stroke="rgba(148, 163, 184, 0.14)"
-                        strokeWidth="4.5"
+                        stroke="var(--hairline)"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                       />
                       {progress > 0 && (
-                        <>
-                          {/* Primary 3D shaded tube */}
-                          <path
-                            d={d}
-                            fill="none"
-                            pathLength={100}
-                            strokeDasharray="100"
-                            strokeDashoffset={100 * (1 - progress)}
-                            stroke={touchesSelected ? 'url(#tube-active)' : 'url(#tube-dim)'}
-                            strokeWidth={touchesSelected ? '6.4' : '4.2'}
-                            strokeLinecap="round"
-                          />
-                          {/* Glossy 3D top specular highlight */}
-                          <path
-                            d={d}
-                            transform="translate(0, -1.2)"
-                            fill="none"
-                            pathLength={100}
-                            strokeDasharray="100"
-                            strokeDashoffset={100 * (1 - progress)}
-                            stroke={
-                              touchesSelected
-                                ? 'rgba(204, 251, 241, 0.68)'
-                                : 'rgba(148, 163, 184, 0.28)'
-                            }
-                            strokeWidth={touchesSelected ? '1.6' : '1'}
-                            strokeLinecap="round"
-                          />
-                        </>
+                        <path
+                          d={d}
+                          fill="none"
+                          pathLength={100}
+                          strokeDasharray="100"
+                          strokeDashoffset={100 * (1 - progress)}
+                          stroke={touchesSelected ? 'var(--accent)' : 'var(--hairline-strong)'}
+                          strokeWidth={touchesSelected ? '2.8' : '1.8'}
+                          strokeLinecap="round"
+                        />
                       )}
 
-                      {/* Live GPU-Composited 3D Bioluminescent Flow Particles */}
                       {flowParticles && progress >= 0.99 && (touchesSelected || idx % 2 === 0) && (
                         <circle
-                          r={touchesSelected ? 4.3 : 2.9}
-                          fill="url(#sphere-particle)"
-                          opacity={touchesSelected ? 0.95 : 0.55}
+                          r={touchesSelected ? 3.5 : 2.2}
+                          fill="var(--accent)"
+                          opacity={touchesSelected ? 0.9 : 0.45}
                         >
                           <animateMotion
                             dur={touchesSelected ? '2.4s' : '3.8s'}
@@ -1317,7 +1615,7 @@ export function PrimateTreeLab() {
                   );
                 })}
 
-                {/* Extinct Hominin Fossil 3D Twigs */}
+                {/* Extinct Hominin Fossil Twigs */}
                 {showFossils &&
                   data.fossils.map((fos, fIdx) => {
                     const visible = currentMa <= fos.ma;
@@ -1326,37 +1624,40 @@ export function PrimateTreeLab() {
                     const rawEx = maToX(fos.extinctMa);
                     const ex = fos.id === 'homo-erectus' ? Math.min(646, rawEx) : Math.min(660, rawEx);
                     const ty = fIdx % 2 === 0 ? 482 : 496;
-                    const active = selectedFossilId === fos.id;
+                    const active = hudOpen && selectedFossilId === fos.id;
                     return (
                       <g
                         key={fos.id}
                         data-interactive-node=""
-                        onClick={() => handleSelectFossil(fos.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectFossil(fos.id);
+                        }}
                         className="cursor-pointer"
                       >
                         <path
                           d={`M ${sx} 462 Q ${sx + 8} ${ty}, ${ex} ${ty}`}
                           fill="none"
-                          stroke={active ? '#fb7185' : '#f59e0b'}
-                          strokeWidth={active ? 2.8 : 2}
+                          stroke={active ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                          strokeWidth={active ? 2.2 : 1.5}
                         />
                         <circle
                           cx={ex}
                           cy={ty}
-                          r={active ? 6.5 : 5}
-                          fill="url(#sphere-fossil)"
-                          stroke="#ffffff"
+                          r={active ? 5 : 3.8}
+                          fill="var(--accent-amber)"
+                          stroke="var(--bg-card)"
                           strokeWidth="1.2"
                         >
                           <title>{fos.name}</title>
                         </circle>
                         <text
-                          x={ex - 9}
+                          x={ex - 8}
                           y={ty + 3.5}
                           textAnchor="end"
-                          fontSize="10.5"
-                          fontWeight="600"
-                          fill={active ? '#fda4af' : '#fcd34d'}
+                          fontSize="10"
+                          fontWeight="500"
+                          fill={active ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
                         >
                           †{fos.ma}Ma
                         </text>
@@ -1364,44 +1665,148 @@ export function PrimateTreeLab() {
                     );
                   })}
 
-                {/* 7 Lit 3D Ancestor Spheres */}
+                {/* Dotted Interbreeding / Gene-Flow Lines Between Branches */}
+                {showInterbreeding &&
+                  INTERBREEDING_EVENTS.map((ev) => {
+                    if (currentMa > ev.ma) return null;
+                    if (ev.id === 'sapiens-neanderthal' && !showFossils) return null;
+                    const isActive =
+                      hudOpen && selectionKind === 'interbreed' && selectedInterbreedId === ev.id;
+                    return (
+                      <g
+                        key={ev.id}
+                        data-interactive-node=""
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectInterbreed(ev.id);
+                        }}
+                        className="cursor-pointer"
+                      >
+                        <path d={ev.pathD} fill="none" stroke="transparent" strokeWidth="16" />
+                        <path
+                          d={ev.pathD}
+                          fill="none"
+                          stroke={isActive ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                          strokeWidth={isActive ? 2.6 : 2}
+                          strokeDasharray="2.5 4.5"
+                          strokeLinecap="round"
+                        />
+                        <circle
+                          cx={ev.startPt.x}
+                          cy={ev.startPt.y}
+                          r={isActive ? 3.5 : 2.6}
+                          fill={isActive ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                        />
+                        <circle
+                          cx={ev.endPt.x}
+                          cy={ev.endPt.y}
+                          r={isActive ? 3.5 : 2.6}
+                          fill={isActive ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                        />
+                        <circle
+                          cx={ev.midPt.x}
+                          cy={ev.midPt.y}
+                          r={isActive ? 7 : 5.5}
+                          fill="var(--bg-card)"
+                          stroke={isActive ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                          strokeWidth="1.4"
+                        />
+                        <text
+                          x={ev.midPt.x}
+                          y={ev.midPt.y + 3.2}
+                          textAnchor="middle"
+                          fontSize="9"
+                          fontWeight="700"
+                          fill={isActive ? 'var(--semantic-neg)' : 'var(--accent-amber)'}
+                        >
+                          ⇄
+                        </text>
+                        <title>{isBn ? ev.titleBn : ev.titleEn}</title>
+                      </g>
+                    );
+                  })}
+
+                {showInterbreeding && (
+                  <g transform="translate(54, 486)" pointerEvents="none">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="26"
+                      y2="0"
+                      stroke="var(--accent-amber)"
+                      strokeWidth="2"
+                      strokeDasharray="2.5 4.5"
+                      strokeLinecap="round"
+                    />
+                    <text x="34" y="3.5" fontSize="10" fontWeight="500" fill="var(--ink-muted)">
+                      {isBn
+                        ? 'বিন্দু রেখা: দুই শাখার মধ্যে সংকরায়ন (জিন প্রবাহ)'
+                        : 'Dotted line: interbreeding (gene flow between lineages)'}
+                    </text>
+                  </g>
+                )}
+
+                {/* Clean Common Ancestor Junction Nodes & Labels */}
                 {data.ancestors.map((anc) => {
                   const pos = ANCESTOR_POS[anc.id];
                   const reached = currentMa <= anc.ma;
-                  const active = !activeFossil && selectedAncestorId === anc.id;
+                  const active =
+                    hudOpen && selectionKind === 'ancestor' && selectedAncestorId === anc.id;
+                  const shortName = ANCESTOR_SHORT_LABEL[anc.id]
+                    ? isBn
+                      ? ANCESTOR_SHORT_LABEL[anc.id].bn
+                      : ANCESTOR_SHORT_LABEL[anc.id].en
+                    : anc.name;
+                  const isPan = anc.id === 'pan-lca-2ma';
+                  const labelX = isPan ? pos.x - 10 : pos.x;
+                  const labelAnchor = isPan ? 'end' : 'middle';
+                  const nameY = isPan ? pos.y - 18 : pos.y + 17;
+                  const ageY = isPan ? pos.y - 7 : pos.y + 28;
                   return (
                     <g
                       key={anc.id}
                       data-interactive-node=""
-                      onClick={() => handleSelectAncestor(anc.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectAncestor(anc.id);
+                      }}
                       className="cursor-pointer"
-                      filter="url(#drop-shadow-3d)"
                     >
+                      <circle cx={pos.x} cy={pos.y} r="16" fill="transparent" />
                       <circle
                         cx={pos.x}
                         cy={pos.y}
-                        r={active ? 10.5 : 8}
-                        fill={active || reached ? 'url(#sphere-accent)' : 'url(#sphere-idle)'}
-                        stroke={active ? '#ffffff' : '#5eead4'}
-                        strokeWidth={active ? 2.2 : 1.2}
+                        r={active ? 9.5 : 7.5}
+                        fill="transparent"
+                        stroke={active ? 'var(--accent)' : 'var(--hairline-strong)'}
+                        strokeWidth={active ? 1.5 : 1}
+                        opacity={reached ? 0.9 : 0.45}
                       />
-                      <rect
-                        x={pos.x - 27}
-                        y={pos.y + 12}
-                        width="54"
-                        height="20"
-                        rx="6"
-                        fill={active ? '#14b8a6' : '#0a1820'}
-                        stroke={active ? '#ffffff' : 'rgba(94, 234, 212, 0.35)'}
-                        strokeWidth="1.1"
+                      <circle
+                        cx={pos.x}
+                        cy={pos.y}
+                        r={active ? 5 : 3.8}
+                        fill={active || reached ? 'var(--accent)' : 'var(--bg-raised)'}
+                        stroke={active ? 'var(--ink-primary)' : 'var(--accent)'}
+                        strokeWidth={active ? 1.8 : 1.4}
                       />
                       <text
-                        x={pos.x}
-                        y={pos.y + 25.5}
-                        textAnchor="middle"
-                        fontSize="10.8"
-                        fontWeight="700"
-                        fill={active ? '#042f2e' : '#e2e8f0'}
+                        x={labelX}
+                        y={nameY}
+                        textAnchor={labelAnchor}
+                        fontSize="9.5"
+                        fontWeight={active ? 700 : 600}
+                        fill={active ? 'var(--accent-ink)' : 'var(--ink-primary)'}
+                      >
+                        {shortName}
+                      </text>
+                      <text
+                        x={labelX}
+                        y={ageY}
+                        textAnchor={labelAnchor}
+                        fontSize="9"
+                        fontWeight={500}
+                        fill={active ? 'var(--accent-ink)' : 'var(--ink-muted)'}
                       >
                         {anc.ma} Ma
                       </text>
@@ -1409,83 +1814,65 @@ export function PrimateTreeLab() {
                   );
                 })}
 
-                {/* 8 Large High-Contrast 3D Bevelled Species Cards on 0 Ma */}
+                {/* Minimalistic Living Species Rows on 0 Ma */}
                 {data.species.map((sp) => {
                   const y = SPECIES_Y[sp.id];
                   const reached = currentMa <= 0.1;
-                  const isSelected = !activeFossil && sp.id === selectedSpeciesId;
+                  const isSelected =
+                    hudOpen && selectionKind === 'species' && sp.id === selectedSpeciesId;
                   const isHuman = sp.id === 'human';
-                  const highlight = isSelected || isHuman;
 
                   return (
                     <g
                       key={sp.id}
                       data-interactive-node=""
-                      onClick={() => handleSelectSpecies(sp.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectSpecies(sp.id);
+                      }}
                       className="cursor-pointer"
                       opacity={reached ? 1 : 0.45}
-                      filter="url(#drop-shadow-3d)"
                     >
                       <circle
                         cx={668}
                         cy={y}
-                        r={highlight ? 6.2 : 4.6}
-                        fill={highlight ? 'url(#sphere-accent)' : 'url(#sphere-idle)'}
-                        stroke="#ffffff"
-                        strokeWidth="1.1"
+                        r={isSelected || isHuman ? 4.5 : 3.4}
+                        fill={isSelected || isHuman ? 'var(--accent)' : 'var(--hairline-strong)'}
                       />
                       <rect
                         x="680"
-                        y={y - 24}
+                        y={y - 21}
                         width="286"
-                        height="48"
-                        rx="12"
-                        fill={isSelected ? 'url(#card-3d-active)' : 'url(#card-3d-idle)'}
+                        height="42"
+                        rx="9"
+                        fill={isSelected ? 'var(--accent-soft)' : 'var(--bg-raised)'}
                         stroke={
                           isSelected
-                            ? '#2dd4bf'
+                            ? 'var(--accent)'
                             : isHuman
-                              ? 'rgba(45, 212, 191, 0.55)'
-                              : 'rgba(148, 163, 184, 0.32)'
+                              ? 'var(--hairline-strong)'
+                              : 'var(--hairline)'
                         }
-                        strokeWidth={isSelected ? 2 : 1.2}
+                        strokeWidth={isSelected ? 1.6 : 1}
                       />
-                      {/* Top bevel specular edge */}
-                      <line
-                        x1="692"
-                        y1={y - 23}
-                        x2="954"
-                        y2={y - 23}
-                        stroke="rgba(255, 255, 255, 0.2)"
-                        strokeWidth="1"
-                      />
-                      <rect
-                        x="686"
-                        y={y - 19}
-                        width="38"
-                        height="38"
-                        rx="9"
-                        fill="#0d1e28"
-                        stroke="rgba(148, 163, 184, 0.25)"
-                      />
-                      <g transform={`translate(686, ${y - 19})`}>
+                      <g transform={`translate(686, ${y - 18})`}>
                         <PrimatePortrait speciesId={sp.id} />
                       </g>
                       <text
-                        x="733"
-                        y={y - 3}
-                        fontSize="13.2"
-                        fontWeight="700"
-                        fill="#f8fafc"
+                        x="732"
+                        y={y - 2}
+                        fontSize="12.5"
+                        fontWeight={isSelected || isHuman ? 700 : 600}
+                        fill="var(--ink-primary)"
                       >
                         {sp.name}
                       </text>
                       <text
-                        x="733"
-                        y={y + 15}
-                        fontSize="11"
+                        x="732"
+                        y={y + 14}
+                        fontSize="10.5"
                         fontWeight="500"
-                        fill={highlight ? '#5eead4' : '#94a3b8'}
+                        fill={isSelected || isHuman ? 'var(--accent-ink)' : 'var(--ink-muted)'}
                       >
                         {sp.dnaPercent.toFixed(1)}% DNA · {sp.chromosomes.split(' (')[0]}
                       </text>
@@ -1494,6 +1881,14 @@ export function PrimateTreeLab() {
                 })}
               </svg>
             </div>
+
+            {!hudOpen && (
+              <p className="mt-1.5 text-center text-[11px] text-[var(--ink-muted)]">
+                {isBn
+                  ? 'ব্যাখ্যা দেখতে যেকোনো সাধারণ পূর্বপুরুষ, শাখা বা প্রজাতিতে ক্লিক করুন।'
+                  : 'Click any common ancestor, branch, or species to view a short explanation.'}
+              </p>
+            )}
           </div>
         </div>
       )}

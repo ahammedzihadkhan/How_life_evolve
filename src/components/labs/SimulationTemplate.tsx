@@ -341,78 +341,86 @@ export function SimulationWindow({
       }
     >
       {/* Unified Simulation Header */}
-      <header className="space-y-3 pb-3 hairline-b">
-        <div className="flex flex-wrap items-start justify-between gap-2.5">
-          <div className="min-w-0 flex-1 space-y-1">
-            {eyebrow && (
-              <div className="font-ui inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent-ink)]">
-                <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[var(--accent)]" />
-                {icon && <span className="shrink-0">{icon}</span>}
-                <span>{eyebrow}</span>
-              </div>
-            )}
-            <div className="flex items-start gap-2">
-              {!eyebrow && icon && (
-                <span className="mt-1 shrink-0 text-[var(--accent)]">{icon}</span>
-              )}
-              <div className="min-w-0 space-y-0.5">
-                <h3 className="font-display text-base sm:text-xl leading-snug text-[var(--ink-primary)]">
-                  {title}
-                </h3>
-                {subtitle && (
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)] max-w-[70ch]">
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {optionalControls && (
-              <button
-                type="button"
-                aria-expanded={optionsOpen}
-                onClick={() => setOptionsOpen((o) => !o)}
-                className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                style={
-                  optionsOpen
-                    ? {
-                        backgroundColor: 'var(--accent-soft)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--accent-ink)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-raised)',
-                        borderColor: 'var(--hairline)',
-                        color: 'var(--ink-secondary)',
-                      }
-                }
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.7} />
-                <span>{optionalLabel ?? (isBn ? 'অপশন' : 'Options')}</span>
-                {optionalBadge && (
-                  <span className="rounded-[5px] bg-[var(--bg-card)] px-1.5 py-0.5 font-code text-[10px] text-[var(--ink-primary)] tabular-nums">
-                    {optionalBadge}
-                  </span>
-                )}
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                    optionsOpen ? 'rotate-180' : ''
-                  }`}
+      <header className="space-y-2.5 pb-3 hairline-b text-left">
+        {(eyebrow || optionalControls || onReset) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {eyebrow ? (
+              <div className="font-ui flex min-w-0 flex-1 basis-[200px] items-start gap-1.5 text-left text-[11px] font-medium leading-snug text-[var(--accent-ink)]">
+                <span
+                  aria-hidden="true"
+                  className="mt-[2px] h-3 w-[2px] shrink-0 rounded-full bg-[var(--accent)]"
                 />
-              </button>
+                {icon && <span className="mt-[1px] shrink-0">{icon}</span>}
+                <span className="min-w-0">{eyebrow}</span>
+              </div>
+            ) : (
+              <div />
             )}
 
-            {onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
-                <span>{resetLabel ?? (isBn ? 'রিসেট' : 'Reset')}</span>
-              </button>
+            {(optionalControls || onReset) && (
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                {optionalControls && (
+                  <button
+                    type="button"
+                    aria-expanded={optionsOpen}
+                    onClick={() => setOptionsOpen((o) => !o)}
+                    className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    style={
+                      optionsOpen
+                        ? {
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent-ink)',
+                          }
+                        : {
+                            backgroundColor: 'var(--bg-raised)',
+                            borderColor: 'var(--hairline)',
+                            color: 'var(--ink-secondary)',
+                          }
+                    }
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>{optionalLabel ?? (isBn ? 'অপশন' : 'Options')}</span>
+                    {optionalBadge && (
+                      <span className="rounded-[5px] bg-[var(--bg-card)] px-1.5 py-0.5 font-code text-[10px] text-[var(--ink-primary)] tabular-nums">
+                        {optionalBadge}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        optionsOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                )}
+
+                {onReset && (
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>{resetLabel ?? (isBn ? 'রিসেট' : 'Reset')}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex w-full items-start gap-2 text-left">
+          {!eyebrow && icon && (
+            <span className="mt-1 shrink-0 text-[var(--accent)]">{icon}</span>
+          )}
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 className="font-display text-base sm:text-xl leading-snug text-[var(--ink-primary)]">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                {subtitle}
+              </p>
             )}
           </div>
         </div>

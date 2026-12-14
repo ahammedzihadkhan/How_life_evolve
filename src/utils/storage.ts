@@ -26,7 +26,7 @@ export function loadProgress(): UserProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    const validTracks: TrackId[] = ['molbio', 'evolution', 'cellbio', 'bioinformatics'];
+    const validTracks: TrackId[] = ['molbio', 'evolution', 'cellbio', 'bioinformatics', 'futuyma'];
     const completed = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
     const bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
     const quizScores =

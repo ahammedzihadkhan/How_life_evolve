@@ -491,10 +491,13 @@ export function AuthPage({
             <span>{isBn ? 'এই ওয়েবসাইট সম্পর্কে' : 'About This Website'}</span>
           </div>
           <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
-            {isBn
-              ? 'প্রাণ কীভাবে বদলায়: বাংলা ও ইংরেজি ইন্টারেক্টিভ বিজ্ঞান মঞ্চ'
-              : 'How Life Evolves: Bilingual Interactive Biology & Bioinformatics'}
+            {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
           </h2>
+          <p className="text-xs font-medium text-[var(--ink-muted)]">
+            {isBn
+              ? 'বাংলা ও ইংরেজি ইন্টারেক্টিভ বিজ্ঞান মঞ্চ'
+              : 'Bilingual interactive biology and bioinformatics'}
+          </p>
           <p className="prose-reading text-justify text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
             {isBn
               ? 'এই ওয়েবসাইটটি বিবর্তন, আণবিক জীববিজ্ঞান, কোষ জীববিজ্ঞান এবং বায়োইনফরমেটিক্স অ্যালগরিদমকে সহজভাবে ও হাতেকলমে শেখার জন্য তৈরি করা হয়েছে। চারটি পূর্ণাঙ্গ বইয়ে সাজানো ২৫টি অধ্যায়, ৩০টি লাইভ সিমুলেশন ল্যাব, বাংলা ও ইংরেজি প্রবন্ধ এবং কুইজের মাধ্যমে যেকোনো বয়স ও ব্যাকগ্রাউন্ডের পাঠক নিজেই পরীক্ষা করে বিজ্ঞান বুঝতে পারেন।'

@@ -20,9 +20,9 @@ export const molbioCh01: ChapterData = {
   analogy: {
     title: 'Hot-Tub DRAM Bit Flips + ECC Parity + Background Disk Scrubbers',
     story:
-      'Wait until I tell you why DNA mutates even after billions of years of evolution. Picture your genome not as an etched stone tablet, but as wet molecular RAM sitting in a ~37°C hot tub, constantly getting smacked by thermal jitter, free-radical sparks, and UV rays, basically DRAM cells catching cosmic-ray bit flips all day.\n\nHere is the wildest part: DNA stores code with four chemical letters (A pairing with T, and G pairing with C). Every so often, a Cytosine (C) base literally snaps off a tiny amine group (chemists call this deamination) and disguises itself as Uracil (U), which looks identical to Thymine (T) to the copying machine! Without background scrubber daemons (Uracil-DNA glycosylase) and hardware 3′→5′ polymerase backspace checks, the very next cell copy (S-phase) cements that old G:C pair permanently into an A:T bug.',
+      'DNA mutates even after billions of years of evolution because a genome is wet molecular RAM sitting in water at 37°C, taking hits from thermal jitter, free radicals, and UV rays.\n\nDNA stores information with four bases (A with T, G with C). Occasionally a Cytosine (C) loses an amine group through deamination and turns into Uracil (U), which looks identical to Thymine (T) to the copying enzyme. Without background repair enzymes (Uracil-DNA glycosylase) and 3′→5′ polymerase proofreading, the next round of replication fixes that old G:C pair permanently into an A:T mutation.',
     keyTakeaway:
-      'Mutation is not sloppy coding, it is unavoidable physics in warm water. Raw copying errors start around ~10^-5 per base, and cells crush that down to ~10^-10 using back-to-back Proofreading + Mismatch Repair (MMR) checksums.',
+      'Mutation is unavoidable physics in warm water rather than sloppy coding. Raw copying errors start around ~10^-5 per base, and cells reduce that to ~10^-10 using back-to-back Proofreading + Mismatch Repair (MMR) checksums.',
     sceneItems: [
       { tag: 'Random bit flip', label: 'Deamination (C → U mimic)', mapsTo: 'C loses a group to become U (a T lookalike), locking G:C → A:T bugs into memory after one copy' },
       { tag: 'Hardware backspace', label: '3′→5′ exonuclease eraser', mapsTo: 'The copying enzyme feels a lumpy mismatched rung mid-write and immediately hits Backspace to delete it' },
@@ -139,7 +139,7 @@ print(res, "| Ti/Tv =", round(titv, 2))`,
       ],
       correctIndex: 0,
       explanation:
-        'Here is the tea: Uracil-DNA glycosylase works like an uncompromising bouncer, it kicks out every single U it finds in DNA on sight, because every legit A:T pair is already wearing its special methyl VIP badge as Thymine (5-methyluracil)!',
+        'Uracil-DNA glycosylase removes every U it finds in DNA on sight because legitimate A:T pairs wear a 5-methyl group as Thymine (5-methyluracil), marking any unmethylated U as damaged C.',
     },
     {
       id: 'qm1-2',
@@ -152,7 +152,7 @@ print(res, "| Ti/Tv =", round(titv, 2))`,
       ],
       correctIndex: 1,
       explanation:
-        'Plot twist! The undamaged G strand prints a spotless G:C daughter copy, while the disguised U strand tricks the polymerase into pairing it with A, permanently committing an A:T transition mutation after division round 2.',
+        'The undamaged G strand prints a normal G:C daughter copy, while the disguised U strand pairs with A during copying, locking in a permanent A:T transition mutation after the second round of division.',
     },
     {
       id: 'qm1-3',

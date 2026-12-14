@@ -19,6 +19,7 @@ import {
   MessageCircle,
   PenTool,
   PlaySquare,
+  RefreshCw,
   ShieldCheck,
   Star,
 } from 'lucide-react';
@@ -26,6 +27,11 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useResizablePane } from '../hooks/useResizablePane';
 import { BIOINFORMATICS_ARCHIVE, BLOG_POSTS, type BlogPost } from '../data/blogPosts';
+import {
+  EVOLUTION_GOSSIP_ORDER,
+  EVOLUTION_GOSSIP_STORIES,
+  type GossipTopicId,
+} from '../data/evolutionGossipStories';
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
@@ -56,6 +62,7 @@ interface HomePageProps {
   onOpenTreeRoom?: (tab?: 'primer' | 'misinterpretations' | 'field-guide') => void;
   onOpenOneZoom?: () => void;
   onOpenCommons?: () => void;
+  onOpenGossip?: (topicId: GossipTopicId) => void;
   onOpenBlogger?: () => void;
 }
 
@@ -174,18 +181,32 @@ export function HomePage({
   onOpenTreeRoom,
   onOpenOneZoom,
   onOpenCommons,
+  onOpenGossip,
   onOpenBlogger,
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
-  const { actor, allPosts, readingStats, getEngagement } = useAuth();
+  const {
+    actor,
+    allPosts,
+    isRefreshingPosts,
+    lastRefreshedAt,
+    refreshPosts,
+    readingStats,
+    getEngagement,
+  } = useAuth();
   const [leafPointer, setLeafPointer] = useState<LeafPointerState | null>(null);
   const [viewedStoriesCount, setViewedStoriesCount] = useState(0);
   const [votedPollsCount, setVotedPollsCount] = useState(0);
   const [isReturningReader, setIsReturningReader] = useState(false);
   const [homeFocus, setHomeFocus] = useState<'auto' | 'selection' | 'articles'>('auto');
   const [heroPillar, setHeroPillar] = useState<'evolution' | 'bioinformatics'>('evolution');
-  const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformatics'>('all');
+  const [articleCategory, setArticleCategory] = useState<'all' | 'evolution' | 'bioinformatics' | 'gossip'>('all');
+  const [freshSeed, setFreshSeed] = useState(0);
+
+  const refreshedClock = lastRefreshedAt
+    ? new Date(lastRefreshedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
 
   const {
     size: homeLeftWidth,
@@ -241,12 +262,24 @@ export function HomePage({
   const showArticlesFirst =
     homeFocus === 'articles' || (homeFocus === 'auto' && isReturningReader);
 
+  const sortedHomePosts = [...allPosts].sort((a, b) =>
+    (b.date || '').localeCompare(a.date || '')
+  );
   const filteredHomePosts =
-    articleCategory === 'all'
-      ? allPosts
-      : allPosts.filter((p) => p.category === articleCategory);
-  const leadArticle = filteredHomePosts[0] ?? allPosts[0];
+    articleCategory === 'all' || articleCategory === 'gossip'
+      ? sortedHomePosts
+      : sortedHomePosts.filter((p) => p.category === articleCategory);
+  const leadArticle = filteredHomePosts[0] ?? sortedHomePosts[0];
   const secondaryArticles = filteredHomePosts.slice(1, 5);
+  const rotatedGossipOrder = [
+    ...EVOLUTION_GOSSIP_ORDER.slice(freshSeed % EVOLUTION_GOSSIP_ORDER.length),
+    ...EVOLUTION_GOSSIP_ORDER.slice(0, freshSeed % EVOLUTION_GOSSIP_ORDER.length),
+  ];
+
+  const handleRefreshHomeFeed = async () => {
+    setFreshSeed((s) => (s + 1) % EVOLUTION_GOSSIP_ORDER.length);
+    await refreshPosts();
+  };
 
   const discoveryXp =
     completedChapters.length * 40 +
@@ -431,8 +464,8 @@ export function HomePage({
 
         <div className="font-code text-[11px] text-[#a6cfb5]">
           {isBn
-            ? `${tracks.length} খণ্ড · ${chapters.length} অধ্যায়`
-            : `${tracks.length} volumes · ${chapters.length} chapters`}
+            ? `${tracks.length}টি বই · ${chapters.length} অধ্যায়`
+            : `${tracks.length} books · ${chapters.length} chapters`}
         </div>
       </div>
 
@@ -500,8 +533,8 @@ export function HomePage({
               <div className="flex w-full flex-col items-start gap-2.5 lg:w-auto lg:items-end shrink-0">
                 <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
                   {isBn
-                    ? `${tracks.length} খণ্ড · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
-                    : `${tracks.length} volumes · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
+                    ? `${tracks.length}টি বই · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
+                    : `${tracks.length} books · ${chapters.length} live simulations · ${completedChapters.length}/${chapters.length} done`}
                 </div>
 
                 <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
@@ -607,7 +640,7 @@ export function HomePage({
                 className="btn-transition inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-[#efe9e0] hover:bg-white/10"
                 style={{ border: '1px solid rgba(239, 233, 224, 0.24)' }}
               >
-                <span>{isBn ? 'খণ্ড ৪ · ১০টি অধ্যায়' : 'Vol. 4 · 10 Chapters'}</span>
+                <span>{isBn ? '১০টি অধ্যায় দেখুন' : 'Explore 10 Chapters'}</span>
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
             </div>
@@ -712,14 +745,32 @@ export function HomePage({
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.8} />
           <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
-            {isBn ? 'নতুন ব্লগ ও প্রবন্ধ' : 'Latest Blog Posts & Articles'}
+            {isBn ? 'সর্বশেষ আপডেট, প্রবন্ধ ও গসিপ' : 'Latest Updates, Articles & Gossip'}
           </h2>
           <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[11px] font-medium text-[var(--accent-ink)] tabular-nums">
-            {allPosts.length}
+            {sortedHomePosts.length + EVOLUTION_GOSSIP_ORDER.length}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleRefreshHomeFeed()}
+            disabled={isRefreshingPosts}
+            className="btn-transition inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)] disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-3 w-3 ${isRefreshingPosts ? 'animate-spin text-[var(--accent)]' : ''}`}
+              strokeWidth={1.7}
+            />
+            <span>{isRefreshingPosts ? (isBn ? 'রিফ্রেশ...' : 'Refreshing...') : isBn ? 'রিফ্রেশ' : 'Refresh'}</span>
+            {refreshedClock && (
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                · {refreshedClock}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() =>
@@ -733,8 +784,8 @@ export function HomePage({
                   ? 'প্রাকৃতিক নির্বাচন আগে দেখো'
                   : 'Natural Selection First'
                 : isBn
-                  ? 'নতুন প্রবন্ধ আগে দেখো'
-                  : 'Latest Articles First'}
+                  ? 'নতুন আপডেট আগে দেখো'
+                  : 'Latest First'}
             </span>
           </button>
 
@@ -764,7 +815,8 @@ export function HomePage({
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
         {(
           [
-            { id: 'all', en: 'All', bn: 'সব' },
+            { id: 'all', en: 'All New First', bn: 'সব নতুন আগে' },
+            { id: 'gossip', en: 'Gossip Stories (6)', bn: 'বিবর্তন গসিপ (৬)' },
             { id: 'evolution', en: 'Evolution', bn: 'বিবর্তন' },
             { id: 'bioinformatics', en: 'Bioinformatics', bn: 'বায়োইনফরমেটিক্স' },
           ] as const
@@ -789,8 +841,107 @@ export function HomePage({
         })}
       </div>
 
+      {/* Latest Interactive Additions (Always Fresh at Top) */}
+      {(articleCategory === 'all' || articleCategory === 'evolution') && (
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => onSelectChapter('futuyma-ch1')}
+            className="btn-transition card-interactive flex flex-col justify-between gap-2 rounded-[11px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] font-code">
+              <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-ink)]">
+                {isBn ? 'নতুন ল্যাব · অধ্যায় ১.১' : 'New Interactive · Ch 1.1'}
+              </span>
+              <span className="text-[var(--ink-muted)]">Figure 1.3</span>
+            </div>
+            <div className="text-sm font-medium text-[var(--ink-primary)]">
+              {isBn
+                ? 'SARS-CoV-2 বংশবৃক্ষ ও ওয়েভ অ্যানিমেশন'
+                : 'SARS-CoV-2 Family Tree & Natural Selection Waves'}
+            </div>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {isBn
+                ? 'আসল ডায়াগ্রামে ধাপে ধাপে দেখুন আলফা, ডেল্টা ও ওমিক্রন কীভাবে জায়গা বদলাল।'
+                : 'Click 1 to 5 or scrub the timeline to watch Alpha, Delta, and Omicron branch and sweep.'}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectChapter('futuyma-ch1')}
+            className="btn-transition card-interactive flex flex-col justify-between gap-2 rounded-[11px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] font-code">
+              <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-ink)]">
+                {isBn ? 'নতুন সিমুলেশন · অধ্যায় ১.৫' : 'New Sim · Ch 1.5'}
+              </span>
+              <span className="text-[var(--ink-muted)]">Figure 1.7</span>
+            </div>
+            <div className="text-sm font-medium text-[var(--ink-primary)]">
+              {isBn
+                ? 'গ্যালাপাগোস দ্বীপপুঞ্জ ও মকিংবার্ড বিবর্তন'
+                : 'Galapagos Islands Mockingbird Simulation'}
+            </div>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {isBn
+                ? 'আলাদা দ্বীপে বিচ্ছিন্ন হওয়ার পর পাখিগুলো কীভাবে ভিন্ন প্রজাতিতে পরিণত হলো।'
+                : 'Explore island-by-island divergence after colonization from mainland South America.'}
+            </p>
+          </button>
+        </div>
+      )}
+
+      {/* Evolution Gossip Stories (6 Clickable Cards Directly Accessible on Home) */}
+      {(articleCategory === 'all' || articleCategory === 'gossip') && (
+        <div className="space-y-2.5 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-primary)]">
+              <Flame className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
+              <span>
+                {isBn
+                  ? 'বিবর্তন গসিপ স্টোরিজ (৬টি গল্প)'
+                  : 'Evolution Gossip Stories (6 Stories)'}
+              </span>
+            </div>
+            <span className="font-code text-[10.5px] text-[var(--ink-muted)]">
+              {isBn ? 'সহজ ও মজার ভঙ্গিতে বিবর্তন' : 'Inside stories behind natural selection'}
+            </span>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {rotatedGossipOrder.map((id) => {
+              const story = EVOLUTION_GOSSIP_STORIES[id];
+              return (
+                <button
+                  key={story.id}
+                  type="button"
+                  onClick={() => onOpenGossip?.(story.id)}
+                  className="btn-transition card-interactive flex flex-col justify-between gap-1.5 rounded-[9px] border border-[var(--hairline)] bg-[var(--bg-card)] p-2.5 text-left"
+                >
+                  <div className="flex items-center justify-between gap-1.5 text-[10.5px] font-code">
+                    <span className="truncate text-[var(--accent-ink)]">
+                      {isBn ? story.shortLabelBn : story.shortLabelEn}
+                    </span>
+                    <span className="shrink-0 text-[var(--ink-muted)]">
+                      {story.readMinutes}m
+                    </span>
+                  </div>
+                  <div className="line-clamp-2 text-xs font-medium leading-snug text-[var(--ink-primary)]">
+                    {isBn ? story.titleBn : story.titleEn}
+                  </div>
+                  <div className="line-clamp-1 text-[11px] text-[var(--ink-muted)]">
+                    {isBn ? story.hookBn : story.hookEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Featured Newest Article Lead Card */}
-      {(() => {
+      {articleCategory !== 'gossip' && (() => {
         const leadEng = getEngagement(leadArticle.id);
         const leadTags = isBn ? leadArticle.tagsBn : leadArticle.tags;
         return (
@@ -908,7 +1059,7 @@ export function HomePage({
       })()}
 
       {/* Recent Articles 2-Column Grid */}
-      {secondaryArticles.length > 0 && (
+      {articleCategory !== 'gossip' && secondaryArticles.length > 0 && (
         <div className="grid gap-2.5 sm:grid-cols-2">
           {secondaryArticles.map((post) => {
             const pEng = getEngagement(post.id);
@@ -995,7 +1146,7 @@ export function HomePage({
   ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
+    <div className="mx-auto w-full max-w-none px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
       <div
         className="home-resizable-grid grid grid-cols-1 gap-4 sm:gap-5 lg:gap-2 lg:items-start"
         style={
@@ -1110,7 +1261,9 @@ export function HomePage({
                 <Database className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
                 <span>{isBn ? 'বায়োইনফরমেটিক্স আর্কাইভ' : 'Bioinformatics Archive'}</span>
               </div>
-              <span className="font-code text-[10px] text-[var(--ink-muted)]">Vol. 4</span>
+              <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                {isBn ? '১০ অধ্যায়' : '10 Ch'}
+              </span>
             </div>
 
             <div className="space-y-2">
@@ -1153,12 +1306,7 @@ export function HomePage({
         {/* ============================================================
             CENTER MAIN STAGE, Compact Width Preserved by Default
            ============================================================ */}
-        <div
-          className="order-1 mx-auto w-full min-w-0 space-y-6 lg:order-3"
-          style={{
-            maxWidth: 'clamp(640px, calc(1040px * var(--graphics-scale, 0.85)), 1180px)',
-          }}
-        >
+        <div className="order-1 mx-auto w-full min-w-0 space-y-6 lg:order-3">
           {/* Instagram-Style Top Evolution Stories Rail */}
           <EvolutionStoriesBar
             onNavigateTarget={handleStoryNavTarget}
@@ -1706,8 +1854,8 @@ export function HomePage({
                   <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-muted)]">
                     <span>
                       {isBn
-                        ? `সব ${tracks.length}টি বই (খণ্ড ১-${tracks.length})`
-                        : `All ${tracks.length} Books (Volumes 1-${tracks.length})`}
+                        ? `সব ${tracks.length}টি বই`
+                        : `All ${tracks.length} Books`}
                     </span>
                     {onOpenBooks && (
                       <button
@@ -1721,7 +1869,7 @@ export function HomePage({
                     )}
                   </div>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-2">
-                    {tracks.map((track, tIdx) => {
+                    {tracks.map((track) => {
                       const isCurrent = track.id === activeChapter.trackId;
                       const list = chapters.filter((c) => c.trackId === track.id);
                       const done = list.filter((c) => completedChapters.includes(c.id)).length;
@@ -1733,7 +1881,9 @@ export function HomePage({
                             ? FlaskConical
                             : track.id === 'evolution'
                               ? GitBranch
-                              : Atom;
+                              : track.id === 'futuyma'
+                                ? BookOpen
+                                : Atom;
                       return (
                         <button
                           key={track.id}
@@ -1760,10 +1910,10 @@ export function HomePage({
                           />
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center justify-between gap-1 text-xs">
-                              <span className="font-code text-[11px] text-[var(--ink-muted)]">
-                                {isBn ? `খ${tIdx + 1}` : `V${tIdx + 1}`}
+                              <span className="truncate font-code text-[11px] text-[var(--ink-muted)]">
+                                {track.badge}
                               </span>
-                              <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+                              <span className="shrink-0 font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
                                 {done}/{list.length}
                               </span>
                             </div>

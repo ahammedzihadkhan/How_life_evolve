@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type ProofSectionTab } from './components/EvolutionProofView';
 import { type TreeRoomTab } from './components/TreeRoomView';
 import { type GossipTopicId } from './data/evolutionGossipStories';
@@ -193,6 +193,8 @@ export function App() {
   const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
   const [liveDbMode, setLiveDbMode] = useState<'api' | 'supabase' | 'local'>(dbMode);
+  const [isRefreshingPosts, setIsRefreshingPosts] = useState(false);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState(() => Date.now());
   const [dynamicTracks, setDynamicTracks] = useState<TrackMeta[] | null>(null);
   const [dynamicChapters, setDynamicChapters] = useState<ChapterData[] | null>(null);
   const skipHashPushRef = useRef(false);
@@ -208,8 +210,27 @@ export function App() {
     const customApproved = customPosts.filter((p) => (p.status ?? 'approved') === 'approved');
     const seen = new Set(customApproved.map((p) => p.id));
     const merged = [...customApproved, ...BLOG_POSTS.filter((p) => !seen.has(p.id))];
-    return merged.sort((a, b) => b.date.localeCompare(a.date));
+    return merged.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [customPosts]);
+
+  const refreshPosts = useCallback(async () => {
+    setIsRefreshingPosts(true);
+    try {
+      const remotePosts =
+        liveDbMode === 'api'
+          ? await apiFetchBlogs()
+          : await dbFetchBlogPosts();
+      if (remotePosts.length > 0) {
+        setCustomPosts((prev) => {
+          const seen = new Set(remotePosts.map((r) => r.id));
+          return [...remotePosts, ...prev.filter((p) => !seen.has(p.id))];
+        });
+      }
+      setLastRefreshedAt(Date.now());
+    } finally {
+      setIsRefreshingPosts(false);
+    }
+  }, [liveDbMode]);
 
   // Live active Reading Time tracker (increments every 5s when reading a chapter or blog post)
   useEffect(() => {
@@ -267,7 +288,7 @@ export function App() {
       viewMode === 'chapter'
         ? { viewMode: 'chapter', chapterId: progress.activeChapterId }
         : viewMode === 'blog'
-          ? { viewMode: 'blog', blogId: activeBlogId ?? allPosts[0]?.id ?? null }
+          ? { viewMode: 'blog', blogId: activeBlogId }
           : viewMode === 'proof'
             ? { viewMode: 'proof', proofTab }
             : viewMode === 'evo101'
@@ -1107,6 +1128,12 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleOpenGossip(topicId: GossipTopicId = 'genetic-drift') {
+    setGossipTopicId(topicId);
+    setViewMode('gossip');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -1114,6 +1141,9 @@ export function App() {
         accounts,
         customPosts,
         allPosts,
+        isRefreshingPosts,
+        lastRefreshedAt,
+        refreshPosts,
         engagements,
         readingStats,
         dbMode: liveDbMode,
@@ -1166,13 +1196,15 @@ export function App() {
             onOpenCommons={handleOpenCommons}
             onOpenProofTab={handleOpenProof}
             showVisualMap={viewMode === 'map'}
-            onToggleVisualMap={() =>
-              setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
-            }
+            onToggleVisualMap={() => {
+              setViewMode('map');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             showBlog={viewMode === 'blog'}
             onToggleBlog={() => {
               setActiveBlogId(null);
-              setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
+              setViewMode('blog');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             showProof={viewMode === 'proof'}
             showOneZoom={showOneZoomModal}
@@ -1251,6 +1283,7 @@ export function App() {
                   onOpenTreeRoom={handleOpenTreeRoom}
                   onOpenOneZoom={() => setShowOneZoomModal(true)}
                   onOpenCommons={handleOpenCommons}
+                  onOpenGossip={handleOpenGossip}
                   onOpenBlogger={() => {
                     setViewMode('blogger');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1414,6 +1447,7 @@ export function App() {
                     <BlogArchiveView
                       initialPostId={activeBlogId}
                       onSelectPost={(postId) => setActiveBlogId(postId)}
+                      onOpenGossip={handleOpenGossip}
                       onSelectChapter={handleSelectChapter}
                       onGoHome={() => {
                         setViewMode('home');
@@ -1497,13 +1531,15 @@ export function App() {
             onOpenCommons={handleOpenCommons}
             onOpenProofTab={handleOpenProof}
             showVisualMap={viewMode === 'map'}
-            onToggleVisualMap={() =>
-              setViewMode((v) => (v === 'map' ? 'chapter' : 'map'))
-            }
+            onToggleVisualMap={() => {
+              setViewMode('map');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             showBlog={viewMode === 'blog'}
             onToggleBlog={() => {
               setActiveBlogId(null);
-              setViewMode((v) => (v === 'blog' ? 'home' : 'blog'));
+              setViewMode('blog');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             showProof={viewMode === 'proof'}
             showOneZoom={showOneZoomModal}

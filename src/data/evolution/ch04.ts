@@ -55,7 +55,7 @@ export const evoCh04: ChapterData = {
       { title: 'Why Normal p-Values Lie', badge: 'Heavy right tail', detail: 'Averages follow symmetric bell curves, while winner-take-all maxima skew hard right, so a "5-sigma" shuffled sequence match shows up way more often than 10^-6 under Gumbel reality.' },
       { title: 'Zero-Mean Critical Boundary', badge: 'Waterman 11.6', detail: 'Waterman 11.6 pins down the exact cliff: cross from E[S] < 0 to E[S] > 0 and random match scores jump abruptly from log(mn) to linear mn.' },
       { title: 'Li Renewal Formula', badge: 'Overlapping patterns', detail: 'Self-overlapping motifs like "AAA" cheat at independence, once one "AAA" lands, the very next base can trigger another immediately, forming correlated clumps that "ACG" never does (Waterman Ch. 12).' },
-      { title: '2D Search Multiplier', badge: 'm × n factor', detail: 'Comparing two sequences of length n checks roughly n^2 diagonal windows instead of n, quietly doubling the expected longest lucky streak compared to 1D coin flips.' },
+      { title: '2D Search Multiplier', badge: 'm × n factor', detail: 'Comparing two sequences of length n checks roughly n^2 diagonal windows instead of n, doubling the expected longest chance match compared to 1D coin flips.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Verify Negative Expected Matrix Score', description: 'Sanity-check your scoring matrix first: confirm Sum_{a,b} q_a q_b S(a,b) < 0 so random scores stay trapped safely in the logarithmic zone.' },

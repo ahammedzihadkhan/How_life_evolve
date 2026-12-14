@@ -120,7 +120,7 @@ for line in dot_plot("ATGCTAGCATCG", "ATGCTAAAAGCATCG", w=3, t=3):
       question: 'What complexity class does Waterman Ch. 4 establish for the Double Digest Problem (DDP)?',
       options: ['O(log n)', 'Linear O(n)', 'NP-complete', 'O(1)'],
       correctIndex: 2,
-      explanation: 'Wait for the Waterman Ch. 4 plot twist: even though DDP sounds like an innocent lab puzzle, reconstructing exact cut orders from unordered two-enzyme fragment multisets is NP-complete!',
+      explanation: 'Even though the Double Digest Problem (DDP) sounds simple on paper, Waterman Ch. 4 proves that reconstructing exact restriction cut orders from unordered two-enzyme fragment multisets is NP-complete.',
     },
   ],
 };

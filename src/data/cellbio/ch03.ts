@@ -38,7 +38,7 @@ export const cellCh03: ChapterData = {
   },
   coreConcept: {
     summary:
-      'In Chapters 7–9 and 17 of Evolutionary Cell Biology, Michael Lynch and Georgi Marinov actually sat down and built an itemized thermodynamic receipt for running a cell. Weirdly enough, total lifetime ATP spending scales almost linearly (~V^0.9) with cell volume from bacteria to eukaryotes, though eukaryotes pack way more ribosomes while dividing slower.\n\nAnd here’s the killer punchline: sneak a useless 1,000-bp intron (commented-out filler inside a gene that has to be copied and spliced out) into E. coli, and its fractional energy tax s_c = Delta C / C_total clears E. coli’s tiny 1/Ne drift threshold, so selection deletes it immediately. Drop that exact same intron, or even a monstrous 20,000-bp intron! into a huge human cell (massive C_total ~ 10^15 ATP, tiny Ne ~ 10^4), and s_c falls miles below 1/(2Ne). Natural selection literally can’t see the waste on our server bill.',
+      'In Chapters 7–9 and 17 of Evolutionary Cell Biology, Michael Lynch and Georgi Marinov build an itemized ATP budget for running a cell. Total lifetime ATP use scales nearly linearly (~V^0.9) with cell volume from bacteria to eukaryotes, though eukaryotes maintain more ribosomes and divide more slowly.\n\nAdding a 1,000-bp noncoding intron into E. coli imposes a fractional energy cost s_c = Delta C / C_total larger than its 1/Ne drift floor, so selection removes it quickly. In a large human cell (total budget C_total ~ 10^15 ATP, tiny Ne ~ 10^4), even a 20,000-bp intron keeps s_c far below 1/(2Ne), making its metabolic cost invisible to natural selection.',
     formulas: [
       {
         label: 'Direct + Opportunistic ATP Cost of a Gene',
@@ -55,7 +55,7 @@ export const cellCh03: ChapterData = {
       { title: 'Why Protein Copies Dominate', badge: 'N_p ~ 10^4 - 10^6', detail: 'Each bacterial mRNA gets translated ~40–100 times into 10^4–10^6 enzyme copies, making protein assembly the runaway GPU-cluster expense of cell biology.' },
       { title: 'Intron Purging Asymmetry', badge: 'Bacteria vs Human', detail: 'In tiny E. coli (budget ~2.5e10 ATP, Ne ~ 10^8), even 1 kb of junk intron costs enough fractional ATP (> 1/Ne) to get purged; in humans (~1e15 ATP, Ne ~ 10^4), it slips right under the radar.' },
       { title: 'Allometric Metabolic Laws', badge: 'V^0.9 scaling', detail: 'From single-celled microbes on up, energy budgets climb nearly proportionally with cell volume (~V^0.9) until physical nutrient diffusion caps how fast cells can divide.' },
-      { title: 'Empirical Amino-Acid Currency', badge: '11–74 ATP/AA', detail: 'Not all amino-acid bricks cost the same! Fancy Tryptophan runs ~74 ATP from scratch vs ~11.7 ATP for cheap Glycine, so heavily expressed proteins quietly swap in bargain amino acids.' },
+      { title: 'Empirical Amino-Acid Currency', badge: '11–74 ATP/AA', detail: 'Amino acids vary widely in synthesis cost: Tryptophan requires ~74 ATP from scratch versus ~11.7 ATP for Glycine, so highly expressed proteins favor cheaper residues.' },
     ],
     workflowSteps: [
       { step: 1, title: 'Tally DNA Nucleotide Synthesis', description: 'Charge the cold storage fee: multiply total gene length (coding exons + noncoding introns) by ~101 ATP per double-stranded base pair.' },

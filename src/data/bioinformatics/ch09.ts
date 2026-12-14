@@ -38,12 +38,12 @@ export const bioinfoCh09: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s why simple sliding-window GC cutoffs fail so badly on real genes (Jones & Pevzner Ch. 11, Haubold & Wiehe Ch. 6–7, Waterman Ch. 10.5): Vol 1 Ch. 3 exon/intron boundaries are blurry, and one AT-rich wobble codon will shatter a naive threshold into chopped-up false exons.\n\nAdding Markov transition inertia turns gene segmentation into exact longest-path DP on a trellis (Viterbi), smoothing cleanly over biological noise! Even cooler, Haussler’s Profile HMMs add Match, Insert, and Delete hidden states to model whole protein families (Pfam) right across evolutionary indels.',
+      'Simple sliding-window GC cutoffs fail on real genomes (Jones & Pevzner Ch. 11, Haubold & Wiehe Ch. 6–7, Waterman Ch. 10.5) because Vol 1 Ch. 3 exon/intron boundaries are imprecise, and one AT-rich wobble codon breaks naive thresholds into false exons.\n\nMarkov transition probabilities turn gene segmentation into longest-path DP on a trellis (Viterbi), smoothing across local base fluctuations. Haussler’s Profile HMMs add Match, Insert, and Delete states to model whole protein families (Pfam) across evolutionary indels.',
     formulas: [
       {
         label: 'Log-Space Viterbi Trellis Recurrence',
         latex: 'V_k(i) = \\ln e_k(x_i) + \\max_{l}\\Big( V_l(i-1) + \\ln a_{l \\to k} \\Big)',
-        explanation: 'Crucial IEEE-754 survival trick: adding log-probabilities stops thousand-base likelihood products from underflowing straight to 0.0!',
+        explanation: 'Adding log-probabilities avoids IEEE-754 floating-point underflow, preventing long likelihood products across thousands of bases from collapsing to 0.0.',
       },
       {
         label: 'HMM Generative Joint Probability',

@@ -11,8 +11,8 @@ def test_health_and_seeded_counts(client):
     body = res.json()
     assert body["ok"] is True
     assert body["engine"] == "mongomock"
-    assert body["counts"]["tracks"] == 4
-    assert body["counts"]["chapters"] == 25
+    assert body["counts"]["tracks"] == 5
+    assert body["counts"]["chapters"] == 47
     assert body["counts"]["profiles"] == 6
     assert body["counts"]["blogs"] == 6
     assert body["counts"]["commons"] == 14
@@ -74,9 +74,9 @@ def test_auth_lifecycle_and_demo_switch(client):
 def test_curriculum_en_bn_and_admin_chapter_cms(client):
     en = client.get("/api/curriculum?lang=en").json()
     bn = client.get("/api/curriculum?lang=bn").json()
-    assert len(en["tracks"]) == 4
-    assert len(en["chapters"]) == 25
-    assert [t["id"] for t in en["tracks"]] == ["molbio", "evolution", "cellbio", "bioinformatics"]
+    assert len(en["tracks"]) == 5
+    assert len(en["chapters"]) == 47
+    assert [t["id"] for t in en["tracks"]] == ["molbio", "evolution", "cellbio", "bioinformatics", "futuyma"]
     assert bn["tracks"][0]["title"] != en["tracks"][0]["title"]
 
     ch = client.get("/api/chapters/evo-ch1?lang=en")

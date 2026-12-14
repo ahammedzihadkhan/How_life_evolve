@@ -3,38 +3,47 @@ import type { TrackMeta } from '../types/textbook';
 export const TRACKS: TrackMeta[] = [
   {
     id: 'molbio',
-    volumeLabel: 'Vol 1 · Biology Foundations',
+    volumeLabel: 'Biology Foundations',
     title: 'Molecular Biology, Mutations & Gene Logic',
     englishTitle: 'Molecular & DNA Basics',
     description:
       'Start here if you come from CS: how DNA stores bits, why copying glitches happen, cell repair crews, bacterial boolean circuits (operons), splicing, and jumping genes (Weaver & Saitou).',
-    badge: 'Vol 1 (5 Ch)',
+    badge: '5 Ch',
   },
   {
     id: 'evolution',
-    volumeLabel: 'Vol 2 · Evolution & Genetics',
+    volumeLabel: 'Evolution & Genetics',
     title: 'Evolutionary Genomics, Drift & Coalescent',
     englishTitle: 'Evolution & Genetics',
     description:
       'Once DNA mutates, how populations keep or lose changes: Wright-Fisher random drift, backward coalescent family trees, selection tests (Tajima D), and human evolution (Haubold & Wiehe).',
-    badge: 'Vol 2 (5 Ch)',
+    badge: '5 Ch',
   },
   {
     id: 'cellbio',
-    volumeLabel: 'Vol 3 · Cell Bioenergetics',
+    volumeLabel: 'Cell Bioenergetics',
     title: 'Evolutionary Cell Biology & Drift-Barrier',
     englishTitle: 'Cell & Bioenergetics',
     description:
       'Hardware economics inside the cell: ATP power budgets, why evolution tolerates sloppy accuracy (Drift-Barrier), protein folding stability, and endosymbiosis (Michael Lynch).',
-    badge: 'Vol 3 (5 Ch)',
+    badge: '5 Ch',
   },
   {
     id: 'bioinformatics',
-    volumeLabel: 'Vol 4 · Bioinformatics Algorithms',
+    volumeLabel: 'Bioinformatics Algorithms',
     title: 'Bioinformatics algorithms for DNA and proteins',
     englishTitle: 'Bioinfo Algorithms',
     description:
-      'Now apply CS algorithms to the biology from V1-V3: DP sequence alignment, BLAST hashing, UPGMA/NJ trees, De Bruijn assembly graphs, HMMs, and RNA folding (Pevzner & Waterman).',
-    badge: 'Vol 4 (10 Ch)',
+      'Apply CS algorithms directly to biology: DP sequence alignment, BLAST hashing, UPGMA/NJ trees, De Bruijn assembly graphs, HMMs, and RNA folding (Pevzner & Waterman).',
+    badge: '10 Ch',
+  },
+  {
+    id: 'futuyma',
+    volumeLabel: 'Futuyma & Kirkpatrick (5th Ed.)',
+    title: 'Evolution (5th Edition)',
+    englishTitle: 'Evolution 5th Ed.',
+    description:
+      'Complete 22-chapter reference textbook by Douglas J. Futuyma & Mark Kirkpatrick (2022): full original chapters paired with interactive animations, animated concept diagrams, and visual explainers. Chapter 1 is live now; Chapters 2-22 are coming soon.',
+    badge: '1/22 Live',
   },
 ];

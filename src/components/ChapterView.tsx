@@ -18,6 +18,7 @@ import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { useLanguage } from '../context/LanguageContext';
 import { useResizablePane } from '../hooks/useResizablePane';
 import { TRACKS } from '../data/tracks';
+import { getLocalizedTrack } from '../data/bn/tracks';
 import type { ChapterData, DepthMode, QuizResult } from '../types/textbook';
 import { copyToClipboard, formatChapterApa, formatChapterBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
@@ -25,6 +26,7 @@ import { formatLevelLabel } from '../utils/textbook';
 import { AnalogyDiagram, MechanismDiagram } from './ChapterVisualGraphics';
 import { CodeBlock } from './CodeBlock';
 import { DrilldownInspector, type DrilldownPayload } from './DrilldownInspector';
+import { FullBookChapterReader } from './FullBookChapterReader';
 import { LabFrame } from './LabFrame';
 import { LabRenderer } from './LabRenderer';
 import { MathFormula } from './MathFormula';
@@ -81,7 +83,7 @@ export function ChapterView({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [isLabExpanded, setIsLabExpanded] = useState(false);
-  const [showScrolly, setShowScrolly] = useState(true);
+  const [showScrolly, setShowScrolly] = useState(!chapter.fullTextSource);
   const [inspectedMath, setInspectedMath] = useState<DrilldownPayload | null>(null);
   const [formulaInspect, setFormulaInspect] = useState<DrilldownPayload | null>(null);
   const [copiedKind, setCopiedKind] = useState<'apa' | 'bib' | 'link' | null>(null);
@@ -192,7 +194,8 @@ export function ChapterView({
     0,
     TRACKS.findIndex((t) => t.id === chapter.trackId)
   );
-  const volLabel = isBn ? `খণ্ড ${trackIndex + 1}` : `Vol. ${trackIndex + 1}`;
+  const activeTrack = TRACKS[trackIndex] ?? TRACKS[0];
+  const volLabel = getLocalizedTrack(activeTrack, isBn ? 'bn' : 'en').englishTitle;
   const levelLabelText = isBn
     ? chapter.level === 'beginner'
       ? 'সহজ ধাপ'
@@ -201,10 +204,119 @@ export function ChapterView({
       : 'উচ্চতর ধাপ'
     : levelMeta.label;
 
+  if (chapter.comingSoon) {
+    const meta = chapter.comingSoonMeta;
+    return (
+      <article
+        key={chapter.id}
+        className="chapter-enter book-justify page-wrap py-6 sm:py-10 space-y-6"
+        style={{ fontSize: `${fontSize}px` }}
+      >
+        <div className="surface-card rounded-[16px] p-5 sm:p-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[var(--ink-muted)] font-code tabular-nums">
+              <span>
+                {volLabel} · {isBn ? 'অধ্যায় ' : 'Ch. '}
+                {String(chapter.number).padStart(2, '0')}
+              </span>
+              {meta?.unitLabel && (
+                <>
+                  <span className="opacity-40">/</span>
+                  <span>{meta.unitLabel}</span>
+                </>
+              )}
+            </div>
+            <span className="rounded-full bg-[var(--accent-amber-soft)] px-3 py-1 font-code text-[11px] font-medium text-[var(--accent-amber)]">
+              {isBn ? 'শীঘ্রই আসছে · Coming Soon' : 'Coming Soon · In Upload Queue'}
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="font-display max-w-[44ch] text-[28px] leading-[1.18] sm:text-[36px] text-[var(--ink-primary)]">
+              {chapter.title}
+            </h1>
+            <p className="prose-reading max-w-[78ch] text-base text-[var(--ink-secondary)]">
+              {chapter.coreConcept.summary}
+            </p>
+          </div>
+
+          {meta && (
+            <div className="grid gap-3 sm:grid-cols-3 pt-2">
+              <div className="rounded-[12px] surface-tonal px-4 py-3">
+                <div className="text-[11px] font-ui text-[var(--ink-muted)]">Curriculum Unit</div>
+                <div className="mt-0.5 font-math text-sm font-medium text-[var(--ink-primary)]">
+                  {meta.unitLabel}
+                </div>
+              </div>
+              <div className="rounded-[12px] surface-tonal px-4 py-3">
+                <div className="text-[11px] font-ui text-[var(--ink-muted)]">Word Count</div>
+                <div className="mt-0.5 font-math text-sm font-medium text-[var(--ink-primary)] tabular-nums">
+                  {meta.words.toLocaleString()} words
+                </div>
+              </div>
+              <div className="rounded-[12px] surface-tonal px-4 py-3">
+                <div className="text-[11px] font-ui text-[var(--ink-muted)]">Figures & Animations</div>
+                <div className="mt-0.5 font-math text-sm font-medium text-[var(--accent-ink)] tabular-nums">
+                  {meta.visuals} visual plates planned
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-3 hairline-t">
+            <button
+              type="button"
+              onClick={() => onSelectChapter('futuyma-ch1')}
+              className="btn-transition inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--on-accent)',
+              }}
+            >
+              <BookOpen className="h-4 w-4" strokeWidth={1.7} />
+              <span>
+                {isBn
+                  ? 'অধ্যায় ১ পড়ুন: Evolutionary Biology (এখনই লাইভ)'
+                  : 'Read Chapter 1: Evolutionary Biology (Live Now)'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
+
+            {prevChapter && (
+              <button
+                type="button"
+                onClick={() => onSelectChapter(prevChapter.id)}
+                className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>
+                  Ch. {String(prevChapter.number).padStart(2, '0')} · {prevChapter.shortTitle}
+                </span>
+              </button>
+            )}
+
+            {nextChapter && (
+              <button
+                type="button"
+                onClick={() => onSelectChapter(nextChapter.id)}
+                className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+              >
+                <span>
+                  Ch. {String(nextChapter.number).padStart(2, '0')} · {nextChapter.shortTitle}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article
       key={chapter.id}
-      className="chapter-enter page-wrap py-5 sm:py-10"
+      className="chapter-enter book-justify page-wrap py-5 sm:py-10"
       style={{ fontSize: `${fontSize}px` }}
     >
       {/* Chapter Header */}
@@ -519,6 +631,13 @@ export function ChapterView({
       >
         {/* Left Reading Column */}
         <div className="min-w-0 space-y-12">
+          {chapter.fullTextSource && (
+            <FullBookChapterReader
+              source={chapter.fullTextSource}
+              chapterId={chapter.id}
+            />
+          )}
+
           <section id="step-analogy" className="scroll-mt-20 space-y-5">
             <h2 className="font-display text-2xl text-[var(--ink-primary)]">
               {isBn ? 'গল্পের ছলে মূল আইডিয়া' : 'Story & visual intuition'}
@@ -670,7 +789,7 @@ export function ChapterView({
 
                   <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
                     {chapter.coreConcept.breakdowns.map((item, idx) => (
-                      <div key={idx} className="space-y-1">
+                      <div key={idx} id={`sub-concept-${idx}`} className="space-y-1 scroll-mt-24">
                         <div className="flex items-baseline justify-between gap-2">
                           <h4 className="text-sm font-medium text-[var(--ink-primary)]">
                             {item.title}
@@ -771,7 +890,7 @@ export function ChapterView({
 
                 <div className="grid gap-4 pt-4 hairline-t sm:grid-cols-2">
                   {chapter.coreConcept.breakdowns.map((item, idx) => (
-                    <div key={idx} className="space-y-1">
+                    <div key={idx} id={`sub-concept-${idx}`} className="space-y-1 scroll-mt-24">
                       <div className="flex items-baseline justify-between gap-2">
                         <h4 className="text-sm font-medium text-[var(--ink-primary)]">
                           {item.title}

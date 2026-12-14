@@ -38,7 +38,7 @@ export const bioinfoCh07: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the algorithmic drama in Jones & Pevzner Ch. 10 and Waterman Ch. 14: phylogenetic reconstruction splits into distance-matrix methods (additive vs ultrametric metrics), character-based parsimony (Sankoff’s small-parsimony DP), and continuous-time Markov Maximum Likelihood (Felsenstein’s pruning algorithm).\n\nTying right back to Vol 2’s neutral molecular clock: if Mouse mutates way faster than primates, UPGMA gets fooled by raw distances while Saitou-Nei’s Neighbor-Joining fixes the bias! Meanwhile, Haubold & Wiehe Ch. 8 show how Likelihood Ratio Tests statistically pit substitution models (Jukes-Cantor vs Kimura 2-parameter vs GTR) against each other.',
+      'Jones & Pevzner Ch. 10 and Waterman Ch. 14 divide phylogenetic reconstruction into distance-matrix methods (additive vs. ultrametric metrics), character-based parsimony (Sankoff’s small-parsimony DP), and continuous-time Markov Maximum Likelihood (Felsenstein’s pruning algorithm).\n\nConnecting back to Vol 2’s neutral molecular clock: if Mouse mutates faster than primates, UPGMA gets misled by raw distances while Saitou-Nei’s Neighbor-Joining corrects for unequal branch rates. Haubold & Wiehe Ch. 8 show how Likelihood Ratio Tests statistically compare substitution models (Jukes-Cantor vs. Kimura 2-parameter vs. GTR).',
     formulas: [
       {
         label: 'Jukes-Cantor Multiple-Hit Correction',
@@ -121,7 +121,7 @@ for name, seq in [("Human-Chimp", chimp), ("Human-Mouse", mouse)]:
         'Fixed-tree scoring is exponential while global search is polynomial',
       ],
       correctIndex: 0,
-      explanation: 'Here’s the classic Small vs Large Parsimony divide: Sankoff’s bottom-up DP evaluates one fixed tree cleanly in linear time per site/taxon, whereas searching all (2N-5)!! tree topologies is NP-hard.',
+      explanation: 'Small and Large Parsimony sit in completely different complexity classes: Sankoff’s bottom-up DP evaluates a fixed tree in linear time per site and taxon, whereas searching all (2N-5)!! tree topologies is NP-hard.',
     },
     {
       id: 'q7-4',

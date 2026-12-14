@@ -38,7 +38,7 @@ export const evoCh02: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Haubold & Wiehe Ch. 11 unpack Kingman’s Coalescent as the computational powerhouse behind modern genomics simulators like Hudson’s ms and msprime. Measuring time backward in coalescent units of 2Ne generations, k active gene lineages have k(k-1)/2 pairs racing to merge, so coalescences fire at exponential rate k(k-1)/2.\n\nAnd here is the cleanest architectural separation of concerns ever: because neutral mutations do not help or hurt survival, they never distort who is related to whom! Simulators build the random family tree first, then drop mutations onto edges like Poisson raindrops (rate theta/2 per unit branch length) under the "infinite-sites" model, assuming DNA is big enough that each mutation strikes a fresh site with zero double-hit collisions.',
+      'Haubold & Wiehe Ch. 11 present Kingman’s Coalescent, the mathematical foundation behind genomics simulators like Hudson’s ms and msprime. Measuring time backward in coalescent units of 2Ne generations, k active gene lineages have k(k-1)/2 pairs that could merge next, so coalescences occur at exponential rate k(k-1)/2.\n\nBecause neutral mutations do not affect survival or reproduction, they never alter who is related to whom. Simulators build the random genealogy first, then drop mutations onto edges as Poisson events (rate theta/2 per unit branch length) under the infinite-sites model, where genomes are large enough that each mutation hits a fresh site without double hits.',
     formulas: [
       {
         label: 'Expected Coalescent Waiting Time (k Lineages)',
@@ -98,7 +98,7 @@ print(f"T_MRCA={t_mrca} (2Ne), Total L={L_tot}, SegSites S~{seg_sites}, Watterso
         'Merging k=10 -> 9',
       ],
       correctIndex: 1,
-      explanation: 'Here is the wild tree-geometry tea: with 20 lineages you have 190 pairs racing to merge, so early collisions fly by. Once only 2 ancient lineages remain, waiting for that final pair takes E[T_2] = 2Ne, more than half of the total E[T_MRCA] = 4Ne(1 - 1/20) ≈ 3.8Ne!',
+      explanation: 'With 20 lineages there are 190 pairs competing to merge, so early coalescences happen fast. Once only 2 ancient lineages remain, waiting for that final merge takes E[T_2] = 2Ne generations, more than half of the total E[T_MRCA] = 4Ne(1 - 1/20) ≈ 3.8Ne.',
     },
     {
       id: 'qe2-2',

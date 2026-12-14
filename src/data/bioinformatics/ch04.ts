@@ -8,7 +8,7 @@ export const bioinfoCh04: ChapterData = {
   title: 'Global DNA sequence alignment with dynamic programming',
   shortTitle: 'Needleman-Wunsch (DP)',
   subtitle:
-    'Here’s the DP glow-up of the century: DNA alignment is literally just finding the highest-scoring path across a Manhattan street grid, turning >10^75 paths into crisp O(n·m).',
+    'DNA alignment finds the highest-scoring path across a Manhattan grid, reducing >10^75 brute-force paths to O(n·m).',
   estimatedMinutes: 14,
   keywords: ['Needleman-Wunsch', 'Dynamic Programming', 'Manhattan Tourist', 'Edit Distance', 'Hirschberg', 'Global Alignment'],
   sources: ['Jones & Pevzner Ch. 6 & 7.2', 'Waterman Ch. 9.1–9.4'],
@@ -38,7 +38,7 @@ export const bioinfoCh04: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Wait until you hear how ridiculous brute force is here: aligning two puny 100-bp sequences already blows past 10^75 gapped combinations (Waterman Ch. 9). Thankfully, prefixes A[1..i] and B[1..j] have clean optimal substructure, so Needleman-Wunsch treats the edit grid as a weighted DAG and solves it bottom-up in O(n·m).\n\nAnd here’s the memory flex from Jones & Pevzner Ch. 6 & 7.2: if storing the whole O(n·m) table makes your RAM cry on long chromosomes, Hirschberg’s divide-and-conquer trick runs forward and backward rolling rows to pinpoint midpoint vertices, dropping memory to O(min(n, m)) while keeping O(n·m) time!',
+      'Aligning even two 100-bp sequences by brute force requires checking more than 10^75 gapped combinations (Waterman Ch. 9). Because prefixes A[1..i] and B[1..j] satisfy optimal substructure, Needleman-Wunsch models the edit table as a weighted DAG and solves it bottom-up in O(n·m) time.\n\nJones & Pevzner Ch. 6 & 7.2 add Hirschberg’s linear-space refinement: when storing the full O(n·m) matrix exceeds memory on long chromosomes, forward and backward rolling rows pinpoint midpoint vertices in O(min(n, m)) RAM while keeping O(n·m) runtime.',
     formulas: [
       {
         label: 'Needleman-Wunsch DAG Recurrence',

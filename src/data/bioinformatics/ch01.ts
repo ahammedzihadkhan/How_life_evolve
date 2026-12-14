@@ -38,7 +38,7 @@ export const bioinfoCh01: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Here’s the wild plot twist if you’re used to single-threaded silicon CPUs: inside every living cell, millions of biological algorithms execute massively in parallel, and your double-stranded DNA acts like hardware RAID-1 parity where knowing one strand deterministically gives you its complement.\n\nEven better, look at the compression math from Jones & Pevzner Ch. 2–3, Weaver Ch. 3 & 18, and Waterman Ch. 1: 64 codons map onto only 20 amino acids plus 3 stop opcodes. Third-position "wobble" flips regularly leave the protein untouched, absorbing Vol 1 replication hiccups, softening Vol 3 Drift-Barrier transcription noise, and generating the silent synonymous baseline (dS) behind Vol 2’s selection tests!',
+      'Unlike single-threaded silicon CPUs, living cells execute millions of biological instructions in parallel, and double-stranded DNA acts as built-in parity storage where knowing one strand gives its exact complement.\n\nJones & Pevzner Ch. 2–3, Weaver Ch. 3 & 18, and Waterman Ch. 1 frame the compression math clearly: 64 codons map onto 20 amino acids plus 3 stop signals. Third-position wobble flips regularly leave the protein unchanged, buffering Vol 1 replication errors, softening Vol 3 transcription noise, and providing the silent synonymous baseline (dS) for Vol 2 selection tests.',
     formulas: [
       {
         label: 'Triplet Instruction Capacity',

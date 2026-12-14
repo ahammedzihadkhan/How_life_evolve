@@ -7,8 +7,10 @@ import {
   Copy,
   Database,
   FileText,
+  Flame,
   Link2,
   MessageSquare,
+  RefreshCw,
   Send,
   Star,
   Tag,
@@ -19,6 +21,11 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BIOINFORMATICS_ARCHIVE, BLOG_POSTS, type BlogSeries } from '../data/blogPosts';
+import {
+  EVOLUTION_GOSSIP_ORDER,
+  EVOLUTION_GOSSIP_STORIES,
+  type GossipTopicId,
+} from '../data/evolutionGossipStories';
 import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
@@ -34,7 +41,8 @@ import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 
 interface BlogArchiveViewProps {
   initialPostId?: string | null;
-  onSelectPost?: (postId: string) => void;
+  onSelectPost?: (postId: string | null) => void;
+  onOpenGossip?: (topicId: GossipTopicId) => void;
   onSelectChapter: (chapterId: string) => void;
   onGoHome: () => void;
   onOpenAdmin?: () => void;
@@ -66,6 +74,7 @@ function renderEmbeddedLabWidget(labKey: string) {
 export function BlogArchiveView({
   initialPostId,
   onSelectPost,
+  onOpenGossip,
   onSelectChapter,
   onGoHome,
   onOpenAdmin,
@@ -75,6 +84,9 @@ export function BlogArchiveView({
   const {
     actor,
     allPosts,
+    isRefreshingPosts,
+    lastRefreshedAt,
+    refreshPosts,
     readingStats,
     getEngagement,
     toggleLikePost,
@@ -82,42 +94,48 @@ export function BlogArchiveView({
     addCommentToPost,
   } = useAuth();
 
-  const [filter, setFilter] = useState<'all' | 'evolution' | 'bioinformatics'>('all');
+  const [filter, setFilter] = useState<'all' | 'evolution' | 'bioinformatics' | 'gossip'>('all');
   const [seriesFilter, setSeriesFilter] = useState<'all' | BlogSeries>('all');
   const [authorFilter, setAuthorFilter] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string>(
-    initialPostId ?? allPosts[0]?.id ?? 'blind-watchmaker-habitats'
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(initialPostId ?? null);
   const [commentText, setCommentText] = useState('');
   const [copiedCite, setCopiedCite] = useState<'apa' | 'bib' | 'link' | null>(null);
   const [refsOpen, setRefsOpen] = useState(false);
+
+  const refreshedClock = lastRefreshedAt
+    ? new Date(lastRefreshedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
 
   useEffect(() => {
     setRefsOpen(false);
   }, [selectedId]);
 
   useEffect(() => {
-    if (initialPostId) setSelectedId(initialPostId);
+    setSelectedId(initialPostId ?? null);
   }, [initialPostId]);
 
-  const visiblePosts = allPosts.filter((p) => {
-    if (filter !== 'all' && p.category !== filter) return false;
-    if (seriesFilter !== 'all' && p.series !== seriesFilter) return false;
-    if (authorFilter && (p.authorName ?? 'Editorial Team') !== authorFilter) return false;
-    return true;
-  });
+  const visiblePosts = allPosts
+    .filter((p) => {
+      if (filter === 'gossip') return false;
+      if (filter !== 'all' && p.category !== filter) return false;
+      if (seriesFilter !== 'all' && p.series !== seriesFilter) return false;
+      if (authorFilter && (p.authorName ?? 'Editorial Team') !== authorFilter) return false;
+      return true;
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-  const activePost =
-    allPosts.find((p) => p.id === selectedId) ?? visiblePosts[0] ?? allPosts[0];
+  const activePost = selectedId
+    ? allPosts.find((p) => p.id === selectedId) ?? null
+    : null;
 
-  const eng = getEngagement(activePost.id);
-  const isLiked = eng.likedByUserIds.includes(actor.id);
-  const isStarred = eng.starredByUserIds.includes(actor.id);
-  const timeSpentOnPost = readingStats.byItemSeconds[activePost.id] ?? 0;
+  const eng = activePost ? getEngagement(activePost.id) : null;
+  const isLiked = eng ? eng.likedByUserIds.includes(actor.id) : false;
+  const isStarred = eng ? eng.starredByUserIds.includes(actor.id) : false;
+  const timeSpentOnPost = activePost ? readingStats.byItemSeconds[activePost.id] ?? 0 : 0;
 
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!commentText.trim()) return;
+    if (!activePost || !commentText.trim()) return;
     addCommentToPost(activePost.id, commentText);
     setCommentText('');
   };
@@ -146,6 +164,24 @@ export function BlogArchiveView({
                 {isBn ? '+ নতুন প্রবন্ধ লিখুন (Admin)' : '+ Write New Post (Admin)'}
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => void refreshPosts()}
+              disabled={isRefreshingPosts}
+              className="btn-transition inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)] disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3 w-3 ${isRefreshingPosts ? 'animate-spin text-[var(--accent)]' : ''}`}
+                strokeWidth={1.75}
+              />
+              <span>{isRefreshingPosts ? (isBn ? 'রিফ্রেশ হচ্ছে...' : 'Refreshing...') : isBn ? 'রিফ্রেশ' : 'Refresh'}</span>
+              {refreshedClock && (
+                <span className="font-code text-[10px] text-[var(--ink-muted)]">
+                  · {refreshedClock}
+                </span>
+              )}
+            </button>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
             {isBn
@@ -159,12 +195,13 @@ export function BlogArchiveView({
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-3 rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all sm:inline-flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all sm:inline-flex sm:w-auto">
           {(
             [
               { id: 'all', en: 'All', bn: 'সবগুলো' },
               { id: 'evolution', en: 'Evolution Blog', bn: 'বিবর্তন ব্লগ' },
               { id: 'bioinformatics', en: 'Bioinformatics', bn: 'বায়োইনফরমেটিক্স' },
+              { id: 'gossip', en: 'Gossip Stories (6)', bn: 'বিবর্তন গসিপ (৬)' },
             ] as const
           ).map((tab) => (
             <button
@@ -187,10 +224,213 @@ export function BlogArchiveView({
         </div>
       </div>
 
-      {/* Rearranged Editorial Magazine Layout: Featured Essay Full Width Above Story Cards */}
+      {/* Published Blog & News Directory (Default when no specific post is selected) */}
+      {!activePost && (
+        <section className="space-y-8">
+          {(filter === 'all' || filter === 'gossip') && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+                  <Flame className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.75} />
+                  <span>
+                    {isBn
+                      ? 'বিবর্তন গসিপ স্টোরিজ (৬টি বিশেষ গল্প)'
+                      : 'Evolution Gossip Stories (6)'}
+                  </span>
+                </div>
+                <span className="font-code text-[11px] text-[var(--ink-muted)]">
+                  {isBn ? 'হোম সিমুলেশন থেকে নেওয়া গল্প' : 'From the Natural Selection Simulation'}
+                </span>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {EVOLUTION_GOSSIP_ORDER.map((id) => {
+                  const story = EVOLUTION_GOSSIP_STORIES[id];
+                  return (
+                    <button
+                      key={story.id}
+                      type="button"
+                      onClick={() => onOpenGossip?.(story.id)}
+                      className="btn-transition card-interactive surface-card flex flex-col justify-between gap-3 rounded-[14px] p-4 text-left"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-code">
+                          <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-ink)]">
+                            {isBn ? story.badgeBn : story.badgeEn}
+                          </span>
+                          <span className="text-[var(--ink-muted)]">
+                            {story.readMinutes} {isBn ? 'মি.' : 'min'}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-base leading-snug text-[var(--ink-primary)]">
+                          {isBn ? story.titleBn : story.titleEn}
+                        </h3>
+                        <p className="prose-reading line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                          {isBn ? story.hookBn : story.hookEn}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-2 font-code text-[11px] text-[var(--accent-ink)]">
+                        <span>{isBn ? story.shortLabelBn : story.shortLabelEn}</span>
+                        <span>{isBn ? 'গল্প পড়ো →' : 'Read Gossip →'}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {filter !== 'gossip' && (
+          <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <FileText className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
+              <span>
+                {isBn
+                  ? `সর্বশেষ প্রকাশিত ব্লগ ও বিজ্ঞান সংবাদ (${visiblePosts.length})`
+                  : `Latest Published Blogs & News (${visiblePosts.length})`}
+              </span>
+              {authorFilter && (
+                <button
+                  type="button"
+                  onClick={() => setAuthorFilter(null)}
+                  className="ml-2 inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] text-[var(--accent-ink)]"
+                >
+                  <span>{authorFilter}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: 'all', en: 'All Series', bn: 'সব সিরিজ' },
+                  { id: 'myth-vs-science', en: 'Myth vs Science', bn: 'মিথ বনাম বিজ্ঞান' },
+                  { id: 'evolution-in-real-life', en: 'Real Life', bn: 'বাস্তব বিবর্তন' },
+                  { id: 'cs-meets-biology', en: 'CS Meets Bio', bn: 'সিএস ও বায়ো' },
+                  { id: 'paper-breakdowns', en: 'Papers', bn: 'গবেষণাপত্র' },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSeriesFilter(s.id)}
+                  className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                  style={
+                    seriesFilter === s.id
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--on-accent)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-raised)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-secondary)',
+                        }
+                  }
+                >
+                  {isBn ? s.bn : s.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {visiblePosts.length === 0 ? (
+            <div className="surface-card rounded-[14px] p-8 text-center text-sm text-[var(--ink-muted)]">
+              {isBn
+                ? 'এই ফিল্টারে কোনো প্রকাশিত প্রবন্ধ পাওয়া যায়নি।'
+                : 'No published essays match the selected filters.'}
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visiblePosts.map((post) => {
+                const pEng = getEngagement(post.id);
+                const thumb =
+                  post.coverImage ?? BLOG_POSTS.find((b) => b.id === post.id)?.coverImage;
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(post.id);
+                      onSelectPost?.(post.id);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="btn-transition card-interactive surface-card flex flex-col overflow-hidden rounded-[14px] text-left"
+                  >
+                    {thumb && (
+                      <div className="aspect-[16/9] w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--bg-deep)]">
+                        <img
+                          src={thumb}
+                          alt={isBn ? post.titleBn : post.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-code text-[var(--ink-muted)]">
+                          <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-ink)]">
+                            {post.category === 'evolution'
+                              ? isBn
+                                ? 'বিবর্তন'
+                                : 'Evolution'
+                              : isBn
+                                ? 'বায়োইনফরমেটিক্স'
+                                : 'Bioinformatics'}
+                          </span>
+                          <span>
+                            {post.date} · {post.readMinutes} {isBn ? 'মি.' : 'min'}
+                          </span>
+                        </div>
+                        <h2 className="font-display text-base sm:text-lg leading-snug text-[var(--ink-primary)]">
+                          {isBn ? post.titleBn : post.title}
+                        </h2>
+                        <p className="prose-reading line-clamp-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                          {isBn ? post.excerptBn : post.excerpt}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-2.5 font-code text-[10.5px] text-[var(--ink-muted)]">
+                        <span className="truncate">{post.authorName ?? 'Editorial Team'}</span>
+                        <div className="flex shrink-0 items-center gap-2.5">
+                          <span>★ {pEng.stars}</span>
+                          <span>♥ {pEng.likes}</span>
+                          <span>💬 {pEng.comments.length}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          </div>
+          )}
+        </section>
+      )}
+
+      {/* Selected Article Reader View */}
+      {activePost && eng && (
+        <>
       <article className="surface-card rounded-[16px] p-3.5 sm:p-8 lg:p-10 space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(null);
+                onSelectPost?.(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="btn-transition inline-flex items-center gap-1 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
+              <span>{isBn ? 'সব ব্লগ ও সংবাদ' : 'All Blogs & News'}</span>
+            </button>
             <span className="rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-ink)]">
               {activePost.category === 'evolution'
                 ? isBn
@@ -644,12 +884,12 @@ export function BlogArchiveView({
         </div>
       </article>
 
-      {/* Story Selector Strip (Series + Author Filters + Cards) */}
+      {/* More Published Essays Selector Strip when reading a post */}
       <section data-cinematic="" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
             <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-            <span>{isBn ? 'সব প্রবন্ধ পড়ো' : 'All Essays'}</span>
+            <span>{isBn ? 'আরও প্রকাশিত প্রবন্ধ' : 'More Published Essays'}</span>
             {authorFilter && (
               <button
                 type="button"
@@ -756,6 +996,8 @@ export function BlogArchiveView({
           })}
         </div>
       </section>
+        </>
+      )}
 
       {/* Bioinformatics Student Archive Section */}
       <section data-cinematic="" className="space-y-4 pt-4 border-t border-[var(--hairline)]">

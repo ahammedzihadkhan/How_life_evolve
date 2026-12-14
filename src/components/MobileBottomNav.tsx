@@ -129,7 +129,7 @@ export function MobileBottomNav({
         <div
           role="dialog"
           aria-label={isBn ? 'বিবর্তন ১০১' : 'Evolution 101 Curriculum'}
-          className="surface-card mobile-bottom-sheet fixed inset-x-2.5 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] z-50 overflow-y-auto rounded-[18px] p-3 lg:hidden"
+          className="surface-card mobile-bottom-sheet fixed inset-x-2.5 bottom-[calc(52px+env(safe-area-inset-bottom,0px))] z-50 overflow-y-auto rounded-[18px] p-3 lg:hidden"
           style={{ boxShadow: 'var(--shadow-popover)' }}
         >
           <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[var(--hairline-strong)]" />
@@ -175,7 +175,7 @@ export function MobileBottomNav({
         <div
           role="dialog"
           aria-label={isBn ? 'আরও ও সব বই' : 'Explore & All Books'}
-          className="surface-card mobile-bottom-sheet fixed inset-x-2.5 bottom-[calc(64px+env(safe-area-inset-bottom,0px))] z-50 space-y-3.5 overflow-y-auto rounded-[18px] p-3.5 lg:hidden"
+          className="surface-card mobile-bottom-sheet fixed inset-x-2.5 bottom-[calc(52px+env(safe-area-inset-bottom,0px))] z-50 space-y-3.5 overflow-y-auto rounded-[18px] p-3.5 lg:hidden"
           style={{ boxShadow: 'var(--shadow-popover)' }}
         >
           <div className="mx-auto h-1 w-10 rounded-full bg-[var(--hairline-strong)]" />
@@ -448,7 +448,7 @@ export function MobileBottomNav({
         aria-label={isBn ? 'মোবাইল নেভিগেশন' : 'Mobile bottom navigation'}
         className="mobile-bottom-nav hairline-t fixed inset-x-0 bottom-0 z-40 lg:hidden"
       >
-        <div className="mx-auto grid max-w-[540px] grid-cols-5 items-stretch px-1 pt-1 pb-1">
+        <div className="mx-auto grid max-w-[540px] grid-cols-5 items-stretch px-1 py-0.5">
           {/* 1. Home */}
           <button
             type="button"
@@ -457,7 +457,7 @@ export function MobileBottomNav({
               onGoHome();
             }}
             aria-pressed={activeView === 'home' && activeSheet === 'none'}
-            className="btn-transition relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1"
+            className="btn-transition relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] px-1"
             style={
               activeView === 'home' && activeSheet === 'none'
                 ? { color: 'var(--accent-ink)', backgroundColor: 'var(--accent-soft)' }
@@ -467,11 +467,11 @@ export function MobileBottomNav({
             {activeView === 'home' && activeSheet === 'none' && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-6 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
             )}
-            <Home className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+            <Home className="h-[16px] w-[16px]" strokeWidth={1.8} />
+            <span className="max-w-full truncate text-[9.5px] font-medium leading-tight">
               {isBn ? 'প্রচ্ছদ' : 'Home'}
             </span>
           </button>
@@ -484,7 +484,7 @@ export function MobileBottomNav({
               setActiveSheet((cur) => (cur === 'evo101' ? 'none' : 'evo101'));
             }}
             aria-expanded={activeSheet === 'evo101'}
-            className="btn-transition relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1"
+            className="btn-transition relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] px-1"
             style={
               isEvo101Active
                 ? { color: 'var(--accent-ink)', backgroundColor: 'var(--accent-soft)' }
@@ -494,11 +494,11 @@ export function MobileBottomNav({
             {isEvo101Active && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-6 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
             )}
-            <Layers className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+            <Layers className="h-[16px] w-[16px]" strokeWidth={1.8} />
+            <span className="max-w-full truncate text-[9.5px] font-medium leading-tight">
               {isBn ? 'বিবর্তন' : 'Evo 101'}
             </span>
           </button>
@@ -511,7 +511,7 @@ export function MobileBottomNav({
               onOpenCommons?.();
             }}
             aria-pressed={activeView === 'commons' && activeSheet === 'none'}
-            className="btn-transition relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1"
+            className="btn-transition relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] px-1"
             style={
               activeView === 'commons' && activeSheet === 'none'
                 ? { color: 'var(--accent-ink)', backgroundColor: 'var(--accent-soft)' }
@@ -521,11 +521,11 @@ export function MobileBottomNav({
             {activeView === 'commons' && activeSheet === 'none' && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-6 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
             )}
-            <Clapperboard className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+            <Clapperboard className="h-[16px] w-[16px]" strokeWidth={1.8} />
+            <span className="max-w-full truncate text-[9.5px] font-medium leading-tight">
               {isBn ? 'মিমস' : 'Memes'}
             </span>
           </button>
@@ -538,7 +538,7 @@ export function MobileBottomNav({
               onOpenTreeRoom('primer');
             }}
             aria-pressed={activeView === 'treeroom' && activeSheet === 'none'}
-            className="btn-transition relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1"
+            className="btn-transition relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] px-1"
             style={
               activeView === 'treeroom' && activeSheet === 'none'
                 ? { color: 'var(--accent-ink)', backgroundColor: 'var(--accent-soft)' }
@@ -548,11 +548,11 @@ export function MobileBottomNav({
             {activeView === 'treeroom' && activeSheet === 'none' && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-6 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
             )}
-            <GitBranch className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+            <GitBranch className="h-[16px] w-[16px]" strokeWidth={1.8} />
+            <span className="max-w-full truncate text-[9.5px] font-medium leading-tight">
               {isBn ? 'বৃক্ষ' : 'Tree'}
             </span>
           </button>
@@ -565,7 +565,7 @@ export function MobileBottomNav({
               setActiveSheet((cur) => (cur === 'more' ? 'none' : 'more'));
             }}
             aria-expanded={activeSheet === 'more'}
-            className="btn-transition relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-1"
+            className="btn-transition relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] px-1"
             style={
               isMoreActive
                 ? { color: 'var(--accent-ink)', backgroundColor: 'var(--accent-soft)' }
@@ -575,11 +575,11 @@ export function MobileBottomNav({
             {isMoreActive && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-6 -translate-x-1/2 rounded-full bg-[var(--accent)]"
               />
             )}
-            <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+            <LayoutGrid className="h-[16px] w-[16px]" strokeWidth={1.8} />
+            <span className="max-w-full truncate text-[9.5px] font-medium leading-tight">
               {isBn ? 'আরও' : 'More'}
             </span>
           </button>

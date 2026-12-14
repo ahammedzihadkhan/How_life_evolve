@@ -30,6 +30,10 @@ const CS_LENS_BY_TRACK: Record<TrackId, { en: string; bn: string }> = {
     en: 'CS Lens: Dynamic programming, k-mer hashing, De Bruijn graphs, Viterbi HMMs',
     bn: 'CS উপমা: ডাইনামিক প্রোগ্রামিং, k-mer হ্যাশিং, গ্রাফ ও HMM',
   },
+  futuyma: {
+    en: 'CS Lens: Population state transitions, phylogeny DAGs, neutral vs. selective models',
+    bn: 'CS উপমা: পপুলেশন স্টেট ট্রানজিশন, ফাইলোজেনি DAG ও নির্বাচন মডেল',
+  },
 };
 
 export function CourseVisualMap({
@@ -240,8 +244,8 @@ export function CourseVisualMap({
           </h1>
           <p className="prose-reading text-sm text-[var(--ink-secondary)]">
             {isBn
-              ? `${tracks.length}টি খণ্ডের ${chapters.length}টি ইন্টার‍্যাক্টিভ অধ্যায়ের যেকোনোটিতে সরাসরি ঢুকে পড়ো।`
-              : `Jump into any chapter across all ${tracks.length} volumes (${chapters.length} interactive chapters total).`}
+              ? `${tracks.length}টি বইয়ের ${chapters.length}টি ইন্টার‍্যাক্টিভ অধ্যায়ের যেকোনোটিতে সরাসরি ঢুকে পড়ো।`
+              : `Jump into any chapter across all ${tracks.length} books (${chapters.length} interactive chapters total).`}
           </p>
         </div>
         <button
@@ -272,8 +276,8 @@ export function CourseVisualMap({
           {
             stage: 'Stage 2',
             icon: FlaskConical,
-            titleEn: 'Deep Evolution (V1-V3)',
-            titleBn: 'গভীর বিবর্তন (V1-V3)',
+            titleEn: 'Deep Evolution',
+            titleBn: 'গভীর বিবর্তন',
             subEn: 'DNA typos, drift, ATP hardware',
             subBn: 'ডিএনএ, ড্রিফট ও কোষের বাজেট',
             action: () => onSelectChapter('evo-ch1'),
@@ -281,8 +285,8 @@ export function CourseVisualMap({
           {
             stage: 'Stage 3',
             icon: Cpu,
-            titleEn: 'Bioinfo Algorithms (V4)',
-            titleBn: 'বায়োইনফো অ্যালগরিদম (V4)',
+            titleEn: 'Bioinfo Algorithms',
+            titleBn: 'বায়োইনফো অ্যালগরিদম',
             subEn: 'DP, BLAST, De Bruijn, HMMs',
             subBn: 'DP, ব্লাস্ট, গ্রাফ ও HMM',
             action: () => onSelectChapter('bioinfo-ch1'),

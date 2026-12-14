@@ -38,7 +38,7 @@ export const bioinfoCh02: ChapterData = {
   },
   coreConcept: {
     summary:
-      'Wait until you hear this gossip from Satoshi Oota in Saitou Ch. 3 (backed up by Waterman Ch. 8 and Jones & Pevzner Ch. 4): vertebrate genomes are NOT uniform random strings! Instead, chromosomes break into patchwork GC-rich and AT-rich neighborhoods called isochores, and because Vol 1’s methylated C spontaneously deaminates into T, evolution quietly bled out CG pairs almost everywhere except inside unmethylated CpG islands parked right near active Vol 1 Ch. 3 promoters.\n\nMeanwhile, G≡C pairs grip each other with three hydrogen bonds instead of A=T’s two, spiking PCR melting temperature (Tm), and Vol 1 Ch. 4’s asymmetric leading/lagging replication forks leave a cumulative GC-skew signature that points straight at bacterial OriC.',
+      'As Satoshi Oota shows in Saitou Ch. 3 (alongside Waterman Ch. 8 and Jones & Pevzner Ch. 4), vertebrate genomes are far from uniform random strings. Chromosomes split into GC-rich and AT-rich neighborhoods called isochores; because methylated C spontaneously deaminates into T, CG dinucleotides became depleted across most of the genome except inside unmethylated CpG islands near Vol 1 Ch. 3 promoters.\n\nG≡C pairs also form three hydrogen bonds versus two in A=T pairs, raising PCR melting temperature (Tm), while asymmetric leading and lagging replication strands leave a cumulative GC-skew signature that points directly to bacterial OriC.',
     formulas: [
       {
         label: 'Phred Logarithmic Error Scale',
