@@ -1,91 +1,97 @@
 # How Life Evolves (`প্রাণ কীভাবে বদলায়`)
 
-An interactive bilingual (**English** / **বাংলা**) web platform for learning **molecular biology, evolution, cell bioenergetics, and bioinformatics algorithms** through live simulations, custom SVG diagrams, guided stories, and hands-on coding exercises.
+An interactive bilingual (**English** / **বাংলা**) learning platform for **Evolutionary Biology, Molecular Biology, Cell Bioenergetics, and Bioinformatics Algorithms** built around MLU-Explain-style sticky scrollytelling, CNN-Explainer click-to-inspect math, live interactive simulations, and a portable **Python FastAPI + MongoDB** compute backend.
 
 ## Books & Curriculum
 
-The textbook library (`#/books`) is organized into **4 volumes**, **25 chapters**, **50 custom SVG diagrams** (analogy + mechanism per chapter), and **100 quiz questions**:
+The textbook library (`#/books`) covers **4 volumes**, **25 chapters**, **50 custom SVG diagrams** (analogy + mechanism per chapter), and **100 quiz questions**:
 
 | Vol. | Track ID | Title | Chapters | Focus |
 | :--- | :--- | :--- | :---: | :--- |
 | V1 | `molbio` | **Molecular Biology, Mutations & Gene Logic** | 5 | DNA encoding, replication errors, DNA repair, gene logic/operons, splicing & jumping genes |
-| V2 | `evolution` | **Evolutionary Genomics, Drift & Coalescent** | 5 | Wright-Fisher drift, backward coalescent trees, Tajima's D, molecular clocks, human evolution |
+| V2 | `evolution` | **Evolutionary Genomics, Drift & Coalescent** | 5 | Wright-Fisher selection/drift, Kingman coalescent trees, Tajima's D, molecular clocks, human evolution |
 | V3 | `cellbio` | **Evolutionary Cell Biology & Drift-Barrier** | 5 | Cellular ATP bioenergetics, drift-barrier hypothesis, protein stability, endosymbiosis |
 | V4 | `bioinformatics` | **Bioinformatics algorithms for DNA and proteins** | 10 | Dynamic programming alignment (NW/SW), BLAST seeding, Profile HMMs, De Bruijn graphs, BWT/FM-Index, UPGMA/Neighbor-Joining, RNA/protein folding |
 
-## Key Features
+## Key Features (Phases 1–5)
 
-- **Books Library (`#/books`) & Focused Reading Mode (`#/chapter/:id`):** Browse and search across all textbook volumes with completion tracking and expandable chapter drawers. While reading a book, the sidebar (`SidebarToc`) displays only the active book and its chapters.
-- **Interactive Evolution & Bioinformatics Labs:** Hands-on simulations inside chapters and dedicated hubs, including Wright-Fisher selection/drift, Richard Lenski's 75,000-generation LTEE flask explorer, antibiotic resistance dynamics, shared DNA copy-typos, primate phylogeny, OneZoom Tree of Life modal, and interactive bioinformatics algorithm visualizers.
-- **Structured Learning Pathways:**
-  - **Evolution 101 (`#/evo101`)** & **The Tree Room (`#/treeroom`)** for tree-reading fundamentals and common misconceptions.
-  - **Teach & Learn (`#/teach`)**, **Proof & 10 Myths (`#/proof`)**, and **CS-to-Bioinformatics Roadmap (`#/roadmap`)**.
-  - **EvoCommons (`#/commons`)** & **Evolution Blog + Bioinformatics Archive (`#/blog`)** with interactive labs, citations, Bangla/English TTS reader support, and role-based authoring (`#/write`, `#/admin`).
-- **Dynamic Node + SQLite Backend (`server/`):** Serves built static assets (`dist/`) alongside a REST API for authentication, progress/reading-time sync, quizzes, comments, reactions, polls, uploads, and blog/chapter management.
+- **Dual-Flagship Home Bench (`#/`):** Instant switcher between the live **Evolution Bench** (`WrightFisherLab`) and the **Bioinformatics Bench** (`MiniAlignmentBench` real-time Needleman-Wunsch DNA aligner), paired with equal-weight **Evolution** and **Bioinformatics** pillar cards.
+- **MLU-Explain Scrollytelling & CNN-Explainer Drilldown (`#/chapter/:id`):**
+  - Every chapter opens with a sticky-visual `ScrollyStage` walkthrough (`IntersectionObserver` scroll-tracking + step controls) transitioning dynamically between `AnalogyDiagram` and `MechanismDiagram`.
+  - Clickable formula cards and interactive lab cells (`GlobalAlignmentLab` receptive-field DP cells, `WrightFisherLab` Kimura diffusion inspector, `CoalescentTreeLab` clickable internal tree nodes) open `DrilldownInspector` with Cambria Math / KaTeX equations and optional **FastAPI Python Verified** live compute.
+- **Books Library & Focused Sidebar (`#/books`):** Browse, search, and filter all 4 textbook volumes. Inside a chapter, `SidebarToc` displays only the active book's chapters with a gliding edge collapse toggle.
+- **Interactive Gossip Story Pages (`#/gossip/:topicId`):** Clicking any of the 6 telemetry or selection-step cards below the Natural Selection Beetle Arena opens a bilingual narrative explainer connecting the simulation to real-world biological case studies.
+- **Learning Hubs & Community (`#/evo101`, `#/treeroom`, `#/teach`, `#/proof`, `#/roadmap`, `#/commons`, `#/blog`, `#/auth`):**
+  - Curated curricula, OneZoom Tree of Life modal, 10 Myths debunked, EvoCommons memes/reels, border-to-border essays with embedded interactive labs (`[lab:...]`), compact collapsible footer, and Profile/About (`#/auth`).
+- **Typography & Bilingual Themes:** Strict **Times New Roman** (headings & justified `.prose-reading` prose), **Arial** (UI controls & numeric readouts), **Cambria Math** (math equations only), and **Kalpurush** (বাংলা Unicode), across Warm Archival Vellum (light), Obsidian Microscopy (dark), and `prefers-reduced-motion`.
 
-## Tech Stack
+## Portable Architecture & Compute Backend
 
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS 4, KaTeX, Lucide Icons
-- **Backend:** Node.js HTTP server (`node:http`) with built-in SQLite (`node:sqlite`), HMAC-signed session tokens, and automatic idempotent seeding (`server/seed.mjs`)
-- **Localization:** Full English and Bengali (`content/en/`, `content/bn/`, `src/data/bn/`) with Bengali TTS pronunciation rules
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS 4, KaTeX, Lucide Icons (`src/db/computeClient.ts` connects to `/api/compute/*` with seamless offline client fallback).
+- **Primary Backend (`backend/`):** Python FastAPI + MongoDB (`pymongo`, `pydantic`, `argon2-cffi`, `pyjwt`, optional `numpy`/`scipy`/`biopython`) with `mongomock://` zero-dependency test mode and `docker-compose.yml` portability.
+- **10 Server-Side Scientific Compute Endpoints (`backend/app/routers/compute.py`):**
+  - Evolution (`/api/compute/evolution/*`): `wright-fisher`, `coalescent`, `ltee`, `phylo-clock`
+  - Bioinformatics (`/api/compute/bioinfo/*`): `align`, `blast-seed`, `hmm-viterbi`, `debruijn`, `bwt`, `tree`
+- **Legacy Server (`server/`):** Preserved alongside `backend/` during transition (`node:http` + `node:sqlite`).
 
 ## Project Structure
 
 ```text
+backend/
+  app/
+    compute/         # Python/NumPy evolution & bioinformatics solvers (evolution.py, bioinfo.py)
+    core/            # Security, JWT tokens & Argon2 password hashing
+    db/              # MongoDB client, 12-collection index bootstrap & snapshot seeding
+    routers/         # FastAPI routers (auth, curriculum, progress, blogs, commons, social, uploads, compute)
+  seed_data/         # Deterministic seed snapshot (snapshot.json)
+  tests/             # Pytest parity & compute suites (test_api_parity.py, test_compute.py)
 content/
-  en/ & bn/          # Bilingual JSON bundles (curriculum guides, glossary, social feed, meme commons)
+  en/ & bn/          # Bilingual JSON bundles
 src/
-  components/        # Views (HomePage, BooksLibraryView, ChapterView, BlogArchiveView, etc.), labs/, visuals/
-  data/              # TypeScript chapter & track definitions (molbio, evolution, cellbio, bioinformatics, bn/)
-  db/                # API client, Supabase optional client, and repository helpers
+  components/        # Views, ScrollyStage, DrilldownInspector, EvolutionGossipView, labs/, visuals/
+  data/              # Static chapter & track definitions + evolutionGossipStories.ts
+  db/                # apiClient.ts, computeClient.ts, optional supabaseClient.ts, repository.ts
   utils/             # Hash router, storage, citation formatters, Bangla TTS engine
-server/
-  index.mjs          # HTTP server + REST API + static file server (port 4000 by default)
-  db.mjs             # SQLite schema & migrations
-  seed.mjs           # Initial tracks, chapters, demo profiles, blogs, and commons posts
-public/              # Static images, specimen thumbnails, and GitHub Pages 404 fallback
+server/              # Legacy Node + SQLite API & static server (port 4000)
+docker-compose.yml   # Portable MongoDB 7 + FastAPI backend stack
 ```
 
 ## Getting Started
 
-### 1. Install Dependencies
+### Option A: Portable Python FastAPI + MongoDB Stack (Docker)
 
 ```bash
-npm install
+docker compose up --build
 ```
 
-### 2. Development Mode (Vite + API Server)
+Starts MongoDB (`27017`) and FastAPI (`4000`), automatically seeding collections from `backend/seed_data/snapshot.json`.
 
-Run the API server in one terminal and the Vite dev server (proxies `/api` and `/uploads` to `http://127.0.0.1:4000`) in another:
+### Option B: Local Development (Frontend + Python Backend or Node Backend)
+
+```bash
+# 1. Install frontend dependencies & run Vite dev server
+npm install
+npm run dev
+
+# 2. Run Python FastAPI backend in mock-DB or local MongoDB mode
+cd backend
+uvicorn app.main:app --host 127.0.0.1 --port 4000
+```
+
+Or run the legacy Node + SQLite server on port `4000`:
 
 ```bash
 npm run server
-npm run dev
 ```
 
-### 3. Typecheck & Production Build
+### Verification & Release Checks
 
 ```bash
+# Backend API parity + scientific compute tests (uses mongomock)
+pytest backend/tests -q
+
+# Frontend TypeScript check, production build & SSR verification
 npm run typecheck
 npm run build
-```
-
-Optional SSR bundle check:
-
-```bash
 npx vite build --ssr src/main.tsx --outDir dist-ssr
-```
-
-### 4. Production Server (Static `dist/` + SQLite API)
-
-After `npm run build`, start the Node server:
-
-```bash
-npm start
-```
-
-By default, the server listens at `http://127.0.0.1:4000` (or `0.0.0.0:$PORT` when `PORT` is set). To re-seed the SQLite database manually:
-
-```bash
-npm run db:seed
 ```

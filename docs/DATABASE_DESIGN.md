@@ -1,12 +1,37 @@
 # How Life Evolves — Database Design
 
-Complete PostgreSQL (Supabase-ready) database schema, Entity-Relationship diagram, attribute data dictionary, Row Level Security (RLS) policies, object storage buckets, and `localStorage` migration mapping for **How Life Evolves**.
+Portable MongoDB primary backend design (Python FastAPI) and PostgreSQL (Supabase-ready) reference schema, Entity-Relationship diagram, attribute dictionary, indexes/RLS policies, object storage, and `localStorage` migration mapping for **How Life Evolves**.
 
-> **Architecture Split:** All 33 static bilingual textbook chapters, tracks, labs, and curriculum copy (`src/data/`, `content/en/`, `content/bn/`) remain versioned static files in Git for instant load times and SEO. All **user accounts, learning progress, quizzes, custom essays, EvoCommons memes/reels, reactions, comments, follows, polls, story views, and moderation audit logs** live in PostgreSQL.
+> **Architecture Split:** All **25 static bilingual textbook chapters across 4 volumes**, tracks, interactive labs, SVG diagrams, and gossip story modules (`src/data/`, `content/en/`, `content/bn/`) remain versioned static files in Git for instant offline load times and SSR compatibility. Dynamic **user accounts, learning progress, quizzes, custom essays, EvoCommons memes/reels, reactions, comments, follows, polls, story views, and moderation audit logs** live in **MongoDB** (primary portable backend in `backend/`) or optional **Supabase PostgreSQL**.
 
 ---
 
-## 1. Entity-Relationship Diagram (with Attributes)
+## 0. Primary MongoDB Schema & Indexes (`backend/app/db/mongo.py`)
+
+The Python FastAPI backend (`backend/`) uses MongoDB (`pymongo`) in production/Docker (`docker-compose.yml`) and automatically supports an in-memory `mongomock://` mode (`USE_MOCK_DB=true`) for zero-dependency local/CI test runs (`pytest backend/tests`).
+
+Initial curriculum tracks, chapters, demo accounts, essays, and commons posts are idempotently seeded on startup from `backend/seed_data/snapshot.json` via `backend/app/db/seed.py`.
+
+| Collection | Purpose | Unique / Query Indexes (`ensure_indexes`) |
+| --- | --- | --- |
+| `tracks` | Textbook track metadata (4 volumes) | `(sort_order ASC)` |
+| `chapters` | Optional CMS chapter override records (25 chapters) | `(track_id ASC, number ASC)` |
+| `users` | Auth accounts (Argon2id passwords, JWT roles) | `email` (unique), `handle_lower` (unique) |
+| `user_progress` | Theme, language, font scale, completed & bookmarked chapters, quiz scores | `(user_id ASC, chapter_id ASC)` (unique) |
+| `blog_posts` | User-authored & approved bilingual essays + lab embeds | `(status ASC, published_at DESC)` |
+| `commons_posts` | EvoCommons memes, 9:16 reels & science takes (soft-deleted via `deleted_at`) | `(deleted_at ASC, created_at DESC)` |
+| `reactions` | Likes, stars & brain reactions across blogs/commons | `(user_id, target_type, target_id, reaction_type)` (unique), `(target_type, target_id)` |
+| `comments` | Threaded discussion comments across posts | `(target_type ASC, target_id ASC)` |
+| `follows` | User-to-user creator follow graph | `(follower_id ASC, following_id ASC)` (unique) |
+| `poll_votes` | One-vote-per-user scientific poll ballots | `(user_id ASC, poll_id ASC)` (unique) |
+| `story_views` | Per-user viewed state for story bar pills | `(user_id ASC, story_id ASC)` (unique) |
+| `moderation_logs` | Admin approval/rejection/deletion audit log | `(created_at DESC)` |
+
+In addition, **10 stateless compute endpoints** (`/api/compute/evolution/*` and `/api/compute/bioinfo/*` in `backend/app/routers/compute.py`) run scientific simulations (Wright-Fisher, Kingman Coalescent, LTEE, Phylo Clock, NW/SW Alignment, BLAST seeding, HMM Viterbi, De Bruijn graphs, BWT/FM-Index, NJ/UPGMA trees) without mutating database state.
+
+---
+
+## 1. PostgreSQL Reference ER Diagram (Optional Supabase Cloud)
 
 ```mermaid
 erDiagram
