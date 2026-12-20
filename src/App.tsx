@@ -17,6 +17,7 @@ import {
   apiFetchBlogs,
   apiFetchCurriculum,
   apiFetchEngagements,
+  apiFetchNotifications,
   apiHealth,
   apiListProfiles,
   apiLoadProgress,
@@ -30,6 +31,7 @@ import {
   apiToggleReaction,
   apiUpdateBlogStatus,
   apiUpdateChapter,
+  apiUpdateMyProfile,
   apiUpsertBlog,
   type ChapterCmsPatch,
 } from './db/apiClient';
@@ -45,10 +47,12 @@ import {
   dbSaveReadingSeconds,
   dbSaveUserProgress,
   dbSignIn,
+  dbSignInWithGoogle,
   dbSignOut,
   dbSignUp,
   dbToggleReaction,
   dbUpdateBlogPostStatus,
+  dbUpdateProfile,
   dbUpsertBlogPost,
   isUuid,
 } from './db/repository';
@@ -56,6 +60,13 @@ import { dbMode, isSupabaseConfigured, supabase } from './db/supabaseClient';
 import { useCinematicScroll } from './hooks/useCinematicScroll';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
+import {
+  normalizeCleanHandle,
+  type LearnerLevel,
+  type ProfessionKind,
+  type ProfileData,
+  type ProfilePatchPayload,
+} from './types/profile';
 import type {
   ChapterData,
   DepthMode,
@@ -71,7 +82,9 @@ import type {
 } from './types/textbook';
 import {
   buildRouteHash,
+  buildRoutePath,
   parseHashRoute,
+  parsePathRoute,
   readInitialRoute,
   type AppViewMode,
   type ParsedRoute,
@@ -82,6 +95,30 @@ const AdminPanelView = lazy(() =>
 );
 const AuthPage = lazy(() =>
   import('./components/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const OnboardingView = lazy(() =>
+  import('./components/OnboardingView').then((m) => ({ default: m.OnboardingView }))
+);
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const RoadmapView = lazy(() =>
+  import('./components/RoadmapView').then((m) => ({ default: m.RoadmapView }))
+);
+const SocialFeedView = lazy(() =>
+  import('./components/SocialFeedView').then((m) => ({ default: m.SocialFeedView }))
+);
+const NotificationsView = lazy(() =>
+  import('./components/NotificationsView').then((m) => ({ default: m.NotificationsView }))
+);
+const AuthorBlogDashboard = lazy(() =>
+  import('./components/AuthorBlogDashboard').then((m) => ({ default: m.AuthorBlogDashboard }))
+);
+const PapersView = lazy(() =>
+  import('./components/PapersView').then((m) => ({ default: m.PapersView }))
+);
+const SavedView = lazy(() =>
+  import('./components/SavedView').then((m) => ({ default: m.SavedView }))
 );
 const BlogArchiveView = lazy(() =>
   import('./components/BlogArchiveView').then((m) => ({ default: m.BlogArchiveView }))
@@ -156,6 +193,19 @@ export function App() {
       handle: found.handle,
       bio: found.bio,
       avatarColor: found.avatarColor,
+      avatarUrl: found.avatarUrl ?? null,
+      coverUrl: found.coverUrl ?? null,
+      isVerifiedResearcher: Boolean(found.isVerifiedResearcher),
+      professionKind: (found.professionKind as ProfessionKind | null) ?? null,
+      professionTitle: found.professionTitle ?? null,
+      institution: found.institution ?? null,
+      field: found.field ?? null,
+      orcid: found.orcid ?? null,
+      scholarUrl: found.scholarUrl ?? null,
+      website: found.website ?? null,
+      learnerLevel: (found.learnerLevel as LearnerLevel | null) ?? null,
+      interests: found.interests ?? [],
+      preferredLang: found.preferredLang,
       email: found.email,
       role: found.role,
     };
@@ -183,6 +233,19 @@ export function App() {
   const [isFloatingSidebarOpen, setIsFloatingSidebarOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<AppViewMode>(() => initialRoute?.viewMode ?? 'home');
+  const [activeProfileHandle, setActiveProfileHandle] = useState<string>(
+    () => initialRoute?.handle ?? ''
+  );
+  const [activeRoadmapId, setActiveRoadmapId] = useState<string>(
+    () => initialRoute?.roadmapId ?? 'evolution-from-zero'
+  );
+  const [activeAdminSection, setActiveAdminSection] = useState<
+    'blogs' | 'reports' | 'users' | undefined
+  >(() => initialRoute?.adminSection);
+  const [activePaperId, setActivePaperId] = useState<string | null>(
+    () => initialRoute?.paperId ?? null
+  );
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [activeBlogId, setActiveBlogId] = useState<string | null>(() => initialRoute?.blogId ?? null);
   const [proofTab, setProofTab] = useState<ProofSectionTab>(() => initialRoute?.proofTab ?? 'stage0');
   const [evo101Unit, setEvo101Unit] = useState<string>(() => initialRoute?.evo101Unit ?? 'intro');
@@ -277,7 +340,7 @@ export function App() {
     };
   }, [lang, bnBundle]);
 
-  // Sync React state -> shareable hash URL
+  // Sync React state -> clean path URL (/u/:handle, /onboarding) or shareable hash URL
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (skipHashPushRef.current) {
@@ -297,9 +360,37 @@ export function App() {
                 ? { viewMode: 'treeroom', treeRoomTab }
                 : viewMode === 'gossip'
                   ? { viewMode: 'gossip', gossipTopicId }
-                  : { viewMode };
+                  : viewMode === 'profile'
+                    ? { viewMode: 'profile', handle: activeProfileHandle }
+                    : viewMode === 'roadmaps'
+                      ? { viewMode: 'roadmaps', roadmapId: activeRoadmapId }
+                      : viewMode === 'papers'
+                        ? { viewMode: 'papers', paperId: activePaperId }
+                        : viewMode === 'admin' && activeAdminSection
+                          ? { viewMode: 'admin', adminSection: activeAdminSection }
+                          : { viewMode };
+
+    const cleanPath = buildRoutePath(route);
+    if (cleanPath) {
+      if (window.location.pathname !== cleanPath || window.location.hash) {
+        window.history.pushState(null, '', cleanPath);
+      }
+      return;
+    }
+
     const nextHash = buildRouteHash(route);
-    if (window.location.hash !== nextHash) {
+    const leavingPathRoute =
+      window.location.pathname.startsWith('/u/') ||
+      window.location.pathname.startsWith('/onboarding') ||
+      window.location.pathname.startsWith('/roadmaps') ||
+      window.location.pathname.startsWith('/feed') ||
+      window.location.pathname.startsWith('/papers') ||
+      window.location.pathname.startsWith('/saved') ||
+      window.location.pathname.startsWith('/notifications') ||
+      window.location.pathname.startsWith('/admin/');
+    if (leavingPathRoute) {
+      window.history.pushState(null, '', `/${nextHash}`);
+    } else if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
     }
   }, [
@@ -310,14 +401,17 @@ export function App() {
     evo101Unit,
     treeRoomTab,
     gossipTopicId,
+    activeProfileHandle,
+    activeRoadmapId,
+    activePaperId,
+    activeAdminSection,
     allPosts,
   ]);
 
-  // Sync browser Back/Forward hash navigation -> React state
+  // Sync browser Back/Forward hash & path navigation -> React state
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const onHashChange = () => {
-      const parsed = parseHashRoute(window.location.hash);
+    const applyParsedRoute = (parsed: ParsedRoute | null) => {
       if (!parsed) {
         skipHashPushRef.current = true;
         setViewMode('home');
@@ -344,10 +438,44 @@ export function App() {
         setTreeRoomTab(parsed.treeRoomTab);
       } else if (parsed.viewMode === 'gossip' && parsed.gossipTopicId) {
         setGossipTopicId(parsed.gossipTopicId);
+      } else if (parsed.viewMode === 'profile' && parsed.handle) {
+        setActiveProfileHandle(parsed.handle);
+      } else if (parsed.viewMode === 'roadmaps') {
+        if (parsed.roadmapId) setActiveRoadmapId(parsed.roadmapId);
+      } else if (parsed.viewMode === 'papers') {
+        setActivePaperId(parsed.paperId ?? null);
+      } else if (parsed.viewMode === 'admin') {
+        setActiveAdminSection(parsed.adminSection);
       }
     };
+
+    const onHashChange = () => {
+      const parsed = parseHashRoute(window.location.hash);
+      if (parsed) {
+        const cleanPath = buildRoutePath(parsed);
+        if (cleanPath) {
+          window.history.replaceState(null, '', cleanPath);
+        }
+      }
+      applyParsedRoute(parsed);
+    };
+
+    const onPopState = () => {
+      if (window.location.hash) {
+        applyParsedRoute(parseHashRoute(window.location.hash));
+      } else if (window.location.pathname && window.location.pathname !== '/') {
+        applyParsedRoute(parsePathRoute(window.location.pathname));
+      } else {
+        applyParsedRoute(null);
+      }
+    };
+
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   useEffect(() => {
@@ -393,8 +521,42 @@ export function App() {
         setDynamicChapters(curriculum.chapters);
       }
       if (meActor) {
+        setAccounts((prev) => {
+          const exists = prev.some((a) => a.id === meActor.id);
+          if (exists) return prev;
+          return [
+            {
+              id: meActor.id,
+              name: meActor.name,
+              handle: meActor.handle,
+              bio: meActor.bio,
+              avatarColor: meActor.avatarColor,
+              avatarUrl: meActor.avatarUrl ?? null,
+              coverUrl: meActor.coverUrl ?? null,
+              isVerifiedResearcher: Boolean(meActor.isVerifiedResearcher),
+              professionKind: meActor.professionKind ?? null,
+              professionTitle: meActor.professionTitle ?? null,
+              institution: meActor.institution ?? null,
+              field: meActor.field ?? null,
+              orcid: meActor.orcid ?? null,
+              scholarUrl: meActor.scholarUrl ?? null,
+              website: meActor.website ?? null,
+              learnerLevel: meActor.learnerLevel ?? null,
+              interests: meActor.interests ?? [],
+              preferredLang: meActor.preferredLang,
+              email: meActor.email,
+              password: '',
+              role: meActor.role === 'visitor' ? 'member' : meActor.role,
+              createdAt: new Date().toISOString().slice(0, 10),
+            },
+            ...prev,
+          ];
+        });
         setActiveUserId(meActor.id);
         saveActiveUserId(meActor.id);
+        if (!normalizeCleanHandle(meActor.handle)) {
+          setViewMode('onboarding');
+        }
         const loaded = await apiLoadProgress();
         if (!cancelled && loaded) {
           setProgress((cur) => ({
@@ -507,6 +669,45 @@ export function App() {
       if (event === 'SIGNED_OUT') {
         setActiveUserId(null);
         saveActiveUserId(null);
+      } else if (event === 'SIGNED_IN') {
+        void dbGetSessionProfile().then((signedActor) => {
+          if (cancelled || !signedActor) return;
+          setAccounts((prev) => {
+            const rest = prev.filter((a) => a.id !== signedActor.id);
+            return [
+              {
+                id: signedActor.id,
+                name: signedActor.name,
+                handle: signedActor.handle,
+                bio: signedActor.bio,
+                avatarColor: signedActor.avatarColor,
+                avatarUrl: signedActor.avatarUrl ?? null,
+                coverUrl: signedActor.coverUrl ?? null,
+                isVerifiedResearcher: Boolean(signedActor.isVerifiedResearcher),
+                professionKind: signedActor.professionKind ?? null,
+                professionTitle: signedActor.professionTitle ?? null,
+                institution: signedActor.institution ?? null,
+                field: signedActor.field ?? null,
+                orcid: signedActor.orcid ?? null,
+                scholarUrl: signedActor.scholarUrl ?? null,
+                website: signedActor.website ?? null,
+                learnerLevel: signedActor.learnerLevel ?? null,
+                interests: signedActor.interests ?? [],
+                preferredLang: signedActor.preferredLang,
+                email: signedActor.email,
+                password: '',
+                role: signedActor.role === 'visitor' ? 'member' : signedActor.role,
+                createdAt: new Date().toISOString().slice(0, 10),
+              },
+              ...rest,
+            ];
+          });
+          setActiveUserId(signedActor.id);
+          saveActiveUserId(signedActor.id);
+          if (!normalizeCleanHandle(signedActor.handle)) {
+            setViewMode('onboarding');
+          }
+        });
       }
     });
 
@@ -561,6 +762,98 @@ export function App() {
     }
   };
 
+  const loginWithGoogle = async () => {
+    const redirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
+    return dbSignInWithGoogle(redirectTo);
+  };
+
+  const updateMyProfile = async (
+    patch: ProfilePatchPayload
+  ): Promise<{ ok: boolean; profile?: ProfileData; error?: string }> => {
+    if (actor.role === 'visitor') {
+      return { ok: false, error: 'Please sign in first.' };
+    }
+
+    const applyLocalPatch = (updated?: ProfileData) => {
+      const cleanHandle = normalizeCleanHandle(updated?.handle ?? patch.handle ?? actor.handle);
+      setAccounts((prev) => {
+        const next = prev.map((a) =>
+          a.id === actor.id
+            ? {
+                ...a,
+                name: updated?.display_name ?? patch.display_name ?? a.name,
+                handle: cleanHandle ? `@${cleanHandle}` : a.handle,
+                bio: updated?.bio ?? patch.bio ?? a.bio,
+                avatarUrl: updated?.avatar_url ?? patch.avatar_url ?? a.avatarUrl,
+                coverUrl: updated?.cover_url ?? patch.cover_url ?? a.coverUrl,
+                professionKind:
+                  updated?.profession_kind ?? patch.profession_kind ?? a.professionKind,
+                professionTitle:
+                  updated?.profession_title ?? patch.profession_title ?? a.professionTitle,
+                institution: updated?.institution ?? patch.institution ?? a.institution,
+                field: updated?.field ?? patch.field ?? a.field,
+                orcid: updated?.orcid ?? patch.orcid ?? a.orcid,
+                scholarUrl: updated?.scholar_url ?? patch.scholar_url ?? a.scholarUrl,
+                website: updated?.website ?? patch.website ?? a.website,
+                learnerLevel: updated?.learner_level ?? patch.learner_level ?? a.learnerLevel,
+                interests: updated?.interests ?? patch.interests ?? a.interests,
+                preferredLang: updated?.preferred_lang ?? patch.preferred_lang ?? a.preferredLang,
+              }
+            : a
+        );
+        saveAccounts(next);
+        return next;
+      });
+    };
+
+    if (liveDbMode === 'api') {
+      const res = await apiUpdateMyProfile(patch);
+      if (res.ok) {
+        applyLocalPatch(res.profile);
+        return res;
+      }
+      return res;
+    }
+
+    if (isSupabaseConfigured && isUuid(actor.id)) {
+      const res = await dbUpdateProfile(actor.id, patch);
+      if (res.ok) {
+        applyLocalPatch(res.profile);
+      }
+      return res;
+    }
+
+    // Local mode fallback
+    const cleanHandle = normalizeCleanHandle(patch.handle ?? actor.handle);
+    const localProfile: ProfileData = {
+      id: actor.id,
+      handle: cleanHandle,
+      display_name: patch.display_name ?? actor.name,
+      bio: (patch.bio ?? actor.bio ?? '').slice(0, 500),
+      avatar_url: patch.avatar_url ?? actor.avatarUrl ?? null,
+      cover_url: patch.cover_url ?? actor.coverUrl ?? null,
+      avatar_color: actor.avatarColor ?? '#0f766e',
+      role: actor.role,
+      is_verified_researcher: Boolean(actor.isVerifiedResearcher),
+      profession_kind: patch.profession_kind ?? actor.professionKind ?? null,
+      profession_title: patch.profession_title ?? actor.professionTitle ?? null,
+      institution: patch.institution ?? actor.institution ?? null,
+      field: patch.field ?? actor.field ?? null,
+      orcid: patch.orcid ?? actor.orcid ?? null,
+      scholar_url: patch.scholar_url ?? actor.scholarUrl ?? null,
+      website: patch.website ?? actor.website ?? null,
+      learner_level: patch.learner_level ?? actor.learnerLevel ?? null,
+      interests: patch.interests ?? actor.interests ?? [],
+      preferred_lang: patch.preferred_lang ?? actor.preferredLang ?? lang,
+      followers_count: 0,
+      following_count: 0,
+      completed_chapters_count: progress.completedChapters.length,
+    };
+    applyLocalPatch(localProfile);
+    return { ok: true, profile: localProfile };
+  };
+
   const loginWithCredentials = async (email: string, password: string) => {
     if (liveDbMode === 'api') {
       const remote = await apiLogin(email, password);
@@ -584,7 +877,7 @@ export function App() {
           ];
         });
         switchActorSession(signed.id);
-        return { ok: true };
+        return { ok: true, needsOnboarding: !normalizeCleanHandle(signed.handle) };
       }
       return { ok: false, error: remote.error ?? 'Invalid email or password.' };
     }
@@ -610,7 +903,7 @@ export function App() {
           ];
         });
         switchActorSession(signed.id);
-        return { ok: true };
+        return { ok: true, needsOnboarding: !normalizeCleanHandle(signed.handle) };
       }
       return { ok: false, error: remote.error ?? 'Invalid email or password.' };
     }
@@ -619,7 +912,7 @@ export function App() {
     );
     if (!found) return { ok: false, error: 'Invalid email or password.' };
     switchActorSession(found.id);
-    return { ok: true };
+    return { ok: true, needsOnboarding: !normalizeCleanHandle(found.handle) };
   };
 
   const registerAccount = async (
@@ -649,7 +942,7 @@ export function App() {
           ...prev.filter((a) => a.id !== createdActor.id),
         ]);
         switchActorSession(createdActor.id);
-        return { ok: true };
+        return { ok: true, needsOnboarding: !normalizeCleanHandle(createdActor.handle) };
       }
       return { ok: false, error: remote.error ?? 'Could not register account.' };
     }
@@ -675,7 +968,7 @@ export function App() {
           ...prev.filter((a) => a.id !== createdActor.id),
         ]);
         switchActorSession(createdActor.id);
-        return { ok: true };
+        return { ok: true, needsOnboarding: !normalizeCleanHandle(createdActor.handle) };
       }
       return { ok: false, error: remote.error ?? 'Could not register account.' };
     }
@@ -686,13 +979,13 @@ export function App() {
     if (exists) return { ok: false, error: 'An account with this email already exists.' };
     const cleanHandle = handle?.trim()
       ? `@${handle.trim().replace(/^@+/, '')}`
-      : `@${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'member'}`;
+      : '';
     const palette = ['#0f766e', '#0284c7', '#d97706', '#e11d48', '#4f46e5'];
     const created: UserAccount = {
       id: `user-${Date.now()}`,
       name: name.trim(),
       handle: cleanHandle,
-      bio: bio?.trim() || 'Learning evolution through interactive memes & simulations.',
+      bio: bio?.trim() || '',
       avatarColor: palette[accounts.length % palette.length],
       email: email.trim().toLowerCase(),
       password,
@@ -703,7 +996,7 @@ export function App() {
     setAccounts(nextAccounts);
     saveAccounts(nextAccounts);
     switchActorSession(created.id);
-    return { ok: true };
+    return { ok: true, needsOnboarding: !normalizeCleanHandle(cleanHandle) };
   };
 
   const quickSwitchRole = (role: UserRole) => {
@@ -1134,6 +1427,65 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleOpenProfile(rawHandle: string) {
+    const clean = normalizeCleanHandle(rawHandle);
+    if (!clean) {
+      setViewMode('onboarding');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setActiveProfileHandle(clean);
+    setViewMode('profile');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenOnboarding() {
+    setViewMode('onboarding');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Poll unread notifications count when signed in against the API
+  useEffect(() => {
+    if (liveDbMode !== 'api' || actor.role === 'visitor') {
+      setUnreadNotificationsCount(0);
+      return;
+    }
+    let cancelled = false;
+    void apiFetchNotifications().then((res) => {
+      if (!cancelled) setUnreadNotificationsCount(res.unreadCount);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveDbMode, actor.id, actor.role]);
+
+  function handleOpenRoadmaps(roadmapId?: string) {
+    if (roadmapId) setActiveRoadmapId(roadmapId);
+    setViewMode('roadmaps');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenFeed() {
+    setViewMode('feed');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenPapers(paperId: string | null = null) {
+    setActivePaperId(paperId);
+    setViewMode('papers');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenSaved() {
+    setViewMode('saved');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenNotifications() {
+    setViewMode('notifications');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -1148,7 +1500,9 @@ export function App() {
         readingStats,
         dbMode: liveDbMode,
         loginWithCredentials,
+        loginWithGoogle,
         registerAccount,
+        updateMyProfile,
         updateChapterContent,
         quickSwitchRole,
         switchAccountById,
@@ -1195,6 +1549,12 @@ export function App() {
             onOpenTeachLearn={handleOpenTeachLearn}
             onOpenCommons={handleOpenCommons}
             onOpenProofTab={handleOpenProof}
+            onOpenRoadmaps={handleOpenRoadmaps}
+            onOpenFeed={handleOpenFeed}
+            onOpenPapers={() => handleOpenPapers(null)}
+            onOpenSaved={handleOpenSaved}
+            onOpenNotifications={handleOpenNotifications}
+            unreadNotificationsCount={unreadNotificationsCount}
             showVisualMap={viewMode === 'map'}
             onToggleVisualMap={() => {
               setViewMode('map');
@@ -1215,6 +1575,7 @@ export function App() {
               setViewMode('auth');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onOpenProfile={handleOpenProfile}
             onOpenBlogger={() => {
               setViewMode('blogger');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1273,6 +1634,7 @@ export function App() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   onOpenRoadmap={() => setViewMode('map')}
+                  onOpenRoadmaps={handleOpenRoadmaps}
                   onOpenBlog={(postId) => {
                     setActiveBlogId(postId ?? null);
                     setViewMode('blog');
@@ -1414,13 +1776,129 @@ export function App() {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       onSelectChapter={handleSelectChapter}
+                      onOpenProfile={handleOpenProfile}
+                      onNeedsOnboarding={handleOpenOnboarding}
                     />
-                  ) : viewMode === 'blogger' ? (
-                    <AdminPanelView
-                      mode="blogger"
-                      chapters={localizedChapters}
+                  ) : viewMode === 'onboarding' ? (
+                    <OnboardingView
+                      onComplete={(savedHandle) => handleOpenProfile(savedHandle)}
+                      onGoAuth={() => {
+                        setViewMode('auth');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       onGoHome={() => {
                         setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenMyths={() => handleOpenProof('myths')}
+                      onSelectRoadmap={(roadmapId) => handleOpenRoadmaps(roadmapId)}
+                    />
+                  ) : viewMode === 'roadmaps' ? (
+                    <RoadmapView
+                      initialRoadmapId={activeRoadmapId}
+                      onSelectRoadmapId={(id) => setActiveRoadmapId(id)}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenProof={handleOpenProof}
+                      onOpenEvo101={handleOpenEvo101}
+                      onOpenTreeRoom={handleOpenTreeRoom}
+                      onOpenBlog={(postId) => {
+                        setActiveBlogId(postId ?? null);
+                        setViewMode('blog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenClassicMap={() => {
+                        setViewMode('map');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'feed' ? (
+                    <SocialFeedView
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenProfile={handleOpenProfile}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenProof={handleOpenProof}
+                      onOpenPaper={(paperId) => handleOpenPapers(paperId)}
+                      onOpenAuth={() => {
+                        setViewMode('auth');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'papers' ? (
+                    <PapersView
+                      initialPaperId={activePaperId}
+                      onSelectPaperId={(id) => setActivePaperId(id)}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenAuth={() => {
+                        setViewMode('auth');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenRoadmap={(roadmapId) => handleOpenRoadmaps(roadmapId)}
+                      onOpenProfile={handleOpenProfile}
+                      onGoFeed={handleOpenFeed}
+                    />
+                  ) : viewMode === 'saved' ? (
+                    <SavedView
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenPapers={() => handleOpenPapers(null)}
+                      onOpenPaper={(paperId) => handleOpenPapers(paperId)}
+                      onOpenAuth={() => {
+                        setViewMode('auth');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : viewMode === 'notifications' ? (
+                    <NotificationsView
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onGoFeed={handleOpenFeed}
+                      onOpenProfile={handleOpenProfile}
+                      onUnreadCountChange={setUnreadNotificationsCount}
+                    />
+                  ) : viewMode === 'profile' ? (
+                    <ProfileView
+                      handle={activeProfileHandle || normalizeCleanHandle(actor.handle)}
+                      tracks={localizedTracks}
+                      chapters={localizedChapters}
+                      completedChapters={progress.completedChapters}
+                      bookmarkedChapters={progress.bookmarks}
+                      quizScores={progress.quizScores}
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectChapter={handleSelectChapter}
+                      onOpenBlogPost={(postId) => {
+                        setActiveBlogId(postId);
+                        setViewMode('blog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onNavigateProfile={handleOpenProfile}
+                      onOpenRoadmap={(roadmapId) => handleOpenRoadmaps(roadmapId)}
+                      onOpenPaper={(paperId) => handleOpenPapers(paperId)}
+                    />
+                  ) : viewMode === 'blogger' ? (
+                    <AuthorBlogDashboard
+                      onGoHome={() => {
+                        setViewMode('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenAuth={() => {
+                        setViewMode('auth');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       onOpenBlogPost={(postId) => {
@@ -1432,6 +1910,7 @@ export function App() {
                   ) : viewMode === 'admin' ? (
                     <AdminPanelView
                       mode="admin"
+                      initialSection={activeAdminSection}
                       chapters={localizedChapters}
                       onGoHome={() => {
                         setViewMode('home');
@@ -1455,6 +1934,10 @@ export function App() {
                       }}
                       onOpenAdmin={() => {
                         setViewMode('admin');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenWriteBlog={() => {
+                        setViewMode('blogger');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     />
@@ -1530,6 +2013,12 @@ export function App() {
             onOpenTeachLearn={handleOpenTeachLearn}
             onOpenCommons={handleOpenCommons}
             onOpenProofTab={handleOpenProof}
+            onOpenRoadmaps={handleOpenRoadmaps}
+            onOpenFeed={handleOpenFeed}
+            onOpenPapers={() => handleOpenPapers(null)}
+            onOpenSaved={handleOpenSaved}
+            onOpenNotifications={handleOpenNotifications}
+            unreadNotificationsCount={unreadNotificationsCount}
             showVisualMap={viewMode === 'map'}
             onToggleVisualMap={() => {
               setViewMode('map');

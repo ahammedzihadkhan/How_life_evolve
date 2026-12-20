@@ -1,6 +1,7 @@
 import type { CommonsPost, CommonsPostKind } from '../content/loader';
 import type { ActiveActor } from '../context/AuthContext';
 import type { BlogPost, BlogSeries } from '../data/blogPosts';
+import type { LearnerLevel, ProfessionKind, ProfileData, ProfilePatchPayload } from '../types/profile';
 import type {
   BlogComment,
   DepthMode,
@@ -186,6 +187,34 @@ export async function dbSignUp(params: {
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Could not register account.',
+    };
+  }
+}
+
+export async function dbSignInWithGoogle(
+  redirectTo?: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) {
+    return { ok: false, error: 'Google OAuth requires Supabase configuration.' };
+  }
+  try {
+    const targetRedirect =
+      redirectTo ??
+      (typeof window !== 'undefined' ? `${window.location.origin}/` : undefined);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: targetRedirect,
+      },
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to start Google sign-in.',
     };
   }
 }
@@ -881,5 +910,94 @@ export async function dbMarkStoryViewed(userId: string, storyId: string): Promis
     return !error;
   } catch {
     return false;
+  }
+}
+
+// ============================================================================
+// PROFILES V2 (Supabase fallback helpers)
+// ============================================================================
+
+function toProfileData(row: Record<string, unknown>): ProfileData {
+  return {
+    id: String(row.id ?? ''),
+    handle: String(row.handle ?? '').replace(/^@+/, ''),
+    display_name: String(row.display_name ?? 'Member'),
+    bio: String(row.bio ?? ''),
+    avatar_url: (row.avatar_url as string | null) ?? null,
+    cover_url: (row.cover_url as string | null) ?? null,
+    avatar_color: String(row.avatar_color ?? '#0f766e'),
+    role: (row.role as ProfileData['role']) ?? 'member',
+    is_verified_researcher: Boolean(row.is_verified_researcher),
+    profession_kind: (row.profession_kind as ProfessionKind | null) ?? null,
+    profession_title: (row.profession_title as string | null) ?? null,
+    institution: (row.institution as string | null) ?? null,
+    field: (row.field as string | null) ?? null,
+    orcid: (row.orcid as string | null) ?? null,
+    scholar_url: (row.scholar_url as string | null) ?? null,
+    website: (row.website as string | null) ?? null,
+    learner_level: (row.learner_level as LearnerLevel | null) ?? null,
+    interests: Array.isArray(row.interests) ? (row.interests as string[]) : [],
+    preferred_lang: row.preferred_lang === 'bn' ? 'bn' : 'en',
+    followers_count: Number(row.followers_count ?? 0),
+    following_count: Number(row.following_count ?? 0),
+    created_at: typeof row.created_at === 'string' ? row.created_at : undefined,
+    updated_at: typeof row.updated_at === 'string' ? row.updated_at : undefined,
+  };
+}
+
+export async function dbFetchProfileByHandle(handle: string): Promise<ProfileData | null> {
+  if (!supabase) return null;
+  const clean = handle.trim().replace(/^@+/, '');
+  if (!clean) return null;
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .or(`handle.ilike.${clean},handle.ilike.@${clean}`)
+      .maybeSingle();
+    if (error || !data) return null;
+    return toProfileData(data as Record<string, unknown>);
+  } catch {
+    return null;
+  }
+}
+
+export async function dbUpdateProfile(
+  userId: string,
+  patch: ProfilePatchPayload
+): Promise<{ ok: boolean; profile?: ProfileData; error?: string }> {
+  if (!supabase || !isUuid(userId)) {
+    return { ok: false, error: 'Database client unavailable.' };
+  }
+  try {
+    const payload: Record<string, unknown> = {};
+    if (patch.display_name !== undefined) payload.display_name = patch.display_name.trim();
+    if (patch.handle !== undefined) payload.handle = patch.handle.trim().replace(/^@+/, '').toLowerCase();
+    if (patch.bio !== undefined) payload.bio = patch.bio.slice(0, 500);
+    if (patch.profession_kind !== undefined) payload.profession_kind = patch.profession_kind;
+    if (patch.profession_title !== undefined) payload.profession_title = patch.profession_title;
+    if (patch.institution !== undefined) payload.institution = patch.institution;
+    if (patch.field !== undefined) payload.field = patch.field;
+    if (patch.orcid !== undefined) payload.orcid = patch.orcid;
+    if (patch.scholar_url !== undefined) payload.scholar_url = patch.scholar_url;
+    if (patch.website !== undefined) payload.website = patch.website;
+    if (patch.learner_level !== undefined) payload.learner_level = patch.learner_level;
+    if (patch.interests !== undefined) payload.interests = patch.interests;
+    if (patch.preferred_lang !== undefined) payload.preferred_lang = patch.preferred_lang;
+    if (patch.avatar_url !== undefined) payload.avatar_url = patch.avatar_url;
+    if (patch.cover_url !== undefined) payload.cover_url = patch.cover_url;
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(payload)
+      .eq('id', userId)
+      .select('*')
+      .single();
+    if (error || !data) {
+      return { ok: false, error: error?.message ?? 'Could not update profile.' };
+    }
+    return { ok: true, profile: toProfileData(data as Record<string, unknown>) };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Update failed.' };
   }
 }

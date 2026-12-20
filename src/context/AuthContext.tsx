@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { BlogPost } from '../data/blogPosts';
 import type { ChapterCmsPatch } from '../db/apiClient';
+import type { LearnerLevel, ProfessionKind, ProfileData, ProfilePatchPayload } from '../types/profile';
 import type { Language, PostEngagement, ReadingStats, UserAccount, UserRole } from '../types/textbook';
 
 export interface ActiveActor {
@@ -9,6 +10,19 @@ export interface ActiveActor {
   handle?: string;
   bio?: string;
   avatarColor?: string;
+  avatarUrl?: string | null;
+  coverUrl?: string | null;
+  isVerifiedResearcher?: boolean;
+  professionKind?: ProfessionKind | null;
+  professionTitle?: string | null;
+  institution?: string | null;
+  field?: string | null;
+  orcid?: string | null;
+  scholarUrl?: string | null;
+  website?: string | null;
+  learnerLevel?: LearnerLevel | null;
+  interests?: string[];
+  preferredLang?: Language;
   email: string;
   role: UserRole;
 }
@@ -27,7 +41,8 @@ export interface AuthContextValue {
   loginWithCredentials: (
     email: string,
     password: string
-  ) => Promise<{ ok: boolean; error?: string }>;
+  ) => Promise<{ ok: boolean; error?: string; needsOnboarding?: boolean }>;
+  loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   registerAccount: (
     name: string,
     email: string,
@@ -35,7 +50,10 @@ export interface AuthContextValue {
     role?: 'member' | 'blogger',
     handle?: string,
     bio?: string
-  ) => Promise<{ ok: boolean; error?: string }>;
+  ) => Promise<{ ok: boolean; error?: string; needsOnboarding?: boolean }>;
+  updateMyProfile: (
+    patch: ProfilePatchPayload
+  ) => Promise<{ ok: boolean; profile?: ProfileData; error?: string }>;
   updateChapterContent?: (
     chapterId: string,
     targetLang: Language,
@@ -78,7 +96,9 @@ export const AuthContext = createContext<AuthContextValue>({
   readingStats: { totalSeconds: 0, byItemSeconds: {} },
   dbMode: 'local',
   loginWithCredentials: async () => ({ ok: false }),
+  loginWithGoogle: async () => ({ ok: false }),
   registerAccount: async () => ({ ok: false }),
+  updateMyProfile: async () => ({ ok: false }),
   quickSwitchRole: () => {},
   switchAccountById: () => {},
   logout: () => {},

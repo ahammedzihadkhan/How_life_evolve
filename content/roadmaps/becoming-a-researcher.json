@@ -1,0 +1,197 @@
+{
+  "id": "becoming-a-researcher",
+  "slug": "becoming-a-researcher",
+  "level": "advanced",
+  "sort_order": 3,
+  "estimated_hours": 16,
+  "title": {
+    "en": "Path C: Becoming a Researcher",
+    "bn": "পথ গ: গবেষক হওয়ার পথে"
+  },
+  "description": {
+    "en": "Build research fluency across critical paper reading, evolutionary statistics, population genetics, comparative genomics, scientific writing, and academic career planning.",
+    "bn": "গবেষণাপত্র পড়া, বিবর্তনীয় পরিসংখ্যান, পপুলেশন জেনেটিক্স, তুলনামূলক জিনোমিক্স, বৈজ্ঞানিক লেখালেখি এবং গবেষণা ক্যারিয়ার পরিকল্পনায় দক্ষতা অর্জন করুন।"
+  },
+  "nodes": [
+    {
+      "id": "br-reading-papers",
+      "title": {
+        "en": "Reading a Paper Critically",
+        "bn": "সমালোচনামূলকভাবে গবেষণাপত্র পড়া"
+      },
+      "description": {
+        "en": "Dissect evidence, hypotheses, controls, and conclusions using a detective-style framework.",
+        "bn": "তথ্য, অনুকল্প, কন্ট্রোল ও সিদ্ধান্ত যাচাই করে কীভাবে গবেষণাপত্র পড়তে হয় তা শিখুন।"
+      },
+      "kind": "paper",
+      "content_ref": "kolkata-hotel-mystery-fact-vs-theory",
+      "position": { "x": 420, "y": 80 },
+      "estimated_minutes": 15
+    },
+    {
+      "id": "br-stats-primer",
+      "title": {
+        "en": "Statistics Primer for Evolution",
+        "bn": "বিবর্তনের জন্য পরিসংখ্যান পরিচিতি"
+      },
+      "description": {
+        "en": "Master sampling variance, confidence intervals, p-values, and regression assumptions.",
+        "bn": "স্যাম্পলিং ভ্যারিয়েন্স, কনফিডেন্স ইন্টারভাল, p-value ও রিগ্রেশন ধারণা মজবুত করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch22",
+      "position": { "x": 260, "y": 230 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "br-evd-stats",
+      "title": {
+        "en": "Extreme Value & Sequence Probabilities",
+        "bn": "এক্সট্রিম ভ্যালু ও সিকোয়েন্স সম্ভাবনা"
+      },
+      "description": {
+        "en": "Explore Gumbel EVD tails and false-positive thresholds in genome-scale searches.",
+        "bn": "জিনোম-স্কেল সার্চে গামবেল ডিস্ট্রিবিউশন ও ফলস-পজিটিভ নিয়ন্ত্রণ জানুন।"
+      },
+      "kind": "lab",
+      "content_ref": "evo-ch4",
+      "position": { "x": 580, "y": 230 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "br-coalescent",
+      "title": {
+        "en": "Coalescent Theory & Gene Ancestry",
+        "bn": "কোয়ালেসেন্ট তত্ত্ব ও জিনের বংশধারা"
+      },
+      "description": {
+        "en": "Model backward waiting times, effective population size Ne, and polymorphic site spectra.",
+        "bn": "পেছনে তাকিয়ে জিনের মিলনকাল, কার্যকর জনসংখ্যা Ne ও পলিমরফিক সাইট বিশ্লেষণ করুন।"
+      },
+      "kind": "lab",
+      "content_ref": "evo-ch2",
+      "position": { "x": 260, "y": 380 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "br-selection-tests",
+      "title": {
+        "en": "Tajima's D, SFS & dN/dS Tests",
+        "bn": "তাজিমার D, SFS ও dN/dS পরীক্ষা"
+      },
+      "description": {
+        "en": "Distinguish neutral drift, selective sweeps, expansion, and balancing selection from data.",
+        "bn": "নিরপেক্ষ ড্রিফট, সিলেক্টিভ সুইপ ও ব্যালেন্সিং সিলেকশন পরিসংখ্যানিকভাবে আলাদা করুন।"
+      },
+      "kind": "lab",
+      "content_ref": "evo-ch3",
+      "position": { "x": 580, "y": 380 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "br-genome-arch",
+      "title": {
+        "en": "Comparative Genome Architecture",
+        "bn": "তুলনামূলক জিনোম গঠন"
+      },
+      "description": {
+        "en": "Analyze transposons, gene duplication fates, CNVs, and human chromosome organization.",
+        "bn": "ট্রান্সপোজন, জিন ডুপ্লিকেশন, CNV এবং মানব জিনোমের গঠন বিশ্লেষণ করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "molbio-ch5",
+      "position": { "x": 260, "y": 530 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "br-human-genomics",
+      "title": {
+        "en": "Human Comparative Genomics",
+        "bn": "মানব তুলনামূলক জিনোমিক্স"
+      },
+      "description": {
+        "en": "Investigate opsin gene evolution, HLA balancing selection, and primate genomic divergence.",
+        "bn": "অপসিন জিন, HLA ইমিউনিটি এবং প্রাইমেট জিনোমের পার্থক্য গবেষণা করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "evo-ch5",
+      "position": { "x": 580, "y": 530 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "br-case-neanderthal",
+      "title": {
+        "en": "Case Study: Neanderthal vs Sapiens",
+        "bn": "কেস স্টাডি: নিয়ান্ডারথাল বনাম স্যাপিয়েন্স"
+      },
+      "description": {
+        "en": "Combine anatomical skeleton comparisons with ancient DNA evidence in peer-reviewed research.",
+        "bn": "প্রাচীন ডিএনএ ও কঙ্কালের তুলনামূলক প্রমাণ একত্রে বিশ্লেষণ করতে শিখুন।"
+      },
+      "kind": "paper",
+      "content_ref": "neanderthal-vs-sapiens-3d-skeleton",
+      "position": { "x": 420, "y": 680 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "br-writing-publishing",
+      "title": {
+        "en": "Writing & Publishing Evidence",
+        "bn": "বৈজ্ঞানিক লেখা ও প্রকাশনা"
+      },
+      "description": {
+        "en": "Structure clear claims, reproducible figures, citations, and peer-review responses.",
+        "bn": "সুস্পষ্ট দাবি, পুনরাবৃত্তিযোগ্য চিত্র, রেফারেন্স ও পিয়ার-রিভিউ উত্তর লেখার কৌশল শিখুন।"
+      },
+      "kind": "paper",
+      "content_ref": "dna-typos-speciation",
+      "position": { "x": 260, "y": 830 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "br-career-society",
+      "title": {
+        "en": "Research Careers & Society",
+        "bn": "গবেষণা ক্যারিয়ার ও সমাজ"
+      },
+      "description": {
+        "en": "Map academic, clinical, and computational biology paths where evolutionary thinking leads.",
+        "bn": "একাডেমিক, ক্লিনিক্যাল ও কম্পিউটেশনাল বায়োলজিতে বিবর্তন গবেষণার ক্যারিয়ার পথ দেখুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch21",
+      "position": { "x": 580, "y": 830 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "br-research-quiz",
+      "title": {
+        "en": "Selection Inference Quiz",
+        "bn": "নির্বাচন নির্ণয় যাচাই কুইজ"
+      },
+      "description": {
+        "en": "Verify your ability to interpret Tajima's D, SFS skews, and evolutionary tests.",
+        "bn": "তাজিমার D, SFS এবং বিবর্তনীয় পরীক্ষার ফলাফল ব্যাখ্যার দক্ষতা যাচাই করুন।"
+      },
+      "kind": "quiz",
+      "content_ref": "evo-ch3",
+      "position": { "x": 420, "y": 980 },
+      "estimated_minutes": 15
+    }
+  ],
+  "edges": [
+    { "from_node": "br-reading-papers", "to_node": "br-stats-primer" },
+    { "from_node": "br-reading-papers", "to_node": "br-evd-stats" },
+    { "from_node": "br-stats-primer", "to_node": "br-coalescent" },
+    { "from_node": "br-evd-stats", "to_node": "br-selection-tests" },
+    { "from_node": "br-coalescent", "to_node": "br-selection-tests" },
+    { "from_node": "br-coalescent", "to_node": "br-genome-arch" },
+    { "from_node": "br-selection-tests", "to_node": "br-human-genomics" },
+    { "from_node": "br-genome-arch", "to_node": "br-case-neanderthal" },
+    { "from_node": "br-human-genomics", "to_node": "br-case-neanderthal" },
+    { "from_node": "br-case-neanderthal", "to_node": "br-writing-publishing" },
+    { "from_node": "br-case-neanderthal", "to_node": "br-career-society" },
+    { "from_node": "br-writing-publishing", "to_node": "br-research-quiz" },
+    { "from_node": "br-career-society", "to_node": "br-research-quiz" }
+  ]
+}

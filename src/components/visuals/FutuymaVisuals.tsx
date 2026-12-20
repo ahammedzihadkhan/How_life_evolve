@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import { DiagramBox, SvgShell } from '../ChapterVisualGraphics';
+import {
+  GALAPAGOS_CONTEXT_PATHS,
+  GALAPAGOS_GRID,
+  GALAPAGOS_ISLAND_PATHS,
+  GALAPAGOS_VIEWBOX,
+  SOUTH_AMERICA_INSET,
+} from './galapagosMapData';
 
 function AnimatedDiagramCard({
   badge,
@@ -24,7 +31,8 @@ function AnimatedDiagramCard({
   return (
     <figure
       data-animated-explainer="true"
-      className="my-6 overflow-hidden rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] shadow-sm"
+      style={{ overflowAnchor: 'none' }}
+      className="my-6 min-w-0 max-w-full overflow-hidden rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] bg-[var(--bg-raised)] px-4 py-2.5">
         <div className="min-w-0 space-y-0.5">
@@ -125,7 +133,7 @@ const SARS_MILESTONES: SarsMilestone[] = [
   {
     id: 4,
     month: 20.5,
-    dateLabel: 'Mid to late 2021',
+    dateLabel: 'Mid-Late 2021',
     shortLabel: '4. Delta',
     title: '4. Delta outcompetes Alpha',
     explain:
@@ -198,8 +206,8 @@ export function AnimatedSarsEvolutionDiagram() {
       }}
     >
       <div className="space-y-3">
-        {/* Compact Milestone Selector Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Compact Milestone Selector + Dedicated Status Line (zero wrap jitter) */}
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Evolutionary milestones">
             {SARS_MILESTONES.map((step) => {
               const isSelected = activeMilestone.id === step.id;
@@ -228,16 +236,22 @@ export function AnimatedSarsEvolutionDiagram() {
               );
             })}
           </div>
-          <span className="font-math text-xs tabular-nums text-[var(--ink-muted)]">
-            {activeMilestone.dateLabel} (Month {Math.round(month)} / 28)
-          </span>
+          <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-math tabular-nums text-[var(--ink-muted)]">
+            <span className="font-medium text-[var(--ink-secondary)]">
+              {activeMilestone.dateLabel}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Month {String(Math.round(month)).padStart(2, '0')} / 28
+            </span>
+          </div>
         </div>
 
         {/* Synchronized Tree + Frequency Wave SVG */}
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-hidden">
           <svg
             viewBox="0 0 640 275"
-            className="h-auto w-full min-w-[340px] rounded-[10px] surface-tonal"
+            className="h-auto w-full rounded-[10px] surface-tonal"
             role="img"
             aria-label="Synchronized SARS-CoV-2 phylogenetic tree and variant frequency waves"
           >
@@ -493,49 +507,18 @@ export function AnimatedSarsEvolutionDiagram() {
         />
 
         {/* Easy Active Step Takeaway */}
-        <div className="rounded-[10px] border border-[var(--hairline)] surface-tonal p-3 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[var(--ink-primary)]">
+        <div className="rounded-[10px] border border-[var(--hairline)] surface-tonal p-3 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="min-w-0 truncate font-semibold text-[var(--ink-primary)]">
               {activeMilestone.title}
             </span>
-            <span className="font-code text-[11px] text-[var(--ink-muted)]">
-              Click 1 to 5 on the tree or drag slider
+            <span className="hidden sm:inline shrink-0 font-code text-[11px] text-[var(--ink-muted)]">
+              Click 1–5 or scrub
             </span>
           </div>
-          <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
+          <p className="prose-reading min-h-[3.5rem] text-xs leading-relaxed text-[var(--ink-secondary)]">
             {activeMilestone.explain}
           </p>
-        </div>
-
-        {/* Compact 30-Second Clickable Step Guide */}
-        <div className="pt-1">
-          <div className="mb-1.5 text-xs font-medium text-[var(--ink-primary)]">
-            How to Read This Diagram in 30 Seconds
-          </div>
-          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
-            {SARS_MILESTONES.map((step) => {
-              const isSelected = activeMilestone.id === step.id;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => jumpToMilestone(step.month)}
-                  className={`btn-transition rounded-[8px] border px-2.5 py-2 text-left ${
-                    isSelected
-                      ? 'border-[var(--accent)] bg-[var(--bg-raised)]'
-                      : 'border-[var(--hairline)] bg-[var(--bg-card)] hover:border-[var(--hairline-strong)]'
-                  }`}
-                >
-                  <div className="text-[11px] font-semibold text-[var(--ink-primary)]">
-                    {step.shortLabel}
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
-                    {step.dateLabel}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
     </AnimatedDiagramCard>
@@ -704,7 +687,7 @@ export function AnimatedProximateUltimateDiagram() {
         </div>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
         {birds.map((bird) => {
           const isSoundPlaying = activeBird === bird.id;
           const timeInfo = audioTimes[bird.id];
@@ -833,7 +816,7 @@ export function AnimatedProximateUltimateDiagram() {
         })}
       </div>
 
-      <div className="mt-3 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]">
+      <div className="mt-3 min-h-[3rem] rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]">
         {lens === 'proximate' ? (
           <>
             <strong className="font-medium text-[var(--accent-ink)]">Proximate Cause (How it sings now): </strong>
@@ -853,137 +836,298 @@ export function AnimatedProximateUltimateDiagram() {
 /* =========================================================================
    3. Section 1.4: Animated Lamarck vs. Darwin 3-Generation Simulator
    ========================================================================= */
+function GiraffeFigure({
+  cx,
+  heightM,
+  canopyY,
+  bodyFill,
+  spotFill,
+  alive = true,
+  stretchArrow = false,
+  statusMark,
+}: {
+  cx: number;
+  heightM: number;
+  canopyY: number;
+  bodyFill: string;
+  spotFill: string;
+  alive?: boolean;
+  stretchArrow?: boolean;
+  statusMark?: 'check' | 'cross';
+}) {
+  const shoulderY = 92;
+  const headY = shoulderY - heightM * 24;
+  const neckTopY = headY + 3.5;
+
+  return (
+    <g opacity={alive ? 1 : 0.28}>
+      <line x1={cx - 8} y1={102} x2={cx - 9} y2={114} stroke={bodyFill} strokeWidth={2.4} strokeLinecap="round" />
+      <line x1={cx - 2} y1={102} x2={cx - 2} y2={114} stroke={bodyFill} strokeWidth={2.2} strokeLinecap="round" />
+      <line x1={cx + 5} y1={102} x2={cx + 6} y2={114} stroke={bodyFill} strokeWidth={2.4} strokeLinecap="round" />
+      <ellipse cx={cx - 1} cy={97} rx={11} ry={6.5} fill={bodyFill} />
+      <path
+        d={`M ${cx + 2} ${shoulderY} L ${cx + 5} ${neckTopY} L ${cx + 10} ${neckTopY} L ${cx + 8} ${shoulderY + 2} Z`}
+        fill={bodyFill}
+      />
+      <circle cx={cx + 5.8} cy={(shoulderY + neckTopY) * 0.52} r={1.6} fill={spotFill} opacity={0.7} />
+      <circle cx={cx - 3} cy={96.5} r={2} fill={spotFill} opacity={0.65} />
+      <ellipse cx={cx + 9.5} cy={headY + 2} rx={5.2} ry={3} fill={bodyFill} />
+      <line x1={cx + 6.5} y1={headY - 1} x2={cx + 6} y2={headY - 4} stroke={spotFill} strokeWidth={1.3} strokeLinecap="round" />
+      <line x1={cx + 9} y1={headY - 1} x2={cx + 9.5} y2={headY - 4} stroke={spotFill} strokeWidth={1.3} strokeLinecap="round" />
+
+      <text
+        x={cx}
+        y={125}
+        textAnchor="middle"
+        fontSize="8.5"
+        fontWeight="600"
+        fill={alive ? 'var(--ink-secondary)' : 'var(--semantic-neg)'}
+      >
+        {heightM.toFixed(1)}m
+      </text>
+
+      {stretchArrow && (
+        <g stroke="#d97706" strokeWidth={1.4} fill="none">
+          <line x1={cx + 17} y1={neckTopY + 12} x2={cx + 17} y2={Math.max(canopyY + 2, headY)} />
+          <path d={`M ${cx + 14.5} ${Math.max(canopyY + 5, headY + 3)} L ${cx + 17} ${Math.max(canopyY + 1, headY - 1)} L ${cx + 19.5} ${Math.max(canopyY + 5, headY + 3)}`} />
+        </g>
+      )}
+
+      {statusMark === 'check' && (
+        <text x={cx + 15} y={headY + 4} fontSize="10" fontWeight="700" fill="var(--semantic-pos)">
+          ✓
+        </text>
+      )}
+      {statusMark === 'cross' && (
+        <text x={cx + 15} y={headY + 4} fontSize="10" fontWeight="700" fill="var(--semantic-neg)">
+          ✗
+        </text>
+      )}
+    </g>
+  );
+}
+
 export function AnimatedLamarckVsDarwinDiagram() {
-  const [gen, setGen] = useState(1);
+  const [stage, setStage] = useState<1 | 2 | 3>(1);
+  const [canopyHeight, setCanopyHeight] = useState(2.3);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     if (!playing) return;
     const id = window.setInterval(() => {
-      setGen((g) => (g >= 3 ? 1 : g + 1));
-    }, 1800);
+      setStage((s) => (s >= 3 ? 1 : ((s + 1) as 1 | 2 | 3)));
+    }, 2400);
     return () => window.clearInterval(id);
   }, [playing]);
 
-  const lamarckNecks = gen === 1 ? [26, 26, 26] : gen === 2 ? [36, 36, 36] : [48, 48, 48];
-  const darwinBars =
-    gen === 1
-      ? [
-          { h: 24, alive: true },
-          { h: 32, alive: true },
-          { h: 42, alive: true },
-        ]
-      : gen === 2
-        ? [
-            { h: 24, alive: false },
-            { h: 35, alive: true },
-            { h: 45, alive: true },
-          ]
-        : [
-            { h: 36, alive: true },
-            { h: 46, alive: true },
-            { h: 54, alive: true },
-          ];
+  const lamarckTarget = Number(Math.max(2.0, canopyHeight + 0.1).toFixed(1));
+  const lamarckHeights =
+    stage === 1
+      ? [2.0, 2.0, 2.0, 2.0]
+      : [lamarckTarget, lamarckTarget, lamarckTarget, lamarckTarget];
+  const lamarckMean = lamarckHeights.reduce((a, b) => a + b, 0) / lamarckHeights.length;
+  const lamarckDelta = stage === 1 ? 0 : Number((lamarckTarget - 2.0).toFixed(1));
+
+  const darwinGen1 = [1.6, 2.0, 2.4, 2.8];
+  const darwinSurvivors = darwinGen1.filter((h) => h >= canopyHeight);
+  const survivorMean =
+    darwinSurvivors.length > 0
+      ? darwinSurvivors.reduce((a, b) => a + b, 0) / darwinSurvivors.length
+      : 2.8;
+  const darwinGen2 = [-0.15, -0.05, 0.05, 0.15].map((offset) =>
+    Number(Math.min(2.9, Math.max(1.5, survivorMean + offset)).toFixed(1))
+  );
+
+  const darwinIndividuals =
+    stage === 3
+      ? darwinGen2.map((h) => ({ h, alive: true }))
+      : darwinGen1.map((h) => ({
+          h,
+          alive: stage === 1 ? true : h >= canopyHeight,
+        }));
+  const darwinMean =
+    stage === 2
+      ? survivorMean
+      : darwinIndividuals.reduce((a, b) => a + b.h, 0) / darwinIndividuals.length;
+
+  const canopyY = 92 - canopyHeight * 24;
+  const slotX = [42, 102, 162, 222];
 
   return (
     <AnimatedDiagramCard
-      badge="Animated Explainer · Section 1.4 (Figures 1.5 & 1.6)"
+      badge="Animated Explainer · Section 1.4 (Figure 1.6)"
       title="Transformational (Lamarck) vs. Variational Evolution (Darwin)"
-      caption="Lamarck thought individuals transform during one lifetime and inherit acquired changes; Darwin showed pre-existing heritable variation shifts population frequencies through selective survival."
+      caption="Lamarck proposed that all individuals transform during their own lifetimes and pass acquired traits to offspring (disproven). Darwin showed individuals do not change their inherited traits; instead, selective survival shifts population averages across generations."
       isPlaying={playing}
       onTogglePlay={() => setPlaying((p) => !p)}
       onReset={() => {
         setPlaying(false);
-        setGen(1);
+        setCanopyHeight(2.3);
+        setStage(1);
       }}
       controlsExtra={
-        <div className="inline-flex rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] p-0.5 font-math text-[11px] tabular-nums">
-          {[1, 2, 3].map((g) => (
+        <div className="inline-flex flex-wrap rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] p-0.5 font-math text-[11px] tabular-nums">
+          {(
+            [
+              { id: 1, label: '1. Gen 1 Young' },
+              { id: 2, label: '2. Gen 1 Adults' },
+              { id: 3, label: '3. Gen 2 Offspring' },
+            ] as const
+          ).map((s) => (
             <button
-              key={g}
+              key={s.id}
               type="button"
               onClick={() => {
                 setPlaying(false);
-                setGen(g);
+                setStage(s.id);
               }}
               className="rounded-[6px] px-2 py-1"
               style={
-                gen === g
+                stage === s.id
                   ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
                   : { color: 'var(--ink-secondary)' }
               }
             >
-              Gen {g}
+              {s.label}
             </button>
           ))}
         </div>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-[12px] surface-tonal p-3 space-y-2">
-          <div className="text-xs font-medium text-[var(--ink-primary)]">
-            (A) Lamarck: Individual Lifetime Stretching
-          </div>
-          <svg viewBox="0 0 260 115" className="w-full h-28 rounded-[8px] bg-[var(--bg-card)] border border-[var(--hairline)]">
-            <line x1="16" y1="95" x2="244" y2="95" stroke="var(--hairline-strong)" />
-            <line x1="20" y1="22" x2="240" y2="22" stroke="#059669" strokeDasharray="4 3" />
-            <text x="24" y="16" fontSize="9" fill="#059669">
-              High canopy leaves
-            </text>
-            {lamarckNecks.map((neckH, i) => {
-              const cx = 56 + i * 74;
-              return (
-                <g key={i}>
-                  <rect x={cx - 12} y={95 - neckH} width={24} height={neckH} rx={6} fill="#d97706" opacity={0.85} />
-                  <circle cx={cx} cy={95 - neckH - 6} r={6} fill="#b45309" />
-                </g>
-              );
-            })}
-            <text x="130" y="109" textAnchor="middle" fontSize="9" fill="var(--ink-muted)">
-              {gen === 1 ? 'Uniform individuals reach up' : gen === 2 ? 'All stretch necks in life' : 'Longer neck inherited equally'}
-            </text>
-          </svg>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="font-medium text-[var(--ink-primary)] shrink-0">
+            Acacia canopy height:
+          </span>
+          <input
+            type="range"
+            min={1.8}
+            max={2.7}
+            step={0.1}
+            value={canopyHeight}
+            aria-label="Acacia canopy threshold height in meters"
+            onChange={(e) => {
+              setPlaying(false);
+              setCanopyHeight(Number(e.target.value));
+            }}
+            className="min-w-[130px] flex-1"
+          />
+          <span className="font-math tabular-nums text-[var(--accent-ink)] shrink-0">
+            {canopyHeight.toFixed(1)} m leaves
+          </span>
         </div>
 
-        <div className="rounded-[12px] surface-tonal p-3 space-y-2">
-          <div className="text-xs font-medium text-[var(--accent-ink)]">
-            (B) Darwin: Variation + Differential Survival
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(250px,1fr))]">
+          <div className="min-w-0 rounded-[12px] surface-tonal p-3 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="text-xs font-medium text-[var(--ink-primary)]">
+                (A) Lamarck: Transformational Model
+              </div>
+              <span className="shrink-0 rounded bg-[var(--bg-card)] px-1.5 py-0.5 font-code text-[10px] text-[var(--semantic-neg)] hairline-all">
+                Disproven
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 280 132"
+              className="w-full h-auto rounded-[8px] bg-[var(--bg-card)] border border-[var(--hairline)]"
+              role="img"
+              aria-label="Lamarck hypothesis showing uniform individuals stretching necks during life and passing longer necks to offspring"
+            >
+              <rect x={12} y={8} width={256} height={Math.max(10, canopyY - 8)} rx={5} fill="#059669" opacity={0.12} />
+              <line x1={12} y1={canopyY} x2={268} y2={canopyY} stroke="#059669" strokeWidth={1.3} strokeDasharray="4 3" />
+              <text x={18} y={Math.max(18, canopyY - 4)} fontSize="9" fontWeight="600" fill="#059669">
+                Acacia leaves ({canopyHeight.toFixed(1)}m)
+              </text>
+              <line x1={12} y1={114} x2={268} y2={114} stroke="var(--hairline-strong)" />
+
+              {lamarckHeights.map((h, idx) => (
+                <GiraffeFigure
+                  key={idx}
+                  cx={slotX[idx]}
+                  heightM={h}
+                  canopyY={canopyY}
+                  bodyFill="#d97706"
+                  spotFill="#78350f"
+                  stretchArrow={stage === 2 && lamarckDelta > 0}
+                />
+              ))}
+            </svg>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-math tabular-nums">
+              <span className="text-[var(--ink-secondary)]">
+                Mean: <strong className="text-[var(--ink-primary)]">{lamarckMean.toFixed(2)}m</strong>
+              </span>
+              <span className="text-[var(--semantic-warn)]">
+                Lifetime change: +{lamarckDelta.toFixed(1)}m
+              </span>
+              <span className="text-[var(--ink-muted)]">Survive: 4/4</span>
+            </div>
+
+            <p className="min-h-[2.75rem] text-[11px] leading-snug text-[var(--ink-secondary)]">
+              {stage === 1
+                ? 'Gen 1 starts uniform. Lamarck assumed every organism has the same starting potential.'
+                : stage === 2
+                  ? 'All 4 individuals transform within one lifetime by stretching to reach high leaves.'
+                  : 'Supposedly born with longer necks, though somatic stretching cannot alter germline DNA.'}
+            </p>
           </div>
-          <svg viewBox="0 0 260 115" className="w-full h-28 rounded-[8px] bg-[var(--bg-card)] border border-[var(--hairline)]">
-            <line x1="16" y1="95" x2="244" y2="95" stroke="var(--hairline-strong)" />
-            <line x1="20" y1="22" x2="240" y2="22" stroke="#059669" strokeDasharray="4 3" />
-            <text x="24" y="16" fontSize="9" fill="#059669">
-              High canopy threshold
-            </text>
-            {darwinBars.map((b, i) => {
-              const cx = 56 + i * 74;
-              return (
-                <g key={i} opacity={b.alive ? 1 : 0.28}>
-                  <rect
-                    x={cx - 12}
-                    y={95 - b.h}
-                    width={24}
-                    height={b.h}
-                    rx={6}
-                    fill={b.alive ? 'var(--accent)' : 'var(--semantic-neg)'}
-                  />
-                  <circle
-                    cx={cx}
-                    cy={95 - b.h - 6}
-                    r={6}
-                    fill={b.alive ? 'var(--accent-ink)' : 'var(--semantic-neg)'}
-                  />
-                </g>
-              );
-            })}
-            <text x="130" y="109" textAnchor="middle" fontSize="9" fill="var(--ink-muted)">
-              {gen === 1
-                ? 'Population starts with heritable variation'
-                : gen === 2
-                  ? 'Long-necked individuals survive & reproduce'
-                  : 'Offspring frequencies shift toward taller necks'}
-            </text>
-          </svg>
+
+          <div className="min-w-0 rounded-[12px] surface-tonal p-3 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="text-xs font-medium text-[var(--accent-ink)]">
+                (B) Darwin: Variational Evolution
+              </div>
+              <span className="shrink-0 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-code text-[10px] text-[var(--accent-ink)]">
+                Confirmed
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 280 132"
+              className="w-full h-auto rounded-[8px] bg-[var(--bg-card)] border border-[var(--hairline)]"
+              role="img"
+              aria-label="Darwin variational model showing pre-existing variation, survival of taller variants, and shifted offspring mean"
+            >
+              <rect x={12} y={8} width={256} height={Math.max(10, canopyY - 8)} rx={5} fill="#059669" opacity={0.12} />
+              <line x1={12} y1={canopyY} x2={268} y2={canopyY} stroke="#059669" strokeWidth={1.3} strokeDasharray="4 3" />
+              <text x={18} y={Math.max(18, canopyY - 4)} fontSize="9" fontWeight="600" fill="#059669">
+                Acacia leaves ({canopyHeight.toFixed(1)}m)
+              </text>
+              <line x1={12} y1={114} x2={268} y2={114} stroke="var(--hairline-strong)" />
+
+              {darwinIndividuals.map((ind, idx) => (
+                <GiraffeFigure
+                  key={idx}
+                  cx={slotX[idx]}
+                  heightM={ind.h}
+                  canopyY={canopyY}
+                  bodyFill={ind.alive ? '#0f766e' : '#94a3b8'}
+                  spotFill={ind.alive ? '#134e4a' : '#475569'}
+                  alive={ind.alive}
+                  statusMark={stage === 2 ? (ind.alive ? 'check' : 'cross') : undefined}
+                />
+              ))}
+            </svg>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-math tabular-nums">
+              <span className="text-[var(--ink-secondary)]">
+                Mean: <strong className="text-[var(--accent-ink)]">{darwinMean.toFixed(2)}m</strong>
+              </span>
+              <span className="text-[var(--accent-ink)]">Lifetime change: 0.0m</span>
+              <span className="text-[var(--ink-muted)]">
+                Reproduce: {stage === 2 ? `${darwinSurvivors.length}/4` : stage === 1 ? '4/4' : `${darwinSurvivors.length}→4`}
+              </span>
+            </div>
+
+            <p className="min-h-[2.75rem] text-[11px] leading-snug text-[var(--ink-secondary)]">
+              {stage === 1
+                ? 'Gen 1 starts with heritable genetic variation from 1.6m to 2.8m before food runs scarce.'
+                : stage === 2
+                  ? `No individual stretches (0.0m lifetime change). Only ${darwinSurvivors.length} of 4 reach ${canopyHeight.toFixed(1)}m and breed.`
+                  : `Gen 2 offspring inherit taller genes from survivors (population mean rises to ${darwinMean.toFixed(2)}m).`}
+            </p>
+          </div>
         </div>
       </div>
     </AnimatedDiagramCard>
@@ -1005,6 +1149,11 @@ interface GalapagosIslandSpec {
   x: number;
   y: number;
   r: number;
+  paths: string[];
+  labelX: number;
+  labelY: number;
+  labelAnchor?: 'start' | 'middle' | 'end';
+  secondaryLabel?: { text: string; x: number; y: number };
   color: string;
   divergenceMax: number;
 }
@@ -1019,9 +1168,18 @@ const GALAPAGOS_ISLANDS: GalapagosIslandSpec[] = [
     birdTrait: 'Medium generalist beak foraging across humid highland scrub and insects.',
     tortoiseShell: 'Domed shell (low ground vegetation)',
     tortoisePhoto: './books/evolution-5th-edition/assets/ch01/photos/09_figure-1-8_p32_sub-01.webp',
-    x: 118,
-    y: 92,
+    x: GALAPAGOS_ISLAND_PATHS.santaCruz.cx,
+    y: GALAPAGOS_ISLAND_PATHS.santaCruz.cy,
     r: 22,
+    paths: [GALAPAGOS_ISLAND_PATHS.isabela.d, GALAPAGOS_ISLAND_PATHS.santaCruz.d],
+    labelX: 78,
+    labelY: 199,
+    labelAnchor: 'middle',
+    secondaryLabel: {
+      text: 'Santa Cruz',
+      x: GALAPAGOS_ISLAND_PATHS.santaCruz.cx,
+      y: 174.5,
+    },
     color: '#0f766e',
     divergenceMax: 18,
   },
@@ -1034,9 +1192,13 @@ const GALAPAGOS_ISLANDS: GalapagosIslandSpec[] = [
     birdTrait: 'Pronounced dark ear patch and slender bill for rocky-shore arthropods and seeds.',
     tortoiseShell: 'Intermediate-domed shell',
     tortoisePhoto: './books/evolution-5th-edition/assets/ch01/photos/09_figure-1-8_p32_sub-01.webp',
-    x: 230,
-    y: 112,
-    r: 15,
+    x: GALAPAGOS_ISLAND_PATHS.sanCristobal.cx,
+    y: GALAPAGOS_ISLAND_PATHS.sanCristobal.cy,
+    r: 18,
+    paths: [GALAPAGOS_ISLAND_PATHS.sanCristobal.d],
+    labelX: GALAPAGOS_ISLAND_PATHS.sanCristobal.cx,
+    labelY: 150,
+    labelAnchor: 'middle',
     color: '#0284c7',
     divergenceMax: 24,
   },
@@ -1049,9 +1211,13 @@ const GALAPAGOS_ISLANDS: GalapagosIslandSpec[] = [
     birdTrait: 'Stouter frame with dense breast spotting tuned to dry cactus thickets.',
     tortoiseShell: 'Saddleback shell (reaches high cactus pads)',
     tortoisePhoto: './books/evolution-5th-edition/assets/ch01/photos/09_figure-1-8_p32_sub-02.webp',
-    x: 156,
-    y: 162,
-    r: 13,
+    x: GALAPAGOS_ISLAND_PATHS.floreana.cx,
+    y: GALAPAGOS_ISLAND_PATHS.floreana.cy,
+    r: 12,
+    paths: [GALAPAGOS_ISLAND_PATHS.floreana.d],
+    labelX: GALAPAGOS_ISLAND_PATHS.floreana.cx,
+    labelY: 229,
+    labelAnchor: 'middle',
     color: '#d97706',
     divergenceMax: 31,
   },
@@ -1064,9 +1230,13 @@ const GALAPAGOS_ISLANDS: GalapagosIslandSpec[] = [
     birdTrait: 'Longest curved bill among Galápagos mockingbirds for desert prey and seabird eggs.',
     tortoiseShell: 'Extreme saddleback shell (tall neck extension)',
     tortoisePhoto: './books/evolution-5th-edition/assets/ch01/photos/09_figure-1-8_p32_sub-02.webp',
-    x: 222,
-    y: 174,
-    r: 12,
+    x: GALAPAGOS_ISLAND_PATHS.espanola.cx,
+    y: GALAPAGOS_ISLAND_PATHS.espanola.cy,
+    r: 11,
+    paths: [GALAPAGOS_ISLAND_PATHS.espanola.d],
+    labelX: GALAPAGOS_ISLAND_PATHS.espanola.cx,
+    labelY: 234,
+    labelAnchor: 'middle',
     color: '#b45309',
     divergenceMax: 37,
   },
@@ -1168,106 +1338,358 @@ export function AnimatedGalapagosIslandDiagram() {
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-12 md:items-start">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(290px,1fr))] items-start">
           {/* Interactive Archipelago Map */}
-          <div className="md:col-span-6 rounded-[12px] surface-tonal p-2.5 space-y-2">
+          <div className="min-w-0 rounded-[12px] surface-tonal p-2.5 space-y-2">
             <svg
-              viewBox="0 0 340 205"
+              viewBox={GALAPAGOS_VIEWBOX}
               className="w-full h-auto rounded-[8px] bg-[var(--bg-card)] border border-[var(--hairline)]"
               role="img"
-              aria-label="Interactive Galápagos Islands map showing colonization from mainland Ecuador and island divergence"
+              aria-label="Interactive Galápagos Islands cartographic map showing colonization from mainland Ecuador and island divergence"
             >
-              {/* Pacific Ocean Water Hint */}
-              <text x="14" y="18" fontSize="9.5" fill="var(--ink-muted)">
+              <defs>
+                <linearGradient id="galapagos-ocean-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="var(--bg-raised)" stopOpacity="0.46" />
+                  <stop offset="100%" stopColor="var(--bg-raised)" stopOpacity="0.18" />
+                </linearGradient>
+                <clipPath id="south-america-inset-clip">
+                  <rect
+                    x={SOUTH_AMERICA_INSET.x}
+                    y={SOUTH_AMERICA_INSET.y}
+                    width={SOUTH_AMERICA_INSET.w}
+                    height={SOUTH_AMERICA_INSET.h}
+                    rx="6"
+                  />
+                </clipPath>
+              </defs>
+
+              <text x="12" y="15" fontSize="9.5" fontWeight="600" fill="var(--ink-secondary)">
                 Galápagos Archipelago (~1,000 km west of Ecuador)
               </text>
 
-              {/* Mainland Ecuador Inset on Right */}
-              <path
-                d="M 294 34 L 340 34 L 340 198 L 286 198 L 288 150 L 302 120 L 290 78 Z"
-                fill="var(--bg-raised)"
-                stroke="var(--hairline-strong)"
-                strokeWidth="1.2"
+              {/* Main Ocean Frame */}
+              <rect
+                x="10"
+                y="21"
+                width="284"
+                height="222"
+                rx="6"
+                fill="url(#galapagos-ocean-grad)"
+                stroke="var(--hairline)"
+                strokeWidth="0.9"
               />
-              <text x="314" y="64" textAnchor="middle" fontSize="9" fontWeight="600" fill="var(--ink-secondary)">
-                Ecuador
-              </text>
-              <text x="314" y="77" textAnchor="middle" fontSize="8" fill="var(--ink-muted)">
-                (Ancestor)
+
+              {/* Latitude & Longitude Graticule */}
+              <line
+                x1="12"
+                y1={GALAPAGOS_GRID.equatorY}
+                x2="292"
+                y2={GALAPAGOS_GRID.equatorY}
+                stroke="var(--hairline-strong)"
+                strokeWidth="0.85"
+                strokeDasharray="3 3"
+              />
+              <text x="14" y={GALAPAGOS_GRID.equatorY - 3} fontSize="7" fill="var(--ink-muted)">
+                0° Equator
               </text>
 
-              {/* Colonization Arrow from Mainland to Archipelago */}
-              <path
-                d="M 288 76 Q 210 46 138 78"
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth="1.8"
-                strokeDasharray={isolation === 'mixed' ? '2 2' : '5 4'}
+              <line
+                x1="12"
+                y1={GALAPAGOS_GRID.lat1SY}
+                x2="292"
+                y2={GALAPAGOS_GRID.lat1SY}
+                stroke="var(--hairline)"
+                strokeWidth="0.7"
+                strokeDasharray="2 3"
               />
-              <circle cx={288 - Math.min(1, progress * 3) * 150} cy={76 - Math.sin(Math.min(1, progress * 3) * Math.PI) * 18} r="3" fill="var(--accent)" />
+              <text x="14" y={GALAPAGOS_GRID.lat1SY - 3} fontSize="7" fill="var(--ink-muted)">
+                1°S
+              </text>
+
+              <line
+                x1={GALAPAGOS_GRID.lon91WX}
+                y1="23"
+                x2={GALAPAGOS_GRID.lon91WX}
+                y2="241"
+                stroke="var(--hairline)"
+                strokeWidth="0.7"
+                strokeDasharray="2 3"
+              />
+              <text x={GALAPAGOS_GRID.lon91WX - 3} y="31" textAnchor="end" fontSize="6.8" fill="var(--ink-muted)">
+                91°W
+              </text>
+
+              <line
+                x1={GALAPAGOS_GRID.lon90WX}
+                y1="23"
+                x2={GALAPAGOS_GRID.lon90WX}
+                y2="241"
+                stroke="var(--hairline)"
+                strokeWidth="0.7"
+                strokeDasharray="2 3"
+              />
+              <text x={GALAPAGOS_GRID.lon90WX + 3} y="31" fontSize="6.8" fill="var(--ink-muted)">
+                90°W
+              </text>
+
+              {/* Compass North Arrow */}
+              <g transform="translate(278, 36)">
+                <path d="M 0 -7 L -2.5 1 L 0 -1 L 2.5 1 Z" fill="var(--ink-muted)" />
+                <text x="0" y="9" textAnchor="middle" fontSize="7" fontWeight="600" fill="var(--ink-muted)">
+                  N
+                </text>
+              </g>
+
+              {/* Real Cartographic Context Islands */}
+              {GALAPAGOS_CONTEXT_PATHS.map((ctx) => (
+                <g key={ctx.name}>
+                  <path
+                    d={ctx.d}
+                    fill="var(--bg-raised)"
+                    stroke="var(--hairline-strong)"
+                    strokeWidth="0.9"
+                    strokeLinejoin="round"
+                  />
+                  {ctx.labelX !== null && ctx.labelY !== null && ctx.anchor && (
+                    <text
+                      x={ctx.labelX}
+                      y={ctx.labelY}
+                      textAnchor={ctx.anchor}
+                      fontSize="7"
+                      fill="var(--ink-muted)"
+                    >
+                      {ctx.name}
+                    </text>
+                  )}
+                </g>
+              ))}
+
+              {/* Real WGS84 South America / Ecuador Inset (Top Right) */}
+              <g clipPath="url(#south-america-inset-clip)">
+                <rect
+                  x={SOUTH_AMERICA_INSET.x}
+                  y={SOUTH_AMERICA_INSET.y}
+                  width={SOUTH_AMERICA_INSET.w}
+                  height={SOUTH_AMERICA_INSET.h}
+                  fill="var(--bg-raised)"
+                  fillOpacity="0.38"
+                />
+                {SOUTH_AMERICA_INSET.neighborPaths.map((d, idx) => (
+                  <path
+                    key={`nbr-${idx}`}
+                    d={d}
+                    fill="var(--bg-card)"
+                    stroke="var(--hairline-strong)"
+                    strokeWidth="0.8"
+                    strokeLinejoin="round"
+                  />
+                ))}
+                {SOUTH_AMERICA_INSET.ecuadorPaths.map((d, idx) => (
+                  <path
+                    key={`ecu-${idx}`}
+                    d={d}
+                    fill="var(--accent)"
+                    fillOpacity="0.22"
+                    stroke="var(--accent)"
+                    strokeWidth="1.05"
+                    strokeLinejoin="round"
+                  />
+                ))}
+                {/* True Galápagos Locator inside Inset */}
+                <rect
+                  x={SOUTH_AMERICA_INSET.galapagosCenterX - 4.5}
+                  y={SOUTH_AMERICA_INSET.galapagosCenterY - 3.5}
+                  width="9"
+                  height="7"
+                  rx="1.5"
+                  fill="var(--accent)"
+                  fillOpacity="0.16"
+                  stroke="var(--accent)"
+                  strokeWidth="0.9"
+                />
+                <text
+                  x={SOUTH_AMERICA_INSET.galapagosCenterX + 2}
+                  y={SOUTH_AMERICA_INSET.galapagosCenterY - 6.5}
+                  textAnchor="middle"
+                  fontSize="6.8"
+                  fill="var(--accent-ink)"
+                >
+                  Galápagos
+                </text>
+                <circle
+                  cx={SOUTH_AMERICA_INSET.ecuadorCoastX}
+                  cy={SOUTH_AMERICA_INSET.ecuadorCoastY}
+                  r="2.4"
+                  fill="var(--accent)"
+                />
+                <text
+                  x={SOUTH_AMERICA_INSET.ecuadorCoastX + 20}
+                  y={SOUTH_AMERICA_INSET.ecuadorCoastY - 3}
+                  textAnchor="middle"
+                  fontSize="7.5"
+                  fontWeight="700"
+                  fill="var(--ink-primary)"
+                >
+                  Ecuador
+                </text>
+                <text
+                  x={SOUTH_AMERICA_INSET.ecuadorCoastX + 20}
+                  y={SOUTH_AMERICA_INSET.ecuadorCoastY + 6.5}
+                  textAnchor="middle"
+                  fontSize="6.3"
+                  fill="var(--ink-muted)"
+                >
+                  (Ancestor)
+                </text>
+                <text x="394" y="138" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">
+                  South
+                </text>
+                <text x="394" y="147" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">
+                  America
+                </text>
+                <text x="328" y="164" textAnchor="middle" fontSize="6.8" fill="var(--ink-muted)">
+                  Pacific Ocean
+                </text>
+              </g>
+              <rect
+                x={SOUTH_AMERICA_INSET.x}
+                y={SOUTH_AMERICA_INSET.y}
+                width={SOUTH_AMERICA_INSET.w}
+                height={SOUTH_AMERICA_INSET.h}
+                rx="6"
+                fill="none"
+                stroke="var(--hairline-strong)"
+                strokeWidth="0.95"
+              />
 
               {/* Inter-island Dispersal Paths */}
               {GALAPAGOS_ISLANDS.slice(1).map((isl) => (
                 <line
                   key={`link-${isl.id}`}
-                  x1={118}
-                  y1={92}
+                  x1={GALAPAGOS_ISLAND_PATHS.santaCruz.cx}
+                  y1={GALAPAGOS_ISLAND_PATHS.santaCruz.cy}
                   x2={isl.x}
                   y2={isl.y}
                   stroke={isolation === 'mixed' ? 'var(--accent)' : 'var(--hairline-strong)'}
-                  strokeWidth={isolation === 'mixed' ? '1.8' : '1'}
+                  strokeWidth={isolation === 'mixed' ? '1.6' : '0.95'}
                   strokeDasharray="3 3"
                   opacity={progress > 0.12 ? 0.85 : 0.2}
                 />
               ))}
 
-              {/* Clickable Islands */}
+              {/* Colonization Arc from Mainland Ecuador Coast to Archipelago */}
+              <path
+                d={`M ${SOUTH_AMERICA_INSET.ecuadorCoastX} ${SOUTH_AMERICA_INSET.ecuadorCoastY} Q 242 48 ${GALAPAGOS_ISLAND_PATHS.santaCruz.cx} ${GALAPAGOS_ISLAND_PATHS.santaCruz.cy}`}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="1.55"
+                strokeDasharray={isolation === 'mixed' ? '2 2' : '5 3.5'}
+              />
+              {(() => {
+                const t = Math.min(1, progress * 3);
+                const oneMinus = 1 - t;
+                const p0x = SOUTH_AMERICA_INSET.ecuadorCoastX;
+                const p0y = SOUTH_AMERICA_INSET.ecuadorCoastY;
+                const p1x = 242;
+                const p1y = 48;
+                const p2x = GALAPAGOS_ISLAND_PATHS.santaCruz.cx;
+                const p2y = GALAPAGOS_ISLAND_PATHS.santaCruz.cy;
+                const dotX = oneMinus * oneMinus * p0x + 2 * oneMinus * t * p1x + t * t * p2x;
+                const dotY = oneMinus * oneMinus * p0y + 2 * oneMinus * t * p1y + t * t * p2y;
+                return <circle cx={dotX} cy={dotY} r="2.8" fill="var(--accent)" />;
+              })()}
+
+              {/* Clickable Studied Islands */}
               {GALAPAGOS_ISLANDS.map((isl) => {
                 const isSelected = isl.id === activeIsland.id;
                 const islandDivRatio = Math.min(1, progress * isolationMultiplier);
                 const colonized = progress > 0.05 || isl.id === 'isabela';
+                const fillColor = !colonized
+                  ? 'var(--bg-raised)'
+                  : islandDivRatio > 0.45
+                    ? isl.color
+                    : '#52796f';
                 return (
                   <g
                     key={isl.id}
                     onClick={() => setSelectedId(isl.id)}
                     className="cursor-pointer"
                   >
-                    <circle
-                      cx={isl.x}
-                      cy={isl.y}
-                      r={isl.r + 5}
-                      fill="transparent"
-                    />
-                    <circle
-                      cx={isl.x}
-                      cy={isl.y}
-                      r={isl.r}
-                      fill={
-                        !colonized
-                          ? 'var(--bg-raised)'
-                          : islandDivRatio > 0.45
-                            ? isl.color
-                            : '#52796f'
-                      }
-                      fillOpacity={colonized ? 0.22 + islandDivRatio * 0.45 : 0.5}
-                      stroke={isSelected ? 'var(--ink-primary)' : isl.color}
-                      strokeWidth={isSelected ? 2.4 : 1.4}
-                    />
+                    {isl.paths.map((p, idx) => (
+                      <g key={idx}>
+                        <path
+                          d={p}
+                          fill="transparent"
+                          stroke="transparent"
+                          strokeWidth="10"
+                          strokeLinejoin="round"
+                        />
+                        {isSelected && (
+                          <path
+                            d={p}
+                            fill="none"
+                            stroke={isl.color}
+                            strokeWidth="4.2"
+                            strokeOpacity="0.24"
+                            strokeLinejoin="round"
+                          />
+                        )}
+                        <path
+                          d={p}
+                          fill={fillColor}
+                          fillOpacity={colonized ? 0.28 + islandDivRatio * 0.46 : 0.55}
+                          stroke={isSelected ? 'var(--ink-primary)' : isl.color}
+                          strokeWidth={isSelected ? 1.8 : 1.1}
+                          strokeLinejoin="round"
+                        />
+                      </g>
+                    ))}
                     <text
-                      x={isl.x}
-                      y={isl.y - isl.r - 4}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight={isSelected ? 700 : 500}
+                      x={isl.labelX}
+                      y={isl.labelY}
+                      textAnchor={isl.labelAnchor ?? 'middle'}
+                      fontSize="8.2"
+                      fontWeight={isSelected ? 700 : 600}
                       fill={isSelected ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
                     >
                       {isl.islandName.split(' &')[0]}
                     </text>
+                    {isl.secondaryLabel && (
+                      <text
+                        x={isl.secondaryLabel.x}
+                        y={isl.secondaryLabel.y}
+                        textAnchor="middle"
+                        fontSize="7.8"
+                        fontWeight={isSelected ? 700 : 600}
+                        fill={isSelected ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
+                      >
+                        {isl.secondaryLabel.text}
+                      </text>
+                    )}
                   </g>
                 );
               })}
 
-              <text x="14" y="196" fontSize="8.5" fill="var(--ink-muted)">
+              {/* True-Scale 50 km Scale Bar (Bottom Left inside Ocean Frame) */}
+              <g>
+                <path
+                  d={`M 18 232 L 18 236 L ${(18 + GALAPAGOS_GRID.scaleBar50kmPx).toFixed(1)} 236 L ${(18 + GALAPAGOS_GRID.scaleBar50kmPx).toFixed(1)} 232`}
+                  fill="none"
+                  stroke="var(--ink-muted)"
+                  strokeWidth="1"
+                />
+                <text
+                  x={18 + GALAPAGOS_GRID.scaleBar50kmPx / 2}
+                  y="229"
+                  textAnchor="middle"
+                  fontSize="7.2"
+                  fill="var(--ink-muted)"
+                >
+                  50 km
+                </text>
+              </g>
+
+              <text x="12" y="255" fontSize="8.2" fill="var(--ink-muted)">
                 {isolation === 'isolated'
                   ? 'Isolated islands diverge into distinct species over time'
                   : 'Frequent flights homogenize island gene pools'}
@@ -1302,32 +1724,32 @@ export function AnimatedGalapagosIslandDiagram() {
           </div>
 
           {/* Selected Island Mockingbird + Tortoise Adaptation Card */}
-          <div className="md:col-span-6 rounded-[12px] surface-tonal p-3 space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div>
+          <div className="min-w-0 rounded-[12px] surface-tonal p-3 space-y-2.5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
                 <div className="font-display text-sm font-medium text-[var(--ink-primary)]">
                   {activeIsland.islandName}
                 </div>
                 <div className="text-[11px] text-[var(--accent-ink)]">{activeIsland.habitat}</div>
               </div>
-              <span className="rounded bg-[var(--bg-card)] px-2 py-0.5 font-code text-[10.5px] font-medium text-[var(--ink-primary)] hairline-all tabular-nums">
+              <span className="shrink-0 rounded bg-[var(--bg-card)] px-2 py-0.5 font-code text-[10.5px] font-medium text-[var(--ink-primary)] hairline-all tabular-nums">
                 Divergence: {effectiveDivergence}%
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-[9px] border border-[var(--hairline)] bg-[var(--bg-card)] p-2 space-y-1.5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(135px,1fr))] gap-2.5">
+              <div className="min-w-0 rounded-[9px] border border-[var(--hairline)] bg-[var(--bg-card)] p-2 space-y-1.5">
                 <img
                   src={activeIsland.birdPhoto}
                   alt={activeIsland.birdSpecies}
                   className="h-24 w-full rounded-[6px] object-cover"
                 />
-                <div className="text-[11px] font-medium text-[var(--ink-primary)] leading-tight">
+                <div className="min-h-[1.75rem] text-[11px] font-medium text-[var(--ink-primary)] leading-tight">
                   {progress < 0.25 || isolation === 'mixed'
                     ? 'Ancestral Mimus colonist'
                     : activeIsland.birdSpecies}
                 </div>
-                <p className="text-[10.5px] leading-snug text-[var(--ink-secondary)]">
+                <p className="min-h-[2.5rem] text-[10.5px] leading-snug text-[var(--ink-secondary)]">
                   {activeIsland.birdTrait}
                 </p>
               </div>
@@ -1338,10 +1760,10 @@ export function AnimatedGalapagosIslandDiagram() {
                   alt={activeIsland.tortoiseShell}
                   className="h-24 w-full rounded-[6px] object-cover"
                 />
-                <div className="text-[11px] font-medium text-[var(--ink-primary)] leading-tight">
+                <div className="min-h-[1.75rem] text-[11px] font-medium text-[var(--ink-primary)] leading-tight">
                   Chelonoidis nigra
                 </div>
-                <p className="text-[10.5px] leading-snug text-[var(--ink-secondary)]">
+                <p className="min-h-[2.5rem] text-[10.5px] leading-snug text-[var(--ink-secondary)]">
                   {activeIsland.tortoiseShell}
                 </p>
               </div>
@@ -1388,7 +1810,7 @@ export function AnimatedInheritanceDiagram() {
         </span>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
         <div className="rounded-[12px] surface-tonal p-3.5 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[var(--ink-primary)]">Paint Blending Hypothesis</span>
@@ -1488,7 +1910,7 @@ export function AnimatedModernSynthesisDiagram() {
       onTogglePlay={() => setPlaying((p) => !p)}
     >
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(130px,1fr))]">
           {stages.map((st, idx) => {
             const active = idx === step;
             return (
@@ -1523,7 +1945,7 @@ export function AnimatedModernSynthesisDiagram() {
           })}
         </div>
 
-        <div className="rounded-[10px] surface-tonal px-3.5 py-2.5 text-xs">
+        <div className="min-h-[3.5rem] rounded-[10px] surface-tonal px-3.5 py-2.5 text-xs">
           <div className="font-medium text-[var(--ink-primary)]">{stages[step].label}</div>
           <p className="mt-0.5 text-[var(--ink-secondary)]">{stages[step].detail}</p>
         </div>

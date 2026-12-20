@@ -35,13 +35,30 @@ function formatTimestamp(sec: number): string {
   return `${mins}:${String(rem).padStart(2, '0')}`;
 }
 
+const VERIFIED_YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'www.youtube-nocookie.com',
+]);
+
+const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
 export function parseYouTubeUrl(raw: string): ParsedYouTubeInfo | null {
   const cleaned = raw.trim();
   if (!cleaned) return null;
 
   try {
     const u = new URL(cleaned);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+      return null;
+    }
     const host = u.hostname.toLowerCase();
+    if (!VERIFIED_YOUTUBE_HOSTS.has(host)) {
+      return null;
+    }
+
     const startSeconds =
       parseStartSeconds(u.searchParams.get('t')) ||
       parseStartSeconds(u.searchParams.get('start'));
@@ -49,25 +66,22 @@ export function parseYouTubeUrl(raw: string): ParsedYouTubeInfo | null {
     let videoId = '';
     let isShort = false;
 
-    if (host === 'youtu.be' || host.endsWith('.youtu.be')) {
+    if (host === 'youtu.be') {
       videoId = u.pathname.replace(/^\/+/, '').split('/')[0]?.trim() ?? '';
-    } else if (
-      host.includes('youtube.com') ||
-      host.includes('youtube-nocookie.com')
-    ) {
-      if (u.pathname.startsWith('/shorts/')) {
-        videoId = u.pathname.replace('/shorts/', '').split('/')[0]?.trim() ?? '';
-        isShort = true;
-      } else if (u.pathname.startsWith('/embed/')) {
-        videoId = u.pathname.replace('/embed/', '').split('/')[0]?.trim() ?? '';
-      } else if (u.pathname.startsWith('/live/')) {
-        videoId = u.pathname.replace('/live/', '').split('/')[0]?.trim() ?? '';
-      } else {
-        videoId = u.searchParams.get('v')?.trim() ?? '';
-      }
+    } else if (u.pathname.startsWith('/shorts/')) {
+      videoId = u.pathname.replace('/shorts/', '').split('/')[0]?.trim() ?? '';
+      isShort = true;
+    } else if (u.pathname.startsWith('/embed/')) {
+      videoId = u.pathname.replace('/embed/', '').split('/')[0]?.trim() ?? '';
+    } else if (u.pathname.startsWith('/live/')) {
+      videoId = u.pathname.replace('/live/', '').split('/')[0]?.trim() ?? '';
+    } else if (u.pathname === '/watch') {
+      videoId = u.searchParams.get('v')?.trim() ?? '';
+    } else {
+      return null;
     }
 
-    if (!/^[A-Za-z0-9_-]{6,15}$/.test(videoId)) {
+    if (!YOUTUBE_ID_PATTERN.test(videoId)) {
       return null;
     }
 
@@ -80,7 +94,7 @@ export function parseYouTubeUrl(raw: string): ParsedYouTubeInfo | null {
     const watchUrl = `https://www.youtube.com/watch?v=${videoId}${
       startSeconds > 0 ? `&t=${startSeconds}s` : ''
     }`;
-    const embedUrl = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
 
     return { videoId, startSeconds, isShort, watchUrl, embedUrl };
   } catch {
@@ -109,11 +123,12 @@ export function YouTubeEmbed({
   const isBn = lang === 'bn';
 
   const [playing, setPlaying] = useState(false);
-  const [useNoCookie, setUseNoCookie] = useState(false);
+  const [useNoCookie, setUseNoCookie] = useState(true);
   const [thumbFallback, setThumbFallback] = useState(false);
 
   const parsed = url ? parseYouTubeUrl(url) : null;
-  const resolvedId = (parsed?.videoId || videoId || '').trim();
+  const candidateId = (parsed?.videoId || videoId || '').trim();
+  const resolvedId = YOUTUBE_ID_PATTERN.test(candidateId) ? candidateId : '';
   const resolvedStart =
     typeof startSeconds === 'number' && startSeconds > 0
       ? startSeconds
@@ -231,6 +246,7 @@ export function YouTubeEmbed({
             key={`${resolvedId}-${useNoCookie ? 'nocookie' : 'std'}`}
             src={embedSrc}
             title={title}
+            loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen

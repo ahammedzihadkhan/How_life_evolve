@@ -41,7 +41,7 @@ interface SocialDiscoveryFeedProps {
   onOpenCommons?: () => void;
   onPollVotesChange?: (count: number) => void;
   primateTreeSlot: ReactNode;
-  oneZoomSlot: ReactNode;
+  oneZoomSlot?: ReactNode;
 }
 
 function getEssayThumbnail(post: BlogPost, idx: number): string {

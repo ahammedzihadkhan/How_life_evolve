@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Activity, GitBranch, Pause, Play } from 'lucide-react';
+import { Activity, GitBranch, Layers, Pause, Play } from 'lucide-react';
 import {
-  SimulationSegmentedMenu,
+  SimulationSelect,
   SimulationWindow,
 } from '../SimulationTemplate';
 import {
@@ -113,22 +113,6 @@ export function FutuymaCh1Lab() {
           </label>
         </div>
       }
-      modeMenu={
-        <SimulationSegmentedMenu<StudioTab>
-          ariaLabel="Chapter 1 Animation Studio Tabs"
-          size="sm"
-          fullWidthMobile
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'sars', label: '1.1 Variant Sweep' },
-            { value: 'galapagos', label: '1.4 Galápagos Islands' },
-            { value: 'lamarck', label: '1.4 Darwin vs Lamarck' },
-            { value: 'song', label: '1.2 Proximate vs Ultimate' },
-            { value: 'mendel', label: '1.5 Mendel Genetics' },
-          ]}
-        />
-      }
       metrics={[
         {
           label: 'Active Wave',
@@ -148,6 +132,50 @@ export function FutuymaCh1Lab() {
         },
       ]}
     >
+      {/* Sticky Simulation Selector Dropdown */}
+      <div className="sticky top-0 z-20 -mx-1 px-1 py-1.5 bg-[var(--bg-card)]/95 backdrop-blur-sm border-b border-[var(--hairline)]">
+        <SimulationSelect<StudioTab>
+          ariaLabel="Chapter 1 Animation Studio Simulations"
+          value={tab}
+          onChange={setTab}
+          fullWidth
+          compact
+          prefixIcon={<Layers className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          options={[
+            {
+              value: 'sars',
+              label: '1.1 Variant Sweep & Tree',
+              badge: 'Sec 1.1',
+              description: 'SARS-CoV-2 lineage replacement & frequency takeover',
+            },
+            {
+              value: 'song',
+              label: '1.2 Proximate vs Ultimate',
+              badge: 'Sec 1.2',
+              description: 'Marsh vs. Grasshopper warbler audio & causes',
+            },
+            {
+              value: 'galapagos',
+              label: '1.4 Galápagos Islands',
+              badge: 'Sec 1.4',
+              description: 'Allopatric mockingbird & tortoise divergence simulator',
+            },
+            {
+              value: 'lamarck',
+              label: '1.4 Darwin vs Lamarck',
+              badge: 'Sec 1.4',
+              description: 'Transformational stretching vs. variational selection',
+            },
+            {
+              value: 'mendel',
+              label: '1.5 Mendel Genetics',
+              badge: 'Sec 1.5',
+              description: 'Blending inheritance collapse vs. particulate alleles',
+            },
+          ]}
+        />
+      </div>
+
       {tab === 'sars' && (
         <div className="space-y-4">
           <div className="rounded-[12px] surface-tonal p-3 space-y-2.5">

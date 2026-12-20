@@ -44,11 +44,26 @@ export interface EvidencePillar {
   citations: CitationRef[];
 }
 
+export interface MythPhoto {
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+}
+
+export interface MythRealLifeExample {
+  domain: string;
+  title: string;
+  detail: string;
+}
+
 export interface EvolutionMyth {
   id: string;
   myth: string;
   shortAnswer: string;
   evidenceStory: string;
+  photo?: MythPhoto;
+  realLifeExamples?: MythRealLifeExample[];
   citations: CitationRef[];
 }
 
@@ -315,8 +330,8 @@ export function getEvolutionProof(lang: Language): {
   const citByPillar = new globalThis.Map(
     proofEn.evidencePillars.map((item) => [item.id, item.citations as CitationRef[]])
   );
-  const citByMyth = new globalThis.Map(
-    proofEn.myths.map((item) => [item.id, item.citations as CitationRef[]])
+  const enMythById = new globalThis.Map(
+    (proofEn.myths as EvolutionMyth[]).map((item) => [item.id, item])
   );
 
   if (lang === 'bn') {
@@ -325,10 +340,14 @@ export function getEvolutionProof(lang: Language): {
         ...item,
         citations: citByPillar.get(item.id) ?? [],
       })),
-      myths: proofBn.myths.map((item) => ({
-        ...item,
-        citations: citByMyth.get(item.id) ?? [],
-      })),
+      myths: (proofBn.myths as Array<Omit<EvolutionMyth, 'citations'>>).map((item) => {
+        const enItem = enMythById.get(item.id);
+        return {
+          ...item,
+          photo: item.photo ?? enItem?.photo,
+          citations: enItem?.citations ?? [],
+        };
+      }),
     };
   }
 

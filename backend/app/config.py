@@ -11,9 +11,15 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    mongodb_uri: str = "mongodb://localhost:27017"
-    mongodb_db_name: str = "howlifeevolves"
-    use_mock_db: bool = False
+    # Architecture v2 (PostgreSQL / Supabase / Redis / Compute / Media)
+    database_url: str | None = None
+    supabase_url: str | None = None
+    supabase_jwks_url: str | None = None
+    supabase_service_role_key: str | None = None
+    supabase_jwt_secret: str | None = None
+    redis_url: str | None = None
+    compute_base_url: str | None = None
+    media_base_url: str | None = None
 
     jwt_secret: str = "dev-local-secret-change-in-production-32chars"
     app_env: str = "development"
@@ -24,14 +30,29 @@ class Settings(BaseSettings):
     uploads_dir: str = str(BACKEND_DIR / "uploads")
     serve_static_dist: bool = False
     static_dist_dir: str = str(BACKEND_DIR.parent / "dist")
-    seed_snapshot_path: str = str(BACKEND_DIR / "seed_data" / "snapshot.json")
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
 
     @property
     def cors_origin_list(self) -> list[str]:
         raw = self.cors_origins.strip()
         if raw == "*" or not raw:
+            if self.is_production:
+                raise ValueError("CORS_ORIGINS cannot be '*' or empty in production.")
             return ["*"]
-        return [item.strip() for item in raw.split(",") if item.strip()]
+        origins = [item.strip() for item in raw.split(",") if item.strip()]
+        if self.is_production and "*" in origins:
+            raise ValueError("CORS_ORIGINS cannot include '*' in production.")
+        return origins
+
+    def effective_supabase_jwks_url(self) -> str | None:
+        if self.supabase_jwks_url and self.supabase_jwks_url.strip():
+            return self.supabase_jwks_url.strip()
+        if self.supabase_url and self.supabase_url.strip():
+            return f"{self.supabase_url.strip().rstrip('/')}/auth/v1/.well-known/jwks.json"
+        return None
 
 
 settings = Settings()

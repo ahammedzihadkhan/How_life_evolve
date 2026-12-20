@@ -365,10 +365,10 @@ export function SidebarToc({
                   closeOverlayOnNavigate();
                 }}
                 className="btn-transition inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-medium text-[var(--accent-ink)] bg-[var(--accent-soft)] hover:opacity-90"
-                title={isBn ? 'সব বই দেখুন' : 'Browse Books Library'}
+                title={isBn ? 'সব রিসোর্স দেখুন' : 'Browse Resources'}
               >
                 <Library className="h-3 w-3" strokeWidth={1.7} />
-                <span>{isBn ? 'সব বই' : 'All Books'}</span>
+                <span>{isBn ? 'সব রিসোর্স' : 'All Resources'}</span>
               </button>
             </div>
             <div className="text-xs font-medium leading-snug text-[var(--ink-primary)]">

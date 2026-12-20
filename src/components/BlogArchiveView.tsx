@@ -29,11 +29,13 @@ import {
 import { formatReadingDuration } from '../utils/authStorage';
 import { copyToClipboard, formatBlogApa, formatBlogBibtex } from '../utils/citations';
 import { getShareableUrl } from '../utils/router';
+import { sanitizeEditorialHtml } from '../utils/sanitizeHtml';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
 import { VoiceReaderBar } from './VoiceReaderBar';
 import { YouTubeEmbed, parseYouTubeUrl } from './YouTubeEmbed';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
 import { DnaTypoTreeLab } from './labs/evolution/DnaTypoTreeLab';
+import { GeneticDriftStorySim } from './labs/evolution/GeneticDriftStorySim';
 import { LteeSimulationLab } from './labs/evolution/LteeSimulationLab';
 import { Neanderthal3DLab } from './labs/evolution/Neanderthal3DLab';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
@@ -46,6 +48,7 @@ interface BlogArchiveViewProps {
   onSelectChapter: (chapterId: string) => void;
   onGoHome: () => void;
   onOpenAdmin?: () => void;
+  onOpenWriteBlog?: () => void;
 }
 
 const SERIES_META: Record<BlogSeries, { en: string; bn: string }> = {
@@ -63,6 +66,7 @@ function renderEmbeddedLabWidget(labKey: string) {
   else if (labKey === 'primate-tree') widget = <PrimateTreeLab />;
   else if (labKey === 'neanderthal-3d') widget = <Neanderthal3DLab />;
   else if (labKey === 'ltee') widget = <LteeSimulationLab />;
+  else if (labKey === 'drift-bottleneck') widget = <GeneticDriftStorySim />;
   if (!widget) return null;
   return (
     <div className="my-4 rounded-[14px] border border-[var(--hairline-strong)] bg-[var(--bg-raised)] p-4">
@@ -78,6 +82,7 @@ export function BlogArchiveView({
   onSelectChapter,
   onGoHome,
   onOpenAdmin,
+  onOpenWriteBlog,
 }: BlogArchiveViewProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
@@ -154,6 +159,17 @@ export function BlogArchiveView({
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
               <span>{isBn ? 'হোম ও লাইভ সিমুলেশনে ফেরাও' : 'Back to Home & Live Simulation'}</span>
             </button>
+
+            {onOpenWriteBlog && (
+              <button
+                type="button"
+                onClick={onOpenWriteBlog}
+                className="btn-transition rounded-[6px] px-2.5 py-0.5 text-xs font-medium hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+              >
+                {isBn ? '+ ব্লগ লিখুন' : '+ Write a Blog'}
+              </button>
+            )}
 
             {actor.role === 'admin' && onOpenAdmin && (
               <button
@@ -643,10 +659,7 @@ export function BlogArchiveView({
           {(isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ? (
             <div className="space-y-4">
               {((isBn ? activePost.htmlBn || activePost.htmlEn : activePost.htmlEn || activePost.htmlBn) ?? '')
-                .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-                .replace(/\son\w+="[^"]*"/gi, '')
-                .replace(/<iframe(?![^>]*referrerpolicy)/gi, '<iframe referrerpolicy="strict-origin-when-cross-origin"')
-                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|neanderthal-3d|ltee)\])/g)
+                .split(/(\[lab:(?:wright-fisher|antibiotic-resistance|dna-typos|primate-tree|neanderthal-3d|ltee|drift-bottleneck)\])/g)
                 .map((segment, segIdx) => {
                   const labMatch = segment.match(/^\[lab:([a-z-]+)\]$/);
                   if (labMatch) {
@@ -657,7 +670,7 @@ export function BlogArchiveView({
                     <div
                       key={segIdx}
                       className="gdocs-prose text-[15px] text-[var(--ink-secondary)] [&_p]:text-justify [&_blockquote]:text-justify"
-                      dangerouslySetInnerHTML={{ __html: segment }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeEditorialHtml(segment) }}
                     />
                   );
                 })}

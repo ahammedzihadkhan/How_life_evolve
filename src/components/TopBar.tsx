@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bell,
   BookOpen,
   ChevronDown,
   Clapperboard,
+  Compass,
   FileText,
   GitBranch,
   Globe,
@@ -11,12 +13,14 @@ import {
   Layers,
   Library,
   Map,
+  MessageSquare,
   Minus,
   Moon,
   PenTool,
   Plus,
   Search,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sun,
@@ -52,6 +56,12 @@ interface TopBarProps {
   onOpenTeachLearn: () => void;
   onOpenCommons?: () => void;
   onOpenProofTab: (tab: ProofSectionTab) => void;
+  onOpenRoadmaps?: (roadmapId?: string) => void;
+  onOpenFeed?: () => void;
+  onOpenPapers?: () => void;
+  onOpenSaved?: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showBlog: boolean;
@@ -62,6 +72,7 @@ interface TopBarProps {
   depthMode: DepthMode;
   onSetDepthMode: (mode: DepthMode) => void;
   onOpenAccount: () => void;
+  onOpenProfile?: (handle: string) => void;
   onOpenBlogger: () => void;
   onOpenAdmin: () => void;
 }
@@ -85,6 +96,12 @@ export function TopBar({
   onOpenTeachLearn,
   onOpenCommons,
   onOpenProofTab,
+  onOpenRoadmaps,
+  onOpenFeed,
+  onOpenPapers,
+  onOpenSaved,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
   showVisualMap,
   onToggleVisualMap,
   showBlog,
@@ -95,6 +112,7 @@ export function TopBar({
   depthMode,
   onSetDepthMode,
   onOpenAccount,
+  onOpenProfile,
   onOpenBlogger,
   onOpenAdmin,
 }: TopBarProps) {
@@ -369,12 +387,12 @@ export function TopBar({
             </span>
           </button>
 
-          {/* Books Library Page Link */}
+          {/* Resources Page Link */}
           <button
             type="button"
             onClick={onOpenBooks}
             aria-pressed={activeView === 'books' || activeView === 'chapter'}
-            aria-label={isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
+            aria-label={isBn ? 'রিসোর্সসমূহ' : 'Resources'}
             className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
             style={
               activeView === 'books' || activeView === 'chapter'
@@ -395,9 +413,68 @@ export function TopBar({
               />
             )}
             <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-              {isBn ? 'বইসমূহ' : 'Books'}
+              {isBn ? 'রিসোর্সসমূহ' : 'Resources'}
             </span>
           </button>
+
+          {/* Myth Busters Direct Highlight Button */}
+          <button
+            type="button"
+            onClick={() => onOpenProofTab('myths')}
+            aria-label={isBn ? 'ভুল ধারণা খণ্ডন (১০টি মিথ)' : 'Myth Busters (10 Myths Debunked)'}
+            className="nav-tooltip-trigger btn-transition relative inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-2 sm:h-9 sm:px-2.5 text-xs font-medium hover:opacity-90"
+            style={
+              showProof
+                ? {
+                    backgroundColor: 'var(--accent)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }
+                : {
+                    backgroundColor: 'var(--accent-amber-soft)',
+                    borderColor: 'rgba(217, 119, 6, 0.35)',
+                    color: 'var(--accent-amber)',
+                  }
+            }
+          >
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+            <span className="hidden md:inline">{isBn ? 'মিথ বাস্টার' : 'Myth Busters'}</span>
+            <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+              {isBn ? 'ভুল ধারণা খণ্ডন (১০)' : 'Myth Busters (10)'}
+            </span>
+          </button>
+
+          {/* Learning Roadmaps Direct Link */}
+          {onOpenRoadmaps && (
+            <button
+              type="button"
+              onClick={() => onOpenRoadmaps()}
+              aria-pressed={activeView === 'roadmaps'}
+              aria-label={isBn ? 'শেখার রোডম্যাপ' : 'Learning Roadmaps'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
+              style={
+                activeView === 'roadmaps'
+                  ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
+                  : {
+                    color: 'var(--ink-secondary)',
+                  }
+              }
+            >
+              <Compass className="h-4 w-4" strokeWidth={1.7} />
+              {activeView === 'roadmaps' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                {isBn ? 'শেখার রোডম্যাপ' : 'Learning Roadmaps'}
+              </span>
+            </button>
+          )}
 
           {/* The Tree Room */}
           <button
@@ -429,7 +506,7 @@ export function TopBar({
             </span>
           </button>
 
-          {/* Teach & Learn + Resource Library + Books Dropdown */}
+          {/* Teach & Learn + Resources Dropdown */}
           <div ref={teachMenuRef} className="relative">
             <button
               type="button"
@@ -438,7 +515,7 @@ export function TopBar({
                 setSizeMenuOpen(false);
               }}
               aria-expanded={teachMenuOpen}
-              aria-label={isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}
+              aria-label={isBn ? 'শিক্ষা ও রিসোর্স' : 'Teach & Resources'}
               className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
               style={
                 activeView === 'teach' || showProof || showVisualMap || teachMenuOpen
@@ -465,7 +542,7 @@ export function TopBar({
               )}
               {!teachMenuOpen && (
                 <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-                  {isBn ? 'শিক্ষা ও বই' : 'Teach & Books'}
+                  {isBn ? 'শিক্ষা ও রিসোর্স' : 'Teach & Resources'}
                 </span>
               )}
             </button>
@@ -500,6 +577,19 @@ export function TopBar({
                   <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>{isBn ? 'ভুল ধারণা ও ১০টি মিথের জবাব' : 'Misconceptions & 10 Myths'}</span>
                 </button>
+                {onOpenSaved && actor.role !== 'visitor' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenSaved();
+                      setTeachMenuOpen(false);
+                    }}
+                    className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>{isBn ? 'সংরক্ষিত পড়ার তালিকা' : 'Saved Reading List'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -510,6 +600,18 @@ export function TopBar({
                 >
                   <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>{isBn ? 'সহজ শব্দকোষ (Glossary)' : 'Zero-Jargon Glossary'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenRoadmaps) onOpenRoadmaps();
+                    else onToggleVisualMap();
+                    setTeachMenuOpen(false);
+                  }}
+                  className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+                >
+                  <Compass className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>{isBn ? 'শেখার রোডম্যাপ (A / B / C)' : 'Learning Roadmaps (Paths A/B/C)'}</span>
                 </button>
                 <button
                   type="button"
@@ -534,7 +636,7 @@ export function TopBar({
                   >
                     <span className="inline-flex items-center gap-2">
                       <Library className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-                      <span>{isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}</span>
+                      <span>{isBn ? 'রিসোর্সসমূহ' : 'Resources'}</span>
                     </span>
                     <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
                       {tracks.length}
@@ -544,6 +646,70 @@ export function TopBar({
               </div>
             )}
           </div>
+
+          {/* Research Papers (/papers) */}
+          {onOpenPapers && (
+            <button
+              type="button"
+              onClick={onOpenPapers}
+              aria-pressed={activeView === 'papers'}
+              aria-label={isBn ? 'গবেষণাপত্র' : 'Papers'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
+              style={
+                activeView === 'papers'
+                  ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
+                  : {
+                    color: 'var(--ink-secondary)',
+                  }
+              }
+            >
+              <BookOpen className="h-4 w-4" strokeWidth={1.7} />
+              {activeView === 'papers' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                {isBn ? 'গবেষণাপত্র' : 'Papers'}
+              </span>
+            </button>
+          )}
+
+          {/* Community Social Feed (/feed) */}
+          {onOpenFeed && (
+            <button
+              type="button"
+              onClick={onOpenFeed}
+              aria-pressed={activeView === 'feed'}
+              aria-label={isBn ? 'কমিউনিটি ফিড' : 'Community Feed'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
+              style={
+                activeView === 'feed'
+                  ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-ink)',
+                  }
+                  : {
+                    color: 'var(--ink-secondary)',
+                  }
+              }
+            >
+              <MessageSquare className="h-4 w-4" strokeWidth={1.7} />
+              {activeView === 'feed' && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
+                {isBn ? 'কমিউনিটি ফিড' : 'Community Feed'}
+              </span>
+            </button>
+          )}
 
           {/* Intellectual Memes & 9:16 Reels Social Page */}
           {onOpenCommons && (
@@ -985,49 +1151,112 @@ export function TopBar({
             )}
           </div>
 
-          {/* Account / Sign In Page Button (Visitor / Student / Blogger / Admin) */}
-          <button
-            type="button"
-            onClick={onOpenAccount}
-            aria-label={
-              actor.role === 'visitor'
-                ? isBn
-                  ? 'লগইন ও অ্যাকাউন্ট'
-                  : 'Sign In & Account'
-                : actor.name
-            }
-            className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
-            style={
-              activeView === 'auth'
-                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                : {
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--ink-primary)',
-                  border: '1px solid var(--hairline)',
-                }
-            }
-          >
-            {actor.role === 'admin' ? (
-              <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />
-            ) : actor.role === 'blogger' ? (
-              <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
-            ) : (
-              <User className="h-3.5 w-3.5" strokeWidth={1.65} />
-            )}
-            <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-              {actor.role === 'visitor'
-                ? isBn
-                  ? 'লগইন ও অ্যাকাউন্ট'
-                  : 'Sign In & Account'
-                : actor.name}
-            </span>
-          </button>
+          {/* Notifications Bell (/notifications) */}
+          {onOpenNotifications && actor.role !== 'visitor' && (
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              aria-label={isBn ? 'বিজ্ঞপ্তি' : 'Notifications'}
+              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
+              style={
+                activeView === 'notifications'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                  : {
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--ink-primary)',
+                    border: '1px solid var(--hairline)',
+                  }
+              }
+            >
+              <Bell className="h-3.5 w-3.5" strokeWidth={1.7} />
+              {unreadNotificationsCount > 0 && (
+                <span
+                  className="absolute -right-1 -top-1 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-code text-[9.5px] font-medium tabular-nums"
+                  style={{ backgroundColor: 'var(--semantic-neg)', color: '#ffffff' }}
+                >
+                  {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+                </span>
+              )}
+              <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                {isBn ? 'বিজ্ঞপ্তি' : 'Notifications'}
+              </span>
+            </button>
+          )}
 
-          {(actor.role === 'blogger' || actor.role === 'admin') && (
+          {/* Account / Profile Link Button (Links signed-in users directly to /u/:handle) */}
+          {(() => {
+            const cleanActorHandle = (actor.handle ?? '')
+              .trim()
+              .replace(/^@+/, '')
+              .toLowerCase();
+            const isSignedInWithHandle =
+              actor.role !== 'visitor' && Boolean(cleanActorHandle) && Boolean(onOpenProfile);
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSignedInWithHandle && onOpenProfile) {
+                    onOpenProfile(cleanActorHandle);
+                  } else {
+                    onOpenAccount();
+                  }
+                }}
+                aria-label={
+                  actor.role === 'visitor'
+                    ? isBn
+                      ? 'লগইন ও অ্যাকাউন্ট'
+                      : 'Sign In & Account'
+                    : isBn
+                      ? `${actor.name} - প্রোফাইল দেখুন`
+                      : `${actor.name} - View Profile`
+                }
+                className="nav-tooltip-trigger btn-transition inline-flex h-8 items-center justify-center gap-1.5 rounded-[10px] px-1.5 sm:h-9 sm:px-2"
+                style={
+                  activeView === 'auth' || activeView === 'profile'
+                    ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                    : {
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--ink-primary)',
+                      border: '1px solid var(--hairline)',
+                    }
+                }
+              >
+                {actor.avatarUrl && actor.role !== 'visitor' ? (
+                  <img
+                    src={actor.avatarUrl}
+                    alt={actor.name}
+                    className="h-5 w-5 rounded-full object-cover shrink-0"
+                  />
+                ) : actor.role === 'admin' ? (
+                  <Shield className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
+                ) : actor.role === 'blogger' ? (
+                  <PenTool className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
+                ) : (
+                  <User className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
+                )}
+                {actor.role !== 'visitor' && (
+                  <span className="hidden xl:inline max-w-[96px] truncate text-xs font-medium">
+                    {actor.name.split(' ')[0]}
+                  </span>
+                )}
+                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
+                  {actor.role === 'visitor'
+                    ? isBn
+                      ? 'লগইন ও অ্যাকাউন্ট'
+                      : 'Sign In & Account'
+                    : isSignedInWithHandle
+                      ? `${actor.name} (@${cleanActorHandle})`
+                      : actor.name}
+                </span>
+              </button>
+            );
+          })()}
+
+          {actor.role !== 'visitor' && (
             <button
               type="button"
               onClick={onOpenBlogger}
-              aria-label={isBn ? 'ব্লগার স্টুডিও' : 'Blogger Studio'}
+              aria-label={isBn ? 'ব্লগ লিখুন' : 'Write a Blog'}
               className="nav-tooltip-trigger btn-transition hidden h-8 w-8 items-center justify-center rounded-[10px] sm:inline-flex sm:h-9 sm:w-9"
               style={
                 activeView === 'blogger'
@@ -1041,12 +1270,12 @@ export function TopBar({
             >
               <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
               <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                {isBn ? 'ব্লগার স্টুডিও' : 'Blogger Studio'}
+                {isBn ? 'ব্লগ লিখুন' : 'Write a Blog'}
               </span>
             </button>
           )}
 
-          {actor.role === 'admin' && (
+          {(actor.role === 'admin' || (actor.role as string) === 'reviewer') && (
             <button
               type="button"
               onClick={onOpenAdmin}

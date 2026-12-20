@@ -64,8 +64,8 @@ export function ResizeSash({
         /\b(?:absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'
       } select-none touch-none items-center justify-center focus-visible:outline-none ${
         isVertical
-          ? 'flex w-[10px] shrink-0 cursor-col-resize'
-          : 'flex h-[10px] w-full shrink-0 cursor-row-resize'
+          ? 'flex w-[6px] shrink-0 cursor-col-resize'
+          : 'flex h-[6px] w-full shrink-0 cursor-row-resize'
       } ${className}`}
     >
       {/* Subtle resting hairline -> crisp illuminated accent sash on hover/focus/drag */}

@@ -1,0 +1,279 @@
+{
+  "id": "evolution-from-zero",
+  "slug": "evolution-from-zero",
+  "level": "beginner",
+  "sort_order": 1,
+  "estimated_hours": 10,
+  "title": {
+    "en": "Path A: Evolution from Zero",
+    "bn": "পথ ক: শূন্য থেকে বিবর্তন"
+  },
+  "description": {
+    "en": "Start by busting the biggest myths, then build intuition for variation, selection, drift, speciation, human ancestry, and real-world evolution in medicine.",
+    "bn": "প্রচলিত ভুল ধারণা ভাঙা দিয়ে শুরু করে প্রকরণ, প্রাকৃতিক নির্বাচন, জেনেটিক ড্রিফট, প্রজাতিকরণ, মানব বিবর্তন এবং চিকিৎসাবিজ্ঞানে বিবর্তনের বাস্তব প্রভাব জানুন।"
+  },
+  "nodes": [
+    {
+      "id": "ez-myth-theory",
+      "title": {
+        "en": "Myth Check: Just a Theory?",
+        "bn": "ভ্রান্তি নিরসন: শুধুই একটি তত্ত্ব?"
+      },
+      "description": {
+        "en": "Separate everyday guesses from scientific theories backed by converging evidence.",
+        "bn": "সাধারণ অনুমান এবং বহু প্রমাণে প্রতিষ্ঠিত বৈজ্ঞানিক তত্ত্বের পার্থক্য বুঝুন।"
+      },
+      "kind": "myth",
+      "content_ref": "just-a-theory",
+      "position": { "x": 140, "y": 80 },
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ez-myth-monkeys",
+      "title": {
+        "en": "Myth Check: Why Are Monkeys Still Here?",
+        "bn": "ভ্রান্তি নিরসন: বানর এখনো টিকে আছে কেন?"
+      },
+      "description": {
+        "en": "Evolution is a branching tree of shared ancestors, not a straight ladder.",
+        "bn": "বিবর্তন কোনো সরলরেখা বা সিঁড়ি নয়, বরং অভিন্ন পূর্বপুরুষ থেকে শাখা-প্রশাখার বৃক্ষ।"
+      },
+      "kind": "myth",
+      "content_ref": "monkeys-still-here",
+      "position": { "x": 420, "y": 80 },
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ez-myth-chance",
+      "title": {
+        "en": "Myth Check: Pure Random Chance?",
+        "bn": "ভ্রান্তি নিরসন: শুধুই অন্ধ কাকতালীয়?"
+      },
+      "description": {
+        "en": "Mutations introduce variation, but natural selection filters traits non-randomly.",
+        "bn": "মিউটেশন প্রকরণ তৈরি করে, আর প্রাকৃতিক নির্বাচন পরিবেশ অনুযায়ী অ-এলোমেলোভাবে বাছাই করে।"
+      },
+      "kind": "myth",
+      "content_ref": "pure-random-chance",
+      "position": { "x": 700, "y": 80 },
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ez-what-is-evolution",
+      "title": {
+        "en": "Evolutionary Biology Basics",
+        "bn": "বিবর্তন জীববিজ্ঞানের ভিত্তি"
+      },
+      "description": {
+        "en": "Meet the core questions, evidence standards, and branching worldview of evolutionary science.",
+        "bn": "বিবর্তন বিজ্ঞানের মূল প্রশ্ন, প্রমাণের মানদণ্ড এবং শাখাগত দৃষ্টিভঙ্গি জানুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch1",
+      "position": { "x": 420, "y": 230 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "ez-variation-mutation",
+      "title": {
+        "en": "DNA Hardware, Mutation & Variation",
+        "bn": "ডিএনএ, মিউটেশন ও জিনগত প্রকরণ"
+      },
+      "description": {
+        "en": "See how copying errors, deamination, and repair enzymes create heritable differences.",
+        "bn": "কপি করার ভুল, ডিঅ্যামিনেশন ও মেরামত এনজাইম কীভাবে বংশানুক্রমিক প্রকরণ তৈরি করে দেখুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "molbio-ch1",
+      "position": { "x": 260, "y": 380 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "ez-natural-selection",
+      "title": {
+        "en": "Natural Selection & Adaptation",
+        "bn": "প্রাকৃতিক নির্বাচন ও অভিযোজন"
+      },
+      "description": {
+        "en": "Understand how heritable variation and differential survival sculpt adaptations over generations.",
+        "bn": "বংশানুক্রমিক বৈচিত্র্য এবং টিকে থাকার পার্থক্য কীভাবে প্রজন্মের পর প্রজন্ম অভিযোজন গড়ে তোলে।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch3",
+      "position": { "x": 580, "y": 380 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "ez-drift-lab",
+      "title": {
+        "en": "Drift vs Selection Simulator",
+        "bn": "ড্রিফট বনাম নির্বাচন সিমুলেটর"
+      },
+      "description": {
+        "en": "Run 12 Wright-Fisher populations live to watch random sampling compete with selection.",
+        "bn": "১২টি রাইট-ফিশার জনসংখ্যা একসাথে চালিয়ে দেখুন এলোমেলো ড্রিফট কীভাবে নির্বাচনের সাথে লড়াই করে।"
+      },
+      "kind": "lab",
+      "content_ref": "evo-ch1",
+      "position": { "x": 260, "y": 530 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "ez-gene-flow-space",
+      "title": {
+        "en": "Mutation, Drift & Gene Flow",
+        "bn": "মিউটেশন, ড্রিফট ও জিন প্রবাহ"
+      },
+      "description": {
+        "en": "Explore how migration mixes allele frequencies across landscapes and keeps populations linked.",
+        "bn": "অভিবাসন কীভাবে ভৌগোলিক জনসংখ্যার মধ্যে অ্যালিলের হার মিশিয়ে দেয় তা জানুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch8",
+      "position": { "x": 580, "y": 530 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "ez-speciation",
+      "title": {
+        "en": "Species & Speciation",
+        "bn": "প্রজাতি ও প্রজাতিকরণ"
+      },
+      "description": {
+        "en": "Learn how reproductive barriers split one evolving lineage into distinct species.",
+        "bn": "প্রজননগত বাধা কীভাবে একটি ধারা থেকে আলাদা প্রজাতির সৃষ্টি করে তা জানুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch9",
+      "position": { "x": 260, "y": 680 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "ez-tree-of-life",
+      "title": {
+        "en": "The Tree of Life",
+        "bn": "জীবনের বৃক্ষ"
+      },
+      "description": {
+        "en": "Read branching phylogenies correctly and trace shared ancestry across all living clades.",
+        "bn": "ফাইলোজেনেটিক বৃক্ষ সঠিকভাবে পড়ুন এবং সব জীবগোষ্ঠীর অভিন্ন পূর্বপুরুষের সূত্র খুঁজুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch2",
+      "position": { "x": 580, "y": 680 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "ez-human-evolution",
+      "title": {
+        "en": "The Story of Homo sapiens",
+        "bn": "হোমো স্যাপিয়েন্সের বিবর্তন কথা"
+      },
+      "description": {
+        "en": "Trace hominin fossils, migrations out of Africa, and ancient admixture with Neanderthals.",
+        "bn": "হোমিনিন জীবাশ্ম, আফ্রিকা থেকে বিশ্বজুড়ে অভিবাসন ও নিয়ান্ডারথালদের সাথে জিন বিনিময় জানুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "futuyma-ch20",
+      "position": { "x": 420, "y": 830 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "ez-evidence-fossils",
+      "title": {
+        "en": "Evidence: Transitional Fossils",
+        "bn": "প্রমাণ: মধ্যবর্তী জীবাশ্ম"
+      },
+      "description": {
+        "en": "Examine fossil transitions predicted by stratigraphy and anatomy before discovery.",
+        "bn": "আবিষ্কারের আগেই ভূস্তরবিদ্যা ও অঙ্গসংস্থান থেকে পূর্বাভাস দেওয়া মধ্যবর্তী জীবাশ্ম দেখুন।"
+      },
+      "kind": "paper",
+      "content_ref": "transitional-fossils",
+      "position": { "x": 140, "y": 980 },
+      "estimated_minutes": 10
+    },
+    {
+      "id": "ez-evidence-genetics",
+      "title": {
+        "en": "Evidence: Shared DNA Typos",
+        "bn": "প্রমাণ: অভিন্ন ডিএনএ ভুল"
+      },
+      "description": {
+        "en": "See why identical disabled genes and endogenous retroviruses confirm common descent.",
+        "bn": "অভিন্ন নিষ্ক্রিয় জিন ও রেট্রোভাইরাল চিহ্ন কীভাবে অভিন্ন বংশধারা প্রমাণ করে জানুন।"
+      },
+      "kind": "paper",
+      "content_ref": "shared-dna-typos",
+      "position": { "x": 420, "y": 980 },
+      "estimated_minutes": 10
+    },
+    {
+      "id": "ez-evidence-ltee",
+      "title": {
+        "en": "Evidence: Observed in the Lab (LTEE)",
+        "bn": "প্রমাণ: ল্যাবে সরাসরি পর্যবেক্ষণ (LTEE)"
+      },
+      "description": {
+        "en": "Walk through 80,000 generations of E. coli evolving citrate metabolism in real time.",
+        "bn": "ই. কোলাই ব্যাকটেরিয়ার ৮০,০০০ প্রজন্ম ধরে সরাসরি পর্যবেক্ষিত বিবর্তন পরীক্ষা জানুন।"
+      },
+      "kind": "paper",
+      "content_ref": "ecoli-long-term-evolution-experiment",
+      "position": { "x": 700, "y": 980 },
+      "estimated_minutes": 12
+    },
+    {
+      "id": "ez-applied-medicine",
+      "title": {
+        "en": "Applied: Antibiotics & Viruses",
+        "bn": "প্রয়োগ: অ্যান্টিবায়োটিক প্রতিরোধ ও ভাইরাস"
+      },
+      "description": {
+        "en": "Connect evolutionary dynamics directly to antimicrobial resistance, flu vaccines, and health.",
+        "bn": "অ্যান্টিবায়োটিক রেজিস্ট্যান্স, ফ্লু টিকা এবং জনস্বাস্থ্যে বিবর্তনের সরাসরি প্রয়োগ জানুন।"
+      },
+      "kind": "paper",
+      "content_ref": "medicine-survival",
+      "position": { "x": 280, "y": 1130 },
+      "estimated_minutes": 12
+    },
+    {
+      "id": "ez-check-quiz",
+      "title": {
+        "en": "Capstone Concept Check",
+        "bn": "সমাপনী ধারণা যাচাই কুইজ"
+      },
+      "description": {
+        "en": "Test your mastery of genetic drift, selection, and allele fixation dynamics.",
+        "bn": "জেনেটিক ড্রিফট, প্রাকৃতিক নির্বাচন এবং অ্যালিল ফিক্সেশনের ধারণা যাচাই করুন।"
+      },
+      "kind": "quiz",
+      "content_ref": "evo-ch1",
+      "position": { "x": 560, "y": 1130 },
+      "estimated_minutes": 10
+    }
+  ],
+  "edges": [
+    { "from_node": "ez-myth-theory", "to_node": "ez-what-is-evolution" },
+    { "from_node": "ez-myth-monkeys", "to_node": "ez-what-is-evolution" },
+    { "from_node": "ez-myth-chance", "to_node": "ez-what-is-evolution" },
+    { "from_node": "ez-what-is-evolution", "to_node": "ez-variation-mutation" },
+    { "from_node": "ez-what-is-evolution", "to_node": "ez-natural-selection" },
+    { "from_node": "ez-variation-mutation", "to_node": "ez-drift-lab" },
+    { "from_node": "ez-natural-selection", "to_node": "ez-drift-lab" },
+    { "from_node": "ez-natural-selection", "to_node": "ez-gene-flow-space" },
+    { "from_node": "ez-drift-lab", "to_node": "ez-speciation" },
+    { "from_node": "ez-gene-flow-space", "to_node": "ez-speciation" },
+    { "from_node": "ez-gene-flow-space", "to_node": "ez-tree-of-life" },
+    { "from_node": "ez-speciation", "to_node": "ez-human-evolution" },
+    { "from_node": "ez-tree-of-life", "to_node": "ez-human-evolution" },
+    { "from_node": "ez-human-evolution", "to_node": "ez-evidence-fossils" },
+    { "from_node": "ez-human-evolution", "to_node": "ez-evidence-genetics" },
+    { "from_node": "ez-human-evolution", "to_node": "ez-evidence-ltee" },
+    { "from_node": "ez-evidence-fossils", "to_node": "ez-applied-medicine" },
+    { "from_node": "ez-evidence-genetics", "to_node": "ez-applied-medicine" },
+    { "from_node": "ez-evidence-ltee", "to_node": "ez-applied-medicine" },
+    { "from_node": "ez-applied-medicine", "to_node": "ez-check-quiz" }
+  ]
+}

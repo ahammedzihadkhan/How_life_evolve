@@ -14,6 +14,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { BookCover } from './BookCover';
+import { OneZoomExplorer } from './OneZoomExplorer';
 
 interface BooksLibraryViewProps {
   tracks: TrackMeta[];
@@ -164,20 +165,20 @@ export function BooksLibraryView({
             <Library className="h-3.5 w-3.5" strokeWidth={1.7} />
             <span className="font-code tabular-nums">
               {isBn
-                ? `${tracks.length}টি বই · ${chapters.length}টি অধ্যায়`
-                : `${tracks.length} Books · ${chapters.length} Chapters`}
+                ? `${tracks.length}টি বই · ${chapters.length}টি অধ্যায় · OneZoom`
+                : `${tracks.length} Books · ${chapters.length} Chapters · OneZoom`}
             </span>
           </div>
         </div>
 
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
-            {isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
+            {isBn ? 'রিসোর্সসমূহ' : 'Resources'}
           </h1>
           <p className="prose-reading max-w-[74ch] text-sm text-[var(--ink-secondary)]">
             {isBn
-              ? 'প্রতিটি বই প্রচ্ছদসহ আলাদা পূর্ণাঙ্গ পাঠ্য হিসেবে সাজানো। পড়ার সময় সাইডবারে শুধু চলমান বইয়ের অধ্যায়ই দেখা যাবে, আর গ্রন্থাগার থেকে যেকোনো নতুন বা চলমান বই বেছে নিতে পারবেন।'
-              : 'Browse every book on the shelf with its hardcover jacket. While reading a book, the sidebar stays focused solely on that book’s chapters; return to the library anytime to open or switch books.'}
+              ? 'প্রতিটি পাঠ্যবই, রেফারেন্স এক্সপ্লোরার ও প্রাণবৃক্ষ এক জায়গায় সাজানো। পড়ার সময় সাইডবারে শুধু চলমান বইয়ের অধ্যায়ই দেখা যাবে, আর রিসোর্স পাতা থেকে যেকোনো বই বা OneZoom প্রাণবৃক্ষ খুলতে পারবেন।'
+              : 'Browse every interactive textbook alongside reference explorers such as the OneZoom Tree of Life. While reading a book, the sidebar stays focused solely on that book’s chapters; return to Resources anytime to switch books or explore interactive references.'}
           </p>
         </div>
 
@@ -193,9 +194,11 @@ export function BooksLibraryView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
-                isBn ? 'বই বা অধ্যায়ের নাম খুঁজুন...' : 'Search books or chapters...'
+                isBn
+                  ? 'রিসোর্স, বই বা অধ্যায়ের নাম খুঁজুন...'
+                  : 'Search resources, books, or chapters...'
               }
-              aria-label={isBn ? 'বই খুঁজুন' : 'Search books'}
+              aria-label={isBn ? 'রিসোর্স খুঁজুন' : 'Search resources'}
               className="h-9 w-full rounded-[10px] bg-[var(--bg-raised)] pl-9 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] hairline-all focus:border-[var(--accent)] focus:outline-none"
             />
             {query && (
@@ -213,7 +216,7 @@ export function BooksLibraryView({
           <div className="inline-flex rounded-[10px] bg-[var(--bg-raised)] p-1 hairline-all self-start">
             {(
               [
-                { id: 'all', en: 'All Books', bn: 'সব বই' },
+                { id: 'all', en: 'All Resources', bn: 'সব রিসোর্স' },
                 { id: 'in-progress', en: 'In Progress', bn: 'চলমান' },
                 { id: 'completed', en: 'Completed', bn: 'সম্পন্ন' },
               ] as const
@@ -342,7 +345,7 @@ export function BooksLibraryView({
                       : undefined
                   }
                 >
-                  <div className="space-y-4">
+                  <div className="flex flex-1 flex-col gap-4">
                     {/* Clickable Hardcover Book Cover Stage */}
                     <button
                       type="button"
@@ -403,7 +406,7 @@ export function BooksLibraryView({
                     </div>
 
                     {/* Progress Strip */}
-                    <div className="space-y-1.5">
+                    <div className="mt-auto space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
                         <span className="inline-flex items-center gap-2">
                           <span className="font-code tabular-nums text-[var(--ink-secondary)]">
@@ -541,6 +544,18 @@ export function BooksLibraryView({
           )}
         </div>
       )}
+
+      {/* OneZoom Tree of Life Interactive Explorer */}
+      <section
+        id="onezoom-life-tree"
+        data-cinematic=""
+        aria-label={
+          isBn ? 'OneZoom প্রাণবৃক্ষ এক্সপ্লোরার' : 'OneZoom Tree of Life Explorer'
+        }
+        className="feed-card p-3 sm:p-5 scroll-mt-[76px]"
+      >
+        <OneZoomExplorer variant="embedded" />
+      </section>
     </div>
   );
 }

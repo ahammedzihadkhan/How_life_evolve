@@ -159,7 +159,7 @@ export function SiteFooter({
                       onClick={onOpenBooks}
                       className="hover:text-[var(--accent-ink)] hover:underline text-left"
                     >
-                      {isBn ? 'সব বইয়ের গ্রন্থাগার' : 'Books Library'}
+                      {isBn ? 'রিসোর্সসমূহ' : 'Resources'}
                     </button>
                   </li>
                 )}

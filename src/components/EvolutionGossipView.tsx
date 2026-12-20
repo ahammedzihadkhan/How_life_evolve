@@ -194,13 +194,29 @@ export function EvolutionGossipView({
             </p>
           </section>
 
-          <section className="surface-card rounded-[14px] p-4 sm:p-5 space-y-2">
-            <div className="inline-flex items-center gap-1.5 font-code text-[11px] font-medium text-[var(--semantic-neg)]">
-              <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.8} />
-              <span>{isBn ? 'ভুল গুজবে কান দেবেন না' : 'Do Not Fall for This Rumor'}</span>
+          <section className="surface-card rounded-[14px] border border-[var(--accent-amber)]/45 p-4 sm:p-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 font-code text-[11px] font-medium text-[var(--semantic-neg)]">
+                <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.8} />
+                <span>{isBn ? 'ভুল গুজবে কান দেবেন না' : 'Do Not Fall for This Rumor'}</span>
+              </div>
+              <span
+                className="rounded px-2 py-0.5 font-code text-[10px] font-medium"
+                style={{
+                  backgroundColor: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                }}
+              >
+                {isBn ? 'মিথ বাস্টার' : 'Myth Buster'}
+              </span>
             </div>
-            <p className="text-xs font-medium text-[var(--ink-primary)]">{rumor}</p>
+            <p className="rounded-[8px] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
+              {rumor}
+            </p>
             <p className="prose-reading text-justify text-xs sm:text-sm text-[var(--ink-secondary)]">
+              <strong className="mr-1 text-[var(--accent-ink)]">
+                {isBn ? 'বৈজ্ঞানিক সত্য: ' : 'Fact: '}
+              </strong>
               {truth}
             </p>
           </section>

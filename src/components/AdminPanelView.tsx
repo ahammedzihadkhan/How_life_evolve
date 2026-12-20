@@ -41,10 +41,13 @@ import {
   loadUserProgress,
 } from '../utils/authStorage';
 import { parseYouTubeUrl } from './YouTubeEmbed';
+import { AdminBlogsQueue } from './AdminBlogsQueue';
+import { AdminReportsQueue } from './AdminReportsQueue';
 
 interface AdminPanelViewProps {
   mode: 'admin' | 'blogger';
   chapters: ChapterData[];
+  initialSection?: 'blogs' | 'reports' | 'users';
   onGoHome: () => void;
   onOpenBlogPost: (postId: string) => void;
 }
@@ -1540,6 +1543,13 @@ export function AdminPanelView({
               })}
             </div>
           </div>
+        </div>
+      )}
+
+      {mode === 'admin' && (actor.role === 'admin' || (actor.role as string) === 'reviewer') && (
+        <div className="space-y-5">
+          <AdminBlogsQueue />
+          <AdminReportsQueue />
         </div>
       )}
     </div>

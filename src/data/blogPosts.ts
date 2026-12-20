@@ -49,6 +49,230 @@ export interface ArchiveResource {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    id: 'genetic-drift-evolution-blind-luck-gossip',
+    date: '2026-12-14',
+    readMinutes: 11,
+    category: 'evolution',
+    series: 'evolution-in-real-life',
+    status: 'approved',
+    authorName: 'Zihad Khan',
+    coverImage: './blog-drift/elephant-seals.jpg',
+    coverCaptionEn:
+      'Northern elephant seals (Mirounga angustirostris) at Piedras Blancas, California: descendants of a severe 19th-century hunting bottleneck. Photo via Wikimedia Commons.',
+    coverCaptionBn:
+      'ক্যালিফোর্নিয়ার পিয়েদ্রাস ব্লাঙ্কাসে নর্দার্ন এলিফ্যান্ট সিল (Mirounga angustirostris): উনিশ শতকের ভয়াবহ শিকারের বটলনেক পেরিয়ে টিকে থাকা অল্প কয়েকটির বংশধর। ছবি: উইকিমিডিয়া কমন্স।',
+    title: 'Evolution’s Quietest Scandal: How Blind Luck Hijacks the Gene Pool (Genetic Drift Explained)',
+    titleBn: 'বিবর্তনের সবচেয়ে গোপন কেলেঙ্কারি: কীভাবে অন্ধ ভাগ্য জিন পুল বদলে দেয় (জেনেটিক ড্রিফট)',
+    excerpt:
+      'Natural selection takes credit for every clever beak and camouflage coat, yet inside finite populations blind sampling luck quietly erases useful genes, rescues terrible ones, and keeps a century-old feud alive.',
+    excerptBn:
+      'প্রাকৃতিক নির্বাচন সবসময় কৃতিত্ব নিয়ে যায়, কিন্তু সসীম জনসংখ্যায় নিছক কপালের ফেরেও দরকারি জিন হারিয়ে যেতে পারে এবং বাজে ভ্যারিয়েন্ট জিতে যেতে পারে। জেনেটিক ড্রিফটের ভেতরের গল্প, সিমুলেশন ও প্রমাণ।',
+    paragraphs: [
+      'Ask anyone how evolution works and they will immediately bring up cheetahs chasing gazelles or bacteria dodging antibiotics, as though every gene inside your cells survived a cutthroat gladiator tournament. Behind closed lab doors, population geneticists have known since the 1930s that evolution runs a second, far less meritocratic operation alongside natural selection, driven by accidental sampling error inside finite populations.',
+      'In Sewall Wright’s 1931 equations, every new diploid generation draws 2Ne gametes at random, introducing allele-frequency variance p(1 - p) / (2Ne). When Ne drops after a famine, storm, or bottleneck, bad luck deletes helpful variants and lucky mediocrities drift all the way to 100% fixation.',
+      'From Peter Buri’s 107 bottles of Drosophila melanogaster in 1956 to the 1775 Pingelap typhoon that left an atoll carrying achromatopsia, northern elephant seal genomes stripped of variation, and Motoo Kimura’s 1968 Neutral Theory, blind chance leaves measurable scars across both wild populations and DNA sequences.',
+    ],
+    paragraphsBn: [
+      'বিবর্তন কীভাবে কাজ করে জিজ্ঞেস করলে বেশিরভাগ মানুষ চিতাবাঘ আর অ্যান্টিবায়োটিক-প্রতিরোধী ব্যাকটেরিয়ার উদাহরণ দেয়, যেন শরীরের প্রতিটি জিন কঠোর প্রতিযোগিতায় জিতে টিকে আছে। অথচ ১৯৩০-এর দশক থেকেই পপুলেশন জেনেটিসিস্টরা জানেন, প্রাকৃতিক নির্বাচনের পাশেই আরেকটি নীরব শক্তি কাজ করে, যার নাম জেনেটিক ড্রিফট।',
+      'সিওয়াল রাইটের ১৯৩১ সালের সমীকরণ অনুযায়ী, প্রতিটি নতুন ডিপ্লয়েড প্রজন্মে জিন পুল থেকে 2Ne সংখ্যক গ্যামেট দৈবচয়নে বেছে নেওয়া হয়। জনসংখ্যা কমে গেলে উপকারী অ্যালিলও নিছক দুর্ঘটনায় মুছে যায় এবং সাধারণ অ্যালিল ১০০% স্থায়ী হয়ে যেতে পারে।',
+      '১৯৫৬ সালে পিটার বুরির ১০৭ বোতল ড্রসোফিলা মাছি, ১৭৭৫ সালের পিঙ্গেলাপ ঘূর্ণিঝড়, নর্দার্ন এলিফ্যান্ট সিল ও চিতার জিনগত সংকট এবং ১৯৬৮ সালে মোতু কিমুরার নিউট্রাল তত্ত্ব দেখিয়েছে যে অন্ধ ভাগ্য ডিএনএ-তে স্থায়ী ছাপ রেখে যায়।',
+    ],
+    blocks: [
+      {
+        id: 'gd-h1',
+        type: 'heading',
+        contentEn: '1. The Scandal Natural Selection Never Mentions in Public',
+        contentBn: '১. যে কেলেঙ্কারির কথা প্রাকৃতিক নির্বাচন কখনো স্বীকার করে না',
+      },
+      {
+        id: 'gd-p1',
+        type: 'paragraph',
+        contentEn:
+          'Natural selection has enjoyed the cleanest public-relations campaign in science for over a century and a half. Mention evolution at dinner and people picture giraffes reaching higher branches, Arctic foxes turning snow white, or hospital superbugs disarming penicillin, as though every mutation inside an organism had to prove its worth before a merciless jury. Yet biologists who actually count alleles in wild and laboratory populations have been whispering a far less heroic story since the 1930s. A remarkable share of evolutionary change happens for no strategic reason at all. Genes rise, stumble, vanish, or conquer an entire species purely because reproduction in a finite crowd behaves like drawing colored marbles from a jar with shaky hands.',
+        contentBn:
+          'গত দেড় শতাব্দী ধরে বিজ্ঞানের সবচেয়ে চমৎকার জনসংযোগ পেয়েছে প্রাকৃতিক নির্বাচন। বিবর্তনের নাম শুনলেই মানুষের চোখে ভাসে জিরাফের লম্বা গলা, মেরু শিয়ালের সাদা লোম কিংবা পেনিসিলিনকে হার মানানো সুপারবাগ, যেন প্রতিটি জিন কঠোর পরীক্ষায় পাস করেই টিকে থাকে। অথচ ১৯৩০-এর দশক থেকেই পপুলেশন জেনেটিসিস্টরা ল্যাব ও প্রকৃতির তথ্য গুনে এক ভিন্ন, কম বীরত্বপূর্ণ গল্পের সাক্ষী হয়ে আছেন। বিবর্তনের একটি বড় অংশ কোনো সুপরিকল্পিত সুবিধার কারণে ঘটে না; বরং সসীম জনসংখ্যায় প্রজনন অনেকটা চোখ বন্ধ করে কাচের বয়াম থেকে রঙিন মার্বেল তোলার মতো কাজ করে, যেখানে ভাগ্যের ফেরে জিন উঠে আসে বা চিরতরে হারিয়ে যায়।',
+      },
+      {
+        id: 'gd-p2',
+        type: 'paragraph',
+        contentEn:
+          'That backroom troublemaker is genetic drift, and its earliest theoretical architects argued about it like rival department chairs trading sharp letters across the Atlantic. In 1930, British statistician Ronald Fisher published The Genetical Theory of Natural Selection, depicting vast populations where natural selection tuned tiny advantages with near-deterministic precision. One year later, American geneticist Sewall Wright answered with Evolution in Mendelian Populations, pointing out that real organisms rarely breed in infinite, thoroughly mixed oceans. Wright showed that local populations are often small enough for random sampling error between parents and offspring to overpower weak selection. For the next two decades, Fisher and Wright clashed repeatedly in print over whether evolution ran mainly as Fisher’s giant selective machine or Wright’s patchwork of drifting neighborhoods.',
+        contentBn:
+          'জিন পুলের সেই নীরব বিশৃঙ্খলার নাম জেনেটিক ড্রিফট, এবং এর শুরুর তাত্ত্বিক স্থপতিরা আটলান্টিকের দুই পাড় থেকে দুই বিভাগীয় প্রধানের মতো তর্ক চালিয়েছিলেন। ১৯৩০ সালে ব্রিটিশ পরিসংখ্যানবিদ রোনাল্ড ফিশার তাঁর বিখ্যাত বইয়ে দেখালেন বিশাল জনসংখ্যায় প্রাকৃতিক নির্বাচন অত্যন্ত সূক্ষ্মভাবে কাজ করে। ঠিক এক বছর পর ১৯৩১ সালে মার্কিন জেনেটিসিস্ট সিওয়াল রাইট প্রমাণ করলেন বাস্তবের প্রাণীরা অসীম জনসংখ্যায় প্রজনন করে না। অনেক স্থানীয় দল এতই ছোট যে বাবা-মা থেকে সন্তানে জিন যাওয়ার সময় নিছক দৈবচয়নের ভুল দুর্বল নির্বাচনকেও ছাপিয়ে যেতে পারে। পরের দুই দশক ধরে ফিশার ও রাইট তুমুল বিতর্ক চালিয়েছেন: বিবর্তন কি কেবল নিখুঁত নির্বাচনী যন্ত্র, নাকি ছোট ছোট দলের ভাগ্যনির্ভর যাত্রা।',
+      },
+      {
+        id: 'gd-h2',
+        type: 'heading',
+        contentEn: '2. Inside the Gene Pool: Why Reproduction Is a Coin Flip',
+        contentBn: '২. জিন পুলের হিসাব: কেন প্রজনন এক ধরনের কয়েন টস',
+      },
+      {
+        id: 'gd-p3',
+        type: 'paragraph',
+        contentEn:
+          'To see why drift never needs malice or fitness differences to rewrite a genome, look at basic reproductive accounting. A diploid breeding population of effective size Ne carries 2Ne copies of every autosomal gene locus, meaning a single neutral allele sitting at frequency p represents 2Ne * p gene copies. When that generation produces the next generation, each offspring pulls chromosomes from parental gametes through meiosis and random fertilization, rather than photocopying exact parental ratios. Binomial sampling introduces an unavoidable generation-to-generation variance in allele frequency equal to Var(delta p) = p(1 - p) / (2Ne). When Ne reaches the millions, that fraction becomes microscopic noise, and selection keeps the steering wheel.',
+        contentBn:
+          'কোনো ফিটনেস পার্থক্য ছাড়াই কেন জেনেটিক ড্রিফট জিনোম বদলে দিতে পারে, তা বুঝতে প্রজননের সহজ হিসাব দেখাই যথেষ্ট। কার্যকর আকার Ne বিশিষ্ট একটি ডিপ্লয়েড জনসংখ্যায় প্রতিটি অটোজোমাল জিনের 2Ne সংখ্যক কপি থাকে। নতুন প্রজন্ম তৈরি হওয়ার সময় সন্তানরা নিখুঁত অনুপাত কপি করে না; বরং মিয়োসিস ও অনিশ্চিত নিষেকের মাধ্যমে দৈবচয়নে অ্যালিল পায়। এই বাইনোমিয়াল নমুনায়নের কারণে প্রতি প্রজন্মে অ্যালিল কম্পাঙ্কের ভেদাঙ্ক হয় p(1 - p) / (2Ne)। জনসংখ্যা লাখ লাখ হলে এই বিচ্যুতি প্রায় শূন্যের কোঠায় থাকে এবং প্রাকৃতিক নির্বাচন নিয়ন্ত্রণ ধরে রাখে।',
+      },
+      {
+        id: 'gd-p4',
+        type: 'paragraph',
+        contentEn:
+          'Shrink Ne to 20 or 50 breeding adults, however, and the denominator collapses. Even a beneficial mutation can disappear forever if the three individuals carrying it drown in a flash flood, miss a breeding tide, or simply hand down their homologous chromosome by fifty-fifty Mendelian chance. Conversely, a completely useless or mildly harmful allele can stumble upward step after step until it hits 100% frequency, a one-way door geneticists call fixation. Once an alternative allele drops to zero percent without fresh mutation or migration, no selection pressure can summon it back. Try the interactive Wright-Fisher laboratory directly below by sliding effective population size Ne down from 500 to 16 and watching how erratic the allele trajectories become.',
+        contentBn:
+          'কিন্তু Ne নেমে ২০ বা ৫০ জনে এলে হর ছোট হয়ে যায়, আর ভাগ্যের দোলন ভয়ানক বেড়ে যায়। যে তিনটি প্রাণীর দেহে একটি উপকারী মিউটেশন ছিল, তারা বন্যায় ভেসে গেলে বা মিয়োসিসে অন্য ক্রোমোজোমটি দিলে সেই উপকারী জিন চিরতরে বিলুপ্ত হতে পারে। উল্টো দিকে কোনো কাজের নয় এমন একটি অ্যালিলও কপালের জোরে ধাপে ধাপে ১০০% অর্থাৎ ফিক্সেশনে পৌঁছে যেতে পারে। মিউটেশন বা অভিবাসন ছাড়া ০% হয়ে যাওয়া কোনো অ্যালিলকে নির্বাচনও ফিরিয়ে আনতে পারে না। নিচের ইন্টারেক্টিভ রাইট-ফিশার ল্যাবে Ne কমিয়ে দিয়ে দেখুন কীভাবে অ্যালিলের পথ এলোমেলো হয়ে যায়।',
+      },
+      {
+        id: 'gd-lab-wf',
+        type: 'paragraph',
+        contentEn: '[lab:wright-fisher]',
+        contentBn: '[lab:wright-fisher]',
+      },
+      {
+        id: 'gd-h3',
+        type: 'heading',
+        contentEn: '3. Peter Buri’s 107 Glass Bottles of Fruit Flies (1956)',
+        contentBn: '৩. ১৯৫৬ সালের সেই পরীক্ষা: পিটার বুরির ১০৭ বোতল ফলের মাছি',
+      },
+      {
+        id: 'gd-img-fly',
+        type: 'image',
+        url: './blog-drift/drosophila.jpg',
+        contentEn:
+          'Drosophila melanogaster: Peter Buri bred 107 replicate lines of 16 flies for 19 generations under identical lab conditions, watching allele frequencies drift apart by sampling luck alone (Buri, 1956). Photo via Wikimedia Commons.',
+        contentBn:
+          'ড্রসোফিলা মেলানোগাস্টার: ১৯৫৬ সালে পিটার বুরি একই ল্যাব পরিবেশে ১৬টি করে মাছি নিয়ে ১০৭টি আলাদা বোতলে ১৯ প্রজন্ম প্রজনন করিয়ে দেখিয়েছিলেন, কোনো নির্বাচন ছাড়াই শুধু ভাগ্যের ফেরে অ্যালিল স্থায়ী বা বিলুপ্ত হয়। ছবি: উইকিমিডিয়া কমন্স।',
+      },
+      {
+        id: 'gd-p5',
+        type: 'paragraph',
+        contentEn:
+          'For years skeptics complained that Sewall Wright’s random walk lived mostly inside chalk equations on blackboards rather than real animals. In 1956, Swiss-born geneticist Peter Buri answered with one of the cleanest experiments ever run in evolutionary biology. Buri filled 107 separate glass culture bottles with fruit flies (Drosophila melanogaster) carrying two nearly neutral eye-color alleles, bw and bw75. Every single bottle started from the exact same genetic recipe: 8 males and 8 females (N = 16), all heterozygotes, giving every replicate an initial allele frequency of exactly 50% and 32 gene copies per generation. All 107 bottles shared identical food, temperature, and humidity inside the same room.',
+        contentBn:
+          'বহু বছর ধরে সমালোচকরা বলতেন, রাইটের দৈবচয়ন কেবল ব্ল্যাকবোর্ডের সমীকরণেই সীমাবদ্ধ। ১৯৫৬ সালে জিনতত্ত্ববিদ পিটার বুরি ফলের মাছি (Drosophila melanogaster) দিয়ে বিবর্তনবিজ্ঞানের অন্যতম পরিচ্ছন্ন পরীক্ষাটি চালান। তিনি চোখের রঙের দুটি প্রায়-নিরপেক্ষ অ্যালিল (bw ও bw75) নিয়ে ১০৭টি আলাদা কাচের বোতলে মাছি রাখেন। প্রতিটি বোতল ঠিক একই শর্তে শুরু হয়েছিল: ৮টি পুরুষ ও ৮টি স্ত্রী মাছি (N = 16), সবাই হেটেরোজাইগাস, অর্থাৎ শুরুতে অ্যালিল কম্পাঙ্ক ছিল পুরোপুরি ৫০% এবং প্রতিটি প্রজন্মে মোট ৩২টি জিন কপি। সবগুলো বোতলের খাবার, তাপমাত্রা ও আর্দ্রতা ছিল হুবহু এক।',
+      },
+      {
+        id: 'gd-p6',
+        type: 'paragraph',
+        contentEn:
+          'At every generation, Buri simply reached into each bottle, selected 8 males and 8 females at random without peeking for eye brightness or vigor, and transferred them to start the next round. After 19 generations, those 107 identical twin populations had scattered into chaos. Instead of clustering neatly around 50%, bottle allele frequencies flattened out and smashed against both walls: dozens of bottles hit 0% and lost bw75 permanently, while dozens of other bottles hit 100% and fixed bw75, with average heterozygosity decaying along Ht = H0 * (1 - 1 / (2Ne))^t. Nobody in those bottles outcompeted anyone else; small-room lottery draws slowly emptied variation out of every line. You can run Buri’s 107-bottle experiment and real-world bottleneck crashes below.',
+        contentBn:
+          'প্রতি প্রজন্মে বুরি প্রতিটি বোতল থেকে সম্পূর্ণ দৈবচয়নে ৮টি পুরুষ ও ৮টি স্ত্রী মাছি বেছে পরের প্রজন্ম শুরু করতেন। ১৯ প্রজন্ম পর দেখা গেল, শুরুতে অভিন্ন থাকা ১০৭টি দল সম্পূর্ণ এলোমেলো দিকে ছড়িয়ে পড়েছে। ৫০% এর আশপাশে থাকার বদলে বহু বোতল ০% এ পৌঁছে একটি অ্যালিল চিরতরে হারিয়েছে, আবার বহু বোতল ১০০% এ পৌঁছে অন্যটিকে স্থায়ী করেছে। গড় হেটেরোজাইগোসিটিও Ht = H0 * (1 - 1 / (2Ne))^t সূত্র মেনে কমে গেছে। নিচের সিমুলেশনে আপনি নিজেই বুরির ১০৭ বোতলের পরীক্ষা এবং প্রাকৃতিক বটলনেক চালিয়ে দেখতে পারবেন।',
+      },
+      {
+        id: 'gd-lab-sim',
+        type: 'paragraph',
+        contentEn: '[lab:drift-bottleneck]',
+        contentBn: '[lab:drift-bottleneck]',
+      },
+      {
+        id: 'gd-h4',
+        type: 'heading',
+        contentEn: '4. When Catastrophe Shrinks the Guest List: Elephant Seals and Cheetahs',
+        contentBn: '৪. দুর্যোগ যখন অতিথি তালিকা ছোট করে: এলিফ্যান্ট সিল ও চিতার জিনগত ক্ষত',
+      },
+      {
+        id: 'gd-p7',
+        type: 'paragraph',
+        contentEn:
+          'In nature, genetic drift makes its loudest entrance right after disaster strikes, through two demographic squeezes called bottlenecks and founder effects. Consider the northern elephant seal (Mirounga angustirostris) along the Pacific coast of North America. During the late nineteenth century, industrial sealers hunted the species so relentlessly for blubber oil that biologists once feared it extinct, with survivors crashing down to roughly 20 to 100 animals on Guadalupe Island around the 1890s. Strict international protection later allowed the species to rebound past 200,000 individuals today. On ecological population charts, the comeback looks triumphant; in their DNA, however, Michael Bonnell and Robert Selander (1974) and later A. Rus Hoelzel and colleagues (1993) found strikingly low genetic diversity across loci compared with southern elephant seals that escaped near-extinction.',
+        contentBn:
+          'প্রকৃতিতে জেনেটিক ড্রিফটের সবচেয়ে বড় নাটক মঞ্চস্থ হয় বিপর্যয়ের পরপরই, বটলনেক ও ফাউন্ডার এফেক্টের মাধ্যমে। উত্তর প্রশান্ত মহাসাগরের নর্দার্ন এলিফ্যান্ট সিলের কথাই ধরুন। উনিশ শতকের শেষভাগে তেলের লোভে নির্বিচার শিকারের ফলে এদের সংখ্যা নামতে নামতে আনুমানিক মাত্র ২০ থেকে ১০০টিতে ঠেকেছিল। পরে কঠোর আইনি সুরক্ষায় আজ এদের সংখ্যা ২ লাখ ছাড়িয়েছে। সংখ্যার হিসেবে এটি দারুণ পুনরুদ্ধার মনে হলেও, বনেল ও সেল্যান্ডার (১৯৭৪) এবং হোয়েলজেল ও সহকর্মীরা (১৯৯৩) ডিএনএ পরীক্ষা করে দেখান যে সাউদার্ন এলিফ্যান্ট সিলের তুলনায় এদের জিনগত বৈচিত্র্য এখনো আশঙ্কাজনকভাবে কম। কারণ আজকের সব সিল ওই মুষ্টিমেয় বেঁচে থাকা প্রাণীগুলোরই বংশধর।',
+      },
+      {
+        id: 'gd-img-cheetah',
+        type: 'image',
+        url: './blog-drift/cheetah-bottleneck.jpg',
+        contentEn:
+          'African cheetah (Acinonyx jubatus): a classic wild carnivore shaped by historic population bottlenecks leaving remarkably uniform immune loci (O’Brien et al., 1985). Photo via Wikimedia Commons.',
+        contentBn:
+          'আফ্রিকান চিতা (Acinonyx jubatus): ঐতিহাসিক পপুলেশন বটলনেকের ফলে যাদের জিনোম ও রোগপ্রতিরোধী এমএইচসি জিনে চরম সমরূপতা দেখা যায় (ও’ব্রায়েন ও অন্যান্য, ১৯৮৫)। ছবি: উইকিমিডিয়া কমন্স।',
+      },
+      {
+        id: 'gd-p8',
+        type: 'paragraph',
+        contentEn:
+          'Cheetahs (Acinonyx jubatus) carry an even weirder forensic clue from historical bottlenecks. When Stephen O’Brien and collaborators (1985) examined enzyme loci and performed reciprocal skin grafts between unrelated wild cheetahs, many grafts were accepted without rapid acute rejection because the animals shared nearly identical major histocompatibility complex (MHC) alleles. Once a population squeezes through a narrow demographic doorway, the survivors’ genes form the entire palette available to future generations, leaving the species vulnerable to novel pathogens even after census numbers recover.',
+        contentBn:
+          'চিতাবাঘের (Acinonyx jubatus) জিনোমেও অতীতের সংকটের এক অদ্ভুত প্রমাণ মেলে। ১৯৮৫ সালে স্টিফেন ও’ব্রায়েন এবং তাঁর দল দেখিয়েছিলেন, একেবারেই অনাত্মীয় দুটি চিতার মধ্যে ত্বক প্রতিস্থাপন করলেও অনেক সময় তীব্র অঙ্গ-প্রত্যাখ্যান ঘটে না, কারণ অতীতের বটলনেকের কারণে এদের রোগপ্রতিরোধী এমএইচসি জিন প্রায় একই রকম হয়ে গেছে। জনসংখ্যা সংখ্যায় ফিরে এলেও হারিয়ে যাওয়া বৈচিত্র্য সহজে ফেরে না।',
+      },
+      {
+        id: 'gd-h5',
+        type: 'heading',
+        contentEn: '5. Pingelap, 1775: How a Typhoon Rewrote Color Vision',
+        contentBn: '৫. পিঙ্গেলাপ, ১৭৭৫: একটি ঘূর্ণিঝড় যেভাবে পুরো দ্বীপের রঙ দেখা বদলে দিল',
+      },
+      {
+        id: 'gd-img-pingelap',
+        type: 'image',
+        url: './blog-drift/pingelap-atoll.png',
+        contentEn:
+          'Pingelap Atoll, Federated States of Micronesia: Typhoon Lengkieki in 1775 reduced the island to roughly 20 survivors, driving a textbook founder-effect surge in autosomal recessive achromatopsia (CNGB3). Aerial view via Wikimedia Commons / NASA.',
+        contentBn:
+          'মাইক্রোনেশিয়ার পিঙ্গেলাপ অ্যাটল: ১৭৭৫ সালের ঘূর্ণিঝড়ে প্রায় ২০ জন টিকে থাকায় বিরল অটোজোমাল রিসেসিভ বর্ণান্ধতা (CNGB3) দ্বীপে নাটকীয় হারে বেড়ে যায়। ছবি: উইকিমিডিয়া কমন্স / নাসা।',
+      },
+      {
+        id: 'gd-p9',
+        type: 'paragraph',
+        contentEn:
+          'One of the clearest human examples of genetic drift comes from Pingelap, a tiny ring-shaped coral atoll in Micronesia. Around 1775, Typhoon Lengkieki devastated the island and left roughly 20 survivors to rebuild the entire community. Outside Pingelap, complete autosomal recessive achromatopsia, a condition caused by loss of cone photoreceptor function that leaves people seeing in shades of gray with severe light sensitivity, affects roughly 1 in 30,000 individuals worldwide. Yet by sheer demographic luck, at least one of Pingelap’s post-typhoon survivors carried a rare recessive missense allele in the CNGB3 gene mapped later by Val Sheffield’s group (1998). As those few families rebuilt the population, the once-obscure mutation surfed upward until 5% to 10% of islanders exhibited complete color blindness and roughly one in three carried a hidden copy. Natural selection never favored photophobia; a storm simply shrank the guest list until a private family variant became public island heritage.',
+        contentBn:
+          'মানব ইতিহাসে জেনেটিক ড্রিফটের সবচেয়ে স্পষ্ট উদাহরণগুলোর একটি রয়েছে প্রশান্ত মহাসাগরের ক্ষুদ্র প্রবালদ্বীপ পিঙ্গেলাপে। ১৭৭৫ সালের দিকে ভয়াবহ ল্যাংকিয়েকি ঘূর্ণিঝড়ের পর দ্বীপে মাত্র প্রায় ২০ জন মানুষ বেঁচে ছিলেন। পৃথিবীর বাকি অংশে সম্পূর্ণ বর্ণান্ধতা বা অ্যাক্রোম্যাটোপসিয়া (যেখানে মানুষ শুধু সাদা-কালো ছায়ায় দেখে এবং তীব্র আলোয় কষ্ট পায়) গড়ে ৩০,০০০ জনে মাত্র ১ জনের হয়। কিন্তু কাকতালীয়ভাবে ওই টিকে থাকা মানুষদের মধ্যে একজন CNGB3 জিনের একটি বিরল রিসেসিভ মিউটেশন বহন করছিলেন। দ্বীপটি যখন ওই স্বল্পসংখ্যক পরিবার থেকে পুনরায় গড়ে উঠল, তখন দুর্লভ ওই জিন ছড়িয়ে পড়ে দ্বীপের ৫% থেকে ১০% বাসিন্দা সম্পূর্ণ বর্ণান্ধ হয়ে জন্ম নিতে লাগল এবং প্রায় প্রতি তিনজনে একজন বাহক হয়ে গেল। প্রাকৃতিক নির্বাচন কখনোই দৃষ্টিশক্তি কমাতে চায়নি; এক রাতের ঝড় কেবল বংশগতির লটারি ঘুরিয়ে দিয়েছিল।',
+      },
+      {
+        id: 'gd-h6',
+        type: 'heading',
+        contentEn: '6. Motoo Kimura’s 1968 Plot Twist: Neutral Theory and the Molecular Clock',
+        contentBn: '৬. ১৯৬৮ সালে মোতু কিমুরার চমক: নিউট্রাল থিওরি ও আণবিক ঘড়ি',
+      },
+      {
+        id: 'gd-p10',
+        type: 'paragraph',
+        contentEn:
+          'If Fisher and Wright argued over small populations, Japanese theoretician Motoo Kimura stunned everyone in 1968 by arguing that drift rules most of molecular evolution even in huge populations. As biochemists began comparing hemoglobin and cytochrome c sequences across vertebrates, they were bewildered by how many amino-acid substitutions accumulated per million years. Kimura pointed out that purifying selection could never pay the genetic cost of selectively driving that many simultaneous sweeps. Instead, he showed that most DNA mutations reaching fixation are functionally neutral, meaning they barely alter fitness and glide or sink by drift alone. When a neutral mutation arises in a diploid population of size Ne, its starting frequency 1 / (2Ne) equals its exact probability of eventual fixation. Multiply the total number of new neutral mutations appearing across all individuals per generation (2Ne * mu) by each mutant’s fixation odds (1 / (2Ne)), and Ne cancels cleanly out of the equation, leaving an average substitution rate k equal strictly to the mutation rate mu. That mathematical cancellation turned genetic drift into the ticking engine of the molecular clock, allowing bioinformaticians to calibrate divergence dates from primates to viruses (tab three of the simulator above lets you slide Ne and watch k stay pinned to mu).',
+        contentBn:
+          'রাইট আর ফিশার যেখানে ছোট জনসংখ্যা নিয়ে বিতর্ক করছিলেন, ১৯৬৮ সালে জাপানি বিজ্ঞানী মোতু কিমুরা নেচার পত্রিকায় পুরো ক্ষেত্রটিকেই চমকে দিলেন। তিনি দেখালেন, বিশাল জনসংখ্যার ক্ষেত্রেও ডিএনএ এবং প্রোটিন স্তরের বেশিরভাগ পরিবর্তন প্রাকৃতিক নির্বাচনের বদলে জেনেটিক ড্রিফটের মাধ্যমেই ঘটে। তাঁর নিউট্রাল থিওরি অনুযায়ী, নতুন সৃষ্ট বেশিরভাগ মিউটেশন জীবের ফিটনেসে তেমন প্রভাব ফেলে না। Ne আকারের একটি ডিপ্লয়েড জনসংখ্যায় একটি নতুন নিরপেক্ষ মিউটেশনের শুরুর কম্পাঙ্ক 1 / (2Ne), এবং শেষ পর্যন্ত স্থায়ী হওয়ার সম্ভাবনাও ঠিক 1 / (2Ne)। প্রতি প্রজন্মে মোট নতুন নিরপেক্ষ মিউটেশনের সংখ্যা (2Ne * mu)-কে প্রতিটি মিউটেশনের স্থায়ী হওয়ার সম্ভাবনা 1 / (2Ne) দিয়ে গুণ করলে Ne সম্পূর্ণ কেটে যায়, আর চূড়ান্ত প্রতিস্থাপন হার k হয় সরাসরি মিউটেশন হার mu-এর সমান। এই সহজ কাটাকাটিই আধুনিক বায়োইনফরমেটিক্সের আণবিক ঘড়ি বা মলিকিউলার ক্লকের ভিত্তি।',
+      },
+      {
+        id: 'gd-h7',
+        type: 'heading',
+        contentEn: '7. Why Blind Luck Still Decides Who Survives Today',
+        contentBn: '৭. আধুনিক সংরক্ষণ ও জিনোমিক্সে কেন অন্ধ ভাগ্যের হিসাব এখনো জরুরি',
+      },
+      {
+        id: 'gd-p11',
+        type: 'paragraph',
+        contentEn:
+          'Genetic drift is no historical museum piece tucked inside old fruit-fly papers. Wildlife conservationists rescuing fragmented tiger reserves, island birds, or captive breeding colonies routinely calculate effective population size Ne rather than raw headcount, because 500 census animals dominated by a handful of breeders can behave genetically like a population of 40 and bleed diversity every generation. Meanwhile, viral epidemiologists watching SARS-CoV-2 or influenza jump from host to host see narrow transmission bottlenecks randomly amplify hitchhiking variants between patients before natural selection even finishes testing them. Evolution has never been a clean meritocracy of the fittest; at finite scale, natural selection has always had to share the microphone with blind statistical luck.',
+        contentBn:
+          'জেনেটিক ড্রিফট কেবল পুরোনো বইয়ের তত্ত্ব নয়। আজকের বন্যপ্রাণী সংরক্ষণবিদরা যখন বিচ্ছিন্ন বাঘের আবাস বা বিপন্ন দ্বীপ-পাখি রক্ষা করতে চান, তখন মোট প্রাণী সংখ্যার চেয়ে কার্যকর জনসংখ্যা Ne হিসাব করেন; কারণ কাগজে-কলমে ৫০০ প্রাণী থাকলেও প্রজননে অল্প কয়টি প্রাণী অংশ নিলে জিন পুল দ্রুত সংকুচিত হয়ে পড়ে। একইভাবে ভাইরাস এক শরীর থেকে আরেক শরীরে ছড়ানোর সময়ও সরু ট্রান্সমিশন বটলনেক দিয়ে যায়, যেখানে ভাগ্যের ফেরে কিছু মিউটেশন দ্রুত আধিপত্য পায়। প্রকৃতিতে বিবর্তন কখনোই কেবল শ্রেষ্ঠদের প্রতিযোগিতা ছিল না; বরং প্রতিটি সসীম জনসংখ্যায় প্রাকৃতিক নির্বাচনকে চিরকালই অন্ধ ভাগ্যের সাথে মঞ্চ ভাগ করে নিতে হয়েছে।',
+      },
+    ],
+    references: [
+      'Fisher, R. A. (1930). The Genetical Theory of Natural Selection. Clarendon Press, Oxford.',
+      'Wright, S. (1931). Evolution in Mendelian populations. Genetics, 16(2), 97-159.',
+      'Buri, P. (1956). Gene frequency in small populations of mutant Drosophila. Evolution, 10(4), 367-402.',
+      'Bonnell, M. L., & Selander, R. K. (1974). Elephant seals: Genetic variation and near extinction. Science, 184(4139), 908-909.',
+      'O’Brien, S. J., Roelke, M. E., Marker, L., Newman, A., Winkler, C. A., Meltzer, D., Colly, L., Evermann, J. F., Bush, M., & Wildt, D. E. (1985). Genetic basis for species vulnerability in the cheetah. Science, 227(4693), 1428-1434.',
+      'Sheffield, V. C. (1998) / Kohl, S., et al. (2000). Mapping and CNGB3 mutations in Pingelapese achromatopsia. American Journal of Human Genetics.',
+      'Kimura, M. (1968). Evolutionary rate at the molecular level. Nature, 217(5129), 624-626.',
+    ],
+    referenceUrls: [
+      'https://doi.org/10.5962/bhl.title.27468',
+      'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1201091/',
+      'https://doi.org/10.1111/j.1558-5646.1956.tb02864.x',
+      'https://doi.org/10.1126/science.184.4139.908',
+      'https://doi.org/10.1126/science.2983425',
+      'https://doi.org/10.1093/hmg/9.14.2107',
+      'https://doi.org/10.1038/217624a0',
+    ],
+    relatedChapterId: 'evo-ch1',
+    relatedLabel: 'Ch. 1 · Wright-Fisher Drift, Selection & Bottlenecks',
+    relatedLabelBn: 'অধ্যায় ১ · রাইট-ফিশার ড্রিফট, নির্বাচন ও বটলনেক',
+    tags: ['genetic drift', 'neutral theory', 'bottleneck', 'founder effect', 'buri 1956', 'pingelap'],
+    tagsBn: ['জেনেটিক ড্রিফট', 'নিউট্রাল তত্ত্ব', 'বটলনেক', 'ফাউন্ডার এফেক্ট', 'বুরি ১৯৫৬'],
+  },
+  {
     id: 'kolkata-hotel-mystery-fact-vs-theory',
     date: '2026-12-08',
     readMinutes: 4,

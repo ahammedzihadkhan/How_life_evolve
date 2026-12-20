@@ -256,13 +256,51 @@
     {
       "id": "does-not-affect-daily-life",
       "myth": "Evolution is just an abstract history debate with no effect on health, food, or everyday life.",
-      "shortAnswer": "Every antibiotic pill, seasonal vaccine, pest-resistant crop, and cancer tumor protocol depends directly on evolutionary dynamics.",
-      "evidenceStory": "Stop taking your prescribed antibiotics on Day 4 because your fever is gone, and the toughest mutant bacteria left inside your throat multiply without competition. Grow the exact same crop monoculture for decades, and fungal spores evolve to unlock its leaves. Modern hospitals and public health agencies run genomic phylogenies daily to spot rising pathogen lineages before outbreaks spread.",
+      "shortAnswer": "Hospital infection control, seasonal flu vaccines, agricultural disease protection, and cancer combination therapy all depend on tracking evolution in real time.",
+      "evidenceStory": "Antibiotics do not force bacteria to mutate on purpose; instead, drugs act as a selective filter. Inside a large infection, rare bacteria may already carry random mutations or plasmids (such as beta-lactamase enzymes or modified target proteins) that let them tolerate a drug. When an antibiotic kills off all sensitive neighbors, those surviving mutants inherit the food and space and multiply rapidly. Unnecessary prescriptions, farm overuse, and interrupted treatment of persistent infections like tuberculosis speed up this evolutionary sweep.",
+      "photo": {
+        "src": "./images/myths/antibiotic-resistance-plate.jpg",
+        "alt": "Two Petri dishes showing Kirby-Bauer antibiotic disk diffusion tests comparing susceptible bacteria on the left with resistant bacteria on the right.",
+        "caption": "Real hospital susceptibility plates. On the left plate, dark clear halos around each white antibiotic disk show that the drug killed the susceptible bacteria. On the right plate, evolved resistant bacteria grow right up to the edges of the bottom-right antibiotic disks without clearing.",
+        "credit": "Photo: Graham Beards / Wikimedia Commons (CC BY-SA 4.0)"
+      },
+      "realLifeExamples": [
+        {
+          "domain": "Hospital Medicine",
+          "title": "From Penicillin to MRSA (1941-1961)",
+          "detail": "Staphylococcus aureus evolved penicillin resistance within four years of the drug entering hospitals. Methicillin replaced it, and methicillin-resistant S. aureus (MRSA) appeared just two years later in 1961 via the mecA gene, pushing clinics toward multidrug regimens for stubborn infections such as multidrug-resistant tuberculosis (MDR-TB)."
+        },
+        {
+          "domain": "Seasonal Vaccines",
+          "title": "Annual Flu and WHO Genomic Trees",
+          "detail": "Influenza A viruses (H1N1 and H3N2) accumulate tiny surface mutations each winter (antigenic drift) that bypass last year's antibodies. Twice a year, World Health Organization labs build viral phylogenetic trees from thousands of hospital swabs to pick which rising clades go into the next flu vaccine."
+        },
+        {
+          "domain": "Global Food Supply",
+          "title": "Gros Michel and Cavendish Bananas",
+          "detail": "Export banana plantations relied on one genetic clone, Gros Michel, until the soil fungus Fusarium Tropical Race 1 evolved to wipe out farms across Central America in the 1950s. Growers switched to the resistant Cavendish clone, which is now facing a newly evolved fungal lineage called Tropical Race 4 (TR4)."
+        },
+        {
+          "domain": "Cancer Oncology",
+          "title": "Clonal Selection Inside Tumors",
+          "detail": "A growing tumor contains billions of competing mutated cells rather than identical clones. Giving a single targeted drug can wipe out sensitive tumor cells while leaving one pre-existing resistant subclone to regrow, which is why modern oncology pairs combination therapies and evolutionary adaptive schedules."
+        }
+      ],
       "citations": [
         {
           "num": 1,
           "text": "Baym, M. et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. Science, 353(6304), 1147-1151.",
           "url": "https://doi.org/10.1126/science.aag0822"
+        },
+        {
+          "num": 2,
+          "text": "Llewelyn, M. J. et al. (2017). The antibiotic course has had its day. BMJ, 358, j3418.",
+          "url": "https://doi.org/10.1136/bmj.j3418"
+        },
+        {
+          "num": 3,
+          "text": "Ordonez, N. et al. (2015). Worse Comes to Worst: Bananas and Panama Disease-When Plant and Pathogen Clones Meet. PLOS Pathogens, 11(11), e1005197.",
+          "url": "https://doi.org/10.1371/journal.ppat.1005197"
         }
       ]
     }

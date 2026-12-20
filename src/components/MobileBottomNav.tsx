@@ -35,6 +35,12 @@ interface MobileBottomNavProps {
   onOpenTeachLearn: () => void;
   onOpenCommons?: () => void;
   onOpenProofTab: (tab: ProofSectionTab) => void;
+  onOpenRoadmaps?: (roadmapId?: string) => void;
+  onOpenFeed?: () => void;
+  onOpenPapers?: () => void;
+  onOpenSaved?: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
   showVisualMap: boolean;
   onToggleVisualMap: () => void;
   showBlog: boolean;
@@ -66,6 +72,12 @@ export function MobileBottomNav({
   onOpenTeachLearn,
   onOpenCommons,
   onOpenProofTab,
+  onOpenRoadmaps,
+  onOpenFeed,
+  onOpenPapers,
+  onOpenSaved,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
   showVisualMap,
   onToggleVisualMap,
   showBlog,
@@ -174,7 +186,7 @@ export function MobileBottomNav({
       {activeSheet === 'more' && (
         <div
           role="dialog"
-          aria-label={isBn ? 'আরও ও সব বই' : 'Explore & All Books'}
+          aria-label={isBn ? 'এক্সপ্লোর ও রিসোর্স' : 'Explore & Resources'}
           className="surface-card mobile-bottom-sheet fixed inset-x-2.5 bottom-[calc(52px+env(safe-area-inset-bottom,0px))] z-50 space-y-3.5 overflow-y-auto rounded-[18px] p-3.5 lg:hidden"
           style={{ boxShadow: 'var(--shadow-popover)' }}
         >
@@ -182,7 +194,7 @@ export function MobileBottomNav({
           <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
               <LayoutGrid className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
-              <span>{isBn ? 'এক্সপ্লোর, ল্যাব ও সব বই' : 'Explore, Labs & Books'}</span>
+              <span>{isBn ? 'এক্সপ্লোর, ল্যাব ও রিসোর্স' : 'Explore, Labs & Resources'}</span>
             </div>
             <button
               type="button"
@@ -200,6 +212,117 @@ export function MobileBottomNav({
               {isBn ? 'ল্যাব, নিউজ ও রিসোর্স' : 'Explore & Labs'}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
+              {onOpenPapers && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenPapers();
+                    closeSheets();
+                  }}
+                  className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
+                  style={
+                    activeView === 'papers'
+                      ? {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-ink)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-raised)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-primary)',
+                        }
+                  }
+                >
+                  <BookOpen className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                  <span className="truncate">{isBn ? 'গবেষণাপত্র' : 'Papers'}</span>
+                </button>
+              )}
+
+              {onOpenSaved && actor.role !== 'visitor' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenSaved();
+                    closeSheets();
+                  }}
+                  className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
+                  style={
+                    activeView === 'saved'
+                      ? {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-ink)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-raised)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-primary)',
+                        }
+                  }
+                >
+                  <BookOpen className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                  <span className="truncate">{isBn ? 'সংরক্ষিত' : 'Saved'}</span>
+                </button>
+              )}
+
+              {onOpenFeed && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenFeed();
+                    closeSheets();
+                  }}
+                  className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
+                  style={
+                    activeView === 'feed'
+                      ? {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-ink)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-raised)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-primary)',
+                        }
+                  }
+                >
+                  <FileText className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                  <span className="truncate">{isBn ? 'ফিড' : 'Feed'}</span>
+                </button>
+              )}
+
+              {onOpenNotifications && actor.role !== 'visitor' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenNotifications();
+                    closeSheets();
+                  }}
+                  className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
+                  style={
+                    activeView === 'notifications'
+                      ? {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-ink)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-raised)',
+                          borderColor: 'var(--hairline)',
+                          color: 'var(--ink-primary)',
+                        }
+                  }
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
+                  <span className="truncate">
+                    {isBn ? 'বিজ্ঞপ্তি' : 'Notifications'}
+                    {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount})` : ''}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -223,7 +346,7 @@ export function MobileBottomNav({
               >
                 <Library className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
                 <span className="truncate">
-                  {isBn ? `বই (${tracks.length})` : `Books (${tracks.length})`}
+                  {isBn ? `রিসোর্স (${tracks.length})` : `Resources (${tracks.length})`}
                 </span>
               </button>
 
@@ -349,12 +472,13 @@ export function MobileBottomNav({
               <button
                 type="button"
                 onClick={() => {
-                  onToggleVisualMap();
+                  if (onOpenRoadmaps) onOpenRoadmaps();
+                  else onToggleVisualMap();
                   closeSheets();
                 }}
                 className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
                 style={
-                  showVisualMap
+                  activeView === 'roadmaps' || showVisualMap
                     ? {
                         backgroundColor: 'var(--accent-soft)',
                         borderColor: 'var(--accent)',
@@ -368,7 +492,7 @@ export function MobileBottomNav({
                 }
               >
                 <Map className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
-                <span className="truncate">{isBn ? 'রোডম্যাপ' : 'Roadmap'}</span>
+                <span className="truncate">{isBn ? 'রোডম্যাপ' : 'Roadmaps'}</span>
               </button>
 
               <button

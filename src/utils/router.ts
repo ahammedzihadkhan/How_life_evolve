@@ -14,10 +14,17 @@ export type AppViewMode =
   | 'books'
   | 'chapter'
   | 'map'
+  | 'roadmaps'
+  | 'feed'
+  | 'papers'
+  | 'saved'
+  | 'notifications'
   | 'blog'
   | 'proof'
   | 'gossip'
   | 'auth'
+  | 'profile'
+  | 'onboarding'
   | 'blogger'
   | 'admin';
 
@@ -29,6 +36,10 @@ export interface ParsedRoute {
   evo101Unit?: string;
   treeRoomTab?: TreeRoomTab;
   gossipTopicId?: GossipTopicId;
+  handle?: string;
+  roadmapId?: string;
+  paperId?: string | null;
+  adminSection?: 'blogs' | 'reports' | 'users';
 }
 
 const VALID_PROOF_TABS = new Set<ProofSectionTab>([
@@ -47,8 +58,8 @@ const VALID_TREEROOM_TABS = new Set<TreeRoomTab>([
 
 const VALID_GOSSIP_TOPICS = new Set<GossipTopicId>(EVOLUTION_GOSSIP_ORDER);
 
-export function parseHashRoute(rawHash: string): ParsedRoute | null {
-  const cleaned = rawHash.replace(/^#\/?/, '').trim();
+function parseSegments(raw: string): ParsedRoute | null {
+  const cleaned = raw.replace(/^[#/]+/, '').replace(/\/+$/, '').trim();
   if (!cleaned) return null;
 
   const [segment, ...rest] = cleaned.split('/').filter(Boolean);
@@ -73,6 +84,7 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
       return { viewMode: 'teach' };
     case 'commons':
       return { viewMode: 'commons' };
+    case 'resources':
     case 'books':
       return { viewMode: 'books' };
     case 'chapter':
@@ -93,17 +105,84 @@ export function parseHashRoute(rawHash: string): ParsedRoute | null {
       };
     case 'roadmap':
       return { viewMode: 'map' };
+    case 'roadmaps':
+      return {
+        viewMode: 'roadmaps',
+        roadmapId: rest[0] ? decodeURIComponent(rest[0]) : undefined,
+      };
+    case 'feed':
+      return { viewMode: 'feed' };
+    case 'papers':
+      return {
+        viewMode: 'papers',
+        paperId: rest[0] ? decodeURIComponent(rest[0]) : null,
+      };
+    case 'saved':
+      return { viewMode: 'saved' };
+    case 'notifications':
+      return { viewMode: 'notifications' };
     case 'workbench':
       return { viewMode: 'chapter', chapterId: 'bioinfo-ch1' };
     case 'auth':
       return { viewMode: 'auth' };
+    case 'u':
+      if (!arg) return null;
+      return {
+        viewMode: 'profile',
+        handle: decodeURIComponent(rest[0]).replace(/^@+/, '').toLowerCase(),
+      };
+    case 'onboarding':
+      return { viewMode: 'onboarding' };
     case 'write':
       return { viewMode: 'blogger' };
-    case 'admin':
-      return { viewMode: 'admin' };
+    case 'admin': {
+      const sub = rest[0]?.toLowerCase();
+      const adminSection =
+        sub === 'blogs' || sub === 'reports' || sub === 'users' ? sub : undefined;
+      return { viewMode: 'admin', adminSection };
+    }
     default:
       return null;
   }
+}
+
+export function parseHashRoute(rawHash: string): ParsedRoute | null {
+  return parseSegments(rawHash.replace(/^#\/?/, ''));
+}
+
+export function parsePathRoute(rawPathname: string): ParsedRoute | null {
+  return parseSegments(rawPathname.replace(/^\/+/, ''));
+}
+
+export function buildRoutePath(route: ParsedRoute): string | null {
+  if (route.viewMode === 'profile') {
+    const clean = (route.handle ?? '').trim().replace(/^@+/, '').toLowerCase();
+    return clean ? `/u/${encodeURIComponent(clean)}` : '/onboarding';
+  }
+  if (route.viewMode === 'onboarding') {
+    return '/onboarding';
+  }
+  if (route.viewMode === 'roadmaps') {
+    return route.roadmapId
+      ? `/roadmaps/${encodeURIComponent(route.roadmapId)}`
+      : '/roadmaps';
+  }
+  if (route.viewMode === 'feed') {
+    return '/feed';
+  }
+  if (route.viewMode === 'papers') {
+    return route.paperId ? `/papers/${encodeURIComponent(route.paperId)}` : '/papers';
+  }
+  if (route.viewMode === 'saved') {
+    return '/saved';
+  }
+  if (route.viewMode === 'notifications') {
+    return '/notifications';
+  }
+  if (route.viewMode === 'admin' && route.adminSection) {
+    return `/admin/${route.adminSection}`;
+  }
+  return null;
 }
 
 export function buildRouteHash(route: ParsedRoute): string {
@@ -119,7 +198,7 @@ export function buildRouteHash(route: ParsedRoute): string {
     case 'commons':
       return '#/commons';
     case 'books':
-      return '#/books';
+      return '#/resources';
     case 'chapter':
       return route.chapterId ? `#/chapter/${encodeURIComponent(route.chapterId)}` : '#/chapter';
     case 'blog':
@@ -130,19 +209,41 @@ export function buildRouteHash(route: ParsedRoute): string {
       return `#/gossip/${route.gossipTopicId ?? 'genetic-drift'}`;
     case 'map':
       return '#/roadmap';
+    case 'roadmaps':
+      return route.roadmapId
+        ? `#/roadmaps/${encodeURIComponent(route.roadmapId)}`
+        : '#/roadmaps';
+    case 'feed':
+      return '#/feed';
+    case 'papers':
+      return route.paperId ? `#/papers/${encodeURIComponent(route.paperId)}` : '#/papers';
+    case 'saved':
+      return '#/saved';
+    case 'notifications':
+      return '#/notifications';
     case 'auth':
       return '#/auth';
+    case 'profile': {
+      const clean = (route.handle ?? '').trim().replace(/^@+/, '').toLowerCase();
+      return clean ? `#/u/${encodeURIComponent(clean)}` : '#/onboarding';
+    }
+    case 'onboarding':
+      return '#/onboarding';
     case 'blogger':
       return '#/write';
     case 'admin':
-      return '#/admin';
+      return route.adminSection ? `#/admin/${route.adminSection}` : '#/admin';
   }
 }
 
 export function getShareableUrl(route: ParsedRoute): string {
+  const path = buildRoutePath(route);
+  if (typeof window === 'undefined') return path ?? buildRouteHash(route);
+  if (path) {
+    return `${window.location.origin}${path}`;
+  }
   const hash = buildRouteHash(route);
-  if (typeof window === 'undefined') return hash;
-  return `${window.location.origin}${window.location.pathname}${hash}`;
+  return `${window.location.origin}/${hash}`;
 }
 
 export function readInitialRoute(): ParsedRoute | null {
@@ -154,10 +255,35 @@ export function readInitialRoute(): ParsedRoute | null {
   if (redirectRoute) {
     const parsed = parseHashRoute(redirectRoute);
     if (parsed) {
-      window.history.replaceState(null, '', `${window.location.pathname}${buildRouteHash(parsed)}`);
+      const cleanPath = buildRoutePath(parsed);
+      if (cleanPath) {
+        window.history.replaceState(null, '', cleanPath);
+      } else {
+        window.history.replaceState(null, '', `${window.location.pathname}${buildRouteHash(parsed)}`);
+      }
       return parsed;
     }
   }
 
-  return parseHashRoute(window.location.hash);
+  // Hash compatibility: redirect #/u/:handle and #/onboarding to clean path URLs
+  if (window.location.hash) {
+    const hashParsed = parseHashRoute(window.location.hash);
+    if (hashParsed) {
+      const cleanPath = buildRoutePath(hashParsed);
+      if (cleanPath) {
+        window.history.replaceState(null, '', cleanPath);
+      }
+      return hashParsed;
+    }
+  }
+
+  // Path routing support for /u/:handle and /onboarding (and direct route paths)
+  if (window.location.pathname && window.location.pathname !== '/') {
+    const pathParsed = parsePathRoute(window.location.pathname);
+    if (pathParsed) {
+      return pathParsed;
+    }
+  }
+
+  return null;
 }

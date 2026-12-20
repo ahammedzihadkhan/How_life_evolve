@@ -20,9 +20,11 @@ import {
   PenTool,
   PlaySquare,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Star,
 } from 'lucide-react';
+import { getEvolutionProof } from '../content/loader';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useResizablePane } from '../hooks/useResizablePane';
@@ -42,7 +44,6 @@ import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 import { EvolutionStoriesBar } from './EvolutionStoriesBar';
 import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
 import { MiniAlignmentBench } from './MiniAlignmentBench';
-import { OneZoomExplorer } from './OneZoomExplorer';
 import { ResizeSash } from './ResizeSash';
 import { SocialDiscoveryFeed } from './SocialDiscoveryFeed';
 import { YouTubeEmbed } from './YouTubeEmbed';
@@ -56,6 +57,7 @@ interface HomePageProps {
   onSelectTrack: (trackId: TrackId) => void;
   onOpenBooks?: () => void;
   onOpenRoadmap: () => void;
+  onOpenRoadmaps?: (roadmapId?: string) => void;
   onOpenBlog: (postId?: string) => void;
   onOpenProof?: (tab?: ProofSectionTab) => void;
   onOpenEvo101?: (unitId?: string) => void;
@@ -175,6 +177,7 @@ export function HomePage({
   onSelectTrack,
   onOpenBooks,
   onOpenRoadmap,
+  onOpenRoadmaps,
   onOpenBlog,
   onOpenProof,
   onOpenEvo101,
@@ -186,6 +189,7 @@ export function HomePage({
 }: HomePageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { myths: topMyths } = getEvolutionProof(lang);
   const {
     actor,
     allPosts,
@@ -309,9 +313,7 @@ export function HomePage({
       if (onOpenOneZoom) {
         onOpenOneZoom();
       } else {
-        document
-          .getElementById('onezoom-life-tree')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        onOpenBooks?.();
       }
     } else if (target === 'ltee') {
       onOpenProof?.('experiments');
@@ -567,11 +569,11 @@ export function HomePage({
 
                   <button
                     type="button"
-                    onClick={onOpenRoadmap}
+                    onClick={() => (onOpenRoadmaps ? onOpenRoadmaps() : onOpenRoadmap())}
                     className="btn-transition inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-[#cfd6ce] hover:text-[#f8f5ef]"
                   >
                     <Compass className="h-4 w-4" strokeWidth={1.6} />
-                    <span>{isBn ? 'পুরো সিলেবাস' : 'Syllabus'}</span>
+                    <span>{isBn ? 'শেখার রোডম্যাপ' : 'Learning Roadmaps'}</span>
                   </button>
                 </div>
               </div>
@@ -697,9 +699,11 @@ export function HomePage({
           <button
             type="button"
             onClick={() => {
-              document
-                .getElementById('onezoom-life-tree')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              if (onOpenOneZoom) {
+                onOpenOneZoom();
+              } else {
+                onOpenBooks?.();
+              }
             }}
             className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--inv-hairline)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[#efe9e0] hover:bg-white/[0.1] hover:border-[#54b986]/50"
           >
@@ -726,6 +730,15 @@ export function HomePage({
                 <Dna className="h-3 w-3 text-[#6ed49f]" strokeWidth={1.7} />
                 <span>{isBn ? 'অ্যান্টিবায়োটিক ও ডিএনএ ল্যাব' : 'Antibiotic & DNA Labs'}</span>
                 <ArrowRight className="h-2.5 w-2.5 opacity-60" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenProof('myths')}
+                className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[#f59e0b]/45 bg-[#f59e0b]/15 px-2.5 py-1.5 text-[11px] font-medium text-[#fde68a] hover:bg-[#f59e0b]/25"
+              >
+                <ShieldAlert className="h-3 w-3 text-[#fbbf24]" strokeWidth={1.8} />
+                <span>{isBn ? '১০টি মিথ খণ্ডন' : '10 Myth Busters'}</span>
+                <ArrowRight className="h-2.5 w-2.5 opacity-75" />
               </button>
             </>
           )}
@@ -1146,9 +1159,9 @@ export function HomePage({
   ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-none px-2.5 py-3 sm:px-5 sm:py-6 lg:px-6 chapter-enter">
+    <div className="mx-auto w-full max-w-none px-2 py-3 sm:px-3 sm:py-5 lg:px-3.5 chapter-enter">
       <div
-        className="home-resizable-grid grid grid-cols-1 gap-4 sm:gap-5 lg:gap-2 lg:items-start"
+        className="home-resizable-grid grid grid-cols-1 gap-3 sm:gap-4 lg:gap-1 lg:items-start"
         style={
           {
             '--home-left-w': `${homeLeftWidth}px`,
@@ -1332,6 +1345,84 @@ export function HomePage({
           )}
 
           {/* ============================================================
+              MYTH BUSTERS SPOTLIGHT STRIP
+             ============================================================ */}
+          <section
+            aria-label={isBn ? 'বিবর্তন মিথ বাস্টার' : 'Evolution Myth Busters'}
+            className="rounded-[16px] border border-[var(--accent-amber)]/40 bg-[var(--bg-card)] p-4 sm:p-5 space-y-3.5"
+            style={{ boxShadow: 'var(--shadow-sm)' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[var(--hairline)]">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-0.5 font-code text-[11px] font-medium"
+                    style={{
+                      backgroundColor: 'var(--accent-amber-soft)',
+                      color: 'var(--accent-amber)',
+                    }}
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    <span>{isBn ? 'মিথ বাস্টার · ১০টি ভুল ধারণার জবাব' : 'Myth Busters · 10 Myths Debunked'}</span>
+                  </span>
+                </div>
+                <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
+                  {isBn
+                    ? 'বিবর্তন সম্পর্কে সবচেয়ে প্রচলিত ভুল ধারণাগুলো ভেঙে দিন'
+                    : 'Common Evolution Myths Answered with Real Evidence'}
+                </h2>
+              </div>
+
+              {onOpenProof && (
+                <button
+                  type="button"
+                  onClick={() => onOpenProof('myths')}
+                  className="btn-transition inline-flex items-center gap-1.5 rounded-[9px] px-3.5 py-2 text-xs font-medium"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }}
+                >
+                  <span>{isBn ? 'সব ১০টি মিথ পড়ুন' : 'Open All 10 Myths'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {topMyths.slice(0, 3).map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onOpenProof?.('myths')}
+                  className="btn-transition card-interactive flex flex-col justify-between gap-2 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] p-3 text-left hover:border-[var(--accent-amber)]"
+                >
+                  <div className="space-y-1.5">
+                    <span
+                      className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-code text-[10px] font-medium"
+                      style={{
+                        backgroundColor: 'var(--accent-amber-soft)',
+                        color: 'var(--accent-amber)',
+                      }}
+                    >
+                      {isBn ? `ভুল ধারণা #${idx + 1}` : `Myth #${idx + 1}`}
+                    </span>
+                    <div className="font-display text-xs sm:text-[13px] font-medium leading-snug text-[var(--ink-primary)]">
+                      &ldquo;{item.myth}&rdquo;
+                    </div>
+                  </div>
+                  <p className="line-clamp-2 text-[11px] leading-relaxed text-[var(--accent-ink)]">
+                    <strong className="font-semibold">
+                      {isBn ? 'বাস্তবতা: ' : 'Reality: '}
+                    </strong>
+                    {item.shortAnswer}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* ============================================================
               TWO FLAGSHIP PILLARS STRIP (Equal Focus: Evolution & Bioinformatics)
              ============================================================ */}
           <section
@@ -1498,7 +1589,7 @@ export function HomePage({
           </section>
 
           {/* ============================================================
-              SOCIAL DISCOVERY FEED (Polls + Interactive Primate Tree + Visual Carousels + OneZoom + Essays)
+              SOCIAL DISCOVERY FEED (Polls + Interactive Primate Tree + Visual Carousels + Essays)
              ============================================================ */}
           <SocialDiscoveryFeed
             posts={allPosts}
@@ -1553,18 +1644,6 @@ export function HomePage({
                 </div>
 
                 <PrimateTreeLab />
-              </section>
-            }
-            oneZoomSlot={
-              <section
-                id="onezoom-life-tree"
-                data-cinematic=""
-                aria-label={
-                  isBn ? 'OneZoom প্রাণবৃক্ষ উইন্ডো' : 'OneZoom Tree of Life Interactive Window'
-                }
-                className="feed-card p-3 sm:p-5 scroll-mt-[76px]"
-              >
-                <OneZoomExplorer variant="embedded" />
               </section>
             }
           />
@@ -1854,8 +1933,8 @@ export function HomePage({
                   <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-muted)]">
                     <span>
                       {isBn
-                        ? `সব ${tracks.length}টি বই`
-                        : `All ${tracks.length} Books`}
+                        ? `রিসোর্স ও ${tracks.length}টি বই`
+                        : `Resources (${tracks.length} Books)`}
                     </span>
                     {onOpenBooks && (
                       <button
@@ -1863,7 +1942,7 @@ export function HomePage({
                         onClick={onOpenBooks}
                         className="btn-transition inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
                       >
-                        <span>{isBn ? 'সব বই দেখুন' : 'Open Books Page'}</span>
+                        <span>{isBn ? 'রিসোর্স পাতা খুলুন' : 'Open Resources'}</span>
                         <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
                       </button>
                     )}

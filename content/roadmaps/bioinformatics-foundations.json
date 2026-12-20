@@ -1,0 +1,213 @@
+{
+  "id": "bioinformatics-foundations",
+  "slug": "bioinformatics-foundations",
+  "level": "intermediate",
+  "sort_order": 2,
+  "estimated_hours": 14,
+  "title": {
+    "en": "Path B: Bioinformatics Foundations",
+    "bn": "পথ খ: বায়োইনফরমেটিক্সের ভিত্তি"
+  },
+  "description": {
+    "en": "Move from molecular biology basics to sequence quality, dynamic programming alignment, BLAST search, phylogenetic trees, genome assembly, and Python/Biopython pipelines.",
+    "bn": "আণবিক জীববিজ্ঞানের ভিত্তি থেকে শুরু করে সিকোয়েন্স মান যাচাই, অ্যালাইনমেন্ট, BLAST সার্চ, ফাইলোজেনেটিক বৃক্ষ, জিনোম অ্যাসেম্বলি এবং Python/Biopython পাইপলাইন শিখুন।"
+  },
+  "nodes": [
+    {
+      "id": "bf-biology-basics",
+      "title": {
+        "en": "Biology Basics: DNA & Repair",
+        "bn": "জীববিজ্ঞানের ভিত্তি: ডিএনএ ও মেরামত"
+      },
+      "description": {
+        "en": "Review nucleotide chemistry, base pairing, and mutation classes before writing algorithms.",
+        "bn": "অ্যালগরিদম শেখার আগে নিউক্লিওটাইডের রসায়ন, বেস পেয়ারিং ও মিউটেশনের ধরন ঝালিয়ে নিন।"
+      },
+      "kind": "chapter",
+      "content_ref": "molbio-ch1",
+      "position": { "x": 420, "y": 80 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "bf-digital-flow",
+      "title": {
+        "en": "Sequences as Digital Information",
+        "bn": "ডিজিটাল তথ্য হিসেবে ডিএনএ সিকোয়েন্স"
+      },
+      "description": {
+        "en": "Frame DNA, RNA, and proteins as strings processed by reproducible biological algorithms.",
+        "bn": "ডিএনএ, আরএনএ ও প্রোটিনকে অ্যালগরিদমিক স্ট্রিং হিসেবে বিশ্লেষণের ধারণা নিন।"
+      },
+      "kind": "chapter",
+      "content_ref": "bioinfo-ch1",
+      "position": { "x": 260, "y": 230 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "bf-sequence-telemetry",
+      "title": {
+        "en": "FASTA/FASTQ, GC & Phred Scores",
+        "bn": "FASTA/FASTQ, GC ও Phred স্কোর"
+      },
+      "description": {
+        "en": "Inspect base quality logs, GC isochores, and sequencing error profiles from real reads.",
+        "bn": "সিকোয়েন্সিং রিডের মান (Phred), GC কনটেন্ট এবং ত্রুটির ধারা বিশ্লেষণ করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "bioinfo-ch2",
+      "position": { "x": 580, "y": 230 },
+      "estimated_minutes": 25
+    },
+    {
+      "id": "bf-dotplots",
+      "title": {
+        "en": "Dot Plots & Structural Rearrangements",
+        "bn": "ডট প্লট ও গঠনগত পুনর্বিন্যাস"
+      },
+      "description": {
+        "en": "Spot repeats, inversions, and synteny blocks visually before running full alignment.",
+        "bn": "পূর্ণ অ্যালাইনমেন্টের আগেই ডট প্লট দিয়ে পুনরাবৃত্তি ও ইনভার্সন শনাক্ত করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "bioinfo-ch3",
+      "position": { "x": 420, "y": 380 },
+      "estimated_minutes": 20
+    },
+    {
+      "id": "bf-global-alignment",
+      "title": {
+        "en": "Global Alignment (Needleman-Wunsch)",
+        "bn": "গ্লোবাল অ্যালাইনমেন্ট (নিডলম্যান-উন্স)"
+      },
+      "description": {
+        "en": "Trace dynamic programming tables cell by cell with match, mismatch, and gap penalties.",
+        "bn": "ম্যাচ, মিসম্যাচ ও গ্যাপ পেনাল্টিসহ ডাইনামিক প্রোগ্রামিং ম্যাট্রিক্স ধাপে ধাপে সমাধান করুন।"
+      },
+      "kind": "lab",
+      "content_ref": "bioinfo-ch4",
+      "position": { "x": 260, "y": 530 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "bf-local-alignment",
+      "title": {
+        "en": "Local Alignment & BLOSUM62",
+        "bn": "লোকাল অ্যালাইনমেন্ট ও BLOSUM62"
+      },
+      "description": {
+        "en": "Apply Smith-Waterman zero clamping and protein substitution log-odds matrices.",
+        "bn": "স্মিথ-ওয়াটারম্যান জিরো ক্ল্যাম্পিং এবং প্রোটিন প্রতিস্থাপন ম্যাট্রিক্স ব্যবহার করুন।"
+      },
+      "kind": "lab",
+      "content_ref": "bioinfo-ch5",
+      "position": { "x": 580, "y": 530 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "bf-databases-blast",
+      "title": {
+        "en": "Databases (NCBI/UniProt) & BLAST",
+        "bn": "ডাটাবেস (NCBI/UniProt) ও BLAST সার্চ"
+      },
+      "description": {
+        "en": "Understand k-mer seeding, suffix trees, and Karlin-Altschul E-values used across NCBI and UniProt.",
+        "bn": "NCBI ও UniProt-এ ব্যবহৃত k-mer সিডিং, সাফিক্স ট্রি এবং BLAST E-value গণনা শিখুন।"
+      },
+      "kind": "lab",
+      "content_ref": "bioinfo-ch6",
+      "position": { "x": 420, "y": 680 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "bf-phylogenetics",
+      "title": {
+        "en": "Phylogenetic Trees (NJ/UPGMA)",
+        "bn": "ফাইলোজেনেটিক বৃক্ষ নির্মাণ (NJ/UPGMA)"
+      },
+      "description": {
+        "en": "Compare distance, parsimony, and likelihood trees built from aligned sequences.",
+        "bn": "অ্যালাইন করা সিকোয়েন্স থেকে দূরত্ব, পার্সিমনি ও লাইকলিহুড বৃক্ষের তুলনা করুন।"
+      },
+      "kind": "lab",
+      "content_ref": "bioinfo-ch7",
+      "position": { "x": 260, "y": 830 },
+      "estimated_minutes": 30
+    },
+    {
+      "id": "bf-genome-assembly",
+      "title": {
+        "en": "Genome Assembly & De Bruijn Graphs",
+        "bn": "জিনোম অ্যাসেম্বলি ও ডি ব্রুইন গ্রাফ"
+      },
+      "description": {
+        "en": "Use Lander-Waterman coverage math and Eulerian paths to stitch short reads into contigs.",
+        "bn": "কভারেজ পরিসংখ্যান ও অয়লারিয়ান পথ ব্যবহার করে শর্ট রিড থেকে কনটিগ জোড়া লাগান।"
+      },
+      "kind": "lab",
+      "content_ref": "bioinfo-ch8",
+      "position": { "x": 580, "y": 830 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "bf-python-hmm",
+      "title": {
+        "en": "Python, Biopython & Gene-Finding HMMs",
+        "bn": "Python, Biopython ও HMM জিন শনাক্তকরণ"
+      },
+      "description": {
+        "en": "Decode coding vs non-coding regions with Viterbi algorithms and sequence modeling.",
+        "bn": "ভিটারবি অ্যালগরিদম ও Biopython ধারণা দিয়ে কোডিং ও নন-কোডিং অঞ্চল আলাদা করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "bioinfo-ch9",
+      "position": { "x": 260, "y": 980 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "bf-pipelines-transcriptomics",
+      "title": {
+        "en": "Pipelines: Folding & Transcriptomics",
+        "bn": "পাইপলাইন: ফোল্ডিং ও ট্রান্সক্রিপ্টমিক্স"
+      },
+      "description": {
+        "en": "Connect sequence QC, alignment, RNA/protein structure, and differential expression workflows.",
+        "bn": "QC, অ্যালাইনমেন্ট, RNA/প্রোটিন গঠন এবং ডিফারেনশিয়াল এক্সপ্রেশন পাইপলাইন সংযুক্ত করুন।"
+      },
+      "kind": "chapter",
+      "content_ref": "bioinfo-ch10",
+      "position": { "x": 580, "y": 980 },
+      "estimated_minutes": 35
+    },
+    {
+      "id": "bf-capstone-quiz",
+      "title": {
+        "en": "Alignment & Search Quiz",
+        "bn": "অ্যালাইনমেন্ট ও সার্চ যাচাই কুইজ"
+      },
+      "description": {
+        "en": "Check your grasp of dynamic programming scores, traceback paths, and sequence homology.",
+        "bn": "ডাইনামিক প্রোগ্রামিং স্কোর, ট্রেসব্যাক পথ ও হোমোলজি ধারণা যাচাই করুন।"
+      },
+      "kind": "quiz",
+      "content_ref": "bioinfo-ch4",
+      "position": { "x": 420, "y": 1130 },
+      "estimated_minutes": 10
+    }
+  ],
+  "edges": [
+    { "from_node": "bf-biology-basics", "to_node": "bf-digital-flow" },
+    { "from_node": "bf-biology-basics", "to_node": "bf-sequence-telemetry" },
+    { "from_node": "bf-digital-flow", "to_node": "bf-dotplots" },
+    { "from_node": "bf-sequence-telemetry", "to_node": "bf-dotplots" },
+    { "from_node": "bf-dotplots", "to_node": "bf-global-alignment" },
+    { "from_node": "bf-dotplots", "to_node": "bf-local-alignment" },
+    { "from_node": "bf-global-alignment", "to_node": "bf-databases-blast" },
+    { "from_node": "bf-local-alignment", "to_node": "bf-databases-blast" },
+    { "from_node": "bf-databases-blast", "to_node": "bf-phylogenetics" },
+    { "from_node": "bf-databases-blast", "to_node": "bf-genome-assembly" },
+    { "from_node": "bf-phylogenetics", "to_node": "bf-python-hmm" },
+    { "from_node": "bf-genome-assembly", "to_node": "bf-pipelines-transcriptomics" },
+    { "from_node": "bf-python-hmm", "to_node": "bf-capstone-quiz" },
+    { "from_node": "bf-pipelines-transcriptomics", "to_node": "bf-capstone-quiz" }
+  ]
+}

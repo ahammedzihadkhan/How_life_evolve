@@ -620,8 +620,8 @@ export function ChapterView({
       <div
         className={
           isLabExpanded
-            ? 'space-y-12'
-            : 'chapter-workbench-grid grid gap-10 xl:items-start xl:gap-3'
+            ? 'space-y-10'
+            : 'chapter-workbench-grid grid gap-6 xl:items-start xl:gap-1'
         }
         style={
           !isLabExpanded
@@ -954,8 +954,8 @@ export function ChapterView({
           aria-label={isBn ? 'হাতেকলমে ল্যাব ওয়ার্কবেঞ্চ' : 'Interactive simulation workbench'}
           className={
             isLabExpanded
-              ? 'scroll-mt-20'
-              : 'rail-scroll scroll-mt-20 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-5.75rem)] xl:overflow-y-auto xl:overscroll-contain xl:pr-1'
+              ? 'min-w-0 scroll-mt-20'
+              : 'rail-scroll min-w-0 scroll-mt-20 xl:sticky xl:top-[76px] xl:max-h-[calc(100vh-5.75rem)] xl:overflow-y-auto xl:overscroll-contain xl:pr-1'
           }
         >
           <div className="mb-4 flex items-baseline justify-between gap-2 xl:sr-only">

@@ -4,36 +4,125 @@ export interface ComputeResult<T> {
   error?: string;
 }
 
-const API_BASE =
-  (typeof import.meta !== 'undefined' &&
-    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      ?.VITE_API_BASE_URL) ||
-  '';
+const ENV = (typeof import.meta !== 'undefined'
+  ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+  : undefined) ?? {};
+
+// Compute service base URL: VITE_COMPUTE_BASE_URL, then VITE_API_BASE_URL, then same origin.
+const COMPUTE_BASE: string = ENV.VITE_COMPUTE_BASE_URL || ENV.VITE_API_BASE_URL || '';
+
+const JOB_POLL_INTERVAL_MS = 800;
+const JOB_POLL_MAX_ATTEMPTS = 75;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+type FallbackKind = 'wright-fisher' | 'align';
+
+let fallbackWorker: Worker | null = null;
+let fallbackSeq = 0;
+const fallbackPending = new Map<
+  number,
+  { resolve: (v: unknown) => void; reject: (e: Error) => void }
+>();
+
+function getFallbackWorker(): Worker | null {
+  if (typeof window === 'undefined' || typeof Worker === 'undefined') return null;
+  if (!fallbackWorker) {
+    try {
+      fallbackWorker = new Worker(
+        new URL('../workers/computeFallback.worker.ts', import.meta.url),
+        { type: 'module' }
+      );
+      fallbackWorker.onmessage = (ev: MessageEvent) => {
+        const msg = ev.data as { id: number; ok: boolean; data?: unknown; error?: string };
+        const pending = fallbackPending.get(msg.id);
+        if (!pending) return;
+        fallbackPending.delete(msg.id);
+        if (msg.ok) pending.resolve(msg.data);
+        else pending.reject(new Error(msg.error ?? 'Fallback failed'));
+      };
+    } catch {
+      fallbackWorker = null;
+    }
+  }
+  return fallbackWorker;
+}
+
+function runFallback<TRes>(kind: FallbackKind, payload: unknown): Promise<TRes> {
+  const worker = getFallbackWorker();
+  if (!worker) return Promise.reject(new Error('Offline fallback unavailable'));
+  fallbackSeq += 1;
+  const id = fallbackSeq;
+  return new Promise<TRes>((resolve, reject) => {
+    fallbackPending.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    worker.postMessage({ id, kind, payload });
+  });
+}
+
+async function pollComputeJob<TRes>(jobId: string): Promise<ComputeResult<TRes>> {
+  for (let attempt = 0; attempt < JOB_POLL_MAX_ATTEMPTS; attempt += 1) {
+    await sleep(JOB_POLL_INTERVAL_MS);
+    const res = await fetch(`${COMPUTE_BASE}/api/compute/jobs/${encodeURIComponent(jobId)}`, {
+      credentials: 'include',
+    });
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return { ok: false, error: typeof json.error === 'string' ? json.error : `HTTP ${res.status}` };
+    }
+    const status = String(json.status ?? '');
+    if (status === 'completed' || status === 'done' || status === 'finished') {
+      const result = (json.result ?? json.data ?? json) as TRes;
+      return { ok: true, data: result };
+    }
+    if (status === 'failed' || status === 'error') {
+      return { ok: false, error: typeof json.error === 'string' ? json.error : 'Compute job failed' };
+    }
+  }
+  return { ok: false, error: 'Compute job timed out' };
+}
 
 async function postCompute<TReq, TRes>(
   path: string,
-  payload: TReq
+  payload: TReq,
+  fallbackKind?: FallbackKind
 ): Promise<ComputeResult<TRes>> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') {
     return { ok: false, error: 'SSR context' };
   }
   try {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(`${COMPUTE_BASE}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify(payload),
     });
     const text = await res.text();
     const json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+
+    // Async queued job: 202 or { status: 'queued', jobId }
+    const jobId = (json.jobId ?? json.job_id) as string | undefined;
+    if ((res.status === 202 || json.status === 'queued') && jobId) {
+      return await pollComputeJob<TRes>(jobId);
+    }
+
     if (!res.ok || json.ok === false) {
-      return {
-        ok: false,
-        error: typeof json.error === 'string' ? json.error : `HTTP ${res.status}`,
-      };
+      throw new Error(typeof json.error === 'string' ? json.error : `HTTP ${res.status}`);
     }
     return { ok: true, data: json as TRes };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error' };
+    // 4xx validation errors should surface; network/5xx errors use the offline fallback.
+    const message = err instanceof Error ? err.message : 'Network error';
+    if (fallbackKind && !/^HTTP 4\d\d$/.test(message)) {
+      try {
+        const data = await runFallback<TRes>(fallbackKind, payload);
+        return { ok: true, data };
+      } catch {
+        return { ok: false, error: message };
+      }
+    }
+    return { ok: false, error: message };
   }
 }
 
@@ -80,7 +169,8 @@ export interface WrightFisherRes {
 export function computeWrightFisher(req: WrightFisherReq) {
   return postCompute<WrightFisherReq, WrightFisherRes>(
     '/api/compute/evolution/wright-fisher',
-    req
+    req,
+    'wright-fisher'
   );
 }
 
@@ -227,7 +317,7 @@ export interface AlignRes {
 }
 
 export function computeAlignment(req: AlignReq) {
-  return postCompute<AlignReq, AlignRes>('/api/compute/bioinfo/align', req);
+  return postCompute<AlignReq, AlignRes>('/api/compute/bioinfo/align', req, 'align');
 }
 
 export interface BlastSeedReq {

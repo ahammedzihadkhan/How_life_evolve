@@ -483,7 +483,7 @@ export function Evolution101View({
   const ActiveLabIcon = labButtonMeta[activeUnit.labTarget].icon;
 
   return (
-    <div className="mx-auto w-full max-w-none px-2.5 py-3.5 sm:px-5 sm:py-8 lg:px-6 space-y-5 sm:space-y-6 chapter-enter">
+    <div className="mx-auto w-full max-w-none px-2 py-3 sm:px-3.5 sm:py-5 lg:px-4 space-y-4 sm:space-y-5 chapter-enter">
       {/* Top Breadcrumb & Header */}
       <header className="surface-card rounded-[16px] p-3.5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -543,8 +543,8 @@ export function Evolution101View({
       <div
         className={`grid grid-cols-1 gap-4 sm:gap-5 lg:items-start ${
           isSideOpen
-            ? 'evo101-resizable-grid lg:gap-2'
-            : 'lg:grid-cols-[58px_minmax(0,1fr)]'
+            ? 'evo101-resizable-grid lg:gap-1'
+            : 'lg:grid-cols-[58px_minmax(0,1fr)] lg:gap-2'
         }`}
         style={
           isSideOpen
