@@ -60,7 +60,7 @@ export function CourseVisualMap({
       { key: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
     ];
 
-    const svgWidth = Math.max(760, list.length * 86);
+    const svgWidth = Math.max(760, list.length * 124);
     const doneInTrack = list.filter((c) => completedChapters.includes(c.id)).length;
 
     return (
@@ -90,7 +90,8 @@ export function CourseVisualMap({
         <div className="overflow-x-auto rounded-[12px] surface-tonal px-4 py-4">
           <svg
             viewBox={`0 0 ${svgWidth} 96`}
-            className="h-24 w-full min-w-[620px]"
+            className="h-24 w-full"
+            style={{ minWidth: svgWidth }}
             role="img"
             aria-label={`${track.englishTitle} chapter dependency chain`}
           >
@@ -239,7 +240,7 @@ export function CourseVisualMap({
     <div className="page-wrap py-8 sm:py-10 space-y-8 chapter-enter">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-5 hairline-b">
         <div className="space-y-1">
-          <h1 className="font-display text-[32px] leading-[1.15] text-[var(--ink-primary)] sm:text-[38px]">
+          <h1 className="font-display text-2xl leading-[1.2] text-[var(--ink-primary)] sm:text-3xl">
             {isBn ? 'পুরো কোর্সের রোডম্যাপ' : 'Course roadmap'}
           </h1>
           <p className="prose-reading text-sm text-[var(--ink-secondary)]">

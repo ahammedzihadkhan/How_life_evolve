@@ -149,7 +149,7 @@ export function EvolutionGossipView({
             <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.8} />
             <span>{isBn ? 'মূল কথা' : 'The short version'}</span>
           </div>
-          <p className="prose-reading text-justify text-sm sm:text-[15.5px] font-medium text-[var(--ink-primary)]">
+          <p className="prose-reading text-sm sm:text-[15.5px] font-medium text-[var(--ink-primary)]">
             {hook}
           </p>
         </section>
@@ -159,7 +159,7 @@ export function EvolutionGossipView({
           {teaParagraphs.map((para, idx) => (
             <p
               key={idx}
-              className="prose-reading text-justify text-sm sm:text-[15.5px] text-[var(--ink-secondary)]"
+              className="prose-reading text-sm sm:text-[15.5px] text-[var(--ink-secondary)]"
             >
               {para}
             </p>
@@ -177,7 +177,7 @@ export function EvolutionGossipView({
           <h2 className="font-display text-base sm:text-lg text-[var(--ink-primary)]">
             {receiptTitle}
           </h2>
-          <p className="prose-reading text-justify text-xs sm:text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading text-xs sm:text-sm text-[var(--ink-secondary)]">
             {receiptBody}
           </p>
         </section>
@@ -189,7 +189,7 @@ export function EvolutionGossipView({
               <Scale className="h-3.5 w-3.5" strokeWidth={1.8} />
               <span>{ruleLabel}</span>
             </div>
-            <p className="prose-reading text-justify text-xs sm:text-sm text-[var(--ink-primary)]">
+            <p className="prose-reading text-xs sm:text-sm text-[var(--ink-primary)]">
               {ruleBody}
             </p>
           </section>
@@ -213,7 +213,7 @@ export function EvolutionGossipView({
             <p className="rounded-[8px] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
               {rumor}
             </p>
-            <p className="prose-reading text-justify text-xs sm:text-sm text-[var(--ink-secondary)]">
+            <p className="prose-reading text-xs sm:text-sm text-[var(--ink-secondary)]">
               <strong className="mr-1 text-[var(--accent-ink)]">
                 {isBn ? 'বৈজ্ঞানিক সত্য: ' : 'Fact: '}
               </strong>

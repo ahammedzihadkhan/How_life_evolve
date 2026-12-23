@@ -1,6 +1,6 @@
-import type { CommonsPost, CommonsPostKind } from '../content/loader';
+import type { CommonsPost } from '../content/loader';
 import type { ActiveActor } from '../context/AuthContext';
-import type { BlogPost } from '../data/blogPosts';
+import { BLOG_POSTS, type BlogPost } from '../data/blogPosts';
 import type { BlogDraftPayload, BlogItemV2, BlogStatusV2 } from '../types/blog';
 import type {
   PaperDetail,
@@ -38,12 +38,10 @@ import {
   type SocialReactionKind,
 } from '../types/social';
 import type {
-  BlogComment,
   ChapterData,
   Language,
   PostEngagement,
   ReadingStats,
-  TrackMeta,
   UserAccount,
   UserProgress,
   UserRole,
@@ -197,9 +195,11 @@ export async function apiSwitchDemoAccount(opts: {
 }
 
 export async function apiMe(): Promise<ActiveActor | null> {
+  const sentToken = getApiToken();
   const res = await apiFetch<{ ok: boolean; actor?: ActiveActor }>('/api/auth/me');
   if (!res.ok || !res.data?.actor) {
-    setApiToken(null);
+    // A Supabase sign-in may have set a newer token while this request was in flight.
+    if (getApiToken() === sentToken) setApiToken(null);
     return null;
   }
   inMemorySessionActive = true;
@@ -216,15 +216,37 @@ export async function apiListProfiles(): Promise<UserAccount[]> {
   return res.data?.accounts ?? [];
 }
 
-export async function apiFetchCurriculum(lang: Language): Promise<{
-  tracks: TrackMeta[];
-  chapters: ChapterData[];
-} | null> {
-  const res = await apiFetch<{ ok: boolean; tracks?: TrackMeta[]; chapters?: ChapterData[] }>(
+export interface ChapterOverride {
+  chapterId: string;
+  title?: string | null;
+  shortTitle?: string | null;
+  subtitle?: string | null;
+  level?: ChapterData['level'] | null;
+  estimatedMinutes?: number | null;
+  analogy?: Partial<ChapterData['analogy']>;
+  coreConcept?: Partial<ChapterData['coreConcept']>;
+}
+
+/** Admin edits stored on the server; the full chapters ship with the site. */
+export async function apiFetchChapterOverrides(lang: Language): Promise<ChapterOverride[]> {
+  const res = await apiFetch<{ ok: boolean; overrides?: ChapterOverride[] }>(
     `/api/curriculum?lang=${lang}`
   );
-  if (!res.ok || !res.data?.tracks || !res.data?.chapters) return null;
-  return { tracks: res.data.tracks, chapters: res.data.chapters };
+  return res.data?.overrides ?? [];
+}
+
+export function applyChapterOverride(chapter: ChapterData, edit?: ChapterOverride): ChapterData {
+  if (!edit) return chapter;
+  return {
+    ...chapter,
+    title: edit.title ?? chapter.title,
+    shortTitle: edit.shortTitle ?? chapter.shortTitle,
+    subtitle: edit.subtitle ?? chapter.subtitle,
+    level: edit.level ?? chapter.level,
+    estimatedMinutes: edit.estimatedMinutes ?? chapter.estimatedMinutes,
+    analogy: { ...chapter.analogy, ...edit.analogy },
+    coreConcept: { ...chapter.coreConcept, ...edit.coreConcept },
+  };
 }
 
 export interface ChapterCmsPatch {
@@ -243,8 +265,8 @@ export async function apiUpdateChapter(
   chapterId: string,
   lang: Language,
   patch: ChapterCmsPatch
-): Promise<{ ok: boolean; chapter?: ChapterData; error?: string }> {
-  const res = await apiFetch<{ ok: boolean; chapter?: ChapterData }>(
+): Promise<{ ok: boolean; override?: ChapterOverride; error?: string }> {
+  const res = await apiFetch<{ ok: boolean; override?: ChapterOverride }>(
     `/api/chapters/${encodeURIComponent(chapterId)}`,
     {
       method: 'PUT',
@@ -252,7 +274,7 @@ export async function apiUpdateChapter(
     }
   );
   if (!res.ok) return { ok: false, error: res.error };
-  return { ok: true, chapter: res.data?.chapter };
+  return { ok: true, override: res.data?.override };
 }
 
 export async function apiLoadProgress(): Promise<{
@@ -288,75 +310,77 @@ export async function apiSaveReadingTime(chapterId: string, readingSeconds: numb
   });
 }
 
+function blogItemToPost(item: BlogItemV2): BlogPost {
+  const chapterId = item.relatedChapterId ?? 'evo-ch1';
+  return {
+    id: item.slug,
+    date: (item.publishedAt ?? item.createdAt).slice(0, 10),
+    readMinutes: item.readMinutes,
+    category: item.category === 'bioinformatics' ? 'bioinformatics' : 'evolution',
+    series: (item.series ?? undefined) as BlogPost['series'],
+    title: item.titleEn || item.titleBn,
+    titleBn: item.titleBn || item.titleEn,
+    excerpt: item.excerptEn || item.excerptBn,
+    excerptBn: item.excerptBn || item.excerptEn,
+    paragraphs: [],
+    paragraphsBn: [],
+    htmlEn: item.htmlEn || item.htmlBn || undefined,
+    htmlBn: item.htmlBn || item.htmlEn || undefined,
+    authorId: item.authorId,
+    authorName: item.authorName,
+    status: item.status === 'draft' ? 'pending' : item.status,
+    reviewNote: item.reviewNote ?? undefined,
+    references: item.referencesList.map((r) => r.text),
+    referenceUrls: item.referencesList.map((r) => r.url ?? ''),
+    relatedChapterId: chapterId,
+    relatedLabel: 'Open related chapter',
+    relatedLabelBn: 'সম্পর্কিত অধ্যায় খোলো',
+    tags: item.tagsEn,
+    tagsBn: item.tagsBn.length > 0 ? item.tagsBn : item.tagsEn,
+  };
+}
+
+/** Published posts written on the site. Built-in essays keep their richer bundled version. */
 export async function apiFetchBlogs(): Promise<BlogPost[]> {
-  const res = await apiFetch<{ ok: boolean; posts?: BlogPost[] }>('/api/blogs');
-  return res.data?.posts ?? [];
+  const builtIn = new Set(BLOG_POSTS.map((p) => p.id));
+  return (await apiFetchBlogsV2()).filter((b) => !builtIn.has(b.slug)).map(blogItemToPost);
 }
 
-export async function apiUpsertBlog(post: BlogPost): Promise<BlogPost | null> {
-  const res = await apiFetch<{ ok: boolean; post?: BlogPost }>('/api/blogs', {
-    method: 'POST',
-    body: JSON.stringify(post),
-  });
-  return res.data?.post ?? null;
+/** Save a post, submit it for review and, for admins, approve it. */
+export async function apiPublishBlog(
+  post: BlogPost,
+  approve: boolean
+): Promise<{ ok: boolean; post?: BlogPost; error?: string }> {
+  const payload: BlogDraftPayload = {
+    titleEn: post.title,
+    titleBn: post.titleBn,
+    excerptEn: post.excerpt,
+    excerptBn: post.excerptBn,
+    htmlEn: post.htmlEn,
+    htmlBn: post.htmlBn,
+    category: post.category,
+    series: post.series ?? null,
+    relatedChapterId: post.relatedChapterId,
+    tagsEn: post.tags,
+    tagsBn: post.tagsBn,
+    referencesList: post.references.map((text, i) => ({
+      text,
+      url: post.referenceUrls?.[i] || undefined,
+    })),
+  };
+  const isNew = post.id.startsWith('post-');
+  let step = isNew ? await apiCreateBlogDraft(payload) : await apiUpdateBlogDraft(post.id, payload);
+  if (step.ok && step.blog && step.blog.status !== 'pending') {
+    step = await apiSubmitBlogForReview(step.blog.id);
+  }
+  if (approve && step.ok && step.blog) step = await apiDecideAdminBlog(step.blog.id, 'approve');
+  if (!step.ok || !step.blog) return { ok: false, error: step.error };
+  return { ok: true, post: blogItemToPost(step.blog) };
 }
 
-export async function apiUpdateBlogStatus(
-  slug: string,
-  status: 'approved' | 'pending' | 'revision_requested' | 'rejected',
-  reviewNote?: string
-): Promise<boolean> {
-  const res = await apiFetch(`/api/blogs/${encodeURIComponent(slug)}/status`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status, reviewNote }),
-  });
-  return res.ok;
-}
-
-export async function apiDeleteBlog(slug: string): Promise<boolean> {
+export async function apiDeleteBlog(slug: string): Promise<{ ok: boolean; error?: string }> {
   const res = await apiFetch(`/api/blogs/${encodeURIComponent(slug)}`, { method: 'DELETE' });
-  return res.ok;
-}
-
-export async function apiFetchCommons(lang: Language): Promise<CommonsPost[]> {
-  const res = await apiFetch<{ ok: boolean; posts?: CommonsPost[] }>(
-    `/api/commons?lang=${lang}`
-  );
-  return res.data?.posts ?? [];
-}
-
-export async function apiCreateCommons(
-  post: CommonsPost,
-  lang: Language
-): Promise<CommonsPost | null> {
-  const res = await apiFetch<{ ok: boolean; post?: CommonsPost }>('/api/commons', {
-    method: 'POST',
-    body: JSON.stringify({ ...post, lang }),
-  });
-  return res.data?.post ?? null;
-}
-
-export async function apiDeleteCommons(postId: string): Promise<boolean> {
-  const res = await apiFetch(`/api/commons/${encodeURIComponent(postId)}`, {
-    method: 'DELETE',
-  });
-  return res.ok;
-}
-
-export async function apiUploadMedia(file: File): Promise<string | null> {
-  if (typeof window === 'undefined' || !hasApiSession()) return null;
-  const dataUrl = await new Promise<string | null>((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-  if (!dataUrl) return null;
-  const res = await apiFetch<{ ok: boolean; url?: string }>('/api/uploads', {
-    method: 'POST',
-    body: JSON.stringify({ dataUrl, filename: file.name }),
-  });
-  return res.data?.url ?? null;
+  return { ok: res.ok || res.status === 404, error: res.error };
 }
 
 // ============================================================================
@@ -579,72 +603,63 @@ export async function apiFetchEngagements(): Promise<Record<string, PostEngageme
   return res.data?.engagements ?? {};
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Posts have UUID ids and blogs have slugs; bundled demo items exist in neither table. */
+function engagementPath(targetId: string): string {
+  const kind = UUID_REGEX.test(targetId) ? 'posts' : 'blogs';
+  return `/api/${kind}/${encodeURIComponent(targetId)}`;
+}
+
 export async function apiToggleReaction(
-  targetType: 'blog' | 'commons' | 'visual',
   targetId: string,
-  reactionType: 'like' | 'star' | 'brain'
-): Promise<boolean | null> {
-  const res = await apiFetch<{ ok: boolean; active?: boolean }>('/api/reactions/toggle', {
+  kind: SocialReactionKind
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await apiFetch(`${engagementPath(targetId)}/reactions`, {
     method: 'POST',
-    body: JSON.stringify({ targetType, targetId, reactionType }),
+    body: JSON.stringify({ kind }),
   });
-  return res.ok ? Boolean(res.data?.active) : null;
+  // 404 = bundled demo item: the reaction stays on this device.
+  return { ok: res.ok || res.status === 404, error: res.error };
 }
 
 export async function apiAddComment(
-  targetType: 'blog' | 'commons' | 'visual',
   targetId: string,
   body: string
-): Promise<BlogComment | null> {
-  const res = await apiFetch<{ ok: boolean; comment?: BlogComment }>('/api/comments', {
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await apiFetch(`${engagementPath(targetId)}/comments`, {
     method: 'POST',
-    body: JSON.stringify({ targetType, targetId, body }),
+    body: JSON.stringify({ body: body.slice(0, 2000) }),
   });
-  return res.data?.comment ?? null;
+  return { ok: res.ok || res.status === 404, error: res.error };
 }
 
-export async function apiFetchFollows(): Promise<string[]> {
-  const res = await apiFetch<{ ok: boolean; followingIds?: string[] }>('/api/follows');
-  return res.data?.followingIds ?? [];
+export interface MyCommunityState {
+  followingIds: string[];
+  brainPostIds: string[];
+  pollVotes: Record<string, string>;
+  storyIds: string[];
 }
 
-export async function apiToggleFollow(followingId: string): Promise<boolean | null> {
-  const res = await apiFetch<{ ok: boolean; following?: boolean }>('/api/follows/toggle', {
-    method: 'POST',
-    body: JSON.stringify({ followingId }),
-  });
-  return res.ok ? Boolean(res.data?.following) : null;
+export async function apiFetchMyCommunity(): Promise<MyCommunityState | null> {
+  if (!hasApiSession()) return null;
+  const res = await apiFetch<MyCommunityState>('/api/me/community');
+  return res.ok && res.data ? res.data : null;
 }
 
-export async function apiFetchBrainReactions(): Promise<string[]> {
-  const res = await apiFetch<{ ok: boolean; postIds?: string[] }>('/api/reactions/brain');
-  return res.data?.postIds ?? [];
-}
-
-export async function apiFetchPollVotes(): Promise<Record<string, string>> {
-  const res = await apiFetch<{ ok: boolean; votes?: Record<string, string> }>('/api/polls');
-  return res.data?.votes ?? {};
-}
-
-export async function apiSavePollVote(pollId: string, optionId: string): Promise<boolean> {
+export async function apiSavePollVote(
+  pollId: string,
+  optionId: string
+): Promise<{ ok: boolean; error?: string }> {
   const res = await apiFetch('/api/polls/vote', {
     method: 'POST',
     body: JSON.stringify({ pollId, optionId }),
   });
-  return res.ok;
+  return { ok: res.ok, error: res.error };
 }
 
-export async function apiFetchStoryViews(): Promise<string[]> {
-  const res = await apiFetch<{ ok: boolean; storyIds?: string[] }>('/api/stories/seen');
-  return res.data?.storyIds ?? [];
-}
-
-export async function apiMarkStorySeen(storyId: string): Promise<boolean> {
-  const res = await apiFetch('/api/stories/seen', {
-    method: 'POST',
-    body: JSON.stringify({ storyId }),
-  });
-  return res.ok;
+export async function apiMarkStorySeen(storyId: string): Promise<void> {
+  await apiFetch('/api/stories/seen', { method: 'POST', body: JSON.stringify({ storyId }) });
 }
 
 // ============================================================================
@@ -969,6 +984,58 @@ export async function apiCreatePost(payload: {
   }
   const postRaw = (res.data.post ?? res.data) as Record<string, unknown>;
   return { ok: true, post: normalizeSocialPost(postRaw) };
+}
+
+function socialToCommons(post: SocialPost): CommonsPost {
+  return {
+    id: post.id,
+    kind: post.youtubeId ? 'reel' : post.kind === 'meme' ? 'meme' : 'thought',
+    authorId: post.author.id,
+    authorName: post.author.displayName,
+    authorHandle: `@${post.author.handle}`,
+    avatarColor: post.author.avatarColor,
+    createdAt: post.createdAt.slice(0, 10),
+    tag: post.topicTags[0] ? `#${post.topicTags[0]}` : '',
+    image: post.mediaUrl ?? undefined,
+    isFullMemeImage: true,
+    videoEmbedUrl: post.youtubeId
+      ? `https://www.youtube-nocookie.com/embed/${post.youtubeId}`
+      : undefined,
+    caption: post.body,
+    scienceBreakdown: post.factCheckNote ?? undefined,
+    likeSeed: 0,
+    brainSeed: 0,
+    isUserCreated: true,
+  };
+}
+
+/** Commons shows memes, thoughts and YouTube reels; uploaded videos and paper shares live in the feed. */
+export async function apiFetchCommons(): Promise<CommonsPost[]> {
+  const feed = await apiFetchPostsFeed({ limit: 50 });
+  return (feed?.items ?? [])
+    .filter((p) => p.youtubeId || p.kind === 'meme' || p.kind === 'thought')
+    .map(socialToCommons);
+}
+
+export async function apiCreateCommons(
+  post: CommonsPost,
+  image?: File
+): Promise<{ post?: CommonsPost; error?: string }> {
+  let mediaKey: string | undefined;
+  if (image) {
+    const upload = await apiUploadPostImage(image);
+    if (!upload.ok) return { error: upload.error };
+    mediaKey = upload.mediaKey;
+  }
+  const slides = (post.reelSlides ?? []).slice(1).map((s) => `${s.headline}\n${s.subtext}`.trim());
+  const res = await apiCreatePost({
+    kind: post.videoEmbedUrl ? 'video_link' : mediaKey ? 'meme' : 'thought',
+    body: [post.caption, ...slides, post.scienceBreakdown].filter(Boolean).join('\n\n'),
+    mediaKey,
+    youtubeUrl: post.videoEmbedUrl,
+    topicTags: [post.tag],
+  });
+  return res.post ? { post: socialToCommons(res.post) } : { error: res.error };
 }
 
 export async function apiDeletePost(postId: string): Promise<{ ok: boolean; error?: string }> {
@@ -1306,6 +1373,7 @@ export async function apiFetchBlogsV2(params: {
   if (params.series) qs.set('series', params.series);
   if (params.tag) qs.set('tag', params.tag);
   if (params.q) qs.set('q', params.q);
+  qs.set('page_size', '50');
   const res = await apiFetch<Record<string, unknown>>(
     `/api/blogs${qs.toString() ? `?${qs.toString()}` : ''}`
   );
@@ -1502,6 +1570,14 @@ function normalizePaperItem(raw: Record<string, unknown>): PaperItem {
           ? Number(raw.citation_count)
           : null,
     source: String(raw.source ?? 'openalex'),
+    isNature: Boolean(
+      raw.isNature ??
+        raw.is_nature ??
+        (String(raw.source ?? '').toLowerCase() === 'nature' ||
+          String(raw.journal ?? '').toLowerCase().includes('nature') ||
+          String(raw.doi ?? '').toLowerCase().startsWith('10.1038/'))
+    ),
+    fetchedAt: (raw.fetchedAt ?? raw.fetched_at ?? null) as string | null,
     isSaved: Boolean(raw.isSaved ?? raw.is_saved),
     myReactions: Array.isArray(myReactionsRaw)
       ? (myReactionsRaw.filter((r) => r === 'like' || r === 'star' || r === 'brain') as SocialReactionKind[])
@@ -1568,20 +1644,24 @@ function normalizePaperDetail(raw: Record<string, unknown>): PaperDetail {
 
 export async function apiFetchPapers(params: {
   topic?: string;
+  source?: string;
   since?: string;
   preprint?: 'all' | 'true' | 'false';
   following?: boolean;
+  forMe?: boolean;
   q?: string;
   cursor?: string | null;
   limit?: number;
 } = {}): Promise<PapersFeedResponse | null> {
   const qs = new URLSearchParams();
   if (params.topic) qs.set('topic', params.topic);
+  if (params.source) qs.set('source', params.source);
   if (params.since) qs.set('since', params.since);
   if (params.preprint === 'true' || params.preprint === 'false') {
     qs.set('preprint', params.preprint);
   }
   if (params.following) qs.set('following', 'true');
+  if (params.forMe) qs.set('for_me', 'true');
   if (params.q) qs.set('q', params.q);
   if (params.cursor) qs.set('cursor', params.cursor);
   if (params.limit) qs.set('limit', String(params.limit));
@@ -1599,6 +1679,36 @@ export async function apiFetchPapers(params: {
     items: list.map((p) => normalizePaperItem(p as Record<string, unknown>)),
     nextCursor,
     hasMore: Boolean(res.data.hasMore ?? res.data.has_more ?? nextCursor),
+    lastRefreshedAt: (res.data.lastRefreshedAt ?? res.data.last_refreshed_at ?? null) as string | null,
+    autoRefreshSeconds:
+      typeof res.data.autoRefreshSeconds === 'number'
+        ? res.data.autoRefreshSeconds
+        : undefined,
+  };
+}
+
+export async function apiRefreshPapers(): Promise<{
+  ok: boolean;
+  created?: number;
+  updated?: number;
+  fetched?: number;
+  sources?: string[];
+  refreshedAt?: string;
+  error?: string;
+}> {
+  const res = await apiFetch<Record<string, unknown>>('/api/papers/refresh', {
+    method: 'POST',
+  });
+  if (!res.ok || !res.data) {
+    return { ok: false, error: res.error ?? 'Could not refresh papers right now.' };
+  }
+  return {
+    ok: true,
+    created: Number(res.data.created ?? 0),
+    updated: Number(res.data.updated ?? 0),
+    fetched: Number(res.data.fetched ?? 0),
+    sources: Array.isArray(res.data.sources) ? res.data.sources.map(String) : [],
+    refreshedAt: (res.data.refreshedAt ?? null) as string | undefined,
   };
 }
 
@@ -1779,5 +1889,3 @@ export async function apiSubmitPaperSummary(
     },
   };
 }
-
-export type { CommonsPostKind };

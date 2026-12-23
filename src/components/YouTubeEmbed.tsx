@@ -224,7 +224,7 @@ export function YouTubeEmbed({
                 <Play className="h-6 w-6 translate-x-0.5 fill-current" strokeWidth={1.8} />
               </span>
 
-              <div className="pointer-events-none absolute inset-x-3.5 bottom-3 pr-28 sm:pr-32">
+              <div className="pointer-events-none absolute inset-x-3.5 bottom-3 pr-40">
                 <div className="line-clamp-2 text-xs sm:text-sm font-medium leading-snug text-white drop-shadow">
                   {title}
                 </div>

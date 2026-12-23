@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+import json
 import re
 import secrets
 import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.rate_limit import get_rate_limiter
 from app.core.security import ApiError, hash_password, sign_token, verify_password
 from app.core.supabase_auth import (
     PgUser,
@@ -23,6 +25,8 @@ from app.db.postgres import get_pg_session
 from app.models.pg_models import Profile, UserRole
 
 router = APIRouter(tags=["auth"])
+
+MIN_PASSWORD_LENGTH = 8
 
 _AVATAR_PALETTE = ["#0f766e", "#0284c7", "#d97706", "#e11d48", "#4f46e5"]
 
@@ -78,6 +82,7 @@ def _slug_handle(raw: str, fallback: str) -> str:
 @router.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
 def register(
     body: RegisterBody,
+    request: Request,
     response: Response,
     session: Session = Depends(get_pg_session),
 ) -> dict[str, Any]:
@@ -86,8 +91,12 @@ def register(
     email = body.email.strip().lower()
     password = body.password
 
-    if not name or not email or len(password) < 4:
-        raise ApiError(400, "Name, email, and 4+ char password required.")
+    if not name or not email or len(password) < MIN_PASSWORD_LENGTH:
+        raise ApiError(400, f"Name, email, and {MIN_PASSWORD_LENGTH}+ character password required.")
+
+    # shortcut: behind the tunnel every visitor shares one address, so this cap is site-wide there.
+    client_ip = request.client.host if request.client else "unknown"
+    get_rate_limiter().enforce(f"register:{client_ip}", 30, 3600, "Too many new accounts.")
 
     dialect = session.bind.dialect.name if session.bind is not None else "postgresql"
     if dialect == "postgresql":
@@ -122,17 +131,7 @@ def register(
             {
                 "id": user_uuid,
                 "email": email,
-                "meta": f'{{"name": "{name[:60]}", "password_hash": "{pw_hash}"}}'.replace('"', '"'),
-            },
-        )
-        # Re-update metadata safely using json.dumps via bound params in case name has quotes.
-        import json as _json
-
-        session.execute(
-            text("UPDATE auth.users SET raw_user_meta_data = CAST(:meta AS jsonb) WHERE id = :id"),
-            {
-                "id": user_uuid,
-                "meta": _json.dumps({"name": name, "password_hash": pw_hash}),
+                "meta": json.dumps({"name": name, "password_hash": pw_hash}),
             },
         )
 
@@ -181,6 +180,8 @@ def login(
     if not email or not body.password:
         raise ApiError(401, "Invalid email or password.")
 
+    get_rate_limiter().enforce(f"login:{email}", 10, 300, "Too many sign-in attempts.")
+
     dialect = session.bind.dialect.name if session.bind is not None else "postgresql"
     if dialect != "postgresql":
         raise ApiError(401, "Email/password login requires Supabase Auth or PostgreSQL.")
@@ -223,7 +224,12 @@ def switch_demo(
         raise ApiError(403, "Demo switch disabled.")
 
     profile: Profile | None = None
-    if body.role in ("member", "reviewer", "admin"):
+    if body.userId:
+        try:
+            profile = session.get(Profile, uuid.UUID(body.userId))
+        except ValueError:
+            profile = None
+    elif body.role in ("member", "reviewer", "admin"):
         profile = session.execute(
             select(Profile)
             .where(Profile.role == UserRole(body.role))
@@ -231,11 +237,7 @@ def switch_demo(
             .limit(1)
         ).scalar_one_or_none()
     if profile is None:
-        profile = session.execute(
-            select(Profile).order_by(Profile.created_at.asc()).limit(1)
-        ).scalar_one_or_none()
-    if profile is None:
-        raise ApiError(404, "No starter profile found.")
+        raise ApiError(404, "No matching starter profile found.")
 
     role = _enum_val(profile.role)
     token = sign_token(str(profile.id), role)

@@ -122,7 +122,8 @@ def save_progress_v2(
     session: Session = Depends(get_pg_session),
 ) -> dict[str, bool]:
     user_uuid = UUID(me.id)
-    profile = session.get(Profile, user_uuid)
+    # The lock makes two open tabs save one after the other, not both insert the same row.
+    profile = session.get(Profile, user_uuid, with_for_update=True)
     if profile is None:
         raise ApiError(404, "Profile not found.")
 

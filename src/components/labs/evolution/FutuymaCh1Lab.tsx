@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Activity, GitBranch, Layers, Pause, Play } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 import {
   SimulationSelect,
   SimulationWindow,
@@ -15,6 +16,7 @@ import {
 type StudioTab = 'sars' | 'galapagos' | 'lamarck' | 'song' | 'mendel';
 
 export function FutuymaCh1Lab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [tab, setTab] = useState<StudioTab>('sars');
   const [advantageS, setAdvantageS] = useState(0.45);
   const [generations, setGenerations] = useState(14);
@@ -22,12 +24,12 @@ export function FutuymaCh1Lab() {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (!running || tab !== 'sars') return;
+    if (!running || tab !== 'sars' || !isInView) return;
     const id = window.setInterval(() => {
       setTick((t) => (t >= generations ? 0 : t + 1));
     }, 550);
     return () => window.clearInterval(id);
-  }, [running, tab, generations]);
+  }, [running, tab, generations, isInView]);
 
   const variantCurves = (() => {
     const rows: Array<{ g: number; p: number }> = [];
@@ -49,6 +51,7 @@ export function FutuymaCh1Lab() {
   };
 
   return (
+    <div ref={viewRef}>
     <SimulationWindow
       bare
       eyebrow="Evolution (5th Ed.) · Chapter 1 Companion Studio"
@@ -241,5 +244,6 @@ export function FutuymaCh1Lab() {
       {tab === 'song' && <AnimatedProximateUltimateDiagram />}
       {tab === 'mendel' && <AnimatedInheritanceDiagram />}
     </SimulationWindow>
+    </div>
   );
 }

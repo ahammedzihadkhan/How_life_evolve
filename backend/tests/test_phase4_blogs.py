@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import time
 import uuid
 
@@ -15,10 +14,6 @@ from app.db.postgres import create_pg_engine, create_session_factory
 from app.main import create_app
 from app.models.pg_models import BlogPost, ModerationLog, Notification
 
-LIVE_PG_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/howlifeevolves",
-)
 
 
 def _make_token(user_id: uuid.UUID, email: str = "phase4@example.com") -> str:
@@ -31,14 +26,8 @@ def _make_token(user_id: uuid.UUID, email: str = "phase4@example.com") -> str:
 
 
 @pytest.fixture(scope="module")
-def pg_engine():
-    engine = create_pg_engine(LIVE_PG_URL)
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-    except Exception as exc:
-        engine.dispose()
-        pytest.skip(f"Live PostgreSQL 16 not reachable at {LIVE_PG_URL}: {exc}")
+def pg_engine(live_pg_url: str):
+    engine = create_pg_engine(live_pg_url)
     yield engine
     engine.dispose()
 

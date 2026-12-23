@@ -24,9 +24,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BLOG_POSTS, type BlogPost } from '../data/blogPosts';
-import { apiFetchPollVotes, apiSavePollVote } from '../db/apiClient';
-import { dbFetchPollVotes, dbSavePollVote, isUuid } from '../db/repository';
-import { isSupabaseConfigured } from '../db/supabaseClient';
+import { apiFetchMyCommunity, apiSavePollVote } from '../db/apiClient';
 import { copyToClipboard } from '../utils/citations';
 
 const POLL_VOTES_KEY = 'hle_poll_votes_v1';
@@ -76,6 +74,7 @@ export function SocialDiscoveryFeed({
     toggleStarPost,
     addCommentToPost,
     getEngagement,
+    notifySyncError,
   } = useAuth();
 
   const { polls, visualCards } = getSocialFeedData(lang);
@@ -103,17 +102,8 @@ export function SocialDiscoveryFeed({
       // Ignore storage read issues
     }
     if (dbMode === 'api' && actor.role !== 'visitor') {
-      apiFetchPollVotes().then((remote) => {
-        if (Object.keys(remote).length > 0) {
-          setVotedPolls((prev) => {
-            const merged = { ...prev, ...remote };
-            onPollVotesChange?.(Object.keys(merged).length);
-            return merged;
-          });
-        }
-      });
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      dbFetchPollVotes(actor.id).then((remote) => {
+      apiFetchMyCommunity().then((state) => {
+        const remote = state?.pollVotes ?? {};
         if (Object.keys(remote).length > 0) {
           setVotedPolls((prev) => {
             const merged = { ...prev, ...remote };
@@ -126,17 +116,17 @@ export function SocialDiscoveryFeed({
   }, [onPollVotesChange, actor.id, actor.role, dbMode]);
 
   const voteOnPoll = (pollId: string, optionId: string) => {
+    if (dbMode === 'api' && actor.role !== 'visitor') {
+      void apiSavePollVote(pollId, optionId).then((res) => {
+        if (!res.ok) notifySyncError(res.error);
+      });
+    }
     setVotedPolls((prev) => {
       const next = { ...prev, [pollId]: optionId };
       try {
         window.localStorage.setItem(POLL_VOTES_KEY, JSON.stringify(next));
       } catch {
         // Ignore storage write issues
-      }
-      if (dbMode === 'api' && actor.role !== 'visitor') {
-        void apiSavePollVote(pollId, optionId);
-      } else if (isSupabaseConfigured && isUuid(actor.id)) {
-        void dbSavePollVote(actor.id, pollId, optionId);
       }
       onPollVotesChange?.(Object.keys(next).length);
       return next;

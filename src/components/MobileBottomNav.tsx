@@ -4,7 +4,6 @@ import {
   Clapperboard,
   FileText,
   GitBranch,
-  Globe,
   GraduationCap,
   Home,
   Layers,
@@ -18,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getEvo101Units } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
 import type { TrackMeta } from '../types/textbook';
 import type { AppViewMode } from '../utils/router';
@@ -46,21 +46,9 @@ interface MobileBottomNavProps {
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
-  showOneZoom?: boolean;
-  onToggleOneZoom?: () => void;
   onOpenBlogger: () => void;
   onOpenAdmin: () => void;
 }
-
-const EVO101_UNITS = [
-  { id: 'intro', num: '01', en: 'An Introduction to Evolution', bn: 'বিবর্তনের সূচনা' },
-  { id: 'history', num: '02', en: 'The History of Life', bn: 'প্রাণের ইতিহাস ও নকশা' },
-  { id: 'mechanisms', num: '03', en: 'Mechanisms of Evolution', bn: 'বিবর্তনের প্রক্রিয়া' },
-  { id: 'microevolution', num: '04', en: 'Microevolution', bn: 'মাইক্রো-ইভোলিউশন' },
-  { id: 'speciation', num: '05', en: 'Speciation', bn: 'নতুন প্রজাতি সৃষ্টি' },
-  { id: 'macroevolution', num: '06', en: 'Macroevolution', bn: 'ম্যাক্রো-ইভোলিউশন' },
-  { id: 'big-issues', num: '07', en: 'The Big Issues', bn: 'গভীর প্রশ্ন ও ডেটা' },
-];
 
 export function MobileBottomNav({
   tracks,
@@ -83,8 +71,6 @@ export function MobileBottomNav({
   showBlog,
   onToggleBlog,
   showProof,
-  showOneZoom = false,
-  onToggleOneZoom,
   onOpenBlogger,
   onOpenAdmin,
 }: MobileBottomNavProps) {
@@ -120,8 +106,7 @@ export function MobileBottomNav({
     activeView === 'admin' ||
     showBlog ||
     showProof ||
-    showVisualMap ||
-    showOneZoom;
+    showVisualMap;
 
   const isEvo101Active = activeSheet === 'evo101' || activeView === 'evo101';
 
@@ -148,7 +133,7 @@ export function MobileBottomNav({
           <div className="mb-2 flex items-center justify-between border-b border-[var(--hairline)] pb-2">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
               <Layers className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.7} />
-              <span>{isBn ? 'বিবর্তন ১০১ (৭টি মূল ধাপ)' : 'Evolution 101 Curriculum'}</span>
+              <span>{isBn ? 'বিবর্তন ১০১ (১০টি পাঠ)' : 'Evolution 101 (10 lessons)'}</span>
             </div>
             <button
               type="button"
@@ -160,7 +145,7 @@ export function MobileBottomNav({
             </button>
           </div>
           <div className="space-y-1">
-            {EVO101_UNITS.map((unit) => (
+            {getEvo101Units(lang).map((unit) => (
               <button
                 key={unit.id}
                 type="button"
@@ -171,10 +156,10 @@ export function MobileBottomNav({
                 className="btn-transition flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
               >
                 <span className="font-code text-[11px] font-medium text-[var(--accent-ink)] tabular-nums">
-                  {unit.num}
+                  {unit.number}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {isBn ? unit.bn : unit.en}
+                  {unit.shortTitle}
                 </span>
               </button>
             ))}
@@ -375,33 +360,6 @@ export function MobileBottomNav({
                 <span className="truncate">{isBn ? 'ইভো নিউজ' : 'Evo News'}</span>
               </button>
 
-              {onToggleOneZoom && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleOneZoom();
-                    closeSheets();
-                  }}
-                  className="btn-transition flex min-h-[46px] items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left text-xs font-medium"
-                  style={
-                    showOneZoom
-                      ? {
-                          backgroundColor: 'var(--accent-soft)',
-                          borderColor: 'var(--accent)',
-                          color: 'var(--accent-ink)',
-                        }
-                      : {
-                          backgroundColor: 'var(--bg-raised)',
-                          borderColor: 'var(--hairline)',
-                          color: 'var(--ink-primary)',
-                        }
-                  }
-                >
-                  <Globe className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.7} />
-                  <span className="truncate">{isBn ? 'প্রাণবৃক্ষ' : 'OneZoom Tree'}</span>
-                </button>
-              )}
-
               <button
                 type="button"
                 onClick={() => {
@@ -524,7 +482,7 @@ export function MobileBottomNav({
                 <VoiceReaderBar
                   variant="panel"
                   sourceId="mobile-nav-voice-studio"
-                  defaultVoiceLang="bn"
+                  defaultVoiceLang={isBn ? 'bn' : 'en'}
                 />
               </div>
             )}

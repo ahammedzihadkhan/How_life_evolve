@@ -4,6 +4,7 @@ export interface PaperAuthorItem {
   name: string;
   orcid?: string | null;
   affiliation?: string | null;
+  scholarUrl?: string | null;
 }
 
 export interface PaperPrerequisiteNode {
@@ -40,10 +41,13 @@ export interface PaperItem {
   abstract: string | null;
   abstractLicense: string | null;
   url: string;
+  scholarUrl?: string | null;
   topics: string[];
   prerequisiteNodeIds: string[];
   citationCount: number | null;
   source: string;
+  isNature?: boolean;
+  fetchedAt?: string | null;
   isSaved?: boolean;
   myReactions?: SocialReactionKind[];
   counts?: {
@@ -72,7 +76,21 @@ export interface PapersFeedResponse {
   items: PaperItem[];
   nextCursor: string | null;
   hasMore: boolean;
+  lastRefreshedAt?: string | null;
+  autoRefreshSeconds?: number;
 }
+
+export const PAPER_SOURCE_OPTIONS: ReadonlyArray<{
+  value: string;
+  en: string;
+  bn: string;
+}> = [
+  { value: '', en: 'All sources', bn: 'সব সূত্র' },
+  { value: 'nature', en: 'Nature Portfolio', bn: 'Nature Portfolio' },
+  { value: 'biorxiv', en: 'bioRxiv', bn: 'bioRxiv' },
+  { value: 'europepmc', en: 'Europe PMC', bn: 'Europe PMC' },
+  { value: 'pubmed', en: 'PubMed', bn: 'PubMed' },
+];
 
 export const PAPER_TOPIC_OPTIONS: ReadonlyArray<{
   value: string;

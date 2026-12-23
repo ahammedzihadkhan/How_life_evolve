@@ -182,7 +182,7 @@ def _media_url_from_key(media_key: str | None) -> str | None:
     clean = media_key.strip()
     if not clean:
         return None
-    if clean.startswith("/uploads/") or clean.startswith("http://") or clean.startswith("https://"):
+    if clean.startswith("./") or clean.startswith("/uploads/") or clean.startswith("http://") or clean.startswith("https://"):
         return clean
     if clean.startswith("posts/"):
         filename = clean[len("posts/") :]

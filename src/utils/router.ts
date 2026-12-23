@@ -52,6 +52,7 @@ const VALID_PROOF_TABS = new Set<ProofSectionTab>([
 
 const VALID_TREEROOM_TABS = new Set<TreeRoomTab>([
   'primer',
+  'onezoom',
   'misinterpretations',
   'field-guide',
 ]);

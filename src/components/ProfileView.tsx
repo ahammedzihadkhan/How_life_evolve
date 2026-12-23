@@ -47,7 +47,6 @@ import {
   apiUploadCover,
 } from '../db/apiClient';
 import type { PaperItem } from '../types/paper';
-import { dbFetchProfileByHandle, dbToggleFollow, isUuid } from '../db/repository';
 import {
   resolveBilingual,
   type NodeProgressSummary,
@@ -161,6 +160,7 @@ export function ProfileView({
     dbMode,
     updateMyProfile,
     getEngagement,
+    notifySyncError,
   } = useAuth();
 
   const cleanHandle = normalizeCleanHandle(handle);
@@ -259,15 +259,6 @@ export function ProfileView({
           setProfile(res.profile);
           setIsFollowing(Boolean(res.profile.is_following));
           setFollowersCount(res.profile.followers_count ?? 0);
-          setIsLoading(false);
-          return;
-        }
-      } else if (dbMode === 'supabase') {
-        const remote = await dbFetchProfileByHandle(cleanHandle);
-        if (!cancelled && remote) {
-          setProfile(remote);
-          setIsFollowing(Boolean(remote.is_following));
-          setFollowersCount(remote.followers_count ?? 0);
           setIsLoading(false);
           return;
         }
@@ -447,67 +438,63 @@ export function ProfileView({
         if (res.ok) {
           if (typeof res.following === 'boolean') setIsFollowing(res.following);
           if (typeof res.followersCount === 'number') setFollowersCount(res.followersCount);
+        } else {
+          setIsFollowing(!nextState);
+          setFollowersCount((c) => Math.max(0, c + (nextState ? -1 : 1)));
+          notifySyncError(res.error);
         }
-      } else if (dbMode === 'supabase' && isUuid(actor.id) && isUuid(profile.id)) {
-        await dbToggleFollow(actor.id, profile.id, nextState);
       }
     } finally {
       setFollowBusy(false);
     }
   };
 
-  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !isOwner) return;
-    setUploadingAvatar(true);
+  const uploadPhoto = async (kind: 'avatar' | 'cover', file: File) => {
+    const setBusy = kind === 'avatar' ? setUploadingAvatar : setUploadingCover;
+    const field = kind === 'avatar' ? 'avatar_url' : 'cover_url';
+    const failText = isBn ? 'ছবি আপলোড করা যায়নি।' : 'Could not upload the photo.';
+    setBusy(true);
     setUploadMessage('');
     try {
-      if (dbMode === 'api') {
-        const res = await apiUploadAvatar(file);
-        if (res.ok && res.url) {
-          setProfile((prev) => (prev ? { ...prev, avatar_url: res.url! } : prev));
-          setUploadMessage(isBn ? 'প্রোফাইল ছবি আপডেট হয়েছে।' : 'Avatar updated.');
-        } else {
-          setUploadMessage(res.error ?? (isBn ? 'ছবি আপলোড করা যায়নি।' : 'Could not upload avatar.'));
-        }
-      } else {
-        setUploadMessage(
-          isBn
-            ? 'ছবি আপলোডের জন্য ব্যাকএন্ড API সংযুক্ত থাকা প্রয়োজন।'
-            : 'Avatar upload requires the backend API connection.'
-        );
+      if (!file.type.startsWith('image/')) {
+        throw new Error(isBn ? 'একটি ছবি ফাইল বেছে নিন।' : 'Choose an image file.');
       }
+      let url: string;
+      if (dbMode === 'api') {
+        const res = kind === 'avatar' ? await apiUploadAvatar(file) : await apiUploadCover(file);
+        if (!res.ok || !res.url) throw new Error(res.error ?? failText);
+        url = res.url;
+      } else {
+        url = await imageFileToDataUrl(file, kind === 'avatar' ? 320 : 1400).catch(() => {
+          throw new Error(isBn ? 'ছবিটি পড়া যায়নি।' : 'Could not read this image.');
+        });
+      }
+      // Server mode: the upload already stored the URL; this also refreshes the signed-in user (top bar, posts).
+      const saved = await updateMyProfile({ [field]: url });
+      if (!saved.ok) throw new Error(saved.error ?? failText);
+      setProfile((prev) => (prev ? { ...prev, [field]: url } : prev));
+      setUploadMessage(
+        kind === 'avatar'
+          ? isBn ? 'প্রোফাইল ছবি আপডেট হয়েছে।' : 'Profile photo updated.'
+          : isBn ? 'কভার ছবি আপডেট হয়েছে।' : 'Cover photo updated.'
+      );
+    } catch (err) {
+      setUploadMessage(err instanceof Error ? err.message : failText);
     } finally {
-      setUploadingAvatar(false);
+      setBusy(false);
     }
   };
 
-  const handleCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || !isOwner) return;
-    setUploadingCover(true);
-    setUploadMessage('');
-    try {
-      if (dbMode === 'api') {
-        const res = await apiUploadCover(file);
-        if (res.ok && res.url) {
-          setProfile((prev) => (prev ? { ...prev, cover_url: res.url! } : prev));
-          setUploadMessage(isBn ? 'কভার ছবি আপডেট হয়েছে।' : 'Cover photo updated.');
-        } else {
-          setUploadMessage(res.error ?? (isBn ? 'কভার আপলোড করা যায়নি।' : 'Could not upload cover.'));
-        }
-      } else {
-        setUploadMessage(
-          isBn
-            ? 'কভার ছবি আপলোডের জন্য ব্যাকএন্ড API সংযুক্ত থাকা প্রয়োজন।'
-            : 'Cover upload requires the backend API connection.'
-        );
-      }
-    } finally {
-      setUploadingCover(false);
-    }
+    if (file && isOwner) void uploadPhoto('avatar', file);
+  };
+
+  const handleCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file && isOwner) void uploadPhoto('cover', file);
   };
 
   if (isLoading) {
@@ -640,10 +627,10 @@ export function ProfileView({
 
         {/* Profile Identity Row */}
         <div className="px-4 pb-4 sm:px-6 sm:pb-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between -mt-12 sm:-mt-14">
-            <div className="flex flex-col sm:flex-row sm:items-end gap-3.5 sm:gap-4 min-w-0">
-              {/* Avatar */}
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-start gap-3.5 sm:gap-4 min-w-0">
+              {/* Avatar: only it overlaps the cover, so the name never sits on the dark cover */}
+              <div className="relative -mt-12 h-24 w-24 shrink-0 sm:-mt-14 sm:h-28 sm:w-28">
                 <div
                   className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-[var(--bg-card)] text-2xl sm:text-3xl font-display text-white"
                   style={{
@@ -675,7 +662,7 @@ export function ProfileView({
               </div>
 
               {/* Name, @handle, Badges */}
-              <div className="min-w-0 space-y-1 sm:pb-1">
+              <div className="min-w-0 space-y-1 sm:pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)] truncate">
                     {profile.display_name}
@@ -2079,4 +2066,18 @@ function EditProfileModal({
       </div>
     </div>
   );
+}
+
+/** Local (no-server) mode keeps photos with the profile as a downscaled JPEG data URL. */
+async function imageFileToDataUrl(file: File, maxSide: number): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available.');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.85);
 }

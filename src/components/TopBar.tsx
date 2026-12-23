@@ -7,25 +7,15 @@ import {
   Compass,
   FileText,
   GitBranch,
-  Globe,
   GraduationCap,
   Home,
   Layers,
   Library,
   Map,
   MessageSquare,
-  Minus,
-  Moon,
-  PenTool,
-  Plus,
   Search,
-  Shield,
   ShieldAlert,
   ShieldCheck,
-  SlidersHorizontal,
-  Sun,
-  User,
-  Volume2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -35,7 +25,7 @@ import { searchChapters } from '../utils/textbook';
 import type { AppViewMode } from '../utils/router';
 import type { ProofSectionTab } from './EvolutionProofView';
 import type { TreeRoomTab } from './TreeRoomView';
-import { VoiceReaderBar } from './VoiceReaderBar';
+import { AccountMenu } from './AccountMenu';
 
 interface TopBarProps {
   allChapters: ChapterData[];
@@ -67,8 +57,6 @@ interface TopBarProps {
   showBlog: boolean;
   onToggleBlog: () => void;
   showProof: boolean;
-  showOneZoom?: boolean;
-  onToggleOneZoom?: () => void;
   depthMode: DepthMode;
   onSetDepthMode: (mode: DepthMode) => void;
   onOpenAccount: () => void;
@@ -107,8 +95,6 @@ export function TopBar({
   showBlog,
   onToggleBlog,
   showProof,
-  showOneZoom = false,
-  onToggleOneZoom,
   depthMode,
   onSetDepthMode,
   onOpenAccount,
@@ -121,14 +107,10 @@ export function TopBar({
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
-  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
   const [teachMenuOpen, setTeachMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const sizeMenuRef = useRef<HTMLDivElement>(null);
-  const voiceMenuRef = useRef<HTMLDivElement>(null);
   const teachMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -163,18 +145,6 @@ export function TopBar({
         setSearchFocused(false);
       }
       if (
-        sizeMenuRef.current &&
-        !sizeMenuRef.current.contains(e.target as Node)
-      ) {
-        setSizeMenuOpen(false);
-      }
-      if (
-        voiceMenuRef.current &&
-        !voiceMenuRef.current.contains(e.target as Node)
-      ) {
-        setVoiceMenuOpen(false);
-      }
-      if (
         teachMenuRef.current &&
         !teachMenuRef.current.contains(e.target as Node)
       ) {
@@ -193,9 +163,9 @@ export function TopBar({
 
   return (
     <header className="topbar-glass font-ui sticky top-0 z-30 h-[46px] shrink-0 overflow-visible lg:h-[60px]">
-      <div className="mx-auto flex h-full w-full max-w-none items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
+      <div className="mx-auto flex h-full w-full max-w-none items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_1fr] lg:items-center lg:gap-3 lg:px-6">
         {/* Left Navigation & Brand Logo Only */}
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-start">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 lg:flex-none lg:justify-self-stretch">
           <button
             type="button"
             onClick={onGoHome}
@@ -231,7 +201,7 @@ export function TopBar({
           </button>
 
           {/* Desktop/Tablet Inline Chapter Search Popover (sm+) */}
-          <div ref={containerRef} className="relative hidden min-w-0 flex-1 max-w-[280px] sm:block lg:flex-none lg:max-w-none">
+          <div ref={containerRef} className="relative hidden min-w-0 flex-1 max-w-[280px] sm:block lg:flex-initial lg:max-w-none">
             <div className="relative flex items-center">
               <Search
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ink-muted)] sm:left-3"
@@ -248,7 +218,7 @@ export function TopBar({
                 }}
                 placeholder={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন' : 'Search How Life Evolves'}
                 aria-label={isBn ? 'প্রাণ কীভাবে বদলায় খুঁজুন' : 'Search How Life Evolves'}
-                className="h-9 w-full rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 sm:pl-8 sm:pr-7 sm:text-xs lg:w-52 lg:focus:w-60 xl:w-60 xl:focus:w-72 hairline-all focus:border-[var(--accent)]"
+                className="h-9 w-full rounded-full bg-[var(--bg-card)] pl-7 pr-6 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[width] duration-150 sm:pl-8 sm:pr-7 sm:text-xs lg:w-52 lg:max-w-full lg:focus:w-60 xl:w-60 xl:focus:w-72 hairline-all focus:border-[var(--accent)]"
               />
               {query ? (
                 <button
@@ -358,7 +328,6 @@ export function TopBar({
             type="button"
             onClick={() => {
               setTeachMenuOpen(false);
-              setSizeMenuOpen(false);
               onOpenEvo101('intro');
             }}
             aria-pressed={activeView === 'evo101'}
@@ -476,12 +445,12 @@ export function TopBar({
             </button>
           )}
 
-          {/* The Tree Room */}
+          {/* The Tree Room & OneZoom Life Tree */}
           <button
             type="button"
             onClick={() => onOpenTreeRoom('primer')}
             aria-pressed={activeView === 'treeroom'}
-            aria-label={isBn ? 'ট্রি রুম' : 'The Tree Room'}
+            aria-label={isBn ? 'ট্রি রুম ও প্রাণবৃক্ষ (OneZoom)' : 'Tree Room & OneZoom Life Tree'}
             className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
             style={
               activeView === 'treeroom'
@@ -502,7 +471,7 @@ export function TopBar({
               />
             )}
             <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-              {isBn ? 'ট্রি রুম' : 'The Tree Room'}
+              {isBn ? 'ট্রি রুম ও প্রাণবৃক্ষ (OneZoom)' : 'Tree Room & OneZoom Life Tree'}
             </span>
           </button>
 
@@ -512,7 +481,6 @@ export function TopBar({
               type="button"
               onClick={() => {
                 setTeachMenuOpen((o) => !o);
-                setSizeMenuOpen(false);
               }}
               aria-expanded={teachMenuOpen}
               aria-label={isBn ? 'শিক্ষা ও রিসোর্স' : 'Teach & Resources'}
@@ -772,38 +740,6 @@ export function TopBar({
               {isBn ? 'ইভো নিউজ ও প্রবন্ধ' : 'Evo News'}
             </span>
           </button>
-
-          {/* Direct OneZoom Tree of Life Window Trigger */}
-          {onToggleOneZoom && (
-            <button
-              type="button"
-              onClick={onToggleOneZoom}
-              aria-pressed={showOneZoom}
-              aria-label={isBn ? 'প্রাণবৃক্ষ (OneZoom)' : 'OneZoom Life Tree'}
-              className="nav-tooltip-trigger btn-transition relative inline-flex h-8 w-8 items-center justify-center rounded-[10px] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] sm:h-9 sm:w-10"
-              style={
-                showOneZoom
-                  ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
-                  : {
-                    color: 'var(--ink-secondary)',
-                  }
-              }
-            >
-              <Globe className="h-4 w-4" strokeWidth={1.7} />
-              {showOneZoom && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-[var(--accent)]"
-                />
-              )}
-              <span role="tooltip" className="nav-tooltip nav-tooltip-center">
-                {isBn ? 'প্রাণবৃক্ষ (OneZoom)' : 'OneZoom Life Tree'}
-              </span>
-            </button>
-          )}
         </nav>
 
         {/* Right Utility Controls */}
@@ -815,7 +751,6 @@ export function TopBar({
               setMobileSearchOpen((o) => {
                 const next = !o;
                 if (next) {
-                  setSizeMenuOpen(false);
                   setTimeout(() => mobileInputRef.current?.focus(), 40);
                 }
                 return next;
@@ -871,286 +806,6 @@ export function TopBar({
             </button>
           </div>
 
-          {/* Bangla Text-to-Voice AI Studio Popover (hidden on < sm; surfaced inside Mobile More sheet) */}
-          <div ref={voiceMenuRef} className="relative hidden sm:block">
-            <button
-              type="button"
-              onClick={() => {
-                setVoiceMenuOpen((o) => !o);
-                setSizeMenuOpen(false);
-                setTeachMenuOpen(false);
-              }}
-              aria-expanded={voiceMenuOpen}
-              aria-label={isBn ? 'বাংলা টেক্সট-টু-ভয়েস AI' : 'Bangla Text-to-Voice AI'}
-              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
-              style={
-                voiceMenuOpen
-                  ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
-                  : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
-              }
-            >
-              <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.7} />
-              {!voiceMenuOpen && (
-                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                  {isBn ? 'বাংলা টেক্সট-টু-ভয়েস AI' : 'Bangla Text-to-Voice AI'}
-                </span>
-              )}
-            </button>
-
-            {voiceMenuOpen && (
-              <div
-                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto rounded-[12px] p-3.5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96 lg:top-[64px] lg:sm:top-11"
-                style={{ boxShadow: 'var(--shadow-popover)' }}
-              >
-                <VoiceReaderBar
-                  variant="panel"
-                  sourceId="topbar-voice-studio"
-                  defaultVoiceLang="bn"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Custom Text & Graphics Size Selector (All Pages & Devices) */}
-          <div ref={sizeMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setSizeMenuOpen((o) => !o)}
-              aria-expanded={sizeMenuOpen}
-              aria-label={isBn ? 'লেখা ও ছবির আকার পরিবর্তন' : 'Adjust text and graphics size'}
-              className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] sm:h-9 sm:w-9"
-              style={
-                sizeMenuOpen
-                  ? {
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--on-accent)',
-                  }
-                  : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
-              }
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
-              {!sizeMenuOpen && (
-                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                  {isBn ? 'লেখা, গ্রাফিক্স ও গভীরতা' : 'Text, Graphics & Depth'}
-                </span>
-              )}
-            </button>
-
-            {sizeMenuOpen && (
-              <div
-                className="surface-card fixed inset-x-3 top-[58px] z-50 max-h-[calc(100dvh-140px)] overflow-y-auto rounded-[12px] p-4 space-y-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80 lg:top-[64px] lg:sm:top-11"
-                style={{ boxShadow: 'var(--shadow-popover)' }}
-              >
-                <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
-                  <span className="text-xs font-medium text-[var(--ink-primary)]">
-                    {isBn ? 'কাস্টম আকার (লেখা ও গ্রাফিক্স)' : 'Custom Text & Graphics Size'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetFontSize(15);
-                      onSetGraphicsScale(0.85);
-                    }}
-                    className="btn-transition rounded px-2 py-0.5 text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--bg-raised)]"
-                  >
-                    {isBn ? 'ডিফল্ট' : 'Reset'}
-                  </button>
-                </div>
-
-                {/* Text Size Slider + Steppers */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--ink-secondary)]">
-                      {isBn ? 'লেখার আকার (Text)' : 'Text Size'}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onChangeFontSize(-1)}
-                        disabled={fontSize <= 12}
-                        aria-label={isBn ? 'লেখা ছোট করো' : 'Decrease text size'}
-                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
-                      >
-                        <Minus className="h-3 w-3" strokeWidth={1.7} />
-                      </button>
-                      <span className="w-11 text-center font-code text-xs tabular-nums text-[var(--ink-primary)]">
-                        {fontSize}px
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onChangeFontSize(1)}
-                        disabled={fontSize >= 22}
-                        aria-label={isBn ? 'লেখা বড় করো' : 'Increase text size'}
-                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
-                      >
-                        <Plus className="h-3 w-3" strokeWidth={1.7} />
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min={12}
-                    max={22}
-                    step={1}
-                    value={fontSize}
-                    onChange={(e) => onSetFontSize(Number(e.target.value))}
-                    className="w-full"
-                  />
-                  <div className="flex gap-1.5">
-                    {[
-                      { label: isBn ? 'ছোট' : 'Compact', val: 13 },
-                      { label: isBn ? 'স্বাভাবিক' : 'Default', val: 15 },
-                      { label: isBn ? 'বড়' : 'Large', val: 18 },
-                    ].map((p) => (
-                      <button
-                        key={p.val}
-                        type="button"
-                        onClick={() => onSetFontSize(p.val)}
-                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
-                        style={
-                          fontSize === p.val
-                            ? {
-                              backgroundColor: 'var(--accent-soft)',
-                              borderColor: 'var(--accent)',
-                              color: 'var(--accent-ink)',
-                            }
-                            : {
-                              borderColor: 'var(--hairline)',
-                              color: 'var(--ink-muted)',
-                            }
-                        }
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Graphics & Simulation Size Slider + Presets */}
-                <div className="space-y-2 border-t border-[var(--hairline)] pt-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--ink-secondary)]">
-                      {isBn ? 'গ্রাফিক্স ও সিমুলেশন' : 'Graphics & Sims'}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onSetGraphicsScale(graphicsScale - 0.05)}
-                        disabled={graphicsScale <= 0.65}
-                        aria-label={isBn ? 'গ্রাফিক্স ছোট করো' : 'Shrink graphics'}
-                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
-                      >
-                        <Minus className="h-3 w-3" strokeWidth={1.7} />
-                      </button>
-                      <span className="w-11 text-center font-code text-xs tabular-nums text-[var(--ink-primary)]">
-                        {Math.round(graphicsScale * 100)}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onSetGraphicsScale(graphicsScale + 0.05)}
-                        disabled={graphicsScale >= 1.2}
-                        aria-label={isBn ? 'গ্রাফিক্স বড় করো' : 'Enlarge graphics'}
-                        className="flex h-6 w-6 items-center justify-center rounded border border-[var(--hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] disabled:opacity-35"
-                      >
-                        <Plus className="h-3 w-3" strokeWidth={1.7} />
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.65}
-                    max={1.2}
-                    step={0.05}
-                    value={graphicsScale}
-                    onChange={(e) => onSetGraphicsScale(Number(e.target.value))}
-                    className="w-full"
-                  />
-                  <div className="flex gap-1.5">
-                    {[
-                      { label: isBn ? 'কম্প্যাক্ট (৭০%)' : 'Compact 70%', val: 0.7 },
-                      { label: isBn ? 'স্বাভাবিক (৮৫%)' : 'Default 85%', val: 0.85 },
-                      { label: isBn ? 'বড় (১০০%)' : 'Full 100%', val: 1.0 },
-                    ].map((p) => (
-                      <button
-                        key={p.val}
-                        type="button"
-                        onClick={() => onSetGraphicsScale(p.val)}
-                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
-                        style={
-                          Math.abs(graphicsScale - p.val) < 0.01
-                            ? {
-                              backgroundColor: 'var(--accent-soft)',
-                              borderColor: 'var(--accent)',
-                              color: 'var(--accent-ink)',
-                            }
-                            : {
-                              borderColor: 'var(--hairline)',
-                              color: 'var(--ink-muted)',
-                            }
-                        }
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 3-Tier Learner Depth Switcher */}
-                <div className="space-y-2 border-t border-[var(--hairline)] pt-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--ink-secondary)]">
-                      {isBn ? 'পাঠের গভীরতা' : 'Reading Depth'}
-                    </span>
-                    <span className="font-code text-[10px] text-[var(--ink-muted)]">
-                      {depthMode}
-                    </span>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {(
-                      [
-                        { id: 'beginner', labelEn: 'Beginner', labelBn: 'নতুন শিক্ষার্থী' },
-                        { id: 'student', labelEn: 'Student', labelBn: 'শিক্ষার্থী' },
-                        { id: 'researcher', labelEn: 'Researcher', labelBn: 'গবেষক' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onSetDepthMode(opt.id)}
-                        className="flex-1 rounded-[6px] border py-1 text-[11px] font-medium"
-                        style={
-                          depthMode === opt.id
-                            ? {
-                              backgroundColor: 'var(--accent-soft)',
-                              borderColor: 'var(--accent)',
-                              color: 'var(--accent-ink)',
-                            }
-                            : {
-                              borderColor: 'var(--hairline)',
-                              color: 'var(--ink-muted)',
-                            }
-                        }
-                      >
-                        {isBn ? opt.labelBn : opt.labelEn}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Notifications Bell (/notifications) */}
           {onOpenNotifications && actor.role !== 'visitor' && (
             <button
@@ -1183,150 +838,23 @@ export function TopBar({
             </button>
           )}
 
-          {/* Account / Profile Link Button (Links signed-in users directly to /u/:handle) */}
-          {(() => {
-            const cleanActorHandle = (actor.handle ?? '')
-              .trim()
-              .replace(/^@+/, '')
-              .toLowerCase();
-            const isSignedInWithHandle =
-              actor.role !== 'visitor' && Boolean(cleanActorHandle) && Boolean(onOpenProfile);
-            return (
-              <button
-                type="button"
-                onClick={() => {
-                  if (isSignedInWithHandle && onOpenProfile) {
-                    onOpenProfile(cleanActorHandle);
-                  } else {
-                    onOpenAccount();
-                  }
-                }}
-                aria-label={
-                  actor.role === 'visitor'
-                    ? isBn
-                      ? 'লগইন ও অ্যাকাউন্ট'
-                      : 'Sign In & Account'
-                    : isBn
-                      ? `${actor.name} - প্রোফাইল দেখুন`
-                      : `${actor.name} - View Profile`
-                }
-                className="nav-tooltip-trigger btn-transition inline-flex h-8 items-center justify-center gap-1.5 rounded-[10px] px-1.5 sm:h-9 sm:px-2"
-                style={
-                  activeView === 'auth' || activeView === 'profile'
-                    ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                    : {
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--ink-primary)',
-                      border: '1px solid var(--hairline)',
-                    }
-                }
-              >
-                {actor.avatarUrl && actor.role !== 'visitor' ? (
-                  <img
-                    src={actor.avatarUrl}
-                    alt={actor.name}
-                    className="h-5 w-5 rounded-full object-cover shrink-0"
-                  />
-                ) : actor.role === 'admin' ? (
-                  <Shield className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
-                ) : actor.role === 'blogger' ? (
-                  <PenTool className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
-                ) : (
-                  <User className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
-                )}
-                {actor.role !== 'visitor' && (
-                  <span className="hidden xl:inline max-w-[96px] truncate text-xs font-medium">
-                    {actor.name.split(' ')[0]}
-                  </span>
-                )}
-                <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                  {actor.role === 'visitor'
-                    ? isBn
-                      ? 'লগইন ও অ্যাকাউন্ট'
-                      : 'Sign In & Account'
-                    : isSignedInWithHandle
-                      ? `${actor.name} (@${cleanActorHandle})`
-                      : actor.name}
-                </span>
-              </button>
-            );
-          })()}
-
-          {actor.role !== 'visitor' && (
-            <button
-              type="button"
-              onClick={onOpenBlogger}
-              aria-label={isBn ? 'ব্লগ লিখুন' : 'Write a Blog'}
-              className="nav-tooltip-trigger btn-transition hidden h-8 w-8 items-center justify-center rounded-[10px] sm:inline-flex sm:h-9 sm:w-9"
-              style={
-                activeView === 'blogger'
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                  : {
-                    backgroundColor: 'var(--bg-card)',
-                    color: 'var(--ink-primary)',
-                    border: '1px solid var(--hairline)',
-                  }
-              }
-            >
-              <PenTool className="h-3.5 w-3.5" strokeWidth={1.65} />
-              <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                {isBn ? 'ব্লগ লিখুন' : 'Write a Blog'}
-              </span>
-            </button>
-          )}
-
-          {(actor.role === 'admin' || (actor.role as string) === 'reviewer') && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              aria-label={isBn ? 'অ্যাডমিন প্যানেল' : 'Admin Panel'}
-              className="nav-tooltip-trigger btn-transition hidden h-8 w-8 items-center justify-center rounded-[10px] sm:inline-flex sm:h-9 sm:w-9"
-              style={
-                activeView === 'admin'
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                  : {
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-ink)',
-                  }
-              }
-            >
-              <Shield className="h-3.5 w-3.5" strokeWidth={1.65} />
-              <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-                {isBn ? 'অ্যাডমিন প্যানেল' : 'Admin Panel'}
-              </span>
-            </button>
-          )}
-
-          {/* Theme Mode Toggle */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={
-              theme === 'dark'
-                ? isBn
-                  ? 'হালকা থিমে যাও'
-                  : 'Switch to daylight linen mode'
-                : isBn
-                  ? 'ডার্ক থিমে যাও'
-                  : 'Switch to dark specimen mode'
-            }
-            className="nav-tooltip-trigger btn-transition inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--bg-card)] text-[var(--ink-secondary)] hairline-all hover:text-[var(--ink-primary)] sm:h-9 sm:w-9"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4" strokeWidth={1.6} />
-            ) : (
-              <Moon className="h-4 w-4" strokeWidth={1.6} />
-            )}
-            <span role="tooltip" className="nav-tooltip nav-tooltip-right">
-              {theme === 'dark'
-                ? isBn
-                  ? 'হালকা থিম'
-                  : 'Light Mode'
-                : isBn
-                  ? 'ডার্ক থিম'
-                  : 'Dark Mode'}
-            </span>
-          </button>
+          {/* Account menu: profile card plus every setting (Facebook-style) */}
+          <AccountMenu
+            theme={theme}
+            onToggleTheme={onToggleTheme}
+            fontSize={fontSize}
+            onChangeFontSize={onChangeFontSize}
+            onSetFontSize={onSetFontSize}
+            graphicsScale={graphicsScale}
+            onSetGraphicsScale={onSetGraphicsScale}
+            depthMode={depthMode}
+            onSetDepthMode={onSetDepthMode}
+            activeView={activeView}
+            onOpenAccount={onOpenAccount}
+            onOpenProfile={onOpenProfile}
+            onOpenBlogger={onOpenBlogger}
+            onOpenAdmin={onOpenAdmin}
+          />
         </div>
       </div>
 

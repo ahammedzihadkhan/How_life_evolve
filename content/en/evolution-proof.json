@@ -66,7 +66,7 @@
       "id": "body-clues",
       "title": "Stitch Marks Left Inside Human Chromosomes",
       "headlineFact": "Human Chromosome 2 contains dead telomere caps stuck right in the middle of the chromosome, marking where two ape-ancestor chromosomes fused end to end.",
-      "explanation": "Chimpanzees, gorillas, and orangutans carry 24 pairs of chromosomes, whereas humans carry 23 pairs. If we shared an ancestor with apes, two medium chromosomes must have fused into one long human chromosome rather than vanishing. In 1991, Jacob IJdo's lab sequenced band 2q13 on human Chromosome 2 and found head-to-head telomere sequences plus an extra inactive centromere exactly at the weld point.",
+      "explanation": "Chimpanzees, gorillas, and orangutans carry 24 pairs of chromosomes, whereas humans carry 23 pairs. If we shared an ancestor with apes, two medium chromosomes must have fused into one long human chromosome. DNA that size does not vanish. In 1991, Jacob IJdo's lab sequenced band 2q13 on human Chromosome 2 and found head-to-head telomere sequences plus an extra inactive centromere exactly at the weld point.",
       "whyItMatters": "Our own chromosomes carry physical splice scars showing how ancestral genomes merged over millions of years.",
       "citations": [
         {
@@ -123,9 +123,9 @@
   "myths": [
     {
       "id": "just-a-theory",
-      "myth": "Evolution is just a theory, so it is an unproven guess.",
-      "shortAnswer": "In science, a theory is a tested framework supported by thousands of observations, just like germ theory or gravity.",
-      "evidenceStory": "Everyday conversation uses the word theory to mean a quick hunch after watching television. Science calls that a hypothesis. Once a framework survives predictions across fossils, DNA sequencing, lab experiments, and biogeography for over 160 years, it earns the title scientific theory. Calling evolution just a theory is like claiming bacteria are just germ theory while still taking antibiotics.",
+      "myth": "Evolution is only a theory.",
+      "shortAnswer": "The word has two meanings, and the myth swaps one for the other.",
+      "evidenceStory": "Germs causing disease is also a theory. So is the idea that everything is made of atoms. Nobody refuses to wash their hands because germs are only a theory. Evolution has been tested against fossils, DNA, islands and live experiments for more than 160 years. It has been corrected in places, and the main idea has held.",
       "citations": [
         {
           "num": 1,
@@ -137,65 +137,125 @@
           "text": "Coyne, J. A. (2009). Why Evolution Is True. Viking / Oxford University Press.",
           "url": "https://isbnsearch.org/isbn/9780670020539"
         }
-      ]
+      ],
+      "tryIt": "Put the four supports in place. Each one started as a prediction that could have turned out wrong.",
+      "check": {
+        "q": "What does the word theory mean to a scientist?",
+        "options": [
+          "A guess nobody has checked",
+          "An explanation that has passed many tests",
+          "A law that has been voted on"
+        ],
+        "answer": 1,
+        "why": "In a chat with friends, a theory is a hunch. In science the hunch is called a hypothesis. It only becomes a theory after surviving test after test."
+      },
+      "visual": "supports"
     },
     {
       "id": "monkeys-still-here",
-      "myth": "If humans evolved from monkeys, why are monkeys still alive today?",
-      "shortAnswer": "Humans did not turn out of modern monkeys; humans and modern apes share an extinct common ancestor, like cousins sharing a grandparent.",
-      "evidenceStory": "Think of European languages. French, Spanish, and Italian all grew out of spoken Latin. Nobody asks why Spanish still exists if French came from the same root. Around six to seven million years ago, an ancient African primate population split into two isolated branches. One branch led to modern chimpanzees and bonobos; the other led through fossil hominins like Australopithecus to humans.",
+      "myth": "If we came from monkeys, why are there still monkeys?",
+      "shortAnswer": "We didn't come from any monkey or ape alive today. We share ancestors with them.",
+      "evidenceStory": "About 6 to 7 million years ago, one African ape population split. One branch led to chimpanzees and bonobos. The other led to us, with several relatives along the way that have since died out. Monkeys branched off much earlier, more than 25 million years ago, and they have been doing perfectly well as monkeys ever since.",
       "citations": [
         {
           "num": 1,
           "text": "IJdo, J. W., Baldini, A., Ward, D. C., Reeders, S. T., & Wells, R. A. (1991). Origin of human chromosome 2: an ancestral telomere-telomere fusion. PNAS, 88(20), 9051-9055.",
           "url": "https://doi.org/10.1073/pnas.88.20.9051"
         }
-      ]
+      ],
+      "tryIt": "Pick Human and any other primate. Follow the two lines back to the dot where they meet.",
+      "check": {
+        "q": "How are you related to a chimpanzee?",
+        "options": [
+          "Chimps are my great-great-grandparents",
+          "We are not related",
+          "We are distant cousins with shared ancestors"
+        ],
+        "answer": 2,
+        "why": "You and your cousin share grandparents. Your cousin doesn't vanish because you were born. Chimps and people work the same way."
+      },
+      "visual": "primates"
     },
     {
       "id": "pure-random-chance",
-      "myth": "Evolution says a hurricane can assemble a working organism by pure random luck.",
-      "shortAnswer": "Mutations arrive randomly, but natural selection is a strict non-random filter that keeps tiny improvements generation after generation.",
-      "evidenceStory": "Rolling 1,000 dice all at once to get all sixes would take longer than the age of the universe. Evolution never rolls everything from scratch in one shot. Whenever a single die lands on a six, selection locks it in and re-rolls only the rest. On black volcanic lava rocks in Arizona, dark Mc1r coat color mutations survive owl predation, locking useful variations into rock pocket mouse populations step by step.",
+      "myth": "Evolution means everything happened by pure chance.",
+      "shortAnswer": "Chance supplies the options. Selection keeps some and drops the rest.",
+      "evidenceStory": "In the American south-west, rock pocket mice on dark lava often have dark fur, and mice on pale sand have pale fur. The mutation for dark fur was an accident. Owls catching the mice they can see is not. Put the two together over many generations and you get a good match between mouse and rock that no single lucky throw could deliver. Luck does matter too, especially in small groups, and biologists call that part drift.",
       "citations": [
         {
           "num": 1,
           "text": "Nachman, M. W., Hoekstra, H. E., & D'Agostino, S. L. (2003). The genetic basis of adaptive melanism in pocket mice. PNAS, 100(9), 5268-5273.",
           "url": "https://doi.org/10.1073/pnas.0431157100"
         }
-      ]
+      ],
+      "tryIt": "Start rolling. Both rows get the same random dice. Only one of them keeps what worked.",
+      "check": {
+        "q": "Which part of evolution is not random?",
+        "options": [
+          "Which variants leave more young",
+          "Which letter of DNA mutates next",
+          "When a storm hits an island"
+        ],
+        "answer": 0,
+        "why": "Mutations are accidents. What survives in a given place is anything but."
+      },
+      "visual": "dice"
     },
     {
       "id": "complex-eye",
-      "myth": "What good is half an eye? Complex organs could never evolve step by step.",
-      "shortAnswer": "Even 1% light sensitivity helps a simple sea animal flee predators or seek food, and mollusks living today display every intermediate stage.",
-      "evidenceStory": "You do not need a DSLR camera to gain an edge in dark ocean water. Detecting shadow versus sunlight already prevents getting eaten. In 1994, Dan-Erik Nilsson and Susanne Pelger modeled how a flat patch of light-sensitive cells curves into a cup, narrows into a pinhole camera (like a living Nautilus), and fills with a focusing lens. Even under conservative math assumptions, the full sequence takes under 400,000 generations.",
+      "myth": "Half an eye is useless, so eyes could not evolve.",
+      "shortAnswer": "Each step in the sequence is useful on its own, and animals alive today still use every one.",
+      "evidenceStory": "In 1994 Dan-Erik Nilsson and Susanne Pelger worked out how many small changes it takes to get from a flat patch to an eye with a lens. Using cautious assumptions, they estimated fewer than 400,000 generations. For a small sea animal that breeds once a year, that is under half a million years. Darwin thought the eye would be a hard case, then explained in the same chapter how the steps could work.",
       "citations": [
         {
           "num": 1,
           "text": "Nilsson, D.-E., & Pelger, S. (1994). A pessimistic estimate of the time required for an eye to evolve. Proceedings of the Royal Society of London. Series B, 256(1345), 53-58.",
           "url": "https://doi.org/10.1098/rspb.1994.0048"
         }
-      ]
+      ],
+      "tryIt": "Move through the steps and watch the picture on the right. Ask yourself whether each step beats the one before.",
+      "check": {
+        "q": "What good is a patch of cells that only senses light and dark?",
+        "options": [
+          "None at all",
+          "It can warn an animal that something is casting a shadow",
+          "It lets an animal read"
+        ],
+        "answer": 1,
+        "why": "A shadow often means a predator. Noticing it one second earlier can be the difference between lunch and being lunch."
+      },
+      "visual": "eye"
     },
     {
       "id": "survival-of-strongest",
-      "myth": "Survival of the fittest means only the strongest, fastest, or most violent creatures survive.",
-      "shortAnswer": "Biological fitness measures how well an organism leaves surviving offspring in its local home, often through camouflage, cooperation, or quiet efficiency.",
-      "evidenceStory": "A quiet brown moth hidden on lichen leaves twice as many babies as an aggressive bright moth picked off by robins. Worker honeybees share genes by feeding sisters rather than fighting predators alone. Even antibiotic-resistant bacteria often grow slower in drug-free broth, yet win the survival race inside a treated patient. Fitness depends entirely on environment match, never brute force.",
+      "myth": "Survival of the fittest means the strongest win.",
+      "shortAnswer": "Fit means well suited to the place. Being strong is only one way to manage that, and often a costly one.",
+      "evidenceStory": "The peppered moth is the classic case. Between 2001 and 2007 Michael Majerus released 4,864 moths near Cambridge and watched what birds did. Dark moths were eaten more often than pale ones on the clean bark there. No strength involved. Working together can also be fit: worker honeybees raise sisters who carry many of the same genes.",
       "citations": [
         {
           "num": 1,
           "text": "Cook, L. M., Grant, B. S., Saccheri, I. J., & Mallet, J. (2012). Selective bird predation on the peppered moth: the last experiment of Michael Majerus. Biology Letters, 8(4), 609-612.",
           "url": "https://doi.org/10.1098/rsbl.2011.1136"
         }
-      ]
+      ],
+      "tryIt": "Try brown soil for a few generations, then switch to green leaves. No beetle is stronger than another here.",
+      "check": {
+        "q": "In biology, what does fit mean?",
+        "options": [
+          "Strong and fast",
+          "Aggressive",
+          "Good at leaving surviving offspring where you live"
+        ],
+        "answer": 2,
+        "why": "A lion that wins every fight and has no cubs scores zero."
+      },
+      "visual": "selection"
     },
     {
       "id": "no-transitional-fossils",
-      "myth": "Fossil museums have zero transitional fossils bridging major animal groups.",
-      "shortAnswer": "Museums hold clear transitional sequences for fish-to-tetrapods, land-to-ocean whales, dinosaurs-to-birds, and early hominins.",
-      "evidenceStory": "People often picture a cartoon half-crocodile half-duck as a missing link. True transitional species combine ancestral features from earlier groups with new traits that fit changing habitats. Eocene whales in Pakistan trace every step from wading four-legged land walkers like Pakicetus and Rodhocetus to deep-sea whales whose middle ear bones adapted to underwater hearing while keeping land-mammal ankle pulleys.",
+      "myth": "There are no in-between fossils.",
+      "shortAnswer": "There are plenty. Whales, birds, land animals and people all have well-studied series.",
+      "evidenceStory": "Pakicetus had four good legs and the ear bone of a whale. Rodhocetus had a land mammal's ankle and nostrils moving up its snout. Dorudon had a tail for swimming and hind legs too small to stand on. For fish and land animals there is Tiktaalik, which was found by working out where to dig. The record has gaps, since most bodies rot before they can turn to stone. A gap in the album doesn't mean the wedding never happened.",
       "citations": [
         {
           "num": 1,
@@ -207,26 +267,50 @@
           "text": "Gingerich, P. D., Haq, M. u., Zalmout, I. S., Khan, I. H., & Malkani, M. S. (2001). Origin of Whales from Early Artiodactyls: Hands and Feet of Eocene Protocetidae from Pakistan. Science, 293(5538), 2239-2242.",
           "url": "https://doi.org/10.1126/science.1063902"
         }
-      ]
+      ],
+      "tryIt": "Slide through five whales. Watch the legs, the red dot and the tail.",
+      "check": {
+        "q": "What should an in-between fossil look like?",
+        "options": [
+          "Half crocodile, half duck",
+          "A working animal with some old features and some new ones",
+          "A skeleton with missing parts"
+        ],
+        "answer": 1,
+        "why": "Every fossil was a complete animal making a living. It only looks in-between to us, because we know what came later."
+      },
+      "visual": "whale"
     },
     {
       "id": "evolution-has-goal",
-      "myth": "Evolution climbs upward like a ladder aiming to produce smarter creatures or humans.",
-      "shortAnswer": "Evolution has no target, no finish line, and no promise that bigger brains always win.",
-      "evidenceStory": "Cave-dwelling fish in pitch-black water regularly lose eyes and skin pigment over generations because growing unused eyes wastes food calories. Whales returned to ocean life from land mammals, and many parasites shrink their genomes to stay slim. Bacteria outnumber mammals by orders of magnitude and adapt effortlessly to new chemicals. Evolution shapes branches for local conditions right now, never toward a future climax.",
+      "myth": "Evolution is a climb, and humans are at the top.",
+      "shortAnswer": "Evolution has no plan and no finish line. It fits living things to the place they are in now.",
+      "evidenceStory": "Researchers studied young Mexican tetras, the sighted relatives of the cave fish, and found that vision takes about 15 percent of their resting energy, a big bill for something with no use in a dark cave. Going the other way, bacteria have had no brains for over three billion years and are still the most numerous living things on Earth. Humans are one twig on the bush. A very interesting twig, but a twig.",
       "citations": [
         {
           "num": 1,
-          "text": "Kimura, M. (1968). Evolutionary rate at the molecular level. Nature, 217(5129), 624-626.",
-          "url": "https://doi.org/10.1038/217624a0"
+          "text": "Moran, D., Softley, R., & Warrant, E. J. (2015). The energetic cost of vision and the evolution of eyeless Mexican cavefish. Science Advances, 1(8), e1500363.",
+          "url": "https://doi.org/10.1126/sciadv.1500363"
         }
-      ]
+      ],
+      "tryIt": "Switch between the two pictures. In the second, who is at the top?",
+      "check": {
+        "q": "Cave fish lost their eyes. Is that evolution going backwards?",
+        "options": [
+          "No, there is no forwards. Eyes cost energy and were no use in the dark",
+          "Yes, it is a step down",
+          "It cannot be evolution"
+        ],
+        "answer": 0,
+        "why": "Building and running eyes takes a lot of energy. In total darkness, fish that spend it on something else do better."
+      },
+      "visual": "bush"
     },
     {
       "id": "never-observed",
-      "myth": "No scientist has ever directly watched evolution happen in real life.",
-      "shortAnswer": "Direct evolutionary changes are filmed on petri plates, tracked in wild island birds, and sequenced in viral outbreaks every year.",
-      "evidenceStory": "Because mice, oaks, and humans reproduce slowly, evolution across them takes centuries or millennia to notice without fossils or DNA. Fast-breeding microbes compress ten thousand generations into a few years. By freezing samples every 500 generations, Richard Lenski's lab keeps a living frozen fossil record of E. coli evolving new metabolic abilities, while clinicians track HIV and influenza mutating around immune antibodies week after week.",
+      "myth": "Nobody has ever seen evolution happen.",
+      "shortAnswer": "It has been filmed, measured in wild birds and tracked in viruses, many times over.",
+      "evidenceStory": "The plate was over a metre long, with no drug at the edges and more and more toward the middle. Bacteria spread until the drug stopped them. Then a mutant would get through and fan out into the next zone. Bigger changes take longer than a human life, so there we rely on fossils and DNA. That's the same way we know about ice ages, which nobody filmed either.",
       "citations": [
         {
           "num": 1,
@@ -238,26 +322,55 @@
           "text": "Baym, M. et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. Science, 353(6304), 1147-1151.",
           "url": "https://doi.org/10.1126/science.aag0822"
         }
-      ]
+      ],
+      "tryIt": "Press play. The pale bars are bacteria, and each line marks a stronger dose.",
+      "check": {
+        "q": "How long did bacteria take to evolve resistance on a giant lab plate?",
+        "options": [
+          "About a million years",
+          "About 11 days",
+          "It never happened"
+        ],
+        "answer": 1,
+        "why": "In 2016 a team at Harvard and the Technion in Israel filmed it, start to finish."
+      },
+      "visual": "plate"
     },
     {
       "id": "dna-only-loses-info",
-      "myth": "DNA mutations can only scramble or erase genetic recipes, never create new functions.",
-      "shortAnswer": "Cells frequently duplicate an entire existing gene by accident, freeing one copy to drift and take on a brand-new job.",
-      "evidenceStory": "Once a gene is accidentally copied twice during cell division, the original backup keeps performing the essential day job. Meanwhile, mutations can tweak the spare copy without harming the organism. This copy-and-repurpose engine gave human color vision three distinct light-sensing opsin pigments instead of two, and helps bacteria digest unfamiliar sugars like citrate in long-term experiments.",
+      "myth": "Mutations only break things. They can't make anything new.",
+      "shortAnswer": "Copying mistakes sometimes double a whole gene, and the spare can take on new work.",
+      "evidenceStory": "You are using a result of this right now, if you see red and green. Our ancestors had one gene for longer wavelengths of light. It was duplicated, the two copies drifted apart, and today they sit side by side on the X chromosome, still about 96 percent alike. In Lenski's flasks the trick was similar: a copied piece of DNA put an old citrate transporter next to a switch that turned it on at the right time.",
       "citations": [
         {
           "num": 1,
-          "text": "Good, B. H., McDonald, M. J., Barrick, J. E., Lenski, R. E., & Desai, M. M. (2017). The dynamics of molecular evolution over 60,000 generations. Nature, 551(7678), 45-50.",
-          "url": "https://doi.org/10.1038/nature24287"
+          "text": "Nathans, J., Thomas, D., & Hogness, D. S. (1986). Molecular Genetics of Human Color Vision: The Genes Encoding Blue, Green, and Red Pigments. Science, 232(4747), 193-202.",
+          "url": "https://doi.org/10.1126/science.2937147"
+        },
+        {
+          "num": 2,
+          "text": "Blount, Z. D., Barrick, J. E., Davidson, C. J., & Lenski, R. E. (2012). Genomic analysis of a key innovation in an experimental Escherichia coli population. Nature, 489, 513-518.",
+          "url": "https://doi.org/10.1038/nature11514"
         }
-      ]
+      ],
+      "tryIt": "Move through the steps and watch the fruit in the circle.",
+      "check": {
+        "q": "How can a cell get a brand-new gene without losing the old one?",
+        "options": [
+          "It asks another cell",
+          "It can't",
+          "It copies a gene twice by mistake, then the spare changes"
+        ],
+        "answer": 2,
+        "why": "With a backup doing the daily work, the spare is free to change. Most spares end up broken. A few find a new job."
+      },
+      "visual": "duplication"
     },
     {
       "id": "does-not-affect-daily-life",
-      "myth": "Evolution is just an abstract history debate with no effect on health, food, or everyday life.",
-      "shortAnswer": "Hospital infection control, seasonal flu vaccines, agricultural disease protection, and cancer combination therapy all depend on tracking evolution in real time.",
-      "evidenceStory": "Antibiotics do not force bacteria to mutate on purpose; instead, drugs act as a selective filter. Inside a large infection, rare bacteria may already carry random mutations or plasmids (such as beta-lactamase enzymes or modified target proteins) that let them tolerate a drug. When an antibiotic kills off all sensitive neighbors, those surviving mutants inherit the food and space and multiply rapidly. Unnecessary prescriptions, farm overuse, and interrupted treatment of persistent infections like tuberculosis speed up this evolutionary sweep.",
+      "myth": "Evolution has nothing to do with my life.",
+      "shortAnswer": "It decides which drugs work, which flu strain goes in the vaccine and whether the bananas survive.",
+      "evidenceStory": "Nobody taught the amber bacteria to resist. A few already could, by chance, and the drug removed their competition. In 2019 resistant infections directly caused an estimated 1.27 million deaths. The four examples below come from hospitals, vaccines, farms and cancer wards.",
       "photo": {
         "src": "./images/myths/antibiotic-resistance-plate.jpg",
         "alt": "Two Petri dishes showing Kirby-Bauer antibiotic disk diffusion tests comparing susceptible bacteria on the left with resistant bacteria on the right.",
@@ -283,7 +396,7 @@
         {
           "domain": "Cancer Oncology",
           "title": "Clonal Selection Inside Tumors",
-          "detail": "A growing tumor contains billions of competing mutated cells rather than identical clones. Giving a single targeted drug can wipe out sensitive tumor cells while leaving one pre-existing resistant subclone to regrow, which is why modern oncology pairs combination therapies and evolutionary adaptive schedules."
+          "detail": "A growing tumor contains billions of competing mutated cells, and they are not identical. Giving a single targeted drug can wipe out sensitive tumor cells while leaving one pre-existing resistant subclone to regrow, which is why modern oncology pairs combination therapies and evolutionary adaptive schedules."
         }
       ],
       "citations": [
@@ -301,8 +414,25 @@
           "num": 3,
           "text": "Ordonez, N. et al. (2015). Worse Comes to Worst: Bananas and Panama Disease-When Plant and Pathogen Clones Meet. PLOS Pathogens, 11(11), e1005197.",
           "url": "https://doi.org/10.1371/journal.ppat.1005197"
+        },
+        {
+          "num": 4,
+          "text": "Antimicrobial Resistance Collaborators (2022). Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis. The Lancet, 399(10325), 629-655.",
+          "url": "https://doi.org/10.1016/S0140-6736(21)02724-0"
         }
-      ]
+      ],
+      "tryIt": "Give a dose, let them grow, and repeat three times. Count the amber ones.",
+      "check": {
+        "q": "Why do doctors refuse antibiotics for a cold?",
+        "options": [
+          "Colds are viral, and needless doses help resistant bacteria spread",
+          "Antibiotics are too expensive",
+          "Colds cannot be treated by doctors"
+        ],
+        "answer": 0,
+        "why": "The drug does nothing to a cold virus. It does kill off the ordinary bacteria that keep resistant ones in check."
+      },
+      "visual": "resistance"
     }
   ]
 }

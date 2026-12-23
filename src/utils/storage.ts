@@ -16,7 +16,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
 };
 
 const clampFont = (v: unknown, fallback: number) =>
-  typeof v === 'number' && v >= 12 && v <= 22 ? v : fallback;
+  typeof v === 'number' && v >= 11 && v <= 22 ? v : fallback;
 
 const clampGraphics = (v: unknown, fallback: number) =>
   typeof v === 'number' && v >= 0.65 && v <= 1.2 ? v : fallback;

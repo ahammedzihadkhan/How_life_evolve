@@ -7,10 +7,12 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Layers,
   Library,
   Search,
   X,
 } from 'lucide-react';
+import { getEvo101Units } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import { BookCover } from './BookCover';
@@ -25,6 +27,7 @@ interface BooksLibraryViewProps {
   onGoHome: () => void;
   onSelectTrack: (trackId: TrackId) => void;
   onSelectChapter: (chapterId: string) => void;
+  onOpenEvo101?: (unitId?: string) => void;
 }
 
 type StatusFilter = 'all' | 'in-progress' | 'completed';
@@ -57,12 +60,33 @@ export function BooksLibraryView({
   onGoHome,
   onSelectTrack,
   onSelectChapter,
+  onOpenEvo101,
 }: BooksLibraryViewProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [expandedBookIds, setExpandedBookIds] = useState<Record<string, boolean>>({});
+  const evo101Units = getEvo101Units(lang);
+  const evo101Done = evo101Units.filter((u) => completedChapters.includes(`evo101:${u.id}`)).length;
+
+  const showEvo101Card = useMemo(() => {
+    if (!onOpenEvo101) return false;
+    if (statusFilter === 'completed') return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      'evolution 101'.includes(q) ||
+      'evo 101'.includes(q) ||
+      'বিবর্তন ১০১'.includes(q) ||
+      evo101Units.some(
+        (u) =>
+          u.title.toLowerCase().includes(q) ||
+          u.subtitle.toLowerCase().includes(q) ||
+          u.summary.toLowerCase().includes(q)
+      )
+    );
+  }, [onOpenEvo101, statusFilter, query, evo101Units]);
 
   const activeTrackMeta = useMemo(
     () => tracks.find((t) => t.id === activeChapter.trackId) ?? tracks[0],
@@ -165,8 +189,8 @@ export function BooksLibraryView({
             <Library className="h-3.5 w-3.5" strokeWidth={1.7} />
             <span className="font-code tabular-nums">
               {isBn
-                ? `${tracks.length}টি বই · ${chapters.length}টি অধ্যায় · OneZoom`
-                : `${tracks.length} Books · ${chapters.length} Chapters · OneZoom`}
+                ? `${tracks.length + (onOpenEvo101 ? 1 : 0)}টি বই ও কোর্স · ${chapters.length + (onOpenEvo101 ? evo101Units.length : 0)}টি অধ্যায় · OneZoom`
+                : `${tracks.length + (onOpenEvo101 ? 1 : 0)} Books & Courses · ${chapters.length + (onOpenEvo101 ? evo101Units.length : 0)} Chapters · OneZoom`}
             </span>
           </div>
         </div>
@@ -291,7 +315,7 @@ export function BooksLibraryView({
       )}
 
       {/* Library Bookshelf Grid with Hardcover Book Jackets */}
-      {booksData.length === 0 ? (
+      {booksData.length === 0 && !showEvo101Card ? (
         <div className="surface-card rounded-[16px] p-8 text-center space-y-3">
           <p className="prose-reading text-center text-sm text-[var(--ink-secondary)]">
             {isBn
@@ -311,6 +335,126 @@ export function BooksLibraryView({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {showEvo101Card && onOpenEvo101 && (
+            <article className="surface-card flex flex-col justify-between gap-4 rounded-[16px] p-4 sm:p-5">
+              <div className="flex flex-1 flex-col gap-4">
+                <button
+                  type="button"
+                  onClick={() => onOpenEvo101('intro')}
+                  aria-label={isBn ? 'Evolution 101 খুলুন' : 'Open Evolution 101'}
+                  className="group block w-full rounded-[14px] bg-[var(--bg-raised)] px-5 py-5 hairline-all focus:outline-none focus:border-[var(--accent)]"
+                >
+                  <div className="mx-auto flex h-[176px] w-[132px] flex-col justify-between rounded-[8px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-left shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <div className="flex items-center justify-between text-[10px] font-code text-[var(--accent-ink)]">
+                      <span>EVO 101</span>
+                      <Layers className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="font-display text-base font-medium leading-tight text-[var(--ink-primary)]">
+                        {isBn ? 'বিবর্তন ১০১' : 'Evolution 101'}
+                      </div>
+                      <div className="text-[11px] leading-snug text-[var(--ink-secondary)]">
+                        {isBn ? '১০টি পাঠ · একদম শুরু থেকে' : '10 lessons · Start from zero'}
+                      </div>
+                    </div>
+                    <div className="font-code text-[10px] text-[var(--accent-ink)]">
+                      {isBn ? 'ছবি ও অ্যানিমেশন' : 'With animations'}
+                    </div>
+                  </div>
+                </button>
+
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-ink)]">
+                      {isBn ? 'কোর্স ও রিসোর্স' : 'Core Curriculum'}
+                    </span>
+                    <span className="font-code text-[var(--ink-muted)] tabular-nums">
+                      {isBn ? `${evo101Units.length}টি পাঠ` : `${evo101Units.length} lessons`}
+                    </span>
+                  </div>
+                  <h2 className="font-display text-lg text-[var(--ink-primary)]">
+                    {isBn ? 'বিবর্তন ১০১ (Evolution 101)' : 'Evolution 101'}
+                  </h2>
+                  <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {isBn
+                      ? 'আগে কিছু না জেনেও শুরু করা যায়। প্রতিটা পাঠ সাত থেকে নয় মিনিটের, সঙ্গে নেড়েচেড়ে দেখার ছবি আর দুটো ছোট প্রশ্ন।'
+                      : 'You can start with no biology at all. Each lesson takes seven to nine minutes and has diagrams to play with and two quick questions.'}
+                  </p>
+                </div>
+
+                <div className="mt-auto space-y-1.5 pt-2">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
+                    <span>{isBn ? 'শেষ করেছেন' : 'Finished'}</span>
+                    <span className="font-code tabular-nums text-[var(--ink-primary)]">
+                      {evo101Done}/{evo101Units.length}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${(evo101Done / evo101Units.length) * 100}%`, backgroundColor: 'var(--accent)' }}
+                    />
+                  </div>
+                </div>
+
+                {expandedBookIds['evo101'] && (
+                  <div className="max-h-72 overflow-y-auto rounded-[12px] bg-[var(--bg-raised)] p-2 space-y-1 hairline-all">
+                    {evo101Units.map((unit) => (
+                      <button
+                        key={unit.id}
+                        type="button"
+                        onClick={() => onOpenEvo101(unit.id)}
+                        className="btn-transition flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-card)]"
+                      >
+                        <span className="w-5 shrink-0 font-code text-[11px] tabular-nums text-[var(--ink-muted)]">
+                          {unit.number}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium">
+                          {unit.title}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3">
+                <button
+                  type="button"
+                  onClick={() => toggleExpanded('evo101')}
+                  className="btn-transition inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+                >
+                  {expandedBookIds['evo101'] ? (
+                    <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  )}
+                  <span>
+                    {expandedBookIds['evo101']
+                      ? isBn
+                        ? 'পাঠ লুকান'
+                        : 'Hide lessons'
+                      : isBn
+                        ? `পাঠ দেখুন (${evo101Units.length})`
+                        : `Show lessons (${evo101Units.length})`}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenEvo101('intro')}
+                  className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3.5 py-1.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                  }}
+                >
+                  <span>{isBn ? 'কোর্স খুলুন' : 'Open Course'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              </div>
+            </article>
+          )}
           {booksData.map(
             ({
               track,

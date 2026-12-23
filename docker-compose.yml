@@ -29,30 +29,16 @@ services:
       timeout: 5s
       retries: 5
 
-  mongo:
-    image: mongo:7
-    restart: unless-stopped
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
+    user: "0"  # the uploads folder is shared with your computer
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_healthy
-      mongo:
         condition: service_healthy
     ports:
       - "4000:4000"
@@ -64,18 +50,13 @@ services:
       SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
       MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost:4000/uploads}
-      MONGODB_URI: mongodb://mongo:27017
-      MONGODB_DB_NAME: howlifeevolves
-      USE_MOCK_DB: "false"
       JWT_SECRET: ${JWT_SECRET:-dev-local-secret-change-in-production-32chars}
       APP_ENV: ${APP_ENV:-development}
-      ALLOW_DEMO_SWITCH: ${ALLOW_DEMO_SWITCH:-true}
+      ALLOW_DEMO_SWITCH: ${ALLOW_DEMO_SWITCH:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
-      UPLOADS_DIR: /app/uploads
     volumes:
-      - ./backend/uploads:/app/uploads
+      - ./backend/uploads:/app/backend/uploads
 
 volumes:
   postgres_data:
   redis_data:
-  mongo_data:

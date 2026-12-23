@@ -13,7 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { OneZoomExplorer } from './OneZoomExplorer';
 import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
 
-export type TreeRoomTab = 'primer' | 'misinterpretations' | 'field-guide';
+export type TreeRoomTab = 'primer' | 'onezoom' | 'misinterpretations' | 'field-guide';
 
 interface TreeRoomViewProps {
   initialTab?: TreeRoomTab;
@@ -274,8 +274,13 @@ export function TreeRoomView({
   const tabs: Array<{ id: TreeRoomTab; en: string; bn: string }> = [
     {
       id: 'primer',
-      en: 'How to Read Evolutionary Trees',
+      en: 'How to Read Trees',
       bn: 'বিবর্তন বৃক্ষের মূল পাঠ',
+    },
+    {
+      id: 'onezoom',
+      en: 'OneZoom Life Tree (2.2M Species)',
+      bn: 'OneZoom প্রাণবৃক্ষ (২২ লাখ প্রজাতি)',
     },
     {
       id: 'misinterpretations',
@@ -284,8 +289,8 @@ export function TreeRoomView({
     },
     {
       id: 'field-guide',
-      en: 'Field Guide & OneZoom Tree of Life',
-      bn: 'ফিল্ড গাইড ও OneZoom',
+      en: 'Field Guide',
+      bn: 'ফিল্ড গাইড',
     },
   ];
 
@@ -327,8 +332,8 @@ export function TreeRoomView({
             <GitBranch className="h-3.5 w-3.5" />
             <span>
               {isBn
-                ? 'দ্য ট্রি রুম · ফাইলোজেনি পড়ার পূর্ণাঙ্গ গাইড'
-                : 'The Tree Room · How to Read Evolutionary Trees'}
+                ? 'ট্রি রুম ও OneZoom প্রাণবৃক্ষ'
+                : 'The Tree Room & OneZoom Life Tree'}
             </span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
@@ -392,6 +397,12 @@ export function TreeRoomView({
         </section>
       )}
 
+      {tab === 'onezoom' && (
+        <section className="surface-card-lifted rounded-[16px] p-4 sm:p-6">
+          <OneZoomExplorer variant="embedded" />
+        </section>
+      )}
+
       {tab === 'misinterpretations' && (
         <section className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
@@ -448,8 +459,28 @@ export function TreeRoomView({
             ))}
           </div>
 
-          <div className="surface-card-lifted rounded-[16px] p-5 sm:p-6">
-            <OneZoomExplorer variant="embedded" />
+          <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-[14px] p-5">
+            <div className="space-y-1">
+              <div className="text-sm font-medium text-[var(--ink-primary)]">
+                {isBn
+                  ? '২২ লাখ প্রজাতির প্রাণবৃক্ষ ঘুরে দেখুন'
+                  : 'Explore all 2.2 million species interactively'}
+              </div>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                {isBn
+                  ? 'একই পেজের ভেতরে OneZoom প্রাণবৃক্ষ ট্যাবে গিয়ে পুরো গাছ জুম করে দেখুন।'
+                  : 'Switch to the OneZoom Life Tree tab above to zoom across the full fractal Tree of Life.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => changeTab('onezoom')}
+              className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3.5 py-2 text-xs font-medium"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+            >
+              <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{isBn ? 'OneZoom প্রাণবৃক্ষ খুলুন' : 'Open OneZoom Life Tree'}</span>
+            </button>
           </div>
         </section>
       )}

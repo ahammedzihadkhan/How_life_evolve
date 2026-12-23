@@ -26,10 +26,15 @@ __pycache__/
 # Local UI tooling state
 .impeccable/
 .taste-skill/
+graphify-out/
 
 # Environment & OS files
 .env
 .env.*
 !.env.example
+!.env.production.example
 .DS_Store
 Thumbs.db
+
+# Generated LaTeX lab report
+report/

@@ -5,6 +5,7 @@ import uuid
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from typing import Any
+from urllib.parse import quote_plus
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -14,6 +15,7 @@ from sqlalchemy.dialects.postgresql import ARRAY as PG_ARRAY, insert as pg_inser
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.core.rate_limit import enforce_comment_limit, get_rate_limiter
 from app.core.security import ApiError
 from app.core.supabase_auth import (
@@ -42,6 +44,7 @@ from app.workers.paper_ingest import (
     lookup_paper_by_doi,
     normalize_doi,
     normalize_orcid,
+    refresh_related_papers,
     upsert_papers,
 )
 
@@ -271,19 +274,44 @@ def hydrate_papers(
 
     results: list[dict[str, Any]] = []
     for p in papers:
+        scholar_query = (p.doi or "").strip() or (p.title or "").strip()
+        scholar_url = (
+            f"https://scholar.google.com/scholar?q={quote_plus(scholar_query)}"
+            if scholar_query
+            else None
+        )
+        enriched_authors: list[dict[str, Any]] = []
+        for a in list(p.authors or []):
+            if isinstance(a, dict):
+                a_name = str(a.get("name") or "").strip()
+                a_copy = dict(a)
+                if a_name:
+                    a_copy["scholarUrl"] = (
+                        f"https://scholar.google.com/scholar?q={quote_plus(f'author:\"{a_name}\"')}"
+                    )
+                enriched_authors.append(a_copy)
+            else:
+                enriched_authors.append(a)
+        is_nature = (
+            str(p.source or "").lower() == "nature"
+            or "nature" in str(p.journal or "").lower()
+            or str(p.doi or "").lower().startswith("10.1038/")
+        )
         item: dict[str, Any] = {
             "id": str(p.id),
             "doi": p.doi,
             "pmid": p.pmid,
             "preprintId": p.preprint_id,
             "title": p.title,
-            "authors": list(p.authors or []),
+            "authors": enriched_authors,
             "journal": p.journal,
             "publishedAt": _iso(p.published_at),
             "isPreprint": bool(p.is_preprint),
+            "isNature": is_nature,
             "abstract": p.abstract,
             "abstractLicense": p.abstract_license,
             "url": p.url,
+            "scholarUrl": scholar_url,
             "topics": list(p.topics or []),
             "prerequisiteNodeIds": list(p.prerequisite_node_ids or []),
             "citationCount": p.citation_count,
@@ -306,12 +334,38 @@ def hydrate_papers(
     return results
 
 
+def _profile_interest_topics(profile: Profile | None) -> list[str]:
+    if profile is None:
+        return []
+    raw_terms = [str(x).strip().lower() for x in (profile.interests or []) if str(x).strip()]
+    if profile.field and profile.field.strip():
+        raw_terms.append(profile.field.strip().lower())
+    if not raw_terms:
+        return []
+    mapping = (
+        ("antibiotic-resistance", ("antibiotic", "antimicrobial", "resistance", "mrsa", "amr")),
+        ("population-genetics", ("population", "drift", "coalescent", "allele", "neutral")),
+        ("phylogenetics", ("phylogen", "tree", "clad", "systematics", "taxonomy")),
+        ("molecular-evolution", ("molecular", "mutation", "substitution", "ltee", "dn/ds")),
+        ("bioinformatics", ("bioinfo", "algorithm", "alignment", "computational", "blast", "hmm")),
+        ("genomics", ("genom", "sequencing", "transcriptom", "assembly", "crispr")),
+        ("evolutionary-biology", ("evolution", "selection", "speciation", "adaptation", "darwin", "ecology")),
+    )
+    matched: list[str] = []
+    for slug, cues in mapping:
+        if any(cue in term or term == slug for term in raw_terms for cue in cues):
+            matched.append(slug)
+    return matched
+
+
 @router.get("/api/papers")
 def list_papers(
     topic: str | None = Query(None),
+    source: str | None = Query(None),
     since: str | None = Query(None),
     preprint: bool | None = Query(None),
     following: bool = Query(False),
+    for_me: bool = Query(False),
     q: str | None = Query(None),
     cursor: str | None = Query(None),
     limit: int = Query(20, ge=1, le=50),
@@ -324,6 +378,18 @@ def list_papers(
     if preprint is not None:
         filters.append(Paper.is_preprint.is_(preprint))
 
+    clean_source = (source or "").strip().lower()
+    if clean_source == "nature":
+        filters.append(
+            or_(
+                func.lower(Paper.source) == "nature",
+                Paper.journal.ilike("%nature%"),
+                Paper.doi.ilike("10.1038/%"),
+            )
+        )
+    elif clean_source and clean_source != "all":
+        filters.append(func.lower(Paper.source) == clean_source)
+
     if since:
         try:
             since_date = date.fromisoformat(since.strip())
@@ -333,14 +399,28 @@ def list_papers(
 
     if following:
         if viewer is None:
-            return {"ok": True, "items": [], "nextCursor": None, "hasMore": False}
+            return {
+                "ok": True,
+                "items": [],
+                "nextCursor": None,
+                "hasMore": False,
+                "lastRefreshedAt": None,
+                "autoRefreshSeconds": settings.paper_auto_refresh_seconds,
+            }
         followed_ids = list(
             session.execute(
                 select(Follow.following_id).where(Follow.follower_id == UUID(viewer.id))
             ).scalars()
         )
         if not followed_ids:
-            return {"ok": True, "items": [], "nextCursor": None, "hasMore": False}
+            return {
+                "ok": True,
+                "items": [],
+                "nextCursor": None,
+                "hasMore": False,
+                "lastRefreshedAt": None,
+                "autoRefreshSeconds": settings.paper_auto_refresh_seconds,
+            }
         authored_ids = set(
             session.execute(
                 select(PaperAuthorship.paper_id).where(
@@ -359,8 +439,24 @@ def list_papers(
         )
         combined_ids = list(authored_ids | shared_ids)
         if not combined_ids:
-            return {"ok": True, "items": [], "nextCursor": None, "hasMore": False}
+            return {
+                "ok": True,
+                "items": [],
+                "nextCursor": None,
+                "hasMore": False,
+                "lastRefreshedAt": None,
+                "autoRefreshSeconds": settings.paper_auto_refresh_seconds,
+            }
         filters.append(Paper.id.in_(combined_ids))
+
+    my_topics: list[str] = []
+    if for_me and viewer is not None:
+        profile = session.get(Profile, UUID(viewer.id))
+        my_topics = _profile_interest_topics(profile)
+        if my_topics and dialect == "postgresql":
+            filters.append(
+                or_(*[cast(Paper.topics, PG_ARRAY(Text)).contains([t]) for t in my_topics])
+            )
 
     clean_topic = (topic or "").strip().lower()
     if clean_topic and dialect == "postgresql":
@@ -397,7 +493,8 @@ def list_papers(
             )
         )
 
-    fetch_limit = limit + 1 if not (clean_topic and dialect != "postgresql") else 200
+    need_py_topic_filter = dialect != "postgresql" and (bool(clean_topic) or bool(my_topics))
+    fetch_limit = 200 if need_py_topic_filter else limit + 1
     rows = (
         session.execute(
             select(Paper)
@@ -409,11 +506,18 @@ def list_papers(
         .all()
     )
 
-    if clean_topic and dialect != "postgresql":
-        rows = [
-            p for p in rows if clean_topic in [str(t).lower() for t in (p.topics or [])]
-        ]
+    if need_py_topic_filter:
+        if clean_topic:
+            rows = [
+                p for p in rows if clean_topic in [str(t).lower() for t in (p.topics or [])]
+            ]
+        if my_topics:
+            my_set = set(my_topics)
+            rows = [
+                p for p in rows if any(str(t).lower() in my_set for t in (p.topics or []))
+            ]
 
+    last_refreshed = session.execute(select(func.max(Paper.fetched_at))).scalar()
     has_more = len(rows) > limit
     page_rows = list(rows[:limit])
     next_cursor = (
@@ -427,7 +531,22 @@ def list_papers(
         "items": items,
         "nextCursor": next_cursor,
         "hasMore": has_more,
+        "lastRefreshedAt": _iso(last_refreshed),
+        "autoRefreshSeconds": settings.paper_auto_refresh_seconds,
     }
+
+
+@router.post("/api/papers/refresh")
+def trigger_papers_refresh(
+    session: Session = Depends(get_pg_session),
+) -> dict[str, Any]:
+    get_rate_limiter().enforce(
+        "papers:global_refresh",
+        limit=2,
+        window_seconds=60,
+        message="Papers were just refreshed. Please wait a minute.",
+    )
+    return refresh_related_papers(session)
 
 
 @router.get("/api/saved")

@@ -1,23 +1,24 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   Clock,
   ExternalLink,
+  FlaskConical,
   Github,
   Globe,
+  GraduationCap,
   Info,
-  LogIn,
   LogOut,
   PenTool,
+  Presentation,
   Shield,
   User,
-  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { normalizeCleanHandle } from '../types/profile';
-import type { ChapterData, TrackMeta } from '../types/textbook';
+import { getProfessionLabel, normalizeCleanHandle, type ProfessionKind } from '../types/profile';
+import type { ChapterData, TrackMeta, UserRole } from '../types/textbook';
 import { formatReadingDuration } from '../utils/authStorage';
 
 interface AuthPageProps {
@@ -31,6 +32,28 @@ interface AuthPageProps {
   onOpenProfile?: (handle: string) => void;
   onNeedsOnboarding?: () => void;
 }
+
+/** What a new user picks at sign-up. Stored in the existing profession_kind field; onboarding can refine it. */
+const SIGNUP_KINDS: ReadonlyArray<{
+  kind: ProfessionKind;
+  en: string;
+  bn: string;
+  hintEn: string;
+  hintBn: string;
+  icon: typeof BookOpen;
+}> = [
+  { kind: 'undergrad', en: 'Student', bn: 'শিক্ষার্থী', hintEn: 'School, college or university', hintBn: 'স্কুল, কলেজ বা বিশ্ববিদ্যালয়', icon: GraduationCap },
+  { kind: 'researcher', en: 'Researcher', bn: 'গবেষক', hintEn: 'Lab, field or computational work', hintBn: 'ল্যাব, মাঠ বা কম্পিউটেশনাল কাজ', icon: FlaskConical },
+  { kind: 'teacher', en: 'Teacher', bn: 'শিক্ষক', hintEn: 'You teach biology or a related subject', hintBn: 'জীববিজ্ঞান বা সংশ্লিষ্ট বিষয় পড়ান', icon: Presentation },
+  { kind: 'curious_learner', en: 'Reader', bn: 'সাধারণ পাঠক', hintEn: 'Reading out of curiosity', hintBn: 'আগ্রহ থেকে পড়ছি', icon: BookOpen },
+];
+
+const ROLE_LABELS: Record<UserRole, { en: string; bn: string }> = {
+  visitor: { en: 'Visitor', bn: 'অতিথি' },
+  member: { en: 'User', bn: 'ব্যবহারকারী' },
+  blogger: { en: 'Blogger', bn: 'ব্লগার' },
+  admin: { en: 'Admin', bn: 'অ্যাডমিন' },
+};
 
 function GoogleIcon() {
   return (
@@ -55,6 +78,21 @@ function GoogleIcon() {
   );
 }
 
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+        <span>{label}</span>
+        {hint && <span className="font-normal text-[var(--ink-muted)]">{hint}</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const INPUT =
+  'h-10 w-full rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+
 export function AuthPage({
   tracks,
   chapters,
@@ -68,6 +106,7 @@ export function AuthPage({
 }: AuthPageProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const t = (en: string, bn: string) => (isBn ? bn : en);
   const {
     actor,
     dbMode,
@@ -79,15 +118,23 @@ export function AuthPage({
     logout,
   } = useAuth();
 
-  const [tab, setTab] = useState<'login' | 'register' | 'tracker'>(
-    actor.role === 'visitor' ? 'login' : 'tracker'
-  );
+  // Role previews switch demo accounts, so they are hidden on a live server.
+  const showRolePreview = dbMode === 'local' || Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
+  const isVisitor = actor.role === 'visitor';
+
+  const [tab, setTab] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [signupRole, setSignupRole] = useState<'member' | 'blogger'>('member');
+  const [professionKind, setProfessionKind] = useState<ProfessionKind | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [busy, setBusy] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  const switchTab = (next: 'login' | 'register') => {
+    setTab(next);
+    setErrorMsg('');
+  };
 
   const handleGoogleSignIn = async () => {
     setErrorMsg('');
@@ -96,10 +143,7 @@ export function AuthPage({
       const res = await loginWithGoogle();
       if (!res.ok) {
         setErrorMsg(
-          res.error ??
-            (isBn
-              ? 'Google সাইন-ইন এই পরিবেশে কনফিগার করা নেই।'
-              : 'Google sign-in is not configured in this environment.')
+          res.error ?? t('Google sign-in is not set up on this server.', 'এই সার্ভারে Google সাইন-ইন চালু নেই।')
         );
       }
     } finally {
@@ -109,413 +153,353 @@ export function AuthPage({
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await loginWithCredentials(email, password);
-    if (!res.ok) {
-      setErrorMsg(
-        isBn
-          ? 'ইমেইল বা পাসওয়ার্ড মেলেনি।'
-          : res.error ?? 'Invalid email or password.'
-      );
-      return;
+    setBusy(true);
+    try {
+      const res = await loginWithCredentials(email, password);
+      if (!res.ok) {
+        setErrorMsg(isBn ? 'ইমেইল বা পাসওয়ার্ড মেলেনি।' : res.error ?? 'Invalid email or password.');
+        return;
+      }
+      setErrorMsg('');
+      if (res.needsOnboarding && onNeedsOnboarding) onNeedsOnboarding();
+    } finally {
+      setBusy(false);
     }
-    setErrorMsg('');
-    if (res.needsOnboarding && onNeedsOnboarding) {
-      onNeedsOnboarding();
-      return;
-    }
-    setTab('tracker');
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || password.length < 4) {
+    if (!name.trim() || !email.trim() || (dbMode === 'api' && password.length < 8)) {
       setErrorMsg(
-        isBn
-          ? 'নাম, ইমেইল এবং অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন।'
-          : 'Enter name, email, and a 4+ character password.'
+        dbMode === 'api'
+          ? t('Enter your name, email and a password of at least 8 characters.', 'নাম, ইমেইল এবং অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।')
+          : t('Enter your name and email.', 'নাম ও ইমেইল দিন।')
       );
       return;
     }
-    const res = await registerAccount(name, email, password, signupRole);
-    if (!res.ok) {
-      setErrorMsg(res.error ?? 'Could not create account.');
+    if (!professionKind) {
+      setErrorMsg(t('Choose what describes you best.', 'আপনার পরিচয় বেছে নিন।'));
       return;
     }
-    setErrorMsg('');
-    if (res.needsOnboarding && onNeedsOnboarding) {
-      onNeedsOnboarding();
-      return;
+    setBusy(true);
+    try {
+      const res = await registerAccount(name, email, password, 'member', undefined, undefined, professionKind);
+      if (!res.ok) {
+        setErrorMsg(res.error ?? t('Could not create the account.', 'অ্যাকাউন্ট তৈরি করা যায়নি।'));
+        return;
+      }
+      setErrorMsg('');
+      if (res.needsOnboarding && onNeedsOnboarding) onNeedsOnboarding();
+    } finally {
+      setBusy(false);
     }
-    setTab('tracker');
   };
 
-  return (
-    <div className="mx-auto w-full max-w-[920px] px-2.5 py-4 sm:px-6 sm:py-8 space-y-5 sm:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 hairline-b">
-        <div>
-          <button
-            type="button"
-            onClick={onGoHome}
-            className="btn-transition inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
-            <span>{isBn ? 'হোম পেজে ফেরাও' : 'Back to Home'}</span>
-          </button>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl text-[var(--ink-primary)]">
-            {isBn ? 'প্রোফাইল, অ্যাকাউন্ট ও পড়ার ট্র্যাকার' : 'Profile, Accounts & Study Tracker'}
-          </h1>
-          <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-            {isBn
-              ? 'সাধারণ শিক্ষার্থী, ব্লগার অথবা অ্যাডমিন হিসেবে প্রবেশ করুন, এবং নিচে এই ওয়েবসাইট ও নির্মাতার পরিচিতি দেখুন।'
-              : 'Sign in as a Student, Blogger, or Admin, and read about this platform and its creator below.'}
-          </p>
-        </div>
+  const googleButton = (
+    <button
+      type="button"
+      disabled={googleLoading}
+      onClick={handleGoogleSignIn}
+      className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-4 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-raised)] disabled:opacity-60"
+    >
+      <GoogleIcon />
+      {googleLoading ? t('Opening Google…', 'Google খোলা হচ্ছে…') : t('Continue with Google', 'Google দিয়ে চালিয়ে যান')}
+    </button>
+  );
 
-        {actor.role !== 'visitor' && (
-          <div className="flex flex-wrap items-center gap-2">
-            {onOpenProfile && normalizeCleanHandle(actor.handle) && (
+  const divider = (
+    <div className="flex items-center gap-3 text-xs text-[var(--ink-muted)]">
+      <div className="h-px flex-1 bg-[var(--hairline)]" />
+      <span>{t('or with email', 'অথবা ইমেইল দিয়ে')}</span>
+      <div className="h-px flex-1 bg-[var(--hairline)]" />
+    </div>
+  );
+
+  const submitButton = (label: string) => (
+    <button
+      type="submit"
+      disabled={busy}
+      className="inline-flex h-10 w-full items-center justify-center rounded-[8px] px-5 text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-60"
+      style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+    >
+      {busy ? t('Please wait…', 'একটু অপেক্ষা করুন…') : label}
+    </button>
+  );
+
+  const demoSwitch = showRolePreview && (
+    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+      <span>{t('Demo accounts', 'ডেমো অ্যাকাউন্ট')}</span>
+      {(['visitor', 'member', 'blogger', 'admin'] as const).map((role) => (
+        <button
+          key={role}
+          type="button"
+          onClick={() => {
+            quickSwitchRole(role);
+            if (role === 'admin') onOpenAdmin();
+            else if (role === 'blogger') onOpenBlogger();
+          }}
+          aria-pressed={actor.role === role}
+          className="rounded-[6px] border px-2 py-1 font-medium transition-colors"
+          style={
+            actor.role === role
+              ? { backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' }
+              : { borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
+          }
+        >
+          {t(ROLE_LABELS[role].en, ROLE_LABELS[role].bn)}
+        </button>
+      ))}
+    </div>
+  );
+
+  const storageNote = (
+    <p className="text-xs text-[var(--ink-muted)]">
+      {dbMode === 'api'
+        ? t('Your account is saved on the server.', 'আপনার অ্যাকাউন্ট সার্ভারে সংরক্ষিত থাকে।')
+        : t(
+            'No server is connected, so accounts stay in this browser only and need no password.',
+            'সার্ভার নেই, তাই অ্যাকাউন্ট শুধু এই ব্রাউজারে থাকে। পাসওয়ার্ড লাগে না।'
+          )}
+    </p>
+  );
+
+  const handle = normalizeCleanHandle(actor.handle);
+  const professionLabel = getProfessionLabel(actor.professionKind, isBn);
+
+  return (
+    <div className="mx-auto w-full max-w-[920px] space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+      <button
+        type="button"
+        onClick={onGoHome}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        {t('Back to home', 'হোমে ফিরে যান')}
+      </button>
+
+      {isVisitor ? (
+        <div className="mx-auto w-full max-w-[440px] space-y-5">
+          <div>
+            <h1 className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl">
+              {tab === 'register'
+                ? t('Create your account', 'নতুন অ্যাকাউন্ট খুলুন')
+                : t('Sign in to How Life Evolves', 'প্রাণ কীভাবে বদলায়-এ সাইন ইন')}
+            </h1>
+            <p className="mt-1.5 text-[13px] text-[var(--ink-secondary)]">
+              {tab === 'register'
+                ? t('Save your reading progress, post and comment in the community.', 'পড়ার অগ্রগতি সেভ করুন, কমিউনিটিতে পোস্ট ও মন্তব্য করুন।')
+                : t('Pick up your books where you left them.', 'যেখানে পড়া থেমেছিল, সেখান থেকে শুরু করুন।')}
+            </p>
+          </div>
+
+          <div className="surface-card space-y-5 rounded-[16px] p-5 sm:p-6">
+            {/* Sign in | Create account */}
+            <div role="tablist" className="grid grid-cols-2 gap-1 rounded-[10px] bg-[var(--bg-raised)] p-1">
+              {(
+                [
+                  ['login', t('Sign in', 'সাইন ইন')],
+                  ['register', t('Create account', 'অ্যাকাউন্ট খুলুন')],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => switchTab(id)}
+                  className="h-8 rounded-[7px] text-[13px] font-medium transition-colors"
+                  style={
+                    tab === id
+                      ? { backgroundColor: 'var(--bg-card)', color: 'var(--ink-primary)', boxShadow: 'var(--shadow-sm)' }
+                      : { color: 'var(--ink-muted)' }
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {googleButton}
+            {divider}
+
+            {tab === 'login' ? (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <Field id="auth-email" label={t('Email', 'ইমেইল')}>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={INPUT}
+                  />
+                </Field>
+                {dbMode === 'api' && (
+                  <Field id="auth-password" label={t('Password', 'পাসওয়ার্ড')}>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={INPUT}
+                    />
+                  </Field>
+                )}
+                {errorMsg && <p role="alert" className="text-xs text-[var(--semantic-neg)]">{errorMsg}</p>}
+                {submitButton(t('Sign in', 'সাইন ইন'))}
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <Field id="auth-name" label={t('Name', 'নাম')}>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={t('e.g. Rafi Ahmed', 'যেমন: রাফি আহমেদ')}
+                    className={INPUT}
+                  />
+                </Field>
+                <Field id="auth-email" label={t('Email', 'ইমেইল')}>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={INPUT}
+                  />
+                </Field>
+                {dbMode === 'api' && (
+                  <Field id="auth-password" label={t('Password', 'পাসওয়ার্ড')} hint={t('At least 8 characters', 'কমপক্ষে ৮ অক্ষর')}>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={INPUT}
+                    />
+                  </Field>
+                )}
+
+                <fieldset className="space-y-1.5">
+                  <legend className="mb-1.5 text-xs font-medium text-[var(--ink-secondary)]">
+                    {t('What describes you best?', 'আপনার পরিচয় কোনটি?')}
+                  </legend>
+                  <div role="radiogroup" className="grid grid-cols-2 gap-2">
+                    {SIGNUP_KINDS.map((opt) => {
+                      const Icon = opt.icon;
+                      const selected = professionKind === opt.kind;
+                      return (
+                        <button
+                          key={opt.kind}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => {
+                            setProfessionKind(opt.kind);
+                            setErrorMsg('');
+                          }}
+                          className="flex flex-col items-start gap-1 rounded-[10px] border p-3 text-left transition-colors"
+                          style={
+                            selected
+                              ? { backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)' }
+                              : { borderColor: 'var(--hairline-strong)' }
+                          }
+                        >
+                          <Icon
+                            className="h-4 w-4"
+                            strokeWidth={1.7}
+                            style={{ color: selected ? 'var(--accent-ink)' : 'var(--ink-secondary)' }}
+                          />
+                          <span
+                            className="text-[13px] font-medium"
+                            style={{ color: selected ? 'var(--accent-ink)' : 'var(--ink-primary)' }}
+                          >
+                            {t(opt.en, opt.bn)}
+                          </span>
+                          <span className="text-[11.5px] leading-snug text-[var(--ink-muted)]">{t(opt.hintEn, opt.hintBn)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                {errorMsg && <p role="alert" className="text-xs text-[var(--semantic-neg)]">{errorMsg}</p>}
+                {submitButton(t('Create account', 'অ্যাকাউন্ট খুলুন'))}
+              </form>
+            )}
+          </div>
+
+          <div className="space-y-3 px-1">
+            {storageNote}
+            {demoSwitch}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {/* Signed-in header */}
+          <div className="surface-card flex flex-wrap items-center gap-4 rounded-[16px] p-5">
+            {actor.avatarUrl ? (
+              <img src={actor.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
+            ) : (
+              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xl font-semibold text-[var(--accent-ink)]">
+                {(actor.name.trim()[0] ?? '?').toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate font-display text-xl text-[var(--ink-primary)] sm:text-2xl">{actor.name}</h1>
+              <p className="mt-0.5 truncate text-xs text-[var(--ink-muted)]">
+                {[handle ? `@${handle}` : null, t(ROLE_LABELS[actor.role].en, ROLE_LABELS[actor.role].bn), professionLabel || null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {onOpenProfile && (
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile(handle)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                >
+                  <User className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  {handle ? t('View profile', 'প্রোফাইল দেখুন') : t('Set up profile', 'প্রোফাইল সেটআপ')}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onOpenProfile(normalizeCleanHandle(actor.handle))}
-                className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                onClick={() => {
+                  logout();
+                  setTab('login');
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-raised)]"
               >
-                <User className="h-3.5 w-3.5" strokeWidth={1.7} />
-                <span>{isBn ? 'আমার প্রোফাইল' : 'View Profile'}</span>
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+                {t('Sign out', 'সাইন আউট')}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                setTab('login');
-              }}
-              className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]"
-            >
-              <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{isBn ? 'সাইন আউট' : 'Sign Out'}</span>
-            </button>
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* Quick Role Switch (Visitor | Student | Blogger | Admin) */}
-      <div className="surface-card rounded-[14px] p-4 space-y-2.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-medium text-[var(--ink-primary)]">
-            {isBn ? 'বর্তমান রোল:' : 'Current Role:'}{' '}
-            <span className="text-[var(--accent-ink)]">
-              {actor.name} ({actor.role})
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
-            <span
-              className="rounded-full px-2 py-0.5 font-code text-[10px]"
-              style={{
-                backgroundColor: 'var(--bg-raised)',
-                color: dbMode !== 'local' ? 'var(--semantic-pos)' : 'var(--ink-muted)',
-                border: '1px solid var(--hairline)',
-              }}
-            >
-              {dbMode === 'api'
-                ? isBn
-                  ? 'ডাইনামিক SQLite API সংযুক্ত'
-                  : 'Dynamic SQLite API Connected'
-                : dbMode === 'supabase'
-                  ? isBn
-                    ? 'PostgreSQL ক্লাউড সক্রিয়'
-                    : 'PostgreSQL Cloud Connected'
-                  : isBn
-                    ? 'লোকাল ব্রাউজার স্টোরেজ'
-                    : 'Local Browser Storage'}
-            </span>
-            <span>{isBn ? 'এক ক্লিকে পরীক্ষা করুন:' : 'Instant demo switch:'}</span>
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(
-            [
-              { id: 'visitor' as const, en: 'Visitor', bn: 'অতিথি' },
-              { id: 'member' as const, en: 'Student User', bn: 'শিক্ষার্থী' },
-              { id: 'blogger' as const, en: 'Blogger', bn: 'ব্লগার' },
-              { id: 'admin' as const, en: 'Admin', bn: 'অ্যাডমিন' },
-            ] as const
-          ).map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                quickSwitchRole(r.id);
-                if (r.id === 'admin') {
-                  onOpenAdmin();
-                } else if (r.id === 'blogger') {
-                  onOpenBlogger();
-                } else {
-                  setTab('tracker');
-                }
-              }}
-              className="btn-transition rounded-[8px] border py-2 text-xs font-medium"
-              style={
-                actor.role === r.id
-                  ? {
-                      backgroundColor: 'var(--accent)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }
-                  : {
-                      backgroundColor: 'var(--bg-raised)',
-                      borderColor: 'var(--hairline)',
-                      color: 'var(--ink-primary)',
-                    }
-              }
-            >
-              {isBn ? r.bn : r.en}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Card: Sign In / Create Account / Study Tracker */}
-      <div className="surface-card rounded-[16px] p-5 sm:p-7 space-y-5">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--hairline)] pb-3 text-xs">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('login');
-              setErrorMsg('');
-            }}
-            className="rounded-[8px] px-3 py-1.5 font-medium"
-            style={
-              tab === 'login'
-                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
-            }
-          >
-            {isBn ? 'সাইন ইন / লগইন' : 'Sign In'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('register');
-              setErrorMsg('');
-            }}
-            className="rounded-[8px] px-3 py-1.5 font-medium"
-            style={
-              tab === 'register'
-                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
-            }
-          >
-            {isBn ? 'নতুন অ্যাকাউন্ট তৈরি' : 'Create Account'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('tracker');
-              setErrorMsg('');
-            }}
-            className="rounded-[8px] px-3 py-1.5 font-medium"
-            style={
-              tab === 'tracker'
-                ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                : { backgroundColor: 'var(--bg-raised)', color: 'var(--ink-secondary)' }
-            }
-          >
-            {isBn ? 'আমার পড়ার অগ্রগতি' : 'My Study Tracker'}
-          </button>
-        </div>
-
-        {tab === 'login' && (
-          <form onSubmit={handleLogin} className="space-y-4 max-w-md">
-            <button
-              type="button"
-              disabled={googleLoading}
-              onClick={handleGoogleSignIn}
-              className="btn-transition inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)] disabled:opacity-60"
-            >
-              <GoogleIcon />
-              <span>
-                {googleLoading
-                  ? isBn
-                    ? 'Google-এ নিয়ে যাওয়া হচ্ছে...'
-                    : 'Redirecting to Google...'
-                  : isBn
-                    ? 'Google দিয়ে চালিয়ে যান'
-                    : 'Continue with Google'}
-              </span>
-            </button>
-            <div className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
-              <div className="h-px flex-1 bg-[var(--hairline)]" />
-              <span>{isBn ? 'অথবা ইমেইল দিয়ে' : 'or with email'}</span>
-              <div className="h-px flex-1 bg-[var(--hairline)]" />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'ইমেইল' : 'Email'}
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@howlifeevolves.org"
-                className="h-10 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'পাসওয়ার্ড' : 'Password'}
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="h-10 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-              />
-            </div>
-            {errorMsg && <p className="text-xs text-[var(--semantic-neg)]">{errorMsg}</p>}
-            <button
-              type="submit"
-              className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[8px] px-5 text-xs font-medium"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-            >
-              <LogIn className="h-3.5 w-3.5" strokeWidth={1.7} />
-              <span>{isBn ? 'লগইন করো' : 'Sign In'}</span>
-            </button>
-            <div className="rounded-[8px] bg-[var(--bg-raised)] p-3 font-code text-[11px] text-[var(--ink-muted)] space-y-1">
-              <div>Student: student@howlifeevolves.org / student123</div>
-              <div>Blogger: blogger@howlifeevolves.org / blogger123</div>
-              <div>Admin: admin@howlifeevolves.org / admin123</div>
-            </div>
-          </form>
-        )}
-
-        {tab === 'register' && (
-          <form onSubmit={handleRegister} className="space-y-4 max-w-md">
-            <button
-              type="button"
-              disabled={googleLoading}
-              onClick={handleGoogleSignIn}
-              className="btn-transition inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-raised)] disabled:opacity-60"
-            >
-              <GoogleIcon />
-              <span>
-                {googleLoading
-                  ? isBn
-                    ? 'Google-এ নিয়ে যাওয়া হচ্ছে...'
-                    : 'Redirecting to Google...'
-                  : isBn
-                    ? 'Google দিয়ে চালিয়ে যান'
-                    : 'Continue with Google'}
-              </span>
-            </button>
-            <div className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
-              <div className="h-px flex-1 bg-[var(--hairline)]" />
-              <span>{isBn ? 'অথবা ইমেইল দিয়ে' : 'or with email'}</span>
-              <div className="h-px flex-1 bg-[var(--hairline)]" />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'অ্যাকাউন্টের ধরন' : 'Account Type'}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSignupRole('member')}
-                  className="flex items-center justify-center gap-1.5 rounded-[8px] border py-2 text-xs font-medium"
-                  style={
-                    signupRole === 'member'
-                      ? {
-                          backgroundColor: 'var(--accent-soft)',
-                          borderColor: 'var(--accent)',
-                          color: 'var(--accent-ink)',
-                        }
-                      : { borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
-                  }
-                >
-                  <User className="h-3.5 w-3.5" />
-                  <span>{isBn ? 'শিক্ষার্থী' : 'Student Reader'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSignupRole('blogger')}
-                  className="flex items-center justify-center gap-1.5 rounded-[8px] border py-2 text-xs font-medium"
-                  style={
-                    signupRole === 'blogger'
-                      ? {
-                          backgroundColor: 'var(--accent-soft)',
-                          borderColor: 'var(--accent)',
-                          color: 'var(--accent-ink)',
-                        }
-                      : { borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
-                  }
-                >
-                  <PenTool className="h-3.5 w-3.5" />
-                  <span>{isBn ? 'ব্লগার (লেখক)' : 'Blogger / Writer'}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'আপনার নাম' : 'Full Name'}
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={isBn ? 'যেমন: রাফি আহমেদ' : 'e.g., Rafi Ahmed'}
-                className="h-10 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'ইমেইল' : 'Email'}
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="h-10 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">
-                {isBn ? 'পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)' : 'Password (min 4 chars)'}
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 w-full rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
-              />
-            </div>
-            {errorMsg && <p className="text-xs text-[var(--semantic-neg)]">{errorMsg}</p>}
-            <button
-              type="submit"
-              className="btn-transition inline-flex h-10 items-center gap-1.5 rounded-[8px] px-5 text-xs font-medium"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-            >
-              <UserPlus className="h-3.5 w-3.5" strokeWidth={1.7} />
-              <span>{isBn ? 'অ্যাকাউন্ট তৈরি করো' : 'Create Account'}</span>
-            </button>
-          </form>
-        )}
-
-        {tab === 'tracker' && (
-          <div className="space-y-4">
+          {/* Study tracker */}
+          <div className="surface-card space-y-4 rounded-[16px] p-5 sm:p-6">
+            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">{t('Your reading', 'আপনার পড়া')}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="surface-tonal rounded-[10px] p-3.5">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-                  <Clock className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
-                  <span>{isBn ? 'মোট পড়ার সময়' : 'Total Reading Time'}</span>
+                  <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>{t('Total reading time', 'মোট পড়ার সময়')}</span>
                 </div>
                 <div className="mt-1 font-code text-lg font-medium text-[var(--ink-primary)]">
                   {formatReadingDuration(readingStats.totalSeconds, isBn)}
@@ -523,10 +507,10 @@ export function AuthPage({
               </div>
               <div className="surface-tonal rounded-[10px] p-3.5">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-                  <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
-                  <span>{isBn ? 'অধ্যায় সম্পন্ন' : 'Chapters Completed'}</span>
+                  <BookOpen className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>{t('Chapters completed', 'অধ্যায় সম্পন্ন')}</span>
                 </div>
-                <div className="mt-1 font-code text-lg font-medium text-[var(--ink-primary)]">
+                <div className="mt-1 font-code text-lg font-medium tabular-nums text-[var(--ink-primary)]">
                   {completedChapters.length} / {chapters.length}
                 </div>
               </div>
@@ -544,109 +528,110 @@ export function AuthPage({
                     onClick={() => {
                       if (list[0]) onSelectChapter(list[0].id);
                     }}
-                    className="rounded-[10px] border border-[var(--hairline)] p-3 text-left hover:bg-[var(--bg-raised)]"
+                    className="rounded-[10px] border border-[var(--hairline)] p-3 text-left transition-colors hover:bg-[var(--bg-raised)]"
                   >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[var(--ink-primary)]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="truncate font-medium text-[var(--ink-primary)]">
                         {isBn ? track.title : track.englishTitle}
                       </span>
-                      <span className="font-code text-[11px] text-[var(--ink-muted)]">
-                        {done}/{list.length} ({pct}%)
+                      <span className="shrink-0 font-code text-[11px] tabular-nums text-[var(--ink-muted)]">
+                        {done}/{list.length}
                       </span>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }}
-                      />
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }} />
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-2">
-              {actor.role === 'blogger' && (
-                <button
-                  type="button"
-                  onClick={onOpenBlogger}
-                  className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                >
-                  <PenTool className="h-3.5 w-3.5" />
-                  <span>{isBn ? 'ব্লগার পেজ খোলো' : 'Open Blogger Studio'}</span>
-                </button>
-              )}
-              {actor.role === 'admin' && (
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                >
-                  <Shield className="h-3.5 w-3.5" />
-                  <span>{isBn ? 'অ্যাডমিন প্যানেল খোলো' : 'Open Admin Panel'}</span>
-                </button>
-              )}
-            </div>
+            {(actor.role === 'blogger' || actor.role === 'admin') && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {actor.role === 'blogger' && (
+                  <button
+                    type="button"
+                    onClick={onOpenBlogger}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    <PenTool className="h-3.5 w-3.5" />
+                    {t('Open blogger studio', 'ব্লগার পেজ খুলুন')}
+                  </button>
+                )}
+                {actor.role === 'admin' && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdmin}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[8px] px-4 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    {t('Open admin panel', 'অ্যাডমিন প্যানেল খুলুন')}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* About the Website & Creator Section */}
-      <section
-        aria-label={isBn ? 'ওয়েবসাইট ও নির্মাতা পরিচিতি' : 'About Website & Creator'}
-        className="grid gap-4 md:grid-cols-2"
-      >
-        <div className="surface-card rounded-[16px] p-5 sm:p-6 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-ink)]">
-            <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
-            <span>{isBn ? 'এই ওয়েবসাইট সম্পর্কে' : 'About This Website'}</span>
+          <div className="space-y-3 px-1">
+            {storageNote}
+            {demoSwitch}
           </div>
-          <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
-            {isBn ? 'প্রাণ কীভাবে বদলায়' : 'How Life Evolves'}
+        </div>
+      )}
+
+      {/* About the website and its creator */}
+      <section
+        aria-label={t('About the website and its creator', 'ওয়েবসাইট ও নির্মাতা পরিচিতি')}
+        className="grid gap-4 border-t border-[var(--hairline)] pt-8 md:grid-cols-2"
+      >
+        <div className="surface-card space-y-3 rounded-[16px] p-5 sm:p-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
+            <Globe className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <span>{t('About this website', 'এই ওয়েবসাইট সম্পর্কে')}</span>
+          </div>
+          <h2 className="font-display text-lg text-[var(--ink-primary)] sm:text-xl">
+            {t('How Life Evolves', 'প্রাণ কীভাবে বদলায়')}
           </h2>
           <p className="text-xs font-medium text-[var(--ink-muted)]">
-            {isBn
-              ? 'বাংলা ও ইংরেজি ইন্টারেক্টিভ বিজ্ঞান মঞ্চ'
-              : 'Bilingual interactive biology and bioinformatics'}
+            {t('Bilingual interactive biology and bioinformatics', 'বাংলা ও ইংরেজি ইন্টারেক্টিভ বিজ্ঞান মঞ্চ')}
           </p>
-          <p className="prose-reading text-justify text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
+          <p className="prose-reading text-xs text-[var(--ink-secondary)] sm:text-[13.5px]">
             {isBn
-              ? 'এই ওয়েবসাইটটি বিবর্তন, আণবিক জীববিজ্ঞান, কোষ জীববিজ্ঞান এবং বায়োইনফরমেটিক্স অ্যালগরিদমকে সহজভাবে ও হাতেকলমে শেখার জন্য তৈরি করা হয়েছে। চারটি পূর্ণাঙ্গ বইয়ে সাজানো ২৫টি অধ্যায়, ৩০টি লাইভ সিমুলেশন ল্যাব, বাংলা ও ইংরেজি প্রবন্ধ এবং কুইজের মাধ্যমে যেকোনো বয়স ও ব্যাকগ্রাউন্ডের পাঠক নিজেই পরীক্ষা করে বিজ্ঞান বুঝতে পারেন।'
+              ? 'এই ওয়েবসাইটটি বিবর্তন, আণবিক জীববিজ্ঞান, কোষ জীববিজ্ঞান এবং বায়োইনফরমেটিক্স অ্যালগরিদমকে সহজভাবে ও হাতেকলমে শেখার জন্য তৈরি করা হয়েছে। চারটি পূর্ণাঙ্গ বইয়ে সাজানো ২৫টি অধ্যায়, ৩০টি লাইভ সিমুলেশন ল্যাব, বাংলা ও ইংরেজি প্রবন্ধ এবং কুইজের মাধ্যমে যেকোনো বয়স ও ব্যাকগ্রাউন্ডের পাঠক নিজেই পরীক্ষা করে বিজ্ঞান বুঝতে পারেন।'
               : 'How Life Evolves is an open-access bilingual learning platform built to make Evolutionary Biology, Molecular Biology, Cell Biology, and Bioinformatics algorithms deeply intuitive. Across 4 volumes and 25 chapters, readers explore live population simulations, DNA sequence alignment benches, 3D hominid comparisons, and clear bilingual essays.'}
           </p>
         </div>
 
-        <div className="surface-card rounded-[16px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="surface-card flex flex-col justify-between gap-4 rounded-[16px] p-5 sm:p-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-amber-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-amber)]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
               <Info className="h-3.5 w-3.5" strokeWidth={1.7} />
-              <span>{isBn ? 'আমার সম্পর্কে (নির্মাতা)' : 'About Me'}</span>
+              <span>{t('About me', 'আমার সম্পর্কে (নির্মাতা)')}</span>
             </div>
             <div>
-              <h2 className="font-display text-lg sm:text-xl text-[var(--ink-primary)]">
-                Ahammed Zihad Khan
-              </h2>
+              <h2 className="font-display text-lg text-[var(--ink-primary)] sm:text-xl">Ahammed Zihad Khan</h2>
               <div className="mt-1 font-code text-[11px] text-[var(--accent-ink)]">
-                {isBn
-                  ? 'কম্পিউটার সায়েন্স · মেশিন লার্নিং · বায়োইনফরমেটিক্স ও বিবর্তন'
-                  : 'Computer Science · Machine Learning · Bioinformatics & Evolution'}
+                {t(
+                  'Computer Science · Machine Learning · Bioinformatics & Evolution',
+                  'কম্পিউটার সায়েন্স · মেশিন লার্নিং · বায়োইনফরমেটিক্স ও বিবর্তন'
+                )}
               </div>
             </div>
-            <p className="prose-reading text-justify text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
+            <p className="prose-reading text-xs text-[var(--ink-secondary)] sm:text-[13.5px]">
               {isBn
-                ? 'আমি আহাম্মেদ জিহাদ খান। কম্পিউটেশনাল সায়েন্স, মেশিন লার্নিং ও প্রাণবিজ্ঞানের মেলবন্ধনে তৈরি দৃশ্যমান ও ইন্টারেক্টিভ শিক্ষা-সরঞ্জাম নিয়ে কাজ করি। বাংলা ভাষাভাষী ও আন্তর্জাতিক শিক্ষার্থীদের কাছে আধুনিক বিবর্তন এবং জিনোমিক্স অ্যালগরিদমকে মুখস্থ করার বদলে সরাসরি অনুভব করার উপযোগী করে তোলাই এই প্রকল্পের মূল লক্ষ্য।'
+                ? 'আমি আহাম্মেদ জিহাদ খান। কম্পিউটেশনাল সায়েন্স, মেশিন লার্নিং ও প্রাণবিজ্ঞানের মেলবন্ধনে তৈরি দৃশ্যমান ও ইন্টারেক্টিভ শিক্ষা-সরঞ্জাম নিয়ে কাজ করি। বাংলা ভাষাভাষী ও আন্তর্জাতিক শিক্ষার্থীদের কাছে আধুনিক বিবর্তন এবং জিনোমিক্স অ্যালগরিদমকে মুখস্থ করার বদলে সরাসরি অনুভব করার উপযোগী করে তোলাই এই প্রকল্পের মূল লক্ষ্য।'
                 : 'I am Ahammed Zihad Khan, working at the intersection of Computer Science, Machine Learning, Bioinformatics, and Evolutionary Biology. I designed this platform so learners in both Bangla and English can experiment directly with natural selection, genetic drift, phylogenetic trees, and sequence algorithms rather than just reading static formulas.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--hairline)]">
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--hairline)] pt-2">
             <a
               href="https://github.com/ahammedzihadkhan"
               target="_blank"
               rel="noreferrer"
-              className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] hover:border-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:border-[var(--accent)]"
             >
               <Github className="h-3.5 w-3.5" strokeWidth={1.8} />
               <span>@ahammedzihadkhan</span>

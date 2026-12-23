@@ -28,6 +28,9 @@ interface VoiceReaderBarProps {
 const DEFAULT_CUSTOM_BN =
   'প্রাকৃতিক নির্বাচনের মাধ্যমে পৃথিবীতে প্রজাতির বিবর্তন ঘটে। মানুষ ও শিম্পাঞ্জি প্রায় ৬৫ লাখ বছর আগের এক সাধারণ পূর্বপুরুষ থেকে দুটি আলাদা শাখায় বিভক্ত হয়েছে।';
 
+const DEFAULT_CUSTOM_EN =
+  'Species evolve on Earth through natural selection. Humans and chimpanzees diverged into two separate branches from a shared ancestor about 6.5 million years ago.';
+
 const BANGLA_VOICE_SAMPLES = [
   {
     labelEn: 'Natural Selection',
@@ -46,20 +49,41 @@ const BANGLA_VOICE_SAMPLES = [
   },
 ];
 
+const ENGLISH_VOICE_SAMPLES = [
+  {
+    labelEn: 'Natural Selection',
+    labelBn: 'প্রাকৃতিক নির্বাচন',
+    text: 'Through natural selection, traits best matched to the environment survive more often and spread across future generations.',
+  },
+  {
+    labelEn: 'Human-Chimp Tree',
+    labelBn: 'মানুষ ও শিম্পাঞ্জি',
+    text: 'Humans did not evolve from chimpanzees; both lineages split from a shared extinct ancestor around 6.5 million years ago.',
+  },
+  {
+    labelEn: 'Lenski 75k LTEE',
+    labelBn: 'লেনস্কির পরীক্ষা',
+    text: 'Since 1988, Richard Lenski and colleagues have observed E. coli evolving across more than 75,000 generations in the laboratory.',
+  },
+];
+
 export function VoiceReaderBar({
   sourceId,
   variant = 'inline',
   getTextBn,
   getTextEn,
-  defaultVoiceLang = 'bn',
+  defaultVoiceLang,
 }: VoiceReaderBarProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const effectiveDefaultLang: 'bn' | 'en' = defaultVoiceLang ?? (isBn ? 'bn' : 'en');
 
   const [state, setState] = useState<VoiceStateSnapshot>(() => voiceController.getState());
-  const [voiceLang, setVoiceLang] = useState<'bn' | 'en'>(defaultVoiceLang);
+  const [voiceLang, setVoiceLang] = useState<'bn' | 'en'>(effectiveDefaultLang);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [customText, setCustomText] = useState(DEFAULT_CUSTOM_BN);
+  const [customText, setCustomText] = useState(
+    effectiveDefaultLang === 'bn' ? DEFAULT_CUSTOM_BN : DEFAULT_CUSTOM_EN
+  );
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,8 +91,14 @@ export function VoiceReaderBar({
   }, []);
 
   useEffect(() => {
-    setVoiceLang(defaultVoiceLang);
-  }, [defaultVoiceLang]);
+    setVoiceLang(effectiveDefaultLang);
+    setCustomText((prev) => {
+      if (prev === DEFAULT_CUSTOM_BN || prev === DEFAULT_CUSTOM_EN) {
+        return effectiveDefaultLang === 'bn' ? DEFAULT_CUSTOM_BN : DEFAULT_CUSTOM_EN;
+      }
+      return prev;
+    });
+  }, [effectiveDefaultLang]);
 
   useEffect(() => {
     return () => {
@@ -169,10 +199,18 @@ export function VoiceReaderBar({
       <div className="flex items-start justify-between gap-2 border-b border-[var(--hairline)] pb-2">
         <div>
           <div className="font-medium text-[var(--ink-primary)]">
-            {isBn ? 'বাংলা টেক্সট-টু-ভয়েস AI মডেল' : 'Bangla Text-to-Voice AI Model'}
+            {voiceLang === 'bn'
+              ? isBn
+                ? 'বাংলা টেক্সট-টু-ভয়েস AI মডেল'
+                : 'Bangla Text-to-Voice AI Model'
+              : isBn
+                ? 'ইংরেজি টেক্সট-টু-ভয়েস AI মডেল'
+                : 'English Text-to-Voice AI Model'}
           </div>
           <div className="font-code text-[10px] text-[var(--accent-ink)]">
-            Meta MMS-TTS Bangla VITS (Local WASM)
+            {voiceLang === 'bn'
+              ? 'Meta MMS-TTS Bangla VITS (Local WASM)'
+              : 'Meta MMS-TTS English VITS (Local WASM)'}
           </div>
         </div>
         {showClose && (
@@ -290,15 +328,14 @@ export function VoiceReaderBar({
         </div>
       </div>
 
-      {/* Quick Bangla Biology Samples (shown inside panel variant) */}
+      {/* Quick Biology Samples (shown inside panel variant) */}
       {variant === 'panel' && (
         <div className="flex flex-wrap gap-1.5">
-          {BANGLA_VOICE_SAMPLES.map((s) => (
+          {(voiceLang === 'bn' ? BANGLA_VOICE_SAMPLES : ENGLISH_VOICE_SAMPLES).map((s) => (
             <button
               key={s.labelEn}
               type="button"
               onClick={() => {
-                setVoiceLang('bn');
                 setCustomText(s.text);
               }}
               className="rounded-full border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
@@ -309,16 +346,22 @@ export function VoiceReaderBar({
         </div>
       )}
 
-      {/* Custom Bangla Text Input */}
+      {/* Custom Text Input */}
       <div className="space-y-1.5">
         <label className="block text-[11px] font-medium text-[var(--ink-muted)]">
-          {isBn ? 'যেকোনো বাংলা টেক্সট লিখে ভয়েস তৈরি করো' : 'Type Bangla or English text to speak'}
+          {voiceLang === 'bn'
+            ? isBn
+              ? 'যেকোনো বাংলা টেক্সট লিখে ভয়েস তৈরি করো'
+              : 'Type Bangla text to speak'
+            : isBn
+              ? 'যেকোনো ইংরেজি টেক্সট লিখে ভয়েস তৈরি করো'
+              : 'Type English text to speak'}
         </label>
         <textarea
           rows={variant === 'panel' ? 3 : 2}
           value={customText}
           onChange={(e) => setCustomText(e.target.value)}
-          placeholder={DEFAULT_CUSTOM_BN}
+          placeholder={voiceLang === 'bn' ? DEFAULT_CUSTOM_BN : DEFAULT_CUSTOM_EN}
           className="w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2.5 py-2 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -335,7 +378,13 @@ export function VoiceReaderBar({
                 <Play className="h-3.5 w-3.5" />
               )}
               <span>
-                {isBn ? 'বাংলা AI ভয়েস চালাও' : 'Speak Bangla AI'}
+                {voiceLang === 'bn'
+                  ? isBn
+                    ? 'বাংলা AI ভয়েস চালাও'
+                    : 'Speak Bangla AI'
+                  : isBn
+                    ? 'ইংরেজি AI ভয়েস চালাও'
+                    : 'Speak English AI'}
               </span>
             </button>
 
@@ -368,7 +417,15 @@ export function VoiceReaderBar({
       {isThisSource && state.status === 'loading-model' && (
         <div className="space-y-1">
           <div className="flex justify-between font-code text-[10px] text-[var(--ink-muted)]">
-            <span>{isBn ? 'প্রথমবার বাংলা AI মডেল ডাউনলোড হচ্ছে (~38 MB)' : 'Downloading Bangla MMS-TTS model (~38 MB)'}</span>
+            <span>
+              {voiceLang === 'bn'
+                ? isBn
+                  ? 'প্রথমবার বাংলা AI মডেল ডাউনলোড হচ্ছে (~38 MB)'
+                  : 'Downloading Bangla MMS-TTS model (~38 MB)'
+                : isBn
+                  ? 'প্রথমবার ইংরেজি AI মডেল ডাউনলোড হচ্ছে (~38 MB)'
+                  : 'Downloading English MMS-TTS model (~38 MB)'}
+            </span>
             <span>{Math.round(state.modelProgress)}%</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
@@ -487,7 +544,15 @@ export function VoiceReaderBar({
         type="button"
         onClick={() => setStudioOpen((o) => !o)}
         aria-expanded={studioOpen}
-        aria-label={isBn ? 'বাংলা AI ভয়েস সেটিংস' : 'Bangla AI voice studio'}
+        aria-label={
+          voiceLang === 'bn'
+            ? isBn
+              ? 'বাংলা AI ভয়েস সেটিংস'
+              : 'Bangla AI voice studio'
+            : isBn
+              ? 'ইংরেজি AI ভয়েস সেটিংস'
+              : 'English AI voice studio'
+        }
         className="btn-transition inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />

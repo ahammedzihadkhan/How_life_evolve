@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useInViewport } from '../../../hooks/useInViewport';
 import { Globe, Play, RotateCcw, StepForward } from 'lucide-react';
 import { computeAlignment, type AlignRes } from '../../../db/computeClient';
 import { DrilldownInspector, type DrilldownPayload } from '../../DrilldownInspector';
@@ -15,6 +16,7 @@ interface CellData {
 }
 
 export function GlobalAlignmentLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [seqA, setSeqA] = useState('GATTACA');
   const [seqB, setSeqB] = useState('GCATGCU');
   const [matchScore, setMatchScore] = useState(2);
@@ -100,7 +102,7 @@ export function GlobalAlignmentLab() {
   const isComplete = clampedFilled >= totalInternal;
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const t = window.setInterval(() => {
       setFilledCount((prev) => {
         if (prev + 1 >= totalInternal) {
@@ -111,7 +113,7 @@ export function GlobalAlignmentLab() {
       });
     }, 110);
     return () => window.clearInterval(t);
-  }, [isPlaying, totalInternal]);
+  }, [isPlaying, isInView, totalInternal]);
 
   const activeInspect = selectedCell ?? [a.length, b.length];
   const inspCell = matrix[activeInspect[0]]?.[activeInspect[1]];
@@ -195,7 +197,7 @@ export function GlobalAlignmentLab() {
   }, [activeInspect, inspCell, a, b, matchScore, mismatchScore, gapPenalty, matrix, apiAlign]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid grid-cols-2 gap-2.5">
           <div>

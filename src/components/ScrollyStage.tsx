@@ -87,7 +87,7 @@ export function ScrollyStage({
           {heading}
         </h2>
         {subheading && (
-          <p className="prose-reading text-justify text-xs sm:text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading text-xs sm:text-sm text-[var(--ink-secondary)]">
             {subheading}
           </p>
         )}
@@ -149,7 +149,7 @@ export function ScrollyStage({
                   {step.title}
                 </h3>
 
-                <p className="prose-reading text-justify mt-1.5 text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
+                <p className="prose-reading mt-1.5 text-xs sm:text-[13.5px] text-[var(--ink-secondary)]">
                   {step.body}
                 </p>
 

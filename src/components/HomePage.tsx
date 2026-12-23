@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react';
 import {
   ArrowRight,
   Atom,
@@ -37,16 +37,25 @@ import {
 import { formatReadingDuration } from '../utils/authStorage';
 import type { ChapterData, TrackId, TrackMeta } from '../types/textbook';
 import type { ProofSectionTab } from './EvolutionProofView';
-import { PrimateTreeLab } from './labs/evolution/PrimateTreeLab';
-import { Neanderthal3DLab } from './labs/evolution/Neanderthal3DLab';
-import { WrightFisherLab } from './labs/evolution/WrightFisherLab';
 import { EvolutionMotionStrip } from './EvolutionMotionStrip';
 import { EvolutionStoriesBar } from './EvolutionStoriesBar';
 import { HeroLeafCreatures, type LeafPointerState } from './HeroLeafCreatures';
-import { MiniAlignmentBench } from './MiniAlignmentBench';
 import { ResizeSash } from './ResizeSash';
 import { SocialDiscoveryFeed } from './SocialDiscoveryFeed';
 import { YouTubeEmbed } from './YouTubeEmbed';
+
+const PrimateTreeLab = lazy(() =>
+  import('./labs/evolution/PrimateTreeLab').then((m) => ({ default: m.PrimateTreeLab }))
+);
+const Neanderthal3DLab = lazy(() =>
+  import('./labs/evolution/Neanderthal3DLab').then((m) => ({ default: m.Neanderthal3DLab }))
+);
+const WrightFisherLab = lazy(() =>
+  import('./labs/evolution/WrightFisherLab').then((m) => ({ default: m.WrightFisherLab }))
+);
+const MiniAlignmentBench = lazy(() =>
+  import('./MiniAlignmentBench').then((m) => ({ default: m.MiniAlignmentBench }))
+);
 
 interface HomePageProps {
   tracks: TrackMeta[];
@@ -485,7 +494,7 @@ export function HomePage({
           >
             <HeroLeafCreatures pointer={leafPointer} />
 
-            <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="hero-parallax-copy relative z-10 flex flex-col gap-4">
               <div className="space-y-2.5">
                 <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#9fd1b3]">
                   <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#54b986]" />
@@ -495,20 +504,20 @@ export function HomePage({
                       : 'Evolution & Biology Hub · DNA to Speciation'}
                   </span>
                 </div>
-                <h1 className="font-display text-[22px] leading-[1.15] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
-                  <span className="block overflow-hidden">
+                <h1 className="font-display text-xl leading-[1.2] tracking-[-0.02em] text-[#f8f5ef] sm:text-2xl lg:text-3xl">
+                  <span className="block overflow-hidden pb-1">
                     <span className="hero-line-reveal">
                       {isBn ? 'প্রাকৃতিক নির্বাচন,' : 'Natural Selection,'}
                     </span>
                   </span>
-                  <span className="block overflow-hidden">
+                  <span className="block overflow-hidden pb-1">
                     <span className="hero-line-reveal-delay">
                       {isBn ? 'পরিবেশই ঠিক করে কে টিকবে' : 'Filtered by the Environment'}
                     </span>
                   </span>
                 </h1>
 
-                <p className="prose-reading max-w-[68ch] text-[13.5px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+                <p className="prose-reading max-w-[68ch] text-sm leading-relaxed text-[#cfd6ce] sm:text-base">
                   {isBn ? (
                     <>
                       বিবর্তনের আগে থেকে কোনো প্ল্যান থাকে না, যে পরিবেশে যেটা মানিয়ে যায়, সেটাই
@@ -532,7 +541,7 @@ export function HomePage({
                 </p>
               </div>
 
-              <div className="flex w-full flex-col items-start gap-2.5 lg:w-auto lg:items-end shrink-0">
+              <div className="flex w-full flex-col items-start gap-2.5">
                 <div className="font-code text-xs tabular-nums text-[#a6cfb5]">
                   {isBn
                     ? `${tracks.length}টি বই · ${chapters.length}টি লাইভ ল্যাব · ${completedChapters.length}/${chapters.length} সম্পন্ন`
@@ -592,12 +601,14 @@ export function HomePage({
               boxShadow: 'inset 0 1px 0 var(--specular)',
             }}
           >
-            <WrightFisherLab />
+            <Suspense fallback={<div className="min-h-[320px]" />}>
+              <WrightFisherLab />
+            </Suspense>
           </div>
         </>
       ) : (
         <>
-          <div className="hero-parallax-copy relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="hero-parallax-copy relative z-10 flex flex-col gap-4">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-2 text-[11px] font-code text-[#fcd34d]">
                 <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-[#f59e0b]" />
@@ -607,7 +618,7 @@ export function HomePage({
                     : 'Computational Genomics Hub · Algorithms Inside Genomes'}
                 </span>
               </div>
-              <h1 className="font-display text-[22px] leading-[1.15] tracking-[-0.025em] text-[#f8f5ef] sm:text-[32px] lg:text-[36px]">
+              <h1 className="font-display text-xl leading-[1.2] tracking-[-0.02em] text-[#f8f5ef] sm:text-2xl lg:text-3xl">
                 <span className="block">
                   {isBn ? 'বায়োইনফরমেটিক্স অ্যালগরিদম,' : 'Bioinformatics Algorithms,'}
                 </span>
@@ -615,7 +626,7 @@ export function HomePage({
                   {isBn ? 'কোডে লেখা বিবর্তনের ইতিহাস' : 'Reading Evolution in Code'}
                 </span>
               </h1>
-              <p className="prose-reading max-w-[68ch] text-[13.5px] leading-relaxed text-[#cfd6ce] sm:text-[16px]">
+              <p className="prose-reading max-w-[68ch] text-sm leading-relaxed text-[#cfd6ce] sm:text-base">
                 {isBn
                   ? 'ডায়নামিক প্রোগ্রামিং অ্যালাইনমেন্ট, BLAST k-mer ইনডেক্স, প্রোফাইল HMM, বারোজ-হুইলার ট্রান্সফর্ম এবং নেইবার-জয়েনিং দিয়ে নিজের হাতেই ডিএনএ থেকে বিবর্তন বিশ্লেষণ করো।'
                   : 'Compare species at the base level using Needleman-Wunsch dynamic programming, BLAST seeds, Profile HMMs, De Bruijn assembly, BWT/FM-Index, and Neighbor-Joining phylogeny.'}
@@ -648,7 +659,9 @@ export function HomePage({
             </div>
           </div>
 
-          <MiniAlignmentBench onOpenChapter={onSelectChapter} />
+          <Suspense fallback={<div className="min-h-[320px]" />}>
+            <MiniAlignmentBench onOpenChapter={onSelectChapter} />
+          </Suspense>
         </>
       )}
 
@@ -1183,7 +1196,7 @@ export function HomePage({
                   {isBn ? levelInfo.titleBn : levelInfo.titleEn}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)] tabular-nums">
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)] tabular-nums">
                 <Flame className="h-3 w-3 text-[var(--like-color)]" />
                 {discoveryXp} XP
               </span>
@@ -1643,7 +1656,9 @@ export function HomePage({
                   </div>
                 </div>
 
-                <PrimateTreeLab />
+                <Suspense fallback={<div className="min-h-[320px]" />}>
+                  <PrimateTreeLab />
+                </Suspense>
               </section>
             }
           />
@@ -1661,7 +1676,9 @@ export function HomePage({
             }
             className="feed-card p-3 sm:p-5 space-y-3 scroll-mt-[76px]"
           >
-            <Neanderthal3DLab />
+            <Suspense fallback={<div className="min-h-[320px]" />}>
+              <Neanderthal3DLab />
+            </Suspense>
           </section>
 
           {/* ============================================================

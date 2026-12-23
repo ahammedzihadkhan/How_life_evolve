@@ -209,7 +209,7 @@ export function ChapterView({
     return (
       <article
         key={chapter.id}
-        className="chapter-enter book-justify page-wrap py-6 sm:py-10 space-y-6"
+        className="chapter-enter page-wrap py-6 sm:py-10 space-y-6"
         style={{ fontSize: `${fontSize}px` }}
       >
         <div className="surface-card rounded-[16px] p-5 sm:p-8 space-y-5">
@@ -232,7 +232,7 @@ export function ChapterView({
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-display max-w-[44ch] text-[28px] leading-[1.18] sm:text-[36px] text-[var(--ink-primary)]">
+            <h1 className="font-display max-w-[44ch] text-2xl leading-[1.2] sm:text-3xl text-[var(--ink-primary)]">
               {chapter.title}
             </h1>
             <p className="prose-reading max-w-[78ch] text-base text-[var(--ink-secondary)]">
@@ -316,7 +316,7 @@ export function ChapterView({
   return (
     <article
       key={chapter.id}
-      className="chapter-enter book-justify page-wrap py-5 sm:py-10"
+      className="chapter-enter page-wrap py-5 sm:py-10"
       style={{ fontSize: `${fontSize}px` }}
     >
       {/* Chapter Header */}
@@ -346,7 +346,7 @@ export function ChapterView({
           <div className="flex flex-wrap items-center gap-2">
             <VoiceReaderBar
               sourceId={`chapter-${chapter.id}`}
-              defaultVoiceLang="bn"
+              defaultVoiceLang={isBn ? 'bn' : 'en'}
               getTextBn={async () => {
                 if (isBn) return buildChapterSpeechText(chapter);
                 const mod = await import('../data/bn');
@@ -448,7 +448,7 @@ export function ChapterView({
         </div>
 
         {/* Display Headline First */}
-        <h1 className="font-display max-w-[44ch] text-[30px] leading-[1.15] sm:text-[38px] text-[var(--ink-primary)]">
+        <h1 className="font-display max-w-[44ch] text-2xl leading-[1.2] sm:text-3xl text-[var(--ink-primary)]">
           {chapter.title}
         </h1>
         <p className="prose-reading mt-3 max-w-[90ch] text-base text-[var(--ink-secondary)]">
@@ -595,7 +595,7 @@ export function ChapterView({
                             : 'Mechanism View'}
                       </span>
                     </div>
-                    <p className="prose-reading text-justify text-[12.5px] text-[var(--ink-secondary)]">
+                    <p className="prose-reading text-[12.5px] text-[var(--ink-secondary)]">
                       {activeStep.body}
                     </p>
                   </div>

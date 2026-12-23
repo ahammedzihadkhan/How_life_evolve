@@ -25,11 +25,19 @@ import { useResizablePane } from '../hooks/useResizablePane';
 import type { ChapterData, QuizResult, TrackMeta } from '../types/textbook';
 import { ResizeSash } from './ResizeSash';
 
+/** What the tree needs. Book chapters fit as they are; Evolution 101 lessons bring their own `toc`. */
+export type TocChapter = Pick<ChapterData, 'id' | 'level' | 'number' | 'shortTitle'> &
+  Partial<Omit<ChapterData, 'trackId'>> & { trackId: string; toc?: SubChapterNode[] };
+
 interface SidebarTocProps {
   mode?: 'docked' | 'floating';
-  activeTrackMeta: TrackMeta;
-  chapters: ChapterData[];
+  activeTrackMeta: Omit<TrackMeta, 'id'> & { id: string };
+  chapters: TocChapter[];
   activeChapterId: string;
+  /** False on Home, Blog, Books etc.: the last-read chapter is then not "current", so clicks navigate. */
+  onChapterPage: boolean;
+  /** After a long reels/memes stretch: the collapsed handle blinks and offers "Back to your book". */
+  remindToRead?: boolean;
   onSelectChapter: (chapterId: string) => void;
   completedChapters: string[];
   bookmarks: string[];
@@ -55,7 +63,7 @@ const TIER_GROUPS: Array<{
     { level: 'advanced', titleEn: 'Advanced', titleBn: 'গভীর ধাপ' },
   ];
 
-interface SubChapterNode {
+export interface SubChapterNode {
   id: string;
   anchorId: string;
   tag: string;
@@ -63,7 +71,8 @@ interface SubChapterNode {
   kind: 'section' | 'concept' | 'subtopic' | 'lab' | 'code' | 'quiz';
 }
 
-function getSubChaptersForChapter(ch: ChapterData, isBn: boolean): SubChapterNode[] {
+function getSubChaptersForChapter(ch: TocChapter, isBn: boolean): SubChapterNode[] {
+  if (ch.toc) return ch.toc;
   if (ch.comingSoon) return [];
 
   if (ch.fullTextSource) {
@@ -165,6 +174,8 @@ export function SidebarToc({
   activeTrackMeta,
   chapters,
   activeChapterId,
+  onChapterPage,
+  remindToRead = false,
   onSelectChapter,
   completedChapters,
   bookmarks,
@@ -179,6 +190,7 @@ export function SidebarToc({
 }: SidebarTocProps) {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const isCurrentChapter = (chapterId: string) => onChapterPage && chapterId === activeChapterId;
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [expandedTiers, setExpandedTiers] = useState<Record<ChapterData['level'], boolean>>({
     beginner: true,
@@ -217,12 +229,12 @@ export function SidebarToc({
     return true;
   };
 
-  const handleSelectSubChapter = (ch: ChapterData, anchorId: string) => {
+  const handleSelectSubChapter = (ch: TocChapter, anchorId: string) => {
     setActiveSubAnchor({ chapterId: ch.id, anchorId });
     setExpandedChapters((prev) => ({ ...prev, [ch.id]: true }));
     closeOverlayOnNavigate();
 
-    if (ch.id === activeChapterId) {
+    if (isCurrentChapter(ch.id)) {
       window.requestAnimationFrame(() => {
         if (!scrollToChapterAnchor(anchorId)) {
           window.setTimeout(() => {
@@ -519,7 +531,7 @@ export function SidebarToc({
                   {isTierOpen && (
                     <div className="mt-1 ml-2.5 space-y-0.5 border-l border-[var(--hairline)] pl-1.5">
                       {groupList.map((ch) => {
-                        const isActive = ch.id === activeChapterId;
+                        const isActive = isCurrentChapter(ch.id);
                         const isDone = completedChapters.includes(ch.id);
                         const isBookmarked = bookmarks.includes(ch.id);
                         const quizScore = quizScores[ch.id];
@@ -580,7 +592,7 @@ export function SidebarToc({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  if (ch.id === activeChapterId && hasChildren) {
+                                  if (isActive && hasChildren) {
                                     toggleChapterExpand(ch.id);
                                   } else {
                                     onSelectChapter(ch.id);
@@ -789,7 +801,7 @@ export function SidebarToc({
         }
         className={`fixed top-1/2 -translate-y-1/2 z-40 hidden items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--ink-secondary)] shadow-md motion-reduce:transition-none hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:inline-flex ${isOpenDesktop
           ? 'h-10 w-7 rounded-full'
-          : 'h-12 w-6 rounded-r-full border-l-0 hover:w-7'
+          : `h-14 rounded-r-lg border-l-0 before:absolute before:inset-y-0 before:left-0 before:w-7 before:content-[''] hover:w-7 ${remindToRead ? 'book-nudge w-7' : 'w-3.5'}`
           } ${isResizingSidebar
             ? ''
             : 'transition-[left,width,background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
@@ -815,10 +827,36 @@ export function SidebarToc({
           aria-expanded={false}
           aria-label={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
           title={isBn ? 'সূচিপত্র খুলুন' : 'Open table of contents'}
-          className="fixed left-0 top-1/2 -translate-y-1/2 z-40 inline-flex h-11 w-6 items-center justify-center rounded-r-full border border-l-0 border-[var(--hairline-strong)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--ink-secondary)] shadow-md hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden"
+          className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 inline-flex h-14 items-center justify-center rounded-r-lg border border-l-0 before:absolute before:inset-y-0 before:left-0 before:w-7 before:content-[''] border-[var(--hairline-strong)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--ink-secondary)] shadow-md hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden ${remindToRead ? 'book-nudge w-6' : 'w-3'}`}
         >
-          <ChevronLeft className="h-4 w-4 rotate-180" strokeWidth={1.85} />
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0 rotate-180" strokeWidth={2} />
         </button>
+      )}
+
+      {/* Reading reminder tag next to the blinking handle */}
+      {remindToRead && (
+        <>
+          {!isOpenDesktop && (
+            <button
+              type="button"
+              onClick={onToggleDesktop}
+              className="btn-transition fixed left-9 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] shadow-md hover:bg-[var(--accent-soft)] lg:inline-flex"
+            >
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.8} />
+              {isBn ? 'বইয়ে ফিরে যাও' : 'Back to your book'}
+            </button>
+          )}
+          {!isOpenMobile && (
+            <button
+              type="button"
+              onClick={onToggleMobile}
+              className="btn-transition fixed left-8 top-1/2 z-40 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] shadow-md hover:bg-[var(--accent-soft)] lg:hidden"
+            >
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.8} />
+              {isBn ? 'বইয়ে ফিরে যাও' : 'Back to your book'}
+            </button>
+          )}
+        </>
       )}
 
       {isOpenMobile && (

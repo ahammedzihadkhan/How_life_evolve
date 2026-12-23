@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 const GENOME_SLICES = [
   { id: 'exon', label: 'Protein-coding exons (~1.5%)', pct: 1.5, color: 'var(--accent)', note: 'Crucial ~20,000 genes under strong purifying selection.' },
@@ -9,13 +10,14 @@ const GENOME_SLICES = [
 ];
 
 export function GenomeArchitectureLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [activeSlice, setActiveSlice] = useState(GENOME_SLICES[0]);
   const [dupCount, setDupCount] = useState(1);
   const [teCopies, setTeCopies] = useState(1);
   const [isCopying, setIsCopying] = useState(false);
 
   useEffect(() => {
-    if (!isCopying) return;
+    if (!isCopying || !isInView) return;
     const id = window.setInterval(() => {
       setTeCopies((c) => {
         if (c >= 12) {
@@ -26,10 +28,10 @@ export function GenomeArchitectureLab() {
       });
     }, 380);
     return () => window.clearInterval(id);
-  }, [isCopying]);
+  }, [isCopying, isInView]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="surface-card rounded-[12px] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between text-xs text-[var(--ink-muted)]">
           <span>Click any fraction of the 3.1 Gb human genome</span>

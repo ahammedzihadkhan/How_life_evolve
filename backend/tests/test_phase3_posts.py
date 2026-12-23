@@ -20,10 +20,6 @@ from app.db.postgres import create_pg_engine, create_session_factory
 from app.main import create_app
 from app.models.pg_models import ModerationLog, Post
 
-LIVE_PG_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/howlifeevolves",
-)
 LIVE_REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
 
 
@@ -48,14 +44,8 @@ def _jpeg_with_exif_bytes() -> bytes:
 
 
 @pytest.fixture(scope="module")
-def pg_engine():
-    engine = create_pg_engine(LIVE_PG_URL)
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-    except Exception as exc:
-        engine.dispose()
-        pytest.skip(f"Live PostgreSQL 16 not reachable at {LIVE_PG_URL}: {exc}")
+def pg_engine(live_pg_url: str):
+    engine = create_pg_engine(live_pg_url)
     yield engine
     engine.dispose()
 

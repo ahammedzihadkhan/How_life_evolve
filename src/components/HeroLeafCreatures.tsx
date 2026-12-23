@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useInViewport } from '../hooks/useInViewport';
 
 export interface LeafPointerState {
   xPct: number;
@@ -310,6 +311,7 @@ interface HeroLeafCreaturesProps {
 
 export function HeroLeafCreatures({ pointer }: HeroLeafCreaturesProps) {
   const { lang } = useLanguage();
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const isBn = lang === 'bn';
   const [spottedIds, setSpottedIds] = useState<string[]>([]);
 
@@ -365,6 +367,8 @@ export function HeroLeafCreatures({ pointer }: HeroLeafCreaturesProps) {
 
   return (
     <div
+      ref={viewRef}
+      data-viewport-paused={!isInView ? 'true' : undefined}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-[2] overflow-hidden select-none"
     >

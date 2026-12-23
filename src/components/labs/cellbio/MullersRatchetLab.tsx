@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 function mulberry32(seed: number) {
   let t = seed + 0x6d2b79f5;
@@ -11,6 +12,7 @@ function mulberry32(seed: number) {
 }
 
 export function MullersRatchetLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [popN, setPopN] = useState(70);
   const [mutU, setMutU] = useState(0.28);
   const [selS, setSelS] = useState(0.08);
@@ -61,7 +63,7 @@ export function MullersRatchetLab() {
   }, [popN, mutU, selS, seed]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -79,7 +81,7 @@ export function MullersRatchetLab() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, sim.gens]);
+  }, [playing, isInView, sim.gens]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -150,7 +152,7 @@ export function MullersRatchetLab() {
   }, [sim, genLimit]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-[var(--ink-secondary)]">
           Asexual organelles (mtDNA) with zero recombination accumulate irreversible deleterious clicks

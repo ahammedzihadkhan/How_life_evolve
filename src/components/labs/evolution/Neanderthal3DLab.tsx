@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { getNeanderthal3DData, type NeanderthalRegion } from '../../../content/loader';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useInViewport } from '../../../hooks/useInViewport';
 import { SimulationSelect, SimulationWindow } from '../SimulationTemplate';
 
 type RegionId = NeanderthalRegion['id'];
@@ -116,6 +117,10 @@ export function Neanderthal3DLab() {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const data = getNeanderthal3DData(lang);
+  const { ref: stageRef, hasBeenInView } = useInViewport<HTMLDivElement>({
+    threshold: 0.01,
+    rootMargin: '120px 0px',
+  });
 
   const [museumPairId, setMuseumPairId] = useState<MuseumPairId>('skeletons');
   const [selectedRegion, setSelectedRegion] = useState<RegionId>('thorax');
@@ -140,11 +145,7 @@ export function Neanderthal3DLab() {
   return (
     <SimulationWindow
       bare
-      eyebrow={
-        isBn
-          ? 'আসল জাদুঘর ৩ডি সিটি স্ক্যান ও ফটোগ্রামেট্রি তুলনা ল্যাব'
-          : 'Authentic Museum 3D CT & Photogrammetry Osteology Lab'
-      }
+      eyebrow={isBn ? 'জাদুঘর ৩ডি সিটি স্ক্যান' : 'Museum 3D CT Osteology'}
       title={
         isBn
           ? '৩ডি হোমো নিয়ান্ডারথালেনসিস বনাম হোমো স্যাপিয়েন্স কঙ্কাল'
@@ -152,7 +153,7 @@ export function Neanderthal3DLab() {
       }
       icon={<Compass className="h-3.5 w-3.5" strokeWidth={1.7} />}
       onReset={resetMuseumView}
-      resetLabel={isBn ? 'রিসেট ভিউ' : 'Reset 3D View'}
+      resetLabel={isBn ? 'রিসেট' : 'Reset'}
       modeMenu={
         <SimulationSelect<MuseumPairId>
           ariaLabel={isBn ? 'জাদুঘর ৩ডি স্ক্যান নির্বাচন' : 'Select Museum 3D Scan Pair'}
@@ -167,70 +168,36 @@ export function Neanderthal3DLab() {
           }))}
         />
       }
-      optionalLabel={isBn ? 'অঙ্গ বিশ্লেষণ অপশন' : 'Anatomy & Region Filter'}
-      optionalBadge={activeRegionInfo.label}
-      defaultOptionsOpen={true}
-      optionalControls={
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="w-full sm:w-auto sm:min-w-[240px]">
-              <SimulationSelect<RegionId>
-                label={isBn ? 'অঙ্গ নির্বাচন ড্রপডাউন' : 'Anatomical Region Selector'}
-                prefixIcon={<Layers className="h-3.5 w-3.5" />}
-                fullWidth
-                value={selectedRegion}
-                onChange={handleSelectRegionId}
-                options={data.regions.map((r) => ({
-                  value: r.id,
-                  label: r.label,
-                  description: r.reference,
-                }))}
-              />
-            </div>
-
-            <div className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto pt-1 sm:w-auto sm:flex-wrap sm:pt-4">
-              {data.regions.map((reg) => {
-                const active = selectedRegion === reg.id;
-                return (
-                  <button
-                    key={reg.id}
-                    type="button"
-                    onClick={() => handleSelectRegionId(reg.id)}
-                    aria-pressed={active}
-                    className="btn-transition shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                    style={
-                      active
-                        ? {
-                            backgroundColor: 'var(--accent)',
-                            borderColor: 'var(--accent)',
-                            color: 'var(--on-accent)',
-                          }
-                        : {
-                            backgroundColor: 'var(--bg-card)',
-                            borderColor: 'var(--hairline)',
-                            color: 'var(--ink-secondary)',
-                          }
-                    }
-                  >
-                    {reg.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      }
       footer={
         <>
           {/* Anatomical Region Biomechanics Readout */}
-          <div className="surface-card rounded-[12px] p-3.5 sm:p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-display text-sm sm:text-base text-[var(--ink-primary)]">
-                {activeRegionInfo.label}
-              </h4>
-              <span className="font-code text-[10px] text-[var(--accent-ink)]">
-                {activeRegionInfo.reference}
-              </span>
+          <div className="surface-card rounded-[12px] p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-[11px] leading-snug text-[var(--ink-muted)]">
+                  {isBn
+                    ? 'কোনো অঙ্গ নির্বাচন করুন: ওপরের ৩ডি জাদুঘর স্ক্যান যুগল স্বয়ংক্রিয়ভাবে পরিবর্তিত হবে এবং নিচে বিবর্তনীয় ও জৈবযান্ত্রিক ব্যাখ্যা দেখাবে।'
+                    : 'Choose an anatomical region below to switch the 3D scan pair above and inspect its evolutionary biomechanics.'}
+                </p>
+                <div className="font-code text-[10px] text-[var(--accent-ink)]">
+                  {activeRegionInfo.reference}
+                </div>
+              </div>
+              <div className="w-full shrink-0 sm:w-[260px]">
+                <SimulationSelect<RegionId>
+                  fullWidth
+                  label={isBn ? 'অঙ্গ নির্বাচন' : 'Anatomical Region'}
+                  ariaLabel={isBn ? 'অঙ্গ নির্বাচন' : 'Select anatomical region'}
+                  prefixIcon={<Layers className="h-3.5 w-3.5" />}
+                  value={selectedRegion}
+                  onChange={handleSelectRegionId}
+                  options={data.regions.map((reg) => ({
+                    value: reg.id,
+                    label: reg.label,
+                    description: reg.reference,
+                  }))}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
@@ -253,9 +220,14 @@ export function Neanderthal3DLab() {
               </div>
             </div>
 
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
-              {activeRegionInfo.biomechanics}
-            </p>
+            <div className="space-y-1">
+              <h4 className="font-display text-sm sm:text-base text-[var(--ink-primary)]">
+                {activeRegionInfo.label}
+              </h4>
+              <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                {activeRegionInfo.biomechanics}
+              </p>
+            </div>
           </div>
 
           {/* Research-Accurate Museum Specimen Reference Figures */}
@@ -428,7 +400,7 @@ export function Neanderthal3DLab() {
       }
     >
       {/* Real Side-by-Side Interactive Museum 3D Scans Stage */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div ref={stageRef} className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {[
           { species: 'neanderthal' as const, item: activeMuseumPair.neanderthal },
           { species: 'sapiens' as const, item: activeMuseumPair.sapiens },
@@ -466,14 +438,22 @@ export function Neanderthal3DLab() {
               </div>
 
               <div className="aspect-[4/3] sm:aspect-[16/11] w-full bg-[#070b0e]">
-                <iframe
-                  title={isBn ? item.titleBn : item.titleEn}
-                  src={embedUrl}
-                  allow="autoplay; fullscreen; xr-spatial-tracking"
-                  allowFullScreen
-                  loading="eager"
-                  className="h-full w-full border-0"
-                />
+                {hasBeenInView ? (
+                  <iframe
+                    title={isBn ? item.titleBn : item.titleEn}
+                    src={embedUrl}
+                    allow="autoplay; fullscreen; xr-spatial-tracking"
+                    allowFullScreen
+                    loading="lazy"
+                    className="h-full w-full border-0"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-300">
+                    {isBn
+                      ? 'স্ক্রল করে এখানে এলে ৩ডি স্ক্যান লোড হবে...'
+                      : '3D scan loads when scrolled into view...'}
+                  </div>
+                )}
               </div>
 
               <div className="px-3 py-2 font-code text-[10px] text-[var(--ink-muted)]">

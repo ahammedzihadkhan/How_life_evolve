@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 const MATERNAL = ['A1', 'B1', 'C1', 'D1', 'E1'];
 const PATERNAL = ['a2', 'b2', 'c2', 'd2', 'e2'];
 
 export function ReplicationRecombLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [tab, setTab] = useState<'recomb' | 'rnai'>('recomb');
   const [chiasma, setChiasma] = useState(2);
   const [seedMatches, setSeedMatches] = useState(19);
@@ -12,7 +14,7 @@ export function ReplicationRecombLab() {
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -23,7 +25,7 @@ export function ReplicationRecombLab() {
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [isPlaying]);
+  }, [isPlaying, isInView]);
 
   const rec1 = [...MATERNAL.slice(0, chiasma), ...PATERNAL.slice(chiasma)];
   const rec2 = [...PATERNAL.slice(0, chiasma), ...MATERNAL.slice(chiasma)];
@@ -33,28 +35,26 @@ export function ReplicationRecombLab() {
   const mRnaSurviving = isSiRnaSlicing ? 5 : isMirnaBlock ? 38 : 100;
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab('recomb')}
-            className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${
-              tab === 'recomb'
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-                : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
-            }`}
+            className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'recomb'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+              : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
+              }`}
           >
             Okazaki fork &amp; Holliday crossover
           </button>
           <button
             type="button"
             onClick={() => setTab('rnai')}
-            className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${
-              tab === 'rnai'
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-                : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
-            }`}
+            className={`btn-transition min-h-9 rounded-[8px] border px-3.5 py-1.5 text-xs font-medium ${tab === 'rnai'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+              : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
+              }`}
           >
             RISC siRNA / miRNA firewall
           </button>
@@ -110,11 +110,10 @@ export function ReplicationRecombLab() {
                 {rec1.map((allele, idx) => (
                   <span
                     key={idx}
-                    className={`rounded-[6px] border px-2.5 py-1 font-medium ${
-                      idx < chiasma
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-amber-500/40 bg-amber-500/10 text-[var(--semantic-warn)]'
-                    }`}
+                    className={`rounded-[6px] border px-2.5 py-1 font-medium ${idx < chiasma
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-amber-500/40 bg-amber-500/10 text-[var(--semantic-warn)]'
+                      }`}
                   >
                     {allele}
                   </span>
@@ -128,11 +127,10 @@ export function ReplicationRecombLab() {
                 {rec2.map((allele, idx) => (
                   <span
                     key={idx}
-                    className={`rounded-[6px] border px-2.5 py-1 font-medium ${
-                      idx >= chiasma
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-amber-500/40 bg-amber-500/10 text-[var(--semantic-warn)]'
-                    }`}
+                    className={`rounded-[6px] border px-2.5 py-1 font-medium ${idx >= chiasma
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-amber-500/40 bg-amber-500/10 text-[var(--semantic-warn)]'
+                      }`}
                   >
                     {allele}
                   </span>
@@ -181,8 +179,8 @@ export function ReplicationRecombLab() {
                 {isSiRnaSlicing
                   ? 'siRNA Endonucleolytic Slicing (Ago2 cuts mRNA)'
                   : isMirnaBlock
-                  ? 'miRNA Seed Repression (Translation stalled & P-body decay)'
-                  : 'No Specific Binding (Target translated normally)'}
+                    ? 'miRNA Seed Repression (Translation stalled & P-body decay)'
+                    : 'No Specific Binding (Target translated normally)'}
               </div>
             </div>
             <div className="rounded-[12px] border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">

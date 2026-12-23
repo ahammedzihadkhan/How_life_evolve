@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 export function OperonLogicLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [mode, setMode] = useState<'lac' | 'trp'>('lac');
   const [lactose, setLactose] = useState(true);
   const [glucose, setGlucose] = useState(false);
@@ -18,7 +20,7 @@ export function OperonLogicLab() {
   const trpOutput = trpRBound && attenuatorHalted ? 1 : attenuatorHalted ? 12 : 700;
 
   useEffect(() => {
-    if (!isAnimating) return;
+    if (!isAnimating || !isInView) return;
     let frameId = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -30,13 +32,13 @@ export function OperonLogicLab() {
     };
     frameId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frameId);
-  }, [isAnimating, mode, lacIBound, capBound, attenuatorHalted]);
+  }, [isAnimating, isInView, mode, lacIBound, capBound, attenuatorHalted]);
 
   const rnapX = 185 + phase * 375;
   const rnapX2 = 185 + ((phase + 0.5) % 1) * 375;
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           <button

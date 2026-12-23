@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 const GATE_STAGES = [
   { id: 0, label: '1. Codon-Anticodon Docking', detail: 'Cognate and near-cognate tRNAs bind A-site; initial ΔΔG favors cognate by f0.' },
@@ -9,6 +10,7 @@ const GATE_STAGES = [
 ];
 
 export function StabilityProofreadLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [deltaG, setDeltaG] = useState(-6.8);
   const [ddgBind, setDdgBind] = useState(2.8);
   const [twoStepGtp, setTwoStepGtp] = useState(true);
@@ -16,12 +18,12 @@ export function StabilityProofreadLab() {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setStage((prev) => (prev + 1) % GATE_STAGES.length);
     }, 1050);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const calc = useMemo(() => {
     const rt = 0.6;
@@ -38,7 +40,7 @@ export function StabilityProofreadLab() {
   const nearRejectedAtGate2 = twoStepGtp && stage >= 3;
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="surface-card rounded-[12px] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

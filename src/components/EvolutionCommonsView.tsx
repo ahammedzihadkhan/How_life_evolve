@@ -35,27 +35,14 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
   apiCreateCommons,
-  apiDeleteCommons,
-  apiFetchBrainReactions,
+  apiDeletePost,
   apiFetchCommons,
-  apiFetchFollows,
-  apiToggleFollow,
+  apiFetchMyCommunity,
+  apiToggleFollowHandle,
   apiToggleReaction,
-  apiUploadMedia,
 } from '../db/apiClient';
-import {
-  dbCreateCommonsPost,
-  dbDeleteCommonsPost,
-  dbFetchCommonsPosts,
-  dbFetchFollowing,
-  dbFetchUserBrainReactions,
-  dbToggleFollow,
-  dbToggleReaction,
-  dbUploadCommonsMedia,
-  isUuid,
-} from '../db/repository';
-import { isSupabaseConfigured } from '../db/supabaseClient';
 import { copyToClipboard } from '../utils/citations';
+import { renderMemeImage } from '../utils/memeImage';
 import { YouTubeEmbed, parseYouTubeUrl } from './YouTubeEmbed';
 
 const COMMONS_POSTS_KEY = 'hle_commons_posts_v1';
@@ -117,6 +104,7 @@ export function EvolutionCommonsView({
     toggleStarPost,
     addCommentToPost,
     getEngagement,
+    notifySyncError,
   } = useAuth();
 
   const seedPosts = useMemo(() => getMemeCommonsSeed(lang), [lang]);
@@ -153,13 +141,13 @@ export function EvolutionCommonsView({
   const [scienceText, setScienceText] = useState('');
   const [composerTag, setComposerTag] = useState('#NaturalSelection');
   const [composerError, setComposerError] = useState('');
+  const [isPublishing, setIsPublishing] = useState(false);
 
   // Quick inline Normal-ID Signup state (for visitors & left rail)
   const [signupOpen, setSignupOpen] = useState(false);
   const [signupName, setSignupName] = useState('');
   const [signupHandle, setSignupHandle] = useState('');
   const [signupBio, setSignupBio] = useState('');
-  const [signupPass, setSignupPass] = useState('evo2026');
   const [signupError, setSignupError] = useState('');
 
   useEffect(() => {
@@ -184,40 +172,18 @@ export function EvolutionCommonsView({
     }
 
     if (dbMode === 'api') {
-      apiFetchCommons(lang).then((remotePosts) => {
-        if (remotePosts.length > 0) {
-          setUserPosts(remotePosts);
-        }
-      });
-    } else if (isSupabaseConfigured) {
-      dbFetchCommonsPosts(lang).then((remotePosts) => {
-        if (remotePosts.length > 0) {
-          setUserPosts((prev) => {
-            const seen = new Set(remotePosts.map((r) => r.id));
-            return [...remotePosts, ...prev.filter((p) => !seen.has(p.id))];
-          });
-        }
+      void apiFetchCommons().then((remotePosts) => {
+        if (remotePosts.length > 0) setUserPosts(remotePosts);
       });
     }
-  }, [lang, dbMode]);
+  }, [dbMode]);
 
   useEffect(() => {
-    if (dbMode === 'api' && actor.role !== 'visitor') {
-      Promise.all([apiFetchFollows(), apiFetchBrainReactions()]).then(
-        ([remoteFollowing, remoteBrains]) => {
-          setFollowingIds(remoteFollowing);
-          setBrainReactedIds(remoteBrains);
-        }
-      );
-      return;
-    }
-    if (!isSupabaseConfigured || !isUuid(actor.id)) return;
-    Promise.all([
-      dbFetchFollowing(actor.id),
-      dbFetchUserBrainReactions(actor.id),
-    ]).then(([remoteFollowing, remoteBrains]) => {
-      if (remoteFollowing.length > 0) setFollowingIds(remoteFollowing);
-      if (remoteBrains.length > 0) setBrainReactedIds(remoteBrains);
+    if (dbMode !== 'api' || actor.role === 'visitor') return;
+    void apiFetchMyCommunity().then((state) => {
+      if (!state) return;
+      setFollowingIds(state.followingIds);
+      setBrainReactedIds(state.brainPostIds);
     });
   }, [actor.id, actor.role, dbMode]);
 
@@ -230,82 +196,55 @@ export function EvolutionCommonsView({
     }
   };
 
-  const toggleFollow = (targetUserId: string) => {
-    const shouldFollow = !followingIds.includes(targetUserId);
-    setFollowingIds((prev) => {
-      const next = prev.includes(targetUserId)
-        ? prev.filter((id) => id !== targetUserId)
-        : [...prev, targetUserId];
+  const flipStored = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    storageKey: string,
+    id: string
+  ) =>
+    setter((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       try {
-        window.localStorage.setItem(COMMONS_FOLLOWING_KEY, JSON.stringify(next));
+        window.localStorage.setItem(storageKey, JSON.stringify(next));
       } catch {
-        // Ignore
+        // Ignore quota errors
       }
       return next;
     });
-    if (dbMode === 'api' && actor.role !== 'visitor') {
-      void apiToggleFollow(targetUserId);
-    } else if (isSupabaseConfigured && isUuid(actor.id) && isUuid(targetUserId)) {
-      void dbToggleFollow(actor.id, targetUserId, shouldFollow);
-    }
+
+  const toggleFollow = (targetUserId: string) => {
+    const flip = () => flipStored(setFollowingIds, COMMONS_FOLLOWING_KEY, targetUserId);
+    flip();
+    if (dbMode !== 'api' || actor.role === 'visitor') return;
+    const handle =
+      allCommonsPosts.find((p) => p.authorId === targetUserId)?.authorHandle ??
+      accounts.find((a) => a.id === targetUserId)?.handle;
+    if (!handle) return;
+    void apiToggleFollowHandle(handle.replace(/^@+/, '')).then((res) => {
+      if (res.ok) return;
+      flip();
+      notifySyncError(res.error);
+    });
   };
 
   const toggleBrainReaction = (postId: string) => {
-    const shouldActivate = !brainReactedIds.includes(postId);
-    setBrainReactedIds((prev) => {
-      const next = prev.includes(postId)
-        ? prev.filter((id) => id !== postId)
-        : [...prev, postId];
-      try {
-        window.localStorage.setItem(COMMONS_BRAIN_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore
-      }
-      return next;
+    const flip = () => flipStored(setBrainReactedIds, COMMONS_BRAIN_KEY, postId);
+    flip();
+    if (dbMode !== 'api' || actor.role === 'visitor') return;
+    void apiToggleReaction(postId, 'brain').then((res) => {
+      if (res.ok) return;
+      flip();
+      notifySyncError(res.error);
     });
-    if (dbMode === 'api' && actor.role !== 'visitor') {
-      void apiToggleReaction('commons', postId, 'brain');
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbToggleReaction(actor.id, 'commons', postId, 'brain', shouldActivate);
-    }
   };
 
-  const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (dbMode === 'api' && actor.role !== 'visitor') {
-      if (file.size > 15_000_000) {
-        setComposerError(
-          isBn ? 'ছবি ১৫ মেগাবাইটের কম হতে হবে।' : 'Image must be under 15 MB.'
-        );
-        return;
-      }
-      const uploadedUrl = await apiUploadMedia(file);
-      if (uploadedUrl) {
-        setCustomImageUrl(uploadedUrl);
-        setComposerError('');
-        return;
-      }
-    }
-    if (isSupabaseConfigured && isUuid(actor.id)) {
-      if (file.size > 15_000_000) {
-        setComposerError(
-          isBn ? 'ছবি ১৫ মেগাবাইটের কম হতে হবে।' : 'Image must be under 15 MB.'
-        );
-        return;
-      }
-      const remoteUrl = await dbUploadCommonsMedia(actor.id, file);
-      if (remoteUrl) {
-        setCustomImageUrl(remoteUrl);
-        setComposerError('');
-        return;
-      }
-    }
-    if (file.size > 1_250_000) {
+    // The server accepts 5 MB; without it the image has to fit in browser storage.
+    const maxMb = dbMode === 'api' ? 5 : 1.2;
+    if (file.size > maxMb * 1_000_000) {
       setComposerError(
-        isBn
-          ? 'ছবিটি ১.২ মেগাবাইটের কম হতে হবে।'
-          : 'Image must be under 1.2 MB so it saves smoothly.'
+        isBn ? `ছবি ${maxMb} মেগাবাইটের কম হতে হবে।` : `Image must be under ${maxMb} MB.`
       );
       return;
     }
@@ -317,6 +256,53 @@ export function EvolutionCommonsView({
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const publishPost = async (created: CommonsPost) => {
+    if (dbMode === 'api') {
+      setIsPublishing(true);
+      try {
+        const slide = created.reelSlides?.[0];
+        const image =
+          created.kind === 'thought' || created.videoEmbedUrl
+            ? undefined
+            : await renderMemeImage(
+                created.image ?? MEME_TEMPLATES[0].src,
+                slide?.headline ?? created.topText ?? '',
+                slide?.subtext ?? created.bottomText ?? ''
+              );
+        const res = await apiCreateCommons(created, image);
+        if (!res.post) {
+          setComposerError(res.error ?? (isBn ? 'পোস্ট করা যায়নি।' : 'Could not publish the post.'));
+          return;
+        }
+        const saved = res.post;
+        setUserPosts((prev) => [saved, ...prev]);
+      } catch {
+        setComposerError(
+          isBn
+            ? 'ছবিটি পড়া যায়নি। ফাইল হিসেবে আপলোড করুন।'
+            : 'Could not read that image. Upload it as a file instead.'
+        );
+        return;
+      } finally {
+        setIsPublishing(false);
+      }
+    } else {
+      persistUserPosts([created, ...userPosts]);
+    }
+    setTopText('');
+    setBottomText('');
+    setCustomImageUrl('');
+    setReelSlide1Title('');
+    setReelSlide1Sub('');
+    setReelSlide2Title('');
+    setReelSlide2Sub('');
+    setReelYoutubeUrl('');
+    setCaptionText('');
+    setScienceText('');
+    setComposerError('');
+    setComposerOpen(false);
   };
 
   const handleCreateNormalId = async (e: React.FormEvent) => {
@@ -331,7 +317,7 @@ export function EvolutionCommonsView({
     const res = await registerAccount(
       cleanName,
       emailSlug,
-      signupPass.trim() || 'evo2026',
+      '',
       'member',
       `@${handleClean}`,
       signupBio.trim() ||
@@ -388,27 +374,7 @@ export function EvolutionCommonsView({
         brainSeed: 1,
         isUserCreated: true,
       };
-      persistUserPosts([created, ...userPosts]);
-      if (dbMode === 'api') {
-        void apiCreateCommons(created, lang).then((saved) => {
-          if (saved) {
-            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-          }
-        });
-      } else if (isSupabaseConfigured && isUuid(actor.id)) {
-        void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
-          if (saved) {
-            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-          }
-        });
-      }
-      setTopText('');
-      setBottomText('');
-      setCaptionText('');
-      setScienceText('');
-      setCustomImageUrl('');
-      setComposerError('');
-      setComposerOpen(false);
+      void publishPost(created);
       return;
     }
 
@@ -460,29 +426,7 @@ export function EvolutionCommonsView({
         brainSeed: 1,
         isUserCreated: true,
       };
-      persistUserPosts([created, ...userPosts]);
-      if (dbMode === 'api') {
-        void apiCreateCommons(created, lang).then((saved) => {
-          if (saved) {
-            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-          }
-        });
-      } else if (isSupabaseConfigured && isUuid(actor.id)) {
-        void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
-          if (saved) {
-            setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-          }
-        });
-      }
-      setReelSlide1Title('');
-      setReelSlide1Sub('');
-      setReelSlide2Title('');
-      setReelSlide2Sub('');
-      setReelYoutubeUrl('');
-      setCaptionText('');
-      setScienceText('');
-      setComposerError('');
-      setComposerOpen(false);
+      void publishPost(created);
       return;
     }
 
@@ -506,29 +450,30 @@ export function EvolutionCommonsView({
       brainSeed: 1,
       isUserCreated: true,
     };
-    persistUserPosts([created, ...userPosts]);
-    if (dbMode === 'api') {
-      void apiCreateCommons(created, lang).then((saved) => {
-        if (saved) {
-          setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-        }
-      });
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbCreateCommonsPost(created, actor.id, lang).then((saved) => {
-        if (saved) {
-          setUserPosts((prev) => prev.map((p) => (p.id === created.id ? saved : p)));
-        }
-      });
-    }
-    setCaptionText('');
-    setScienceText('');
-    setComposerError('');
-    setComposerOpen(false);
+    void publishPost(created);
   };
 
   const allCommonsPosts = useMemo(() => {
-    const seen = new Set(userPosts.map((p) => p.id));
-    return [...userPosts, ...seedPosts.filter((p) => !seen.has(p.id))];
+    // Starter posts exist both on the server and in the bundle: show them once, using the
+    // bundled bilingual version with the server id so reactions and comments are saved.
+    const seedIdByCaption = new globalThis.Map(
+      getMemeCommonsSeed('en').map((p) => [p.caption, p.id])
+    );
+    const seedById = new globalThis.Map(seedPosts.map((p) => [p.id, p]));
+    const usedSeeds = new Set<string>();
+    const merged = userPosts.map((p) => {
+      const seedId = seedIdByCaption.get(p.caption);
+      const seed = seedId && seedId !== p.id ? seedById.get(seedId) : undefined;
+      if (seed) {
+        usedSeeds.add(seed.id);
+        const { id, authorId, authorName, authorHandle, avatarColor, isUserCreated } = p;
+        return { ...seed, id, authorId, authorName, authorHandle, avatarColor, isUserCreated };
+      }
+      const tag = TOPIC_TAGS.find((t) => t.toLowerCase() === p.tag.toLowerCase());
+      return tag ? { ...p, tag } : p;
+    });
+    const seen = new Set(merged.map((p) => p.id));
+    return [...merged, ...seedPosts.filter((p) => !seen.has(p.id) && !usedSeeds.has(p.id))];
   }, [userPosts, seedPosts]);
 
   const visiblePosts = useMemo(() => {
@@ -685,7 +630,8 @@ export function EvolutionCommonsView({
               </div>
             </div>
 
-            {/* Instant 1-Tap Switch Among Normal People IDs */}
+            {/* Browser-only profiles; with a server people sign in instead */}
+            {dbMode === 'local' && (
             <div className="space-y-1.5 pt-1">
               <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                 {isBn ? 'সাধারণ ইউজার আইডি বেছে নিন:' : 'Switch Normal User @ID:'}
@@ -715,17 +661,23 @@ export function EvolutionCommonsView({
                 })}
               </div>
             </div>
+            )}
 
+            {(dbMode === 'local' || actor.role === 'visitor') && (
             <button
               type="button"
-              onClick={() => setSignupOpen((v) => !v)}
+              onClick={() => {
+                if (dbMode === 'api') window.location.hash = '#/auth';
+                else setSignupOpen((v) => !v);
+              }}
               className="btn-transition inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-raised)] py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)]"
             >
               <UserPlus className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>{isBn ? 'নিজের @ID তৈরি করুন' : 'Create Your Own @ID'}</span>
             </button>
+            )}
 
-            {signupOpen && (
+            {signupOpen && dbMode === 'local' && (
               <form onSubmit={handleCreateNormalId} className="space-y-2 pt-2 border-t border-[var(--hairline)]">
                 <input
                   type="text"
@@ -746,13 +698,6 @@ export function EvolutionCommonsView({
                   value={signupBio}
                   onChange={(e) => setSignupBio(e.target.value)}
                   placeholder={isBn ? 'সংক্ষিপ্ত পরিচয় (ঐচ্ছিক)' : 'Short bio (optional)'}
-                  className="h-8 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
-                />
-                <input
-                  type="password"
-                  value={signupPass}
-                  onChange={(e) => setSignupPass(e.target.value)}
-                  placeholder="Password"
                   className="h-8 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-2.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent)]"
                 />
                 {signupError && (
@@ -1096,7 +1041,8 @@ export function EvolutionCommonsView({
 
                   <button
                     type="submit"
-                    className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium"
+                    disabled={isPublishing}
+                    className="btn-transition inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium disabled:opacity-60"
                     style={{
                       backgroundColor: 'var(--accent)',
                       color: 'var(--on-accent)',
@@ -1257,12 +1203,15 @@ export function EvolutionCommonsView({
                           <button
                             type="button"
                             onClick={() => {
-                              persistUserPosts(userPosts.filter((u) => u.id !== post.id));
-                              if (dbMode === 'api' && actor.role !== 'visitor') {
-                                void apiDeleteCommons(post.id);
-                              } else if (isSupabaseConfigured && isUuid(actor.id)) {
-                                void dbDeleteCommonsPost(post.id);
+                              const remaining = userPosts.filter((u) => u.id !== post.id);
+                              if (dbMode !== 'api') {
+                                persistUserPosts(remaining);
+                                return;
                               }
+                              void apiDeletePost(post.id).then((res) => {
+                                if (res.ok) setUserPosts(remaining);
+                                else notifySyncError(res.error);
+                              });
                             }}
                             aria-label="Delete post"
                             className="rounded-full p-1.5 text-[var(--ink-muted)] hover:text-[var(--semantic-neg)]"

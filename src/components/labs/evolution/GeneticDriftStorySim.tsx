@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RefreshCw, StepForward, Zap } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 type SimTab = 'bottleneck' | 'buri' | 'kimura';
 
@@ -90,6 +91,7 @@ function generateBuriTrajectory(numLines = 107, gens = 19, geneCopies = 32): num
 export function GeneticDriftStorySim() {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { ref: viewRef, isInView } = useInViewport<HTMLElement>();
   const [activeTab, setActiveTab] = useState<SimTab>('bottleneck');
 
   // Tab 1 state: Bottleneck Jar
@@ -153,7 +155,7 @@ export function GeneticDriftStorySim() {
   const [buriPlaying, setBuriPlaying] = useState(false);
 
   useEffect(() => {
-    if (!buriPlaying || activeTab !== 'buri') return;
+    if (!buriPlaying || activeTab !== 'buri' || !isInView) return;
     const id = window.setInterval(() => {
       setBuriGen((g) => {
         if (g >= 19) {
@@ -164,7 +166,7 @@ export function GeneticDriftStorySim() {
       });
     }, 450);
     return () => window.clearInterval(id);
-  }, [buriPlaying, activeTab]);
+  }, [buriPlaying, activeTab, isInView]);
 
   const buriSnapshot = useMemo(() => {
     const lineCounts = buriHistory[buriGen] ?? buriHistory[0];
@@ -201,6 +203,7 @@ export function GeneticDriftStorySim() {
 
   return (
     <section
+      ref={viewRef}
       aria-label={isBn ? 'জেনেটিক ড্রিফট সিমুলেশন স্টুডিও' : 'Genetic Drift Simulation Studio'}
       className="space-y-4 font-ui"
     >

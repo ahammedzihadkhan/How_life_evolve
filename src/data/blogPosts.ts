@@ -1,10 +1,21 @@
 import type { BlogBlock } from '../types/textbook';
+import { ESSAYS } from './essays';
+import openDigests from './openDigests.json';
 
 export type BlogSeries =
   | 'myth-vs-science'
   | 'evolution-in-real-life'
   | 'cs-meets-biology'
   | 'paper-breakdowns';
+
+/** Shown on every article republished from an openly licensed source. */
+export interface BlogCredit {
+  author: string;
+  source: string;
+  url: string;
+  license: string;
+  licenseUrl: string;
+}
 
 export interface BlogPost {
   id: string;
@@ -28,6 +39,7 @@ export interface BlogPost {
   authorName?: string;
   status?: 'approved' | 'pending' | 'revision_requested' | 'rejected';
   reviewNote?: string;
+  credit?: BlogCredit;
   references: string[];
   referenceUrls?: string[];
   relatedChapterId: string;
@@ -48,6 +60,8 @@ export interface ArchiveResource {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...ESSAYS,
+  ...(openDigests as BlogPost[]),
   {
     id: 'genetic-drift-evolution-blind-luck-gossip',
     date: '2026-12-14',

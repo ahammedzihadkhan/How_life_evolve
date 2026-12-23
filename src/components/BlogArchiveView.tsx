@@ -204,7 +204,7 @@ export function BlogArchiveView({
               ? 'বিবর্তন ব্লগ ও বায়োইনফরমেটিক্স স্টুডেন্ট আর্কাইভ'
               : 'Evolution Blog & Bioinformatics Student Archive'}
           </h1>
-          <p className="prose-reading text-justify text-sm text-[var(--ink-secondary)]">
+          <p className="prose-reading text-sm text-[var(--ink-secondary)]">
             {isBn
               ? 'সবার জন্য সহজ বাংলায় বিবর্তনের গল্প, প্রবন্ধ এবং বায়োইনফরমেটিক্স শিক্ষার্থীদের জন্য প্রয়োজনীয় অ্যালগরিদম ও অধ্যায়ের সংগ্রহ।'
               : 'Open-access essays on how evolution works for everyone, paired with a structured study archive for bioinformatics students.'}
@@ -492,7 +492,7 @@ export function BlogArchiveView({
           <div className="flex flex-wrap items-center gap-2">
             <VoiceReaderBar
               sourceId={`blog-${activePost.id}`}
-              defaultVoiceLang="bn"
+              defaultVoiceLang={isBn ? 'bn' : 'en'}
               getTextBn={() => {
                 const body = activePost.htmlBn
                   ? activePost.htmlBn
@@ -645,6 +645,24 @@ export function BlogArchiveView({
           );
         })()}
 
+        {activePost.credit && (
+          <p className="rounded-[10px] border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 py-3 text-[13px] text-[var(--ink-secondary)]">
+            {isBn ? 'মূল লেখা: ' : 'Republished from '}
+            <a href={activePost.credit.url} target="_blank" rel="noreferrer" className="font-medium text-[var(--accent-ink)] underline">
+              {activePost.credit.source}: "{activePost.title}"
+            </a>
+            {isBn ? '। লেখক: ' : ' by '}
+            {activePost.credit.author}
+            {isBn ? '। লাইসেন্স: ' : ', under '}
+            <a href={activePost.credit.licenseUrl} target="_blank" rel="noreferrer" className="text-[var(--accent-ink)] underline">
+              {activePost.credit.license}
+            </a>
+            {isBn
+              ? '। বাংলা লেখাটা আমাদের করা সহজ ও একটু সংক্ষিপ্ত রূপ, eLife এটা যাচাই করেনি।'
+              : '. The text is unchanged apart from lost italics. The Bangla version is our own shortened translation.'}
+          </p>
+        )}
+
         {/* Rich Google Docs HTML (with inline [lab:...]), Blocks, or Standard Paragraphs */}
         <div
           className="w-full space-y-4 pt-4 border-t border-[var(--hairline)]"
@@ -669,7 +687,7 @@ export function BlogArchiveView({
                   return (
                     <div
                       key={segIdx}
-                      className="gdocs-prose text-[15px] text-[var(--ink-secondary)] [&_p]:text-justify [&_blockquote]:text-justify"
+                      className="gdocs-prose text-[15px] text-[var(--ink-secondary)]"
                       dangerouslySetInnerHTML={{ __html: sanitizeEditorialHtml(segment) }}
                     />
                   );
@@ -747,7 +765,7 @@ export function BlogArchiveView({
               return (
                 <p
                   key={blk.id}
-                  className="prose-reading text-justify text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                  className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
                 >
                   {txt}
                 </p>
@@ -761,7 +779,7 @@ export function BlogArchiveView({
             return (
               <p
                 key={i}
-                className="prose-reading text-justify text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                className="prose-reading text-[15px] leading-relaxed text-[var(--ink-secondary)]"
               >
                 {para}
               </p>

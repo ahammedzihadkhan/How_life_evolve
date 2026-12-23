@@ -157,7 +157,7 @@ export function DrilldownInspector({
         </div>
       )}
 
-      <p className="prose-reading text-justify text-xs sm:text-[13px] text-[var(--ink-secondary)]">
+      <p className="prose-reading text-xs sm:text-[13px] text-[var(--ink-secondary)]">
         {payload.summary}
       </p>
 

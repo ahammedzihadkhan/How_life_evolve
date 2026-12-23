@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -17,6 +20,7 @@ from app.routers import (
     auth,
     blogs_v2,
     chapters_v2,
+    community,
     compute,
     curriculum,
     health,
@@ -30,26 +34,32 @@ from app.routers import (
     uploads,
 )
 
+log = logging.getLogger("uvicorn.error")
+
 
 def _build_csp_header() -> str:
     media_origin = (settings.media_base_url or "").strip().rstrip("/")
     img_sources = ["'self'", "data:", "blob:", "https://i.ytimg.com"]
     media_sources = ["'self'", "blob:"]
-    connect_sources = ["'self'"]
+    connect_sources = [
+        "'self'",
+        "https://cdn.jsdelivr.net",
+        "https://huggingface.co",
+        "https://*.huggingface.co",
+    ]
     if media_origin:
         img_sources.append(media_origin)
         media_sources.append(media_origin)
     if settings.supabase_url and settings.supabase_url.strip():
         connect_sources.append(settings.supabase_url.strip().rstrip("/"))
-    if settings.compute_base_url and settings.compute_base_url.strip():
-        connect_sources.append(settings.compute_base_url.strip().rstrip("/"))
 
     directives = [
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'self'",
-        "frame-src https://www.youtube-nocookie.com",
+        "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://sketchfab.com https://www.onezoom.org",
+        "worker-src 'self' blob:",
         f"img-src {' '.join(img_sources)}",
         f"media-src {' '.join(media_sources)}",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -95,9 +105,47 @@ def create_app(
                         sync_roadmaps_to_db(pg_session)
                         pg_session.commit()
             except Exception:
-                pass
+                log.exception("Roadmap sync failed on startup")
+
+        refresh_task: asyncio.Task[None] | None = None
+        if (
+            seed_on_startup
+            and pg_session_factory_override is None
+            and settings.paper_auto_refresh_enabled
+            and settings.paper_auto_refresh_seconds > 0
+            and bool((settings.database_url or "").strip())
+        ):
+            def _refresh_papers_background(sf: Any) -> None:
+                from app.workers.paper_ingest import refresh_related_papers
+
+                with sf() as pg_session:
+                    refresh_related_papers(pg_session)
+
+            async def _paper_refresh_loop() -> None:
+                await asyncio.sleep(5)
+                interval = max(60, int(settings.paper_auto_refresh_seconds))
+                while True:
+                    try:
+                        from app.db.postgres import get_pg_session_factory
+
+                        sf = app.state.pg_session_factory or get_pg_session_factory()
+                        await asyncio.to_thread(_refresh_papers_background, sf)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception:
+                        log.exception("Paper refresh failed")
+                    await asyncio.sleep(interval)
+
+            refresh_task = asyncio.create_task(_paper_refresh_loop())
 
         yield
+
+        if refresh_task is not None:
+            refresh_task.cancel()
+            try:
+                await refresh_task
+            except asyncio.CancelledError:
+                pass
 
     app = FastAPI(
         title="How Life Evolves API",
@@ -140,6 +188,7 @@ def create_app(
         roadmaps_v2.router,
         posts_v2.router,
         social_v2.router,
+        community.router,
         blogs_v2.router,
         papers_v2.router,
         privacy_v2.router,
@@ -152,14 +201,22 @@ def create_app(
     if settings.serve_static_dist:
         dist_dir = Path(settings.static_dist_dir)
         if dist_dir.is_dir():
-            app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
+            # html=True would answer unknown addresses with 404.html, which only suits GitHub Pages.
+            app.mount("/", StaticFiles(directory=str(dist_dir)), name="frontend")
 
             @app.exception_handler(404)
             async def spa_fallback(request: Request, _exc: Any) -> Any:
-                if request.url.path.startswith("/api/") or request.url.path.startswith("/uploads/"):
+                # A missing file inside a real folder is a 404; only page addresses open the app.
+                # "books" is named because public copies of the site leave that folder out.
+                path = request.url.path.strip("/")
+                first = path.split("/")[0]
+                if first in {"api", "uploads", "books"} or (first and (dist_dir / first).is_dir()):
                     return JSONResponse(
                         status_code=404, content={"ok": False, "error": "Not found."}
                     )
+                if path:
+                    # Same entry as public/404.html: files are linked relative to the site root.
+                    return RedirectResponse(f"/?route={quote(path, safe='')}", status_code=302)
                 index_file = dist_dir / "index.html"
                 if index_file.is_file():
                     return FileResponse(str(index_file))

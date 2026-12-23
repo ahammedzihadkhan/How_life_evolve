@@ -12,12 +12,42 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --text-xs: 11px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 12px;
+  --text-sm--line-height: 1.5;
+  --text-base: 12.5px;
+  --text-base--line-height: 1.5;
+  --text-lg: 14px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 15.5px;
+  --text-xl--line-height: 1.5;
+  --text-2xl: 17px;
+  --text-2xl--line-height: 1.5;
+  --text-3xl: 19px;
+  --text-3xl--line-height: 1.5;
+  --text-4xl: 21px;
+  --text-4xl--line-height: 1.5;
+  --text-5xl: 22px;
+  --text-5xl--line-height: 1.5;
+  --text-6xl: 23px;
+  --text-6xl--line-height: 1.5;
+  --text-7xl: 24px;
+  --text-7xl--line-height: 1.5;
+  --leading-tight: 1.5;
+  --leading-snug: 1.5;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.5;
+  --leading-loose: 1.5;
+}
+
 :root {
-  --font-serif: "Times New Roman", "Kalpurush", serif;
-  --font-display: "Times New Roman", "Kalpurush", serif;
+  --font-serif: Arial, "Kalpurush", sans-serif;
+  --font-display: Arial, "Kalpurush", sans-serif;
   --font-ui: Arial, "Kalpurush", sans-serif;
   --font-sans: var(--font-ui);
-  --font-math: "Cambria Math", "Times New Roman", serif;
+  --font-math: Arial, "KaTeX_Main", "Kalpurush", sans-serif;
   --font-mono: Arial, "Kalpurush", sans-serif;
 
   /* Archival Vellum & Specimen Linen Ramp (Light) */
@@ -127,10 +157,11 @@ body,
 
 body {
   font-family: var(--font-serif);
+  font-size: 12px;
   background-color: var(--bg-page);
   color: var(--ink-primary);
   margin: 0;
-  line-height: 1.66;
+  line-height: 1.5;
   font-weight: 400;
   caret-color: var(--accent);
 }
@@ -177,40 +208,13 @@ figure svg:not(.svg-unbounded),
 
 .prose-reading {
   font-family: var(--font-serif);
-  line-height: 1.68;
+  line-height: 1.5;
   text-wrap: pretty;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-}
-
-.prose-reading.text-center {
-  text-align: center;
-  hyphens: none;
-}
-
-.book-justify p,
-.book-justify li {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-}
-
-.book-justify .text-center,
-.book-justify button,
-.book-justify h1,
-.book-justify h2,
-.book-justify h3,
-.book-justify h4 {
-  text-align: inherit;
-  hyphens: none;
 }
 
 .heading-balance {
   font-family: var(--font-serif);
-  line-height: 1.25;
+  line-height: 1.5;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -254,7 +258,8 @@ nav h3 {
 .font-math,
 .katex,
 .katex-display,
-.katex * {
+.katex *:not(.delimsizing, .delimsizing *, .op-symbol) {
+  /* Tall brackets and sum/integral signs keep KaTeX glyphs: Arial has no large sizes. */
   font-family: var(--font-math);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -347,7 +352,7 @@ textarea.font-code {
   border-radius: 8px;
   font-size: 11px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.5;
   letter-spacing: -0.01em;
   background-color: #11181c;
   color: #f8fafc;
@@ -673,34 +678,44 @@ input[type="range"]::-moz-range-thumb {
   padding: 6px 0;
 }
 
+.katex {
+  font-size: 1.05em;
+}
+
 /* Google Docs Paper & Prose Styling */
+.gdocs-prose {
+  font-size: calc(12.5px * var(--content-text-scale, 1));
+  line-height: 1.5;
+}
+
 .gdocs-prose h1 {
-  font-size: 1.75rem;
+  font-size: calc(18px * var(--content-text-scale, 1));
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.5;
   margin: 1.1rem 0 0.5rem;
   color: var(--ink-primary);
 }
 
 .gdocs-prose h2 {
-  font-size: 1.375rem;
+  font-size: calc(15.5px * var(--content-text-scale, 1));
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.5;
   margin: 1rem 0 0.45rem;
   color: var(--ink-primary);
 }
 
 .gdocs-prose h3 {
-  font-size: 1.125rem;
+  font-size: calc(13.5px * var(--content-text-scale, 1));
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.5;
   margin: 0.85rem 0 0.4rem;
   color: var(--ink-primary);
 }
 
 .gdocs-prose p {
+  font-size: calc(12.5px * var(--content-text-scale, 1));
   margin: 0.55rem 0;
-  line-height: 1.72;
+  line-height: 1.5;
 }
 
 .gdocs-prose ul {
@@ -1082,16 +1097,57 @@ html[data-resizing] iframe {
   .home-resizable-grid {
     grid-template-columns: var(--home-left-w, 245px) 6px minmax(0, 1fr) 6px var(--home-right-w, 265px);
   }
-
-  .evo101-resizable-grid {
-    grid-template-columns: var(--evo101-side-w, 310px) 6px minmax(0, 1fr);
-  }
 }
 
 @media (min-width: 1280px) {
   .chapter-workbench-grid {
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) 6px clamp(340px, var(--chapter-lab-w, 600px), calc(100% - 360px));
+  }
+}
+
+/* Teaching diagrams (src/components/diagrams) */
+.diagram-draw {
+  stroke-dasharray: 1;
+  animation: diagram-draw 1.1s ease-out both;
+}
+
+.diagram-dash {
+  stroke-dasharray: 9 7;
+  animation: diagram-dash 0.9s linear infinite;
+}
+
+.diagram-cross {
+  animation: diagram-cross 2.2s linear infinite alternate;
+}
+
+.diagram-cross-back {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes diagram-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes diagram-dash {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes diagram-cross {
+  from { transform: translateX(255px); }
+  to { transform: translateX(365px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-draw,
+  .diagram-dash,
+  .diagram-cross {
+    animation: none;
+  }
+
+  figure svg * {
+    transition: none !important;
   }
 }
 
@@ -1141,4 +1197,305 @@ html[data-resizing] iframe {
     rgba(255, 255, 255, 0.16) 100%
   );
   pointer-events: none;
+}
+
+/* Dynamic Reading Text Scale — ONLY scales content inside <main>; menus, sidebars & popovers stay locked */
+main {
+  font-size: var(--content-font-size, 15px);
+  --text-xs: calc(11px * var(--content-text-scale, 1.25));
+  --text-sm: calc(12px * var(--content-text-scale, 1.25));
+  --text-base: calc(12.5px * var(--content-text-scale, 1.25));
+  --text-lg: calc(14px * var(--content-text-scale, 1.25));
+  --text-xl: calc(15.5px * var(--content-text-scale, 1.25));
+  --text-2xl: calc(17px * var(--content-text-scale, 1.25));
+  --text-3xl: calc(19px * var(--content-text-scale, 1.25));
+  --text-4xl: calc(21px * var(--content-text-scale, 1.25));
+  --text-5xl: calc(22px * var(--content-text-scale, 1.25));
+  --text-6xl: calc(23px * var(--content-text-scale, 1.25));
+  --text-7xl: calc(24px * var(--content-text-scale, 1.25));
+}
+
+main nav,
+main aside,
+main [role="menu"],
+main [role="listbox"],
+main [role="tablist"],
+main [role="tooltip"] {
+  --content-text-scale: 1;
+  font-size: 12px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 12.5px;
+  --text-lg: 14px;
+  --text-xl: 15.5px;
+  --text-2xl: 17px;
+  --text-3xl: 19px;
+  --text-4xl: 21px;
+  --text-5xl: 22px;
+  --text-6xl: 23px;
+  --text-7xl: 24px;
+}
+
+/* Global 12px-centered arbitrary pixel normalizers (fixed outside <main>; scaled inside <main> content) */
+.text-\[8px\],
+.text-\[9px\],
+.text-\[9\.5px\],
+.text-\[10px\],
+.text-\[10\.5px\] {
+  font-size: 11px !important;
+}
+
+.text-\[15px\],
+.text-\[15\.5px\] {
+  font-size: 12.5px !important;
+}
+
+.text-\[16px\] {
+  font-size: 13px !important;
+}
+
+.text-\[17px\] {
+  font-size: 13.5px !important;
+}
+
+.text-\[22px\] {
+  font-size: 16px !important;
+}
+
+.text-\[28px\] {
+  font-size: 18px !important;
+}
+
+.text-\[30px\],
+.text-\[32px\] {
+  font-size: 19px !important;
+}
+
+.text-\[36px\],
+.text-\[38px\] {
+  font-size: 21px !important;
+}
+
+main .text-\[8px\],
+main .text-\[9px\],
+main .text-\[9\.5px\],
+main .text-\[10px\],
+main .text-\[10\.5px\],
+main .text-\[11px\] {
+  font-size: calc(11px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[12px\] {
+  font-size: calc(12px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[12\.5px\] {
+  font-size: calc(12.5px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[13px\] {
+  font-size: calc(13px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[13\.5px\] {
+  font-size: calc(13.5px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[15px\],
+main .text-\[15\.5px\] {
+  font-size: calc(12.5px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[16px\] {
+  font-size: calc(13px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[17px\] {
+  font-size: calc(13.5px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[22px\] {
+  font-size: calc(16px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[28px\] {
+  font-size: calc(18px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[30px\],
+main .text-\[32px\] {
+  font-size: calc(19px * var(--content-text-scale, 1)) !important;
+}
+
+main .text-\[36px\],
+main .text-\[38px\] {
+  font-size: calc(21px * var(--content-text-scale, 1)) !important;
+}
+
+@media (min-width: 640px) {
+  .sm\:text-\[10px\],
+  .sm\:text-\[10\.5px\] {
+    font-size: 11px !important;
+  }
+
+  .sm\:text-\[15px\],
+  .sm\:text-\[15\.5px\] {
+    font-size: 12.5px !important;
+  }
+
+  .sm\:text-\[16px\] {
+    font-size: 13px !important;
+  }
+
+  .sm\:text-\[17px\] {
+    font-size: 13.5px !important;
+  }
+
+  .sm\:text-\[22px\] {
+    font-size: 16px !important;
+  }
+
+  .sm\:text-\[28px\] {
+    font-size: 18px !important;
+  }
+
+  .sm\:text-\[30px\],
+  .sm\:text-\[32px\] {
+    font-size: 19px !important;
+  }
+
+  .sm\:text-\[36px\],
+  .sm\:text-\[38px\] {
+    font-size: 21px !important;
+  }
+
+  main .sm\:text-\[10px\],
+  main .sm\:text-\[10\.5px\],
+  main .sm\:text-\[11px\] {
+    font-size: calc(11px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[12px\] {
+    font-size: calc(12px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[12\.5px\] {
+    font-size: calc(12.5px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[13px\] {
+    font-size: calc(13px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[13\.5px\] {
+    font-size: calc(13.5px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[15px\],
+  main .sm\:text-\[15\.5px\] {
+    font-size: calc(12.5px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[16px\] {
+    font-size: calc(13px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[17px\] {
+    font-size: calc(13.5px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[22px\] {
+    font-size: calc(16px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[28px\] {
+    font-size: calc(18px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[30px\],
+  main .sm\:text-\[32px\] {
+    font-size: calc(19px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .sm\:text-\[36px\],
+  main .sm\:text-\[38px\] {
+    font-size: calc(21px * var(--content-text-scale, 1)) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .md\:text-\[15px\],
+  .md\:text-\[16px\] {
+    font-size: 13px !important;
+  }
+
+  .md\:text-\[32px\],
+  .md\:text-\[36px\] {
+    font-size: 20px !important;
+  }
+
+  main .md\:text-\[15px\],
+  main .md\:text-\[16px\] {
+    font-size: calc(13px * var(--content-text-scale, 1)) !important;
+  }
+
+  main .md\:text-\[32px\],
+  main .md\:text-\[36px\] {
+    font-size: calc(20px * var(--content-text-scale, 1)) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:text-\[32px\],
+  .lg\:text-\[36px\],
+  .lg\:text-\[38px\] {
+    font-size: 21px !important;
+  }
+
+  main .lg\:text-\[32px\],
+  main .lg\:text-\[36px\],
+  main .lg\:text-\[38px\] {
+    font-size: calc(21px * var(--content-text-scale, 1)) !important;
+  }
+}
+
+/* Global line-spacing override (keeps KaTeX math formulas intact) */
+[class*="leading-"]:not(.katex):not(.katex *) {
+  line-height: 1.5 !important;
+}
+
+/* Pause CSS keyframe animations inside off-screen simulations & visual guards */
+[data-viewport-paused="true"],
+[data-viewport-paused="true"] * {
+  animation-play-state: paused !important;
+}
+
+/* Reading reminder: the collapsed book-tree handle blinks after a long reels/memes stretch. */
+@keyframes book-nudge {
+  0%, 100% {
+    background-color: var(--bg-card);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  50% {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.book-nudge {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  animation: book-nudge 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-nudge {
+    animation: none;
+    background-color: var(--accent-soft) !important;
+  }
+}
+
+/* Diagrams shrink to fit a phone, so their labels start bigger there. */
+@media (max-width: 639px) {
+  .evo-diagram svg text:is([font-size='14'], [font-size='15'], [font-size='16']) {
+    font-size: 19px;
+  }
 }

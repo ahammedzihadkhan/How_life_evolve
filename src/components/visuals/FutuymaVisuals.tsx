@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
-import { DiagramBox, SvgShell } from '../ChapterVisualGraphics';
+import { useInViewport } from '../../hooks/useInViewport';
 import {
   GALAPAGOS_CONTEXT_PATHS,
   GALAPAGOS_GRID,
@@ -17,6 +17,8 @@ function AnimatedDiagramCard({
   onTogglePlay,
   onReset,
   controlsExtra,
+  cardRef,
+  isPausedByViewport = false,
   children,
 }: {
   badge: string;
@@ -26,11 +28,15 @@ function AnimatedDiagramCard({
   onTogglePlay: () => void;
   onReset?: () => void;
   controlsExtra?: ReactNode;
+  cardRef?: RefObject<HTMLElement | null>;
+  isPausedByViewport?: boolean;
   children: ReactNode;
 }) {
   return (
     <figure
+      ref={cardRef}
       data-animated-explainer="true"
+      data-viewport-paused={isPausedByViewport ? 'true' : undefined}
       style={{ overflowAnchor: 'none' }}
       className="my-6 min-w-0 max-w-full overflow-hidden rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] shadow-sm"
     >
@@ -159,16 +165,17 @@ function getActiveSarsMilestone(month: number): SarsMilestone {
 }
 
 export function AnimatedSarsEvolutionDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [month, setMonth] = useState(28);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setMonth((m) => (m >= 28 ? 0.5 : Number((m + 0.35).toFixed(2))));
     }, 110);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const alphaCum = logisticWave(month, 9, 0.72);
   const deltaCum = logisticWave(month, 15, 0.85);
@@ -192,6 +199,8 @@ export function AnimatedSarsEvolutionDiagram() {
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Animated Explainer · Section 1.1 (Figure 1.3)"
       title="SARS-CoV-2 Family Tree and Natural Selection Waves"
       caption="Time flows from left to right (2020 to 2022). Click steps 1 through 5 or drag the slider to watch new variants branch on the tree and replace older waves below."
@@ -537,6 +546,7 @@ function formatAudioClock(sec: number): string {
 }
 
 export function AnimatedProximateUltimateDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [lens, setLens] = useState<'proximate' | 'ultimate'>('proximate');
   const [playing, setPlaying] = useState(true);
   const [phase, setPhase] = useState(0);
@@ -552,12 +562,12 @@ export function AnimatedProximateUltimateDiagram() {
   const grassAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setPhase((p) => (p + 0.22) % (Math.PI * 20));
     }, 60);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   useEffect(() => {
     const mEl = marshAudioRef.current;
@@ -653,6 +663,8 @@ export function AnimatedProximateUltimateDiagram() {
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Animated Explainer · Section 1.2 (Figure 1.4)"
       title="Why Does a Male Marsh Warbler Sing?"
       caption="Cell biology & neurobiology answer the immediate mechanistic question (proximate), while evolutionary biology answers the historical selective advantage (ultimate)."
@@ -908,17 +920,18 @@ function GiraffeFigure({
 }
 
 export function AnimatedLamarckVsDarwinDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [stage, setStage] = useState<1 | 2 | 3>(1);
   const [canopyHeight, setCanopyHeight] = useState(2.3);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setStage((s) => (s >= 3 ? 1 : ((s + 1) as 1 | 2 | 3)));
     }, 2400);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const lamarckTarget = Number(Math.max(2.0, canopyHeight + 0.1).toFixed(1));
   const lamarckHeights =
@@ -955,6 +968,8 @@ export function AnimatedLamarckVsDarwinDiagram() {
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Animated Explainer · Section 1.4 (Figure 1.6)"
       title="Transformational (Lamarck) vs. Variational Evolution (Darwin)"
       caption="Lamarck proposed that all individuals transform during their own lifetimes and pass acquired traits to offspring (disproven). Darwin showed individuals do not change their inherited traits; instead, selective survival shifts population averages across generations."
@@ -1243,13 +1258,14 @@ const GALAPAGOS_ISLANDS: GalapagosIslandSpec[] = [
 ];
 
 export function AnimatedGalapagosIslandDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [timeMa, setTimeMa] = useState(2.0);
   const [playing, setPlaying] = useState(false);
   const [isolation, setIsolation] = useState<'isolated' | 'mixed'>('isolated');
   const [selectedId, setSelectedId] = useState<GalapagosIslandSpec['id']>('espanola');
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setTimeMa((prev) => {
         if (prev >= 2.5) {
@@ -1260,7 +1276,7 @@ export function AnimatedGalapagosIslandDiagram() {
       });
     }, 220);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const activeIsland =
     GALAPAGOS_ISLANDS.find((isl) => isl.id === selectedId) ?? GALAPAGOS_ISLANDS[0];
@@ -1272,6 +1288,8 @@ export function AnimatedGalapagosIslandDiagram() {
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Interactive Simulation · Section 1.4 (Figures 1.7 & 1.8)"
       title="Galápagos Islands Adaptive Divergence Simulator"
       caption="A single ancestral Mimus mockingbird flock dispersed from mainland Ecuador across isolated volcanic islands. Low migration plus distinct island habitats split one ancestor into four island mockingbird species and domed vs. saddleback tortoise forms."
@@ -1779,22 +1797,25 @@ export function AnimatedGalapagosIslandDiagram() {
    4. Section 1.5: Animated Blending vs. Particulate Inheritance
    ========================================================================= */
 export function AnimatedInheritanceDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [gen, setGen] = useState(0);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setGen((g) => (g >= 6 ? 0 : g + 1));
     }, 1100);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const blendingVar = Math.pow(0.5, gen);
   const mendelSamples = ['#11181c', '#11181c', '#94a3b8', '#f8fafc', '#11181c', '#f8fafc'];
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Animated Explainer · Section 1.5 (Darwin’s Missing Genetics)"
       title="Why Blending Inheritance Destroys Variation & Why Mendel Fixed It"
       caption="Under paint-like blending, genetic variance halves every generation until selection runs out of variation. Particulate genes (alleles) stay intact across generations."
@@ -1871,16 +1892,17 @@ export function AnimatedInheritanceDiagram() {
    5. Section 1.6: Animated Evolutionary Synthesis Convergence Diagram
    ========================================================================= */
 export function AnimatedModernSynthesisDiagram() {
+  const { ref: cardRef, isInView } = useInViewport<HTMLElement>();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const id = window.setInterval(() => {
       setStep((s) => (s + 1) % 4);
     }, 1700);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const stages = [
     {
@@ -1903,6 +1925,8 @@ export function AnimatedModernSynthesisDiagram() {
 
   return (
     <AnimatedDiagramCard
+      cardRef={cardRef}
+      isPausedByViewport={!isInView}
       badge="Animated Explainer · Section 1.6 (Box 1.1 & Evolutionary Synthesis)"
       title="How Genetics & Natural Selection Converged into Modern Evolutionary Biology"
       caption="The Modern Synthesis showed how the same population processes (mutation, selection, drift, gene flow) generate both microevolution within species and macroevolution above the species level."
@@ -1955,41 +1979,139 @@ export function AnimatedModernSynthesisDiagram() {
 }
 
 /* =========================================================================
-   Standard ChapterVisualGraphics SVG exports for AnalogyDiagram / MechanismDiagram
+   Bespoke Natural-History Monograph Plates for AnalogyDiagram / MechanismDiagram
    ========================================================================= */
+interface PlateStep {
+  index: string;
+  title: string;
+  detail: string;
+}
+
+function MonographPlate({
+  src,
+  alt,
+  caption,
+  steps,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  steps: PlateStep[];
+}) {
+  return (
+    <figure className="overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-card)]">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#151b22]">
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-full object-cover"
+          loading="eager"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, transparent 68%, rgba(21, 27, 34, 0.55) 100%)',
+          }}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 divide-y divide-[var(--hairline)] border-t border-[var(--hairline)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {steps.map((step) => (
+          <div key={step.index} className="space-y-1 p-4">
+            <div className="font-code text-xs tabular-nums text-[var(--ink-muted)]">
+              {step.index}
+            </div>
+            <div className="text-sm font-medium text-[var(--ink-primary)]">
+              {step.title}
+            </div>
+            <div
+              className="text-left text-xs leading-relaxed text-[var(--ink-secondary)]"
+              style={{ textAlign: 'left', hyphens: 'none' }}
+            >
+              {step.detail}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <figcaption className="border-t border-[var(--hairline)] bg-[var(--bg-raised)] px-4 py-2.5 text-xs text-[var(--ink-muted)]">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
 export function FutuymaAnalogySvg({ chapterId }: { chapterId: string }) {
   if (chapterId === 'futuyma-ch1') {
     return (
-      <SvgShell caption="Chapter 1 arc: real-time viral selection + historical common descent unified by genetics">
-        <DiagramBox x={22} y={38} w={172} h={92} title="SARS-CoV-2 Waves" sub="Variants sweep via s > 0" />
-        <line x1={198} y1={84} x2={232} y2={84} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-        <DiagramBox x={236} y={38} w={172} h={92} title="Darwin + Mendel" sub="Variation + selection" highlight />
-        <line x1={412} y1={84} x2={446} y2={84} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-        <DiagramBox x={450} y={38} w={168} h={92} title="Tree of Life" sub="Micro -> Macroevolution" />
-      </SvgShell>
+      <MonographPlate
+        src="./visuals/futuyma-ch1-arc.jpg"
+        alt="Scientific monograph plate showing a coronavirus sphere with selection wave silhouettes, garden pea pods with chromosomes, and a branching phylogenetic tree"
+        caption="Chapter 1 arc: real-time viral selection and historical common descent unified by genetics"
+        steps={[
+          {
+            index: '01',
+            title: 'SARS-CoV-2 waves',
+            detail: 'Faster-spreading variants replace older strains when s > 0',
+          },
+          {
+            index: '02',
+            title: 'Darwin and Mendel',
+            detail: 'Particulate inheritance preserves variation for selection',
+          },
+          {
+            index: '03',
+            title: 'Tree of life',
+            detail: 'Microevolution scales → macroevolution',
+          },
+        ]}
+      />
     );
   }
   return (
-    <SvgShell caption="Upcoming Evolution (5th Edition) chapter module queued for upload">
-      <DiagramBox x={24} y={38} w={180} h={92} title="Original Text" sub="Verbatim book markdown" />
-      <line x1={208} y1={84} x2={236} y2={84} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-      <DiagramBox x={240} y={38} w={180} h={92} title="Animated Diagrams" sub="Interactive visual proofs" highlight />
-      <line x1={424} y1={84} x2={452} y2={84} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-      <DiagramBox x={456} y={38} w={160} h={92} title="Coming Soon" sub="In upload queue" />
-    </SvgShell>
+    <figure className="overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-medium text-[var(--ink-primary)]">
+          Evolution (5th Edition) archival edition
+        </span>
+        <span className="font-code tabular-nums text-[var(--ink-muted)]">
+          Queued for upload
+        </span>
+      </div>
+      <figcaption className="mt-1 text-[var(--ink-muted)]">
+        Verbatim chapter text and bespoke illustrations will appear here once uploaded
+      </figcaption>
+    </figure>
   );
 }
 
 export function FutuymaMechanismSvg({ chapterId }: { chapterId: string }) {
   if (chapterId === 'futuyma-ch1') {
     return (
-      <SvgShell caption="Hypothetico-deductive test: proximate physiology paired with ultimate evolutionary prediction">
-        <DiagramBox x={22} y={36} w={175} h={94} title="Proximate Mechanism" sub="Genes, hormones, cells" />
-        <line x1={201} y1={83} x2={233} y2={83} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-        <DiagramBox x={237} y={36} w={175} h={94} title="Ultimate Selection" sub="Fitness across generations" highlight />
-        <line x1={416} y1={83} x2={448} y2={83} stroke="var(--accent)" strokeWidth={1.75} markerEnd="url(#vis-arrow)" />
-        <DiagramBox x={452} y={36} w={166} h={94} title="Empirical Data" sub="Mitochondria, fossils, DNA" />
-      </SvgShell>
+      <MonographPlate
+        src="./visuals/futuyma-ch1-method.jpg"
+        alt="Scientific monograph plate showing a songbird anatomical cross-section with cellular rings, a singing warbler with acoustic ripple arcs, and sedimentary fossil strata transitioning into a DNA helix"
+        caption="Hypothetico-deductive test: proximate physiology paired with ultimate evolutionary prediction"
+        steps={[
+          {
+            index: '01',
+            title: 'Proximate mechanism',
+            detail: 'Genes, hormones, and neural circuits drive immediate behavior',
+          },
+          {
+            index: '02',
+            title: 'Ultimate selection',
+            detail: 'Differential reproductive success shapes traits across generations',
+          },
+          {
+            index: '03',
+            title: 'Empirical evidence',
+            detail: 'Fossil strata, anatomy, and DNA sequences test each prediction',
+          },
+        ]}
+      />
     );
   }
   return <FutuymaAnalogySvg chapterId={chapterId} />;

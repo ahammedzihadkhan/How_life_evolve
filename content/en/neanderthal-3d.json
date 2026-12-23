@@ -8,7 +8,7 @@
       "zoom": 1.35,
       "neanderthalStat": "1,200 to 1,750 cc (mean ~1,480 cc)",
       "sapiensStat": "1,200 to 1,500 cc (mean ~1,350 cc)",
-      "biomechanics": "Neanderthals had a long, low platycephalic braincase with a pronounced posterior occipital bun, double-arched supraorbital brow ridges, forward midfacial projection with wide nasal aperture (~34 mm), a retromolar space behind the 3rd molar, and no protruding chin. Modern Homo sapiens evolved a high globular braincase, vertical forehead, minimal brow ridge, tucked face, and true protruding chin.",
+      "biomechanics": "Neanderthals had a long, low platycephalic braincase with a pronounced posterior occipital bun, double-arched supraorbital brow ridges, and a forward-projecting midface with a wide nasal aperture (~34 mm) that helped warm and humidify cold, dry Ice Age air. Inside the lower jaw sits a distinctive retromolar space behind the 3rd molar with no protruding chin, reflecting heavy anterior tooth loading and robust jaw musculature. In contrast, modern Homo sapiens evolved a high globular braincase, vertical forehead, minimal brow ridge, face tucked under the frontal lobes, and a true projecting chin tied to reduced jaw stress and altered vocal tract geometry. Key fossil benchmarks include La Ferrassie 1 and Cro-Magnon 1.",
       "reference": "Smithsonian Human Origins Program; Harvati (2010)"
     },
     {
@@ -19,7 +19,7 @@
       "zoom": 1.15,
       "neanderthalStat": "Wide, deep lower bell-shaped chest",
       "sapiensStat": "Narrower, tapered oval ribcage",
-      "biomechanics": "The 2018 3D virtual CT reconstruction of Kebara 2 revealed a substantially wider, deeper lower ribcage with horizontally oriented lower ribs built for high-volume diaphragmatic breathing to fuel ~4,000+ kcal/day cold-climate and hunting energy expenditure.",
+      "biomechanics": "The 2018 3D virtual CT reconstruction of the Kebara 2 fossil (Israel, ~60 ka) overturned the idea of a barrel-chested ape-like hunchback, revealing a substantially wider and deeper lower ribcage with horizontally oriented lower ribs. This bell-shaped thorax enlarged the diaphragmatic piston, enabling high-volume, deep breathing to meet extreme oxygen demands of ~4,000+ kcal/day during cold glacial climates and close-range ambush hunting. Modern Homo sapiens evolved a narrower, more tapered oval ribcage that relies on a balanced mix of rib elevation and diaphragmatic motion, lowering resting energy cost in warmer, endurance-focused foraging niches.",
       "reference": "Gomez-Olivencia et al. (2018), Nature Communications"
     },
     {
@@ -30,7 +30,7 @@
       "zoom": 1.05,
       "neanderthalStat": "Invaginated thoracic spine, less lordosis",
       "sapiensStat": "Pronounced lumbar S-curve lordosis",
-      "biomechanics": "Contrary to outdated stooped caricatures, Kebara 2 stood fully upright. Its vertebral column sat deeper inside the ribcage ('thoracic invagination') with a straighter lumbar segment, stabilizing a heavy upper trunk.",
+      "biomechanics": "Early 20th-century reconstructions of La Chapelle-aux-Saints mistakenly portrayed Neanderthals as stooped because that older individual had severe spinal osteoarthritis. The Kebara 2 CT reconstruction proves Neanderthals stood fully upright, yet their vertebral column sat deeper inside the ribcage ('thoracic invagination') with a flatter thoracic curve and reduced lumbar lordosis. This straighter lower spine acted like a rigid axial column that braced a heavy upper torso during powerful twisting and thrusting movements. Modern Homo sapiens evolved a deeper S-curve lumbar lordosis that absorbs shock efficiently during long-distance walking and endurance running.",
       "reference": "Gomez-Olivencia et al. (2018), Nature Communications; Been et al. (2012)"
     },
     {
@@ -41,7 +41,7 @@
       "zoom": 1.1,
       "neanderthalStat": "Wide bi-iliac breadth (~313 mm)",
       "sapiensStat": "Narrower bi-iliac breadth (~268 mm)",
-      "biomechanics": "Under Bergmann's rule, a wide flared pelvis and elongated superior pubic ramus widen the core trunk cylinder, minimizing surface-area-to-volume heat loss while anchoring thick thigh and gluteal musculature.",
+      "biomechanics": "Under Bergmann's rule, animals living in colder latitudes tend to evolve broader, stockier body cores to reduce heat loss relative to body mass. Neanderthals possessed a markedly wide bi-iliac pelvis (~313 mm) and an elongated superior pubic ramus, creating a wide trunk cylinder that conserved core warmth while anchoring massive gluteal, abdominal, and thigh muscles for stability on uneven glacial terrain. A wider pelvic outlet also shaped obstetric mechanics around large neonatal heads. Modern Homo sapiens from lower-latitude origins evolved a narrower pelvis (~268 mm), cutting hip side-to-side sway and energetic cost per stride during sustained bipedal travel.",
       "reference": "Sawyer & Maley (2005); Ruff (1994), American Journal of Physical Anthropology"
     },
     {
@@ -52,7 +52,7 @@
       "zoom": 1.05,
       "neanderthalStat": "Brachial index ~73.5 (compact forearm)",
       "sapiensStat": "Brachial index ~77.5 (longer forearm)",
-      "biomechanics": "Following Allen's rule for cold conservation, Neanderthals show shorter distal forearm bones (radius/ulna) relative to thick, muscular humeri with enlarged deltoid and radial tuberosities built for high-force leverage.",
+      "biomechanics": "Following Allen's rule, cold-adapted populations reduce exposed limb surface area by shortening distal segments relative to proximal ones. Neanderthals display a low brachial index (~73.5%), meaning shorter radii and ulnae paired with thick-walled, powerfully ridged humeri bearing enlarged deltoid, pectoralis, and radial tuberosities. Biomechanically, a shorter forearm acts like a shorter lever arm, trading throwing speed for high-torque force during scraping, heavy tool production, and close-contact thrusting spears. Modern Homo sapiens evolved longer forearms (~77.5%), increasing whip-like velocity and range for long-distance projectile throwing and fine manipulation.",
       "reference": "Trinkaus (1981); Holliday (1997), Journal of Human Evolution"
     },
     {
@@ -63,7 +63,7 @@
       "zoom": 1.0,
       "neanderthalStat": "Crural index ~78.5 (compact shin, bowed femur)",
       "sapiensStat": "Crural index ~83.5 (longer shin, straight femur)",
-      "biomechanics": "Neanderthal femora have thick cortical walls and pronounced anterior-posterior bowing with a short tibia (low tibia-to-femur ratio). Modern Homo sapiens evolved longer distal shins suited for endurance cursorial walking and running.",
+      "biomechanics": "Like the arms, Neanderthal lower limbs obey Allen's rule with a low crural index (~78.5%): compact tibiae paired with thick cortical-walled, anterior-posteriorly bowed femora built to resist high bending stresses from dense body mass and steep, rugged Eurasian terrain. Shorter shins conserved heat and increased climbing stability and sprint power, but raised the metabolic cost of long flat-ground travel. Modern Homo sapiens evolved longer distal shins (~83.5%) and straighter femora that lengthen stride arc and elastic tendon recoil, lowering energy expenditure during persistent endurance walking and running.",
       "reference": "Trinkaus (1981); Ruff (1994); Shaw & Stock (2013)"
     }
   ],

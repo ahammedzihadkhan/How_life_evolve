@@ -439,8 +439,9 @@ export function FullBookChapterReader({
 
   if (error) {
     return (
-      <div className="surface-card rounded-[16px] p-6 text-sm text-[var(--semantic-neg)]">
-        Failed to load verbatim chapter text ({error}).
+      <div className="surface-card rounded-[16px] p-6 text-sm text-[var(--ink-secondary)]" title={error}>
+        The full textbook chapter is not part of this copy of the site. The summary and the labs on this page still work.
+        For the full text, see the printed book by {source.authors}.
       </div>
     );
   }
@@ -495,7 +496,7 @@ export function FullBookChapterReader({
       </div>
 
       {/* Exact Full Chapter Document Flow */}
-      <div className="surface-card book-justify rounded-[16px] p-5 sm:p-8 space-y-4">
+      <div className="surface-card rounded-[16px] p-5 sm:p-8 space-y-4">
         {parsed.nodes.map((node, idx) => {
           switch (node.kind) {
             case 'page':

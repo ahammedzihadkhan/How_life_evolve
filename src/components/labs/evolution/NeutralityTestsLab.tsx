@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 const PRESETS = [
   { id: 'neutral', label: 'Neutral Equilibrium', sfs: [12, 6, 4, 3, 2, 2, 1, 1, 1] },
@@ -8,12 +9,13 @@ const PRESETS = [
 ];
 
 export function NeutralityTestsLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [presetId, setPresetId] = useState('neutral');
   const [sfs, setSfs] = useState<number[]>(PRESETS[0].sfs);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     const order = ['neutral', 'sweep', 'hla'];
     const id = window.setInterval(() => {
       setPresetId((cur) => {
@@ -24,7 +26,7 @@ export function NeutralityTestsLab() {
       });
     }, 1350);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const stats = useMemo(() => {
     const n = 10;
@@ -42,8 +44,8 @@ export function NeutralityTestsLab() {
       tajimaD < -1.1
         ? 'Singleton excess (D < 0), Selective Sweep or Recent Population Growth'
         : tajimaD > 1.1
-        ? 'Intermediate-frequency excess (D > 0), Balancing Selection (e.g. HLA) or Bottleneck'
-        : 'Matches 1/i Neutral Coalescent Expectation (D ≈ 0)';
+          ? 'Intermediate-frequency excess (D > 0), Balancing Selection (e.g. HLA) or Bottleneck'
+          : 'Matches 1/i Neutral Coalescent Expectation (D ≈ 0)';
 
     return { S, thetaW, pi, tajimaD, regime };
   }, [sfs]);
@@ -51,7 +53,7 @@ export function NeutralityTestsLab() {
   const maxBin = Math.max(10, ...sfs);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
@@ -63,11 +65,10 @@ export function NeutralityTestsLab() {
                 setPresetId(p.id);
                 setSfs([...p.sfs]);
               }}
-              className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${
-                presetId === p.id
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-                  : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
-              }`}
+              className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${presetId === p.id
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)]'
+                }`}
             >
               {p.label}
             </button>
@@ -98,9 +99,8 @@ export function NeutralityTestsLab() {
                 <span className="font-code text-[11px] tabular-nums text-[var(--ink-primary)]">{val}</span>
                 <div
                   style={{ height: `${h}px` }}
-                  className={`w-full max-w-[36px] rounded-t-[4px] transition-[height] duration-300 ease-out ${
-                    isSingleton ? 'bg-amber-500' : isMid ? 'bg-[var(--accent)]' : 'bg-[var(--hairline-strong)]'
-                  }`}
+                  className={`w-full max-w-[36px] rounded-t-[4px] transition-[height] duration-300 ease-out ${isSingleton ? 'bg-amber-500' : isMid ? 'bg-[var(--accent)]' : 'bg-[var(--hairline-strong)]'
+                    }`}
                 />
                 <span className="font-code text-[10px] text-[var(--ink-muted)]">{idx + 1}/10</span>
                 <div className="flex gap-1">

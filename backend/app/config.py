@@ -2,6 +2,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+DEV_JWT_SECRET = "dev-local-secret-change-in-production-32chars"
 
 
 class Settings(BaseSettings):
@@ -18,18 +19,19 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     supabase_jwt_secret: str | None = None
     redis_url: str | None = None
-    compute_base_url: str | None = None
     media_base_url: str | None = None
 
-    jwt_secret: str = "dev-local-secret-change-in-production-32chars"
+    jwt_secret: str = DEV_JWT_SECRET
     app_env: str = "development"
-    allow_demo_switch: bool = True
+    allow_demo_switch: bool = False
     cors_origins: str = "*"
 
     port: int = 4000
     uploads_dir: str = str(BACKEND_DIR / "uploads")
     serve_static_dist: bool = False
     static_dist_dir: str = str(BACKEND_DIR.parent / "dist")
+    paper_auto_refresh_enabled: bool = True
+    paper_auto_refresh_seconds: int = 1800
 
     @property
     def is_production(self) -> bool:

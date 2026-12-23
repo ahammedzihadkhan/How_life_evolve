@@ -65,6 +65,41 @@ export const supabase: SupabaseClient | null =
       })
     : null;
 
-export const isSupabaseConfigured: boolean = Boolean(supabase);
+/** Supabase handles sign-in only. All data goes through the API with the returned access token. */
+export async function supabaseSignIn(
+  email: string,
+  password: string
+): Promise<{ token?: string; userId?: string; error?: string }> {
+  if (!supabase) return { error: 'Supabase is not configured.' };
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  if (error || !data.session) return { error: error?.message ?? 'Invalid email or password.' };
+  return { token: data.session.access_token, userId: data.session.user.id };
+}
 
-export const dbMode: 'supabase' | 'local' = isSupabaseConfigured ? 'supabase' : 'local';
+export async function supabaseSignUp(params: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<{ token?: string; userId?: string; error?: string }> {
+  if (!supabase) return { error: 'Supabase is not configured.' };
+  const { data, error } = await supabase.auth.signUp({
+    email: params.email.trim().toLowerCase(),
+    password: params.password,
+    options: { data: { display_name: params.name.trim() } },
+  });
+  if (error) return { error: error.message };
+  if (!data.session) return { error: 'Account created! Check your email to confirm sign in.' };
+  return { token: data.session.access_token, userId: data.session.user.id };
+}
+
+export async function supabaseSignInWithGoogle(): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Google sign-in is not configured on this site.' };
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${window.location.origin}/` },
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}

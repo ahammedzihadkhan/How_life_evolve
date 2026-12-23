@@ -609,7 +609,9 @@ class VoiceController {
         errorMessage:
           err instanceof Error
             ? err.message
-            : 'Neural Bangla model could not load; switch to Browser System Voice.',
+            : lang === 'bn'
+              ? 'Neural Bangla model could not load; switch to Browser System Voice.'
+              : 'Neural English model could not load; switch to Browser System Voice.',
       });
     }
   }

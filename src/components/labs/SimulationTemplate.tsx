@@ -6,6 +6,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { syncSvgAnimations, useInViewport } from '../../hooks/useInViewport';
 
 export interface SimulationSelectOption<T extends string = string> {
   value: T;
@@ -324,6 +325,11 @@ export function SimulationWindow({
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const [optionsOpen, setOptionsOpen] = useState(defaultOptionsOpen);
+  const { ref: windowRef, isInView } = useInViewport<HTMLDivElement>();
+
+  useEffect(() => {
+    syncSvgAnimations(windowRef.current, isInView);
+  }, [isInView, windowRef]);
 
   const metricColorClass = (tone: SimulationMetricItem['tone']) => {
     if (tone === 'accent') return 'text-[var(--accent-ink)]';
@@ -334,6 +340,8 @@ export function SimulationWindow({
 
   return (
     <div
+      ref={windowRef}
+      data-viewport-paused={!isInView ? 'true' : undefined}
       className={
         bare
           ? 'min-w-0 max-w-full overflow-x-clip space-y-4'

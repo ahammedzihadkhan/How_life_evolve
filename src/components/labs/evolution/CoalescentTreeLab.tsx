@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Globe, Pause, Play, RefreshCw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 import { computeCoalescent, type CoalescentRes } from '../../../db/computeClient';
 import { DrilldownInspector, type DrilldownPayload } from '../../DrilldownInspector';
 
@@ -32,6 +33,7 @@ interface InternalCoalNode {
 }
 
 export function CoalescentTreeLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [nSamples, setNSamples] = useState(6);
   const [theta, setTheta] = useState(5.0);
   const [seed, setSeed] = useState(3);
@@ -200,7 +202,7 @@ export function CoalescentTreeLab() {
   }, [activeNode, tree.root.id, tree.watterson, tree.totalMuts, apiCoal]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -218,12 +220,12 @@ export function CoalescentTreeLab() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const cutoffY = tree.mapY(traceFrac * tree.root.t);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs text-[var(--ink-secondary)]">
           Green dots mark mutations dropped along coalescent intervals · Time cursor:{' '}

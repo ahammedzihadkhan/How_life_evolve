@@ -11,7 +11,7 @@ from jwt import PyJWKClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import settings
+from app.config import DEV_JWT_SECRET, settings
 from app.core.security import ApiError
 from app.db.postgres import get_pg_session
 from app.models.pg_models import Profile
@@ -86,6 +86,9 @@ def validate_security_settings() -> None:
     if settings.is_production:
         # Triggers ValueError if CORS_ORIGINS is '*' or empty or contains '*'.
         _ = settings.cors_origin_list
+        # This secret signs logins, so a known or short one lets anyone sign in as admin.
+        if settings.jwt_secret == DEV_JWT_SECRET or len(settings.jwt_secret) < 32:
+            raise ValueError("JWT_SECRET must be a private value of 32+ characters in production.")
 
 
 def decode_supabase_jwt(

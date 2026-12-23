@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FlaskConical, Pause, Play, StepForward } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useInViewport } from '../../../hooks/useInViewport';
 import { SimulationSelect, SimulationWindow } from '../SimulationTemplate';
 
 type BacteriaType = 'sensitive' | 'partial' | 'resistant';
@@ -69,6 +70,7 @@ function computeNextDay(prev: DishSnapshot, mode: ProtocolMode): DishSnapshot {
 export function AntibioticResistanceLab() {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
 
   const [mode, setMode] = useState<ProtocolMode>('early_stop');
   const [history, setHistory] = useState<DishSnapshot[]>([
@@ -109,7 +111,7 @@ export function AntibioticResistanceLab() {
   };
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const id = window.setInterval(() => {
       setHistory((prev) => {
         const cur = prev[prev.length - 1];
@@ -121,9 +123,10 @@ export function AntibioticResistanceLab() {
       });
     }, 650);
     return () => window.clearInterval(id);
-  }, [isPlaying, mode]);
+  }, [isPlaying, isInView, mode]);
 
   return (
+    <div ref={viewRef}>
     <SimulationWindow
       bare
       eyebrow="Baym et al. (Science 2016) · Petri Dish Selection"
@@ -351,5 +354,6 @@ export function AntibioticResistanceLab() {
         </div>
       </div>
     </SimulationWindow>
+    </div>
   );
 }

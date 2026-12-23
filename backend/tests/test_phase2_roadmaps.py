@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import os
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import jwt
 import psycopg
@@ -16,10 +16,6 @@ from app.db.sync_roadmaps import validate_roadmaps
 from app.main import create_app
 from app.models.pg_models import LearnerLevel, NodeProgress, Profile, UserRole
 
-LIVE_PG_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/howlifeevolves",
-)
 
 
 def _make_token(user_id: uuid.UUID, email: str = "phase2@example.com") -> str:
@@ -32,14 +28,8 @@ def _make_token(user_id: uuid.UUID, email: str = "phase2@example.com") -> str:
 
 
 @pytest.fixture(scope="module")
-def pg_engine():
-    engine = create_pg_engine(LIVE_PG_URL)
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-    except Exception as exc:
-        engine.dispose()
-        pytest.skip(f"Live PostgreSQL 16 not reachable at {LIVE_PG_URL}: {exc}")
+def pg_engine(live_pg_url: str):
+    engine = create_pg_engine(live_pg_url)
     yield engine
     engine.dispose()
 
@@ -231,6 +221,22 @@ def test_roadmaps_list_detail_dag_unlock_and_next_progression(live_api) -> None:
         ).status_code
         == 400
     )
+
+
+def test_progress_saves_from_many_tabs_at_once(live_api) -> None:
+    client: TestClient = live_api["client"]
+    headers = {"Authorization": f"Bearer {live_api['token_a']}"}
+    for round_no in range(5):
+        chapters = [f"tab-test-{round_no}-{i}" for i in range(20)]
+        body = {"progress": {"completedChapters": chapters, "activeChapterId": chapters[0]}}
+        with ThreadPoolExecutor(8) as pool:
+            codes = list(
+                pool.map(
+                    lambda _: client.put("/api/progress", json=body, headers=headers).status_code,
+                    range(8),
+                )
+            )
+        assert codes == [200] * 8
 
 
 def test_placement_quiz_scoring_and_profile_persistence(live_api) -> None:

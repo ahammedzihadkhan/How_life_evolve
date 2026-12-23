@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { getPrimateTreeData } from '../../../content/loader';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useInViewport } from '../../../hooks/useInViewport';
 import {
   SimulationSelect,
   SimulationSegmentedMenu,
@@ -433,6 +434,7 @@ function PrimatePortrait({ speciesId }: { speciesId: string }) {
 export function PrimateTreeLab() {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const data = getPrimateTreeData(lang);
 
   const [mode, setMode] = useState<TreeMode>('tree');
@@ -473,7 +475,7 @@ export function PrimateTreeLab() {
   }, []);
 
   useEffect(() => {
-    if (!isPlaying || mode !== 'tree') return;
+    if (!isPlaying || mode !== 'tree' || (!isInView && !isWindowModal)) return;
     const id = window.setInterval(() => {
       setCurrentMa((prev) => {
         if (prev <= 0) {
@@ -485,7 +487,7 @@ export function PrimateTreeLab() {
       });
     }, 105);
     return () => window.clearInterval(id);
-  }, [isPlaying, mode]);
+  }, [isPlaying, mode, isInView, isWindowModal]);
 
   useEffect(() => {
     if (!isWindowModal && !refsPopupOpen) return;
@@ -1267,14 +1269,6 @@ export function PrimateTreeLab() {
                         >
                           {isBn ? 'জীবিত শাখা' : 'Living Cousins'}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setHudOpen(false)}
-                          aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
-                          className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
                       </div>
                     </div>
                     <div className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
@@ -1293,14 +1287,6 @@ export function PrimateTreeLab() {
                       <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-code text-[10px] font-medium text-[var(--accent-ink)]">
                         {isBn ? 'সাধারণ পূর্বপুরুষ (MRCA)' : 'Common Ancestor (MRCA)'} · ~{activeAncestor.ma} Ma
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setHudOpen(false)}
-                        aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
-                        className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
                     </div>
 
                     <h4 className="font-display text-sm sm:text-base font-medium leading-snug text-[var(--ink-primary)]">
@@ -1366,14 +1352,6 @@ export function PrimateTreeLab() {
                           <h4 className="truncate font-display text-sm font-medium text-[var(--ink-primary)]">
                             {activeSpecies.name}
                           </h4>
-                          <button
-                            type="button"
-                            onClick={() => setHudOpen(false)}
-                            aria-label={isBn ? 'ব্যাখ্যা বন্ধ করো' : 'Close explanation'}
-                            className="shrink-0 rounded p-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
                         </div>
                         <div className="truncate text-[10.5px] text-[var(--accent-ink)]">
                           {activeSpecies.groupLabel} ·{' '}
@@ -1896,7 +1874,7 @@ export function PrimateTreeLab() {
   );
 
   return (
-    <>
+    <div ref={viewRef}>
       {renderSimulationSurface(false)}
 
       {isWindowModal && (
@@ -1916,6 +1894,6 @@ export function PrimateTreeLab() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

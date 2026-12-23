@@ -10,14 +10,79 @@
       name="description"
       content="An interactive visual hub to understand natural selection, molecular biology, evolution, cell bioenergetics, and bioinformatics algorithms from scratch."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="How Life Evolves" />
+    <meta property="og:title" content="How Life Evolves" />
+    <meta property="og:description" content="Learn evolution from zero, with diagrams you can play with. In English and Bangla." />
+    <!-- Link previews need a full address: put your domain in front of this path when you have one. -->
+    <meta property="og:image" content="/thumb-evolution.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e5b44'/%3E%3Cpath d='M9 6c0 5 14 5 14 10s-14 5-14 10M23 6c0 5-14 5-14 10s14 5 14 10M11 11h10M11 21h10' stroke='%23efe9e0' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
     />
+    <style>
+      /* DNA loader: shared by the boot screen below and src/components/DnaLoader.tsx */
+      .dna-loader-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 16px; }
+      .dna-loader { display: flex; align-items: center; gap: 7px; height: 44px; }
+      .dna-rung { position: relative; width: 8px; height: 44px; display: block; }
+      .dna-rung i, .dna-rung b { position: absolute; left: 50%; top: 50%; }
+      .dna-rung i {
+        width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+        animation: dna-strand 1.6s ease-in-out infinite;
+        animation-delay: calc(var(--i) * -0.12s);
+        background: var(--accent, #2e5b44);
+      }
+      .dna-rung i + i { animation-delay: calc(var(--i) * -0.12s - 0.8s); background: #d08a4a; }
+      .dna-rung b {
+        width: 2px; height: 28px; margin: -14px 0 0 -1px; border-radius: 1px;
+        background: var(--hairline-strong, rgba(120, 120, 120, 0.45));
+        animation: dna-pair 1.6s linear infinite;
+        animation-delay: calc(var(--i) * -0.12s);
+      }
+      @keyframes dna-strand {
+        0%, 100% { transform: translateY(-14px) scale(1); opacity: 1; }
+        50% { transform: translateY(14px) scale(0.55); opacity: 0.45; }
+      }
+      /* The rung shrinks to nothing when the two strands cross. */
+      @keyframes dna-pair {
+        0%, 50%, 100% { transform: scaleY(1); }
+        25%, 75% { transform: scaleY(0.05); }
+      }
+      .dna-loader-label { font: 12px/1.5 Arial, Kalpurush, sans-serif; color: var(--ink-muted, #888); }
+      .dna-boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+      /* In-app loader: centred on the viewport whatever the scroll; clicks pass through to the top bar. */
+      .dna-loader-screen { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      /* Reduced motion: freeze into a still helix (negative delays pick each rung's frame). */
+      @media (prefers-reduced-motion: reduce) {
+        .dna-rung i, .dna-rung b { animation-play-state: paused; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces this boot loader on first render. -->
+    <div id="root">
+      <div class="dna-boot">
+        <div class="dna-loader-wrap" role="status">
+          <div class="dna-loader" aria-hidden="true">
+            <span class="dna-rung" style="--i:0"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:1"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:2"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:3"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:4"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:5"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:6"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:7"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:8"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:9"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:10"><i></i><i></i><b></b></span>
+            <span class="dna-rung" style="--i:11"><i></i><i></i><b></b></span>
+          </div>
+          <span class="dna-loader-label">Loading… লোড হচ্ছে…</span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

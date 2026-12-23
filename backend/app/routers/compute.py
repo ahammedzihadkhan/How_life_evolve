@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-import httpx
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.compute.bioinfo import (
@@ -21,27 +19,9 @@ from app.compute.evolution import (
     run_phylo_clock,
     run_wright_fisher,
 )
-from app.config import settings
 from app.core.security import ApiError
 
 router = APIRouter(prefix="/api/compute", tags=["compute"])
-
-
-def _proxy_compute(method: str, path: str, payload: dict[str, Any] | None = None) -> JSONResponse | None:
-    base = (settings.compute_base_url or "").strip().rstrip("/")
-    if not base:
-        return None
-    url = f"{base}/api/compute{path}"
-    try:
-        with httpx.Client(timeout=30.0) as client:
-            resp = client.request(method, url, json=payload)
-        headers: dict[str, str] = {}
-        for h in ("X-Compute-Cache", "X-Compute-Cache-Key", "Retry-After"):
-            if h in resp.headers:
-                headers[h] = resp.headers[h]
-        return JSONResponse(status_code=resp.status_code, content=resp.json(), headers=headers)
-    except Exception as exc:
-        raise ApiError(502, f"Compute service unavailable: {exc}") from exc
 
 
 class WrightFisherReq(BaseModel):
@@ -128,53 +108,30 @@ class PhyloTreeReq(BaseModel):
 
 @router.get("/health")
 def compute_health() -> Any:
-    proxied = _proxy_compute("GET", "/health")
-    if proxied is not None:
-        return proxied
     return {"ok": True, "service": "compute-embedded"}
-
-
-@router.get("/jobs/{job_id}")
-def get_compute_job(job_id: str) -> Any:
-    proxied = _proxy_compute("GET", f"/jobs/{job_id}")
-    if proxied is not None:
-        return proxied
-    raise ApiError(404, "Compute job not found (standalone compute service not configured).")
 
 
 @router.post("/evolution/wright-fisher")
 def compute_wright_fisher(body: WrightFisherReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/evolution/wright-fisher", params)
-    if proxied is not None:
-        return proxied
     return {"ok": True, **run_wright_fisher(**params)}
 
 
 @router.post("/evolution/coalescent")
 def compute_coalescent(body: CoalescentReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/evolution/coalescent", params)
-    if proxied is not None:
-        return proxied
     return {"ok": True, **run_coalescent(**params)}
 
 
 @router.post("/evolution/ltee")
 def compute_ltee(body: LteeReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/evolution/ltee", params)
-    if proxied is not None:
-        return proxied
     return {"ok": True, **run_ltee(**params)}
 
 
 @router.post("/evolution/phylo-clock")
 def compute_phylo_clock(body: PhyloClockReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/evolution/phylo-clock", params)
-    if proxied is not None:
-        return proxied
     try:
         res = run_phylo_clock(
             sequences=[s.model_dump() for s in body.sequences],
@@ -188,27 +145,18 @@ def compute_phylo_clock(body: PhyloClockReq) -> Any:
 @router.post("/bioinfo/align")
 def compute_align(body: AlignReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/align", params)
-    if proxied is not None:
-        return proxied
     return {"ok": True, **run_alignment(**params)}
 
 
 @router.post("/bioinfo/blast-seed")
 def compute_blast_seed(body: BlastSeedReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/blast-seed", params)
-    if proxied is not None:
-        return proxied
     return {"ok": True, **run_blast_seed(**params)}
 
 
 @router.post("/bioinfo/hmm-viterbi")
 def compute_hmm_viterbi(body: HmmViterbiReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/hmm-viterbi", params)
-    if proxied is not None:
-        return proxied
     try:
         return {"ok": True, **run_hmm_viterbi(**params)}
     except ValueError as exc:
@@ -218,9 +166,6 @@ def compute_hmm_viterbi(body: HmmViterbiReq) -> Any:
 @router.post("/bioinfo/debruijn")
 def compute_debruijn(body: DeBruijnReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/debruijn", params)
-    if proxied is not None:
-        return proxied
     try:
         return {"ok": True, **run_debruijn(**params)}
     except ValueError as exc:
@@ -230,9 +175,6 @@ def compute_debruijn(body: DeBruijnReq) -> Any:
 @router.post("/bioinfo/bwt")
 def compute_bwt(body: BwtReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/bwt", params)
-    if proxied is not None:
-        return proxied
     try:
         return {"ok": True, **run_bwt(**params)}
     except ValueError as exc:
@@ -242,9 +184,6 @@ def compute_bwt(body: BwtReq) -> Any:
 @router.post("/bioinfo/tree")
 def compute_phylo_tree(body: PhyloTreeReq) -> Any:
     params = body.model_dump()
-    proxied = _proxy_compute("POST", "/bioinfo/tree", params)
-    if proxied is not None:
-        return proxied
     try:
         res = run_phylo_tree(
             method=body.method,

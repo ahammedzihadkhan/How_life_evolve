@@ -12,9 +12,7 @@ import {
 import { getSocialFeedData, type StoryItem } from '../content/loader';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { apiFetchStoryViews, apiMarkStorySeen } from '../db/apiClient';
-import { dbFetchStoryViews, dbMarkStoryViewed, isUuid } from '../db/repository';
-import { isSupabaseConfigured } from '../db/supabaseClient';
+import { apiFetchMyCommunity, apiMarkStorySeen } from '../db/apiClient';
 
 const SEEN_STORAGE_KEY = 'hle_seen_stories_v1';
 
@@ -52,17 +50,8 @@ export function EvolutionStoriesBar({
       // Ignore storage read errors
     }
     if (dbMode === 'api' && actor.role !== 'visitor') {
-      apiFetchStoryViews().then((remote) => {
-        if (remote.length > 0) {
-          setSeenIds((prev) => {
-            const merged = Array.from(new Set([...prev, ...remote]));
-            onViewedCountChange?.(merged.length);
-            return merged;
-          });
-        }
-      });
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      dbFetchStoryViews(actor.id).then((remote) => {
+      apiFetchMyCommunity().then((state) => {
+        const remote = state?.storyIds ?? [];
         if (remote.length > 0) {
           setSeenIds((prev) => {
             const merged = Array.from(new Set([...prev, ...remote]));
@@ -86,8 +75,6 @@ export function EvolutionStoriesBar({
         }
         if (dbMode === 'api' && actor.role !== 'visitor') {
           void apiMarkStorySeen(storyId);
-        } else if (isSupabaseConfigured && isUuid(actor.id)) {
-          void dbMarkStoryViewed(actor.id, storyId);
         }
         onViewedCountChange?.(next.length);
         return next;

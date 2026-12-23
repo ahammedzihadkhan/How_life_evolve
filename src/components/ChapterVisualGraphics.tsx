@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { syncSvgAnimations, useInViewport } from '../hooks/useInViewport';
 import { BioinfoAnalogySvg, BioinfoMechanismSvg } from './visuals/BioinfoVisuals';
 import { CellbioAnalogySvg, CellbioMechanismSvg } from './visuals/CellbioVisuals';
 import { EvolutionAnalogySvg, EvolutionMechanismSvg } from './visuals/EvolutionVisuals';
@@ -12,8 +13,18 @@ export function SvgShell({
   caption: string;
   children: ReactNode;
 }) {
+  const { ref, isInView } = useInViewport<HTMLElement>();
+
+  useEffect(() => {
+    syncSvgAnimations(ref.current, isInView);
+  }, [isInView, ref]);
+
   return (
-    <figure className="space-y-2">
+    <figure
+      ref={ref}
+      data-viewport-paused={!isInView ? 'true' : undefined}
+      className="space-y-2"
+    >
       <svg
         viewBox="0 0 640 175"
         className="w-full h-auto rounded-[10px] surface-tonal"
@@ -29,7 +40,7 @@ export function SvgShell({
             refY="3"
             orient="auto"
           >
-            <path d="M0,0 L0,6 L7,3 z" fill="var(--accent)" />
+            <path d="M0,0 L0,6 L7,3 z" fill="var(--ink-muted)" />
           </marker>
           <marker
             id="vis-arrow-muted"
@@ -76,10 +87,20 @@ export function DiagramBox({
         width={w}
         height={h}
         rx={8}
-        fill={highlight ? 'var(--accent-soft)' : 'var(--bg-card)'}
-        stroke={highlight ? 'var(--accent)' : 'var(--hairline-strong)'}
-        strokeWidth={highlight ? 1.5 : 1}
+        fill={highlight ? 'var(--bg-raised)' : 'var(--bg-card)'}
+        stroke="var(--hairline-strong)"
+        strokeWidth={1}
       />
+      {highlight && (
+        <rect
+          x={x + 12}
+          y={y}
+          width={Math.max(0, w - 24)}
+          height={2}
+          rx={1}
+          fill="var(--accent)"
+        />
+      )}
       <text
         x={x + w / 2}
         y={y + (sub ? h * 0.43 : h * 0.54)}

@@ -19,8 +19,19 @@ export function EvolutionMotionStrip() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
-    let isVisible = true;
+    let isVisible = false;
+    let isTabVisible = document.visibilityState === 'visible';
     const start = performance.now();
+
+    const syncLoop = () => {
+      const shouldRun = isVisible && isTabVisible && !reduced;
+      if (shouldRun && !raf) {
+        raf = requestAnimationFrame(render);
+      } else if (!shouldRun && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
 
     const render = (now: number) => {
       const t = reduced ? 1.2 : (now - start) / 1000;
@@ -215,8 +226,10 @@ export function EvolutionMotionStrip() {
 
       ctx.restore();
 
-      if (!reduced && isVisible) {
+      if (!reduced && isVisible && isTabVisible) {
         raf = requestAnimationFrame(render);
+      } else {
+        raf = 0;
       }
     };
 
@@ -225,20 +238,25 @@ export function EvolutionMotionStrip() {
         const entry = entries[0];
         if (!entry) return;
         isVisible = entry.isIntersecting;
-        if (isVisible && !reduced && !raf) {
-          raf = requestAnimationFrame(render);
-        } else if (!isVisible && raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
+        syncLoop();
       },
       { threshold: 0.05 }
     );
     observer.observe(canvas);
 
-    raf = requestAnimationFrame(render);
+    const handleVisibility = () => {
+      isTabVisible = document.visibilityState === 'visible';
+      syncLoop();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Paint one static frame immediately on mount so canvas is never blank before scroll
+    if (reduced) {
+      render(performance.now());
+    }
     return () => {
       observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [isBn]);

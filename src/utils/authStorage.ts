@@ -17,7 +17,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'Managing open biology publishing and community review.',
     avatarColor: '#0f766e',
     email: 'admin@howlifeevolves.org',
-    password: 'admin123',
     role: 'admin',
     createdAt: '2026-12-01',
   },
@@ -28,7 +27,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'Long-form essays on molecular evolution and bioinformatics.',
     avatarColor: '#0284c7',
     email: 'blogger@howlifeevolves.org',
-    password: 'blogger123',
     role: 'blogger',
     createdAt: '2026-12-02',
   },
@@ -39,7 +37,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'Genetics undergrad turning lab papers into bite-sized visual memes.',
     avatarColor: '#059669',
     email: 'student@howlifeevolves.org',
-    password: 'student123',
     role: 'member',
     createdAt: '2026-12-02',
   },
@@ -50,7 +47,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'CS student learning evolutionary trees and natural selection via reels.',
     avatarColor: '#d97706',
     email: 'rafi@howlifeevolves.org',
-    password: 'member123',
     role: 'member',
     createdAt: '2026-12-04',
   },
@@ -61,7 +57,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'Medical student tracking bacterial resistance & Lenski LTEE data.',
     avatarColor: '#e11d48',
     email: 'nabila@howlifeevolves.org',
-    password: 'member123',
     role: 'member',
     createdAt: '2026-12-05',
   },
@@ -72,7 +67,6 @@ export const DEFAULT_ACCOUNTS: UserAccount[] = [
     bio: 'Fossil nerd debunking classic evolution myths with dry humor.',
     avatarColor: '#4f46e5',
     email: 'sohan@howlifeevolves.org',
-    password: 'member123',
     role: 'member',
     createdAt: '2026-12-06',
   },
@@ -138,11 +132,15 @@ export function loadAccounts(): UserAccount[] {
   for (const def of DEFAULT_ACCOUNTS) {
     byId.set(def.id, def);
   }
-  for (const acc of stored) {
+  for (const raw of stored) {
+    // Older versions stored plain-text passwords here; drop them.
+    const { password: _password, ...acc } = raw as UserAccount & { password?: string };
     const base = byId.get(acc.id);
     byId.set(acc.id, base ? { ...base, ...acc } : acc);
   }
-  return Array.from(byId.values());
+  const accounts = Array.from(byId.values());
+  safeWrite(ACCOUNTS_KEY, accounts);
+  return accounts;
 }
 
 export function saveAccounts(accounts: UserAccount[]): void {

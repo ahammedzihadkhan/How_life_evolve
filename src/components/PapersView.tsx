@@ -11,6 +11,7 @@ import {
   Heart,
   MessageSquare,
   Plus,
+  RefreshCw,
   Search,
   Share2,
   Star,
@@ -25,17 +26,20 @@ import {
   apiFetchPaperDetail,
   apiFetchPapers,
   apiImportPaperByDoi,
+  apiRefreshPapers,
   apiSharePaperToFeed,
   apiSubmitPaperSummary,
   apiTogglePaperReaction,
   apiToggleSavePaper,
 } from '../db/apiClient';
 import {
+  PAPER_SOURCE_OPTIONS,
   PAPER_TOPIC_OPTIONS,
   type PaperDetail,
   type PaperItem,
 } from '../types/paper';
 import type { SocialComment, SocialReactionKind } from '../types/social';
+import { PaperVisualCard } from './PaperVisualCard';
 
 interface PapersViewProps {
   initialPaperId?: string | null;
@@ -69,10 +73,17 @@ export function PapersView({
 
   // Filters
   const [topic, setTopic] = useState('');
+  const [source, setSource] = useState('');
   const [preprintMode, setPreprintMode] = useState<'all' | 'true' | 'false'>('all');
   const [followingOnly, setFollowingOnly] = useState(false);
+  const [forMe, setForMe] = useState(false);
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
+
+  // Dynamic sync state
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
+  const [refreshingFeed, setRefreshingFeed] = useState(false);
+  const [refreshMsg, setRefreshMsg] = useState('');
 
   // DOI import
   const [doiInput, setDoiInput] = useState('');
@@ -94,42 +105,111 @@ export function PapersView({
     setSelectedId(initialPaperId);
   }, [initialPaperId]);
 
-  const loadList = async (reset = true, cursorOverride?: string | null) => {
-    if (reset) setLoading(true);
-    else setLoadingMore(true);
+  const loadList = async (
+    reset = true,
+    cursorOverride?: string | null,
+    silent = false
+  ) => {
+    if (!silent) {
+      if (reset) setLoading(true);
+      else setLoadingMore(true);
+    }
 
     try {
       if (dbMode === 'api') {
         const res = await apiFetchPapers({
           topic: topic || undefined,
+          source: source || undefined,
           preprint: preprintMode,
           following: followingOnly,
+          forMe: forMe && actor.role !== 'visitor',
           q: appliedQuery || undefined,
           cursor: reset ? null : cursorOverride ?? nextCursor,
           limit: 15,
         });
         if (res) {
-          setPapers((prev) => (reset ? res.items : [...prev, ...res.items]));
-          setNextCursor(res.nextCursor);
-          setHasMore(res.hasMore);
+          if (silent && reset) {
+            setPapers((prev) => {
+              const existingIds = new Set(prev.map((p) => p.id));
+              const incomingNew = res.items.filter((p) => !existingIds.has(p.id));
+              return incomingNew.length > 0 ? [...incomingNew, ...prev] : prev;
+            });
+          } else {
+            setPapers((prev) => (reset ? res.items : [...prev, ...res.items]));
+            setNextCursor(res.nextCursor);
+            setHasMore(res.hasMore);
+          }
+          if (res.lastRefreshedAt) {
+            setLastRefreshedAt(res.lastRefreshedAt);
+          }
           return;
         }
       }
-      if (reset) {
+      if (reset && !silent) {
         setPapers([]);
         setNextCursor(null);
         setHasMore(false);
       }
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (!silent) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   };
 
   useEffect(() => {
     if (selectedId) return;
     void loadList(true, null);
-  }, [selectedId, topic, preprintMode, followingOnly, appliedQuery, dbMode, actor.id]);
+  }, [selectedId, topic, source, preprintMode, followingOnly, forMe, appliedQuery, dbMode, actor.id]);
+
+  // Silent dynamic auto-refresh every 5 minutes while tab is visible
+  useEffect(() => {
+    if (selectedId || dbMode !== 'api') return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadList(true, null, true);
+      }
+    }, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [selectedId, topic, source, preprintMode, followingOnly, forMe, appliedQuery, dbMode, actor.id]);
+
+  const handleManualRefresh = async () => {
+    if (refreshingFeed || dbMode !== 'api') return;
+    setRefreshingFeed(true);
+    setRefreshMsg('');
+    try {
+      const res = await apiRefreshPapers();
+      if (!res.ok) {
+        setRefreshMsg(res.error ?? (isBn ? 'এখন রিফ্রেশ করা যায়নি।' : 'Could not refresh right now.'));
+        return;
+      }
+      if (res.refreshedAt) setLastRefreshedAt(res.refreshedAt);
+      const created = res.created ?? 0;
+      setRefreshMsg(
+        created > 0
+          ? isBn
+            ? `+${created}টি নতুন প্রাসঙ্গিক পেপার যুক্ত হয়েছে`
+            : `+${created} new related ${created === 1 ? 'paper' : 'papers'} synced`
+          : isBn
+            ? 'সব পেপার আপ-টু-ডেট আছে'
+            : 'Already up to date'
+      );
+      await loadList(true, null, true);
+    } finally {
+      setRefreshingFeed(false);
+    }
+  };
+
+  const formatSyncTime = (iso: string | null) => {
+    if (!iso) return isBn ? 'অটো-সিঙ্ক চালু' : 'Auto-sync active';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return isBn ? 'অটো-সিঙ্ক চালু' : 'Auto-sync active';
+    return d.toLocaleTimeString(isBn ? 'bn-BD' : 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   const loadPaperDetail = async (id: string) => {
     setDetailLoading(true);
@@ -394,6 +474,11 @@ export function PapersView({
                       ? 'পিয়ার-রিভিউড'
                       : 'Peer-reviewed'}
                 </span>
+                {detail.isNature && (
+                  <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-2.5 py-0.5 font-medium text-[var(--ink-primary)]">
+                    Nature Portfolio
+                  </span>
+                )}
                 {detail.journal && (
                   <span className="font-medium text-[var(--ink-secondary)]">{detail.journal}</span>
                 )}
@@ -411,25 +496,38 @@ export function PapersView({
                 {detail.title}
               </h1>
 
-              {/* Authors with ORCID badges */}
+              {/* Authors with Google Scholar + ORCID badges */}
               {detail.authors.length > 0 && (
                 <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[var(--ink-secondary)]">
-                  {detail.authors.map((a, idx) => (
-                    <span key={`${a.name}-${idx}`} className="inline-flex items-center gap-1">
-                      <span>{a.name}</span>
-                      {a.orcid && (
+                  {detail.authors.map((a, idx) => {
+                    const authorScholarUrl =
+                      a.scholarUrl ||
+                      `https://scholar.google.com/scholar?q=${encodeURIComponent(`author:"${a.name}"`)}`;
+                    return (
+                      <span key={`${a.name}-${idx}`} className="inline-flex items-center gap-1">
                         <a
-                          href={`https://orcid.org/${a.orcid.replace(/^https?:\/\/orcid\.org\//, '')}`}
+                          href={authorScholarUrl}
                           target="_blank"
                           rel="noreferrer"
-                          title={`ORCID: ${a.orcid}`}
-                          className="inline-flex items-center rounded bg-[var(--accent-soft)] px-1 text-[10px] font-code text-[var(--accent-ink)]"
+                          title={isBn ? `${a.name} — Google Scholar-এ খুঁজুন` : `Search ${a.name} on Google Scholar`}
+                          className="hover:text-[var(--accent-ink)] hover:underline"
                         >
-                          iD
+                          {a.name}
                         </a>
-                      )}
-                    </span>
-                  ))}
+                        {a.orcid && (
+                          <a
+                            href={`https://orcid.org/${a.orcid.replace(/^https?:\/\/orcid\.org\//, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`ORCID: ${a.orcid}`}
+                            className="inline-flex items-center rounded bg-[var(--accent-soft)] px-1 text-[10px] font-code text-[var(--accent-ink)]"
+                          >
+                            iD
+                          </a>
+                        )}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
 
@@ -509,6 +607,40 @@ export function PapersView({
                 </button>
 
                 <a
+                  href={
+                    detail.scholarUrl ||
+                    `https://scholar.google.com/scholar?q=${encodeURIComponent(detail.doi || detail.title)}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 font-medium text-[var(--ink-primary)] hover:border-[var(--accent)]"
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} />
+                  <span>{isBn ? 'Google Scholar' : 'Google Scholar'}</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" strokeWidth={1.75} />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const year = detail.publishedAt ? detail.publishedAt.slice(0, 4) : '';
+                    const firstAuthor = (detail.authors[0]?.name || 'paper').split(/\s+/).slice(-1)[0].replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+                    const key = `${firstAuthor}${year || 'ref'}`;
+                    const authorStr = detail.authors.map((a) => a.name).join(' and ');
+                    const bib = `@article{${key},\n  title={${detail.title}},\n  author={${authorStr}},\n  journal={${detail.journal || 'Preprint'}},\n  year={${year}},\n  doi={${detail.doi || ''}},\n  url={${detail.url}}\n}`;
+                    void navigator.clipboard?.writeText(bib);
+                    setActionMsg(
+                      isBn
+                        ? 'BibTeX সাইটেশন কপি করা হয়েছে!'
+                        : 'Copied BibTeX citation to clipboard!'
+                    );
+                  }}
+                  className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-raised)] px-3 font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
+                >
+                  <span>{isBn ? 'BibTeX কপি' : 'Copy BibTeX'}</span>
+                </button>
+
+                <a
                   href={detail.url}
                   target="_blank"
                   rel="noreferrer"
@@ -556,6 +688,8 @@ export function PapersView({
 
               {detailTab === 'overview' && (
                 <div className="space-y-4">
+                  <PaperVisualCard paper={detail} variant="detail" lang={lang} />
+
                   <div className="space-y-1.5">
                     <h2 className="font-display text-lg text-[var(--ink-primary)]">
                       {isBn ? 'মূল অ্যাবস্ট্রাক্ট' : 'Abstract'}
@@ -752,6 +886,76 @@ export function PapersView({
               : 'Explore open-access evolution and bioinformatics papers with roadmap prerequisites, plain summaries, and threaded discussions.'}
           </p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href={`https://www.nature.com/search?q=${encodeURIComponent(
+              query.trim() || appliedQuery || topic.replace(/-/g, ' ') || 'evolutionary biology bioinformatics'
+            )}&order=date_desc`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-transition inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
+          >
+            <Compass className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.8} />
+            <span>{isBn ? 'Nature-এ খুঁজুন' : 'Search on Nature'}</span>
+            <ExternalLink className="h-3.5 w-3.5 opacity-70" strokeWidth={1.7} />
+          </a>
+
+          <a
+            href={`https://scholar.google.com/scholar?q=${encodeURIComponent(
+              query.trim() || appliedQuery || topic.replace(/-/g, ' ') || 'evolutionary biology bioinformatics'
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-transition inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--hairline-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.8} />
+            <span>{isBn ? 'Google Scholar-এ খুঁজুন' : 'Search on Google Scholar'}</span>
+            <ExternalLink className="h-3.5 w-3.5 opacity-70" strokeWidth={1.7} />
+          </a>
+        </div>
+      </div>
+
+      {/* Live Sync Status Strip */}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--ink-secondary)]">
+          <span className="font-medium text-[var(--ink-primary)]">
+            {isBn
+              ? 'বিবর্তন ও বায়োইনফরমেটিক্স সম্পর্কিত পেপার · অটো-রিফ্রেশ'
+              : 'Evolution & Bioinformatics only · Auto-refresh'}
+          </span>
+          <span className="text-[var(--ink-muted)]">·</span>
+          <span className="font-code text-[11px] text-[var(--ink-muted)] tabular-nums">
+            {isBn
+              ? `শেষ সিঙ্ক: ${formatSyncTime(lastRefreshedAt)}`
+              : `Last synced: ${formatSyncTime(lastRefreshedAt)}`}
+          </span>
+          {refreshMsg && (
+            <span className="font-medium text-[var(--accent-ink)]">
+              {refreshMsg}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={refreshingFeed}
+          onClick={() => void handleManualRefresh()}
+          className="btn-transition inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] disabled:opacity-60"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 text-[var(--accent)] ${refreshingFeed ? 'animate-spin' : ''}`}
+            strokeWidth={1.8}
+          />
+          <span>
+            {refreshingFeed
+              ? isBn
+                ? 'সিঙ্ক হচ্ছে...'
+                : 'Syncing...'
+              : isBn
+                ? 'এখনই রিফ্রেশ করুন'
+                : 'Refresh now'}
+          </span>
+        </button>
       </div>
 
       {/* Import by DOI Bar */}
@@ -779,6 +983,11 @@ export function PapersView({
         >
           {importing ? (isBn ? 'আমদানি হচ্ছে...' : 'Importing...') : isBn ? 'DOI আমদানি' : 'Import by DOI'}
         </button>
+        <p className="w-full text-[11px] text-[var(--ink-muted)]">
+          {isBn
+            ? 'Google Scholar-এ কোনো পেপার পেলে তার DOI কপি করে এখানে পেস্ট করুন (OpenAlex ও Crossref থেকে স্বয়ংক্রিয়ভাবে মেটাডেটা আনা হবে)।'
+            : 'Tip: Found a paper on Google Scholar? Copy its DOI and paste it here to import verified metadata via Crossref and OpenAlex.'}
+        </p>
         {importMsg && (
           <p className="w-full text-xs text-[var(--semantic-neg)]">{importMsg}</p>
         )}
@@ -809,6 +1018,19 @@ export function PapersView({
           </button>
 
           <select
+            aria-label={isBn ? 'সূত্র নির্বাচন' : 'Filter by source'}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            className="h-9 rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
+          >
+            {PAPER_SOURCE_OPTIONS.map((opt) => (
+              <option key={opt.value || 'all'} value={opt.value}>
+                {isBn ? opt.bn : opt.en}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={preprintMode}
             onChange={(e) => setPreprintMode(e.target.value as 'all' | 'true' | 'false')}
             className="h-9 rounded-[8px] bg-[var(--bg-raised)] px-3 text-xs text-[var(--ink-primary)] hairline-all"
@@ -819,18 +1041,32 @@ export function PapersView({
           </select>
 
           {actor.role !== 'visitor' && (
-            <button
-              type="button"
-              onClick={() => setFollowingOnly((v) => !v)}
-              className="btn-transition h-9 rounded-[8px] border px-3 text-xs font-medium"
-              style={
-                followingOnly
-                  ? { backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' }
-                  : { backgroundColor: 'var(--bg-raised)', borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
-              }
-            >
-              {isBn ? 'অনুসরণকৃত লেখক' : 'From people I follow'}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setForMe((v) => !v)}
+                className="btn-transition h-9 rounded-[8px] border px-3 text-xs font-medium"
+                style={
+                  forMe
+                    ? { backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' }
+                    : { backgroundColor: 'var(--bg-raised)', borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
+                }
+              >
+                {isBn ? 'আমার আগ্রহ অনুযায়ী' : 'For my interests'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setFollowingOnly((v) => !v)}
+                className="btn-transition h-9 rounded-[8px] border px-3 text-xs font-medium"
+                style={
+                  followingOnly
+                    ? { backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' }
+                    : { backgroundColor: 'var(--bg-raised)', borderColor: 'var(--hairline)', color: 'var(--ink-secondary)' }
+                }
+              >
+                {isBn ? 'অনুসরণকৃত লেখক' : 'From people I follow'}
+              </button>
+            </>
           )}
         </div>
 
@@ -885,7 +1121,20 @@ export function PapersView({
       ) : (
         <div className="space-y-3.5">
           {papers.map((paper) => (
-            <article key={paper.id} className="surface-card rounded-[16px] p-4 sm:p-5 space-y-2.5">
+            <article
+              key={paper.id}
+              className="surface-card flex flex-col gap-3.5 rounded-[16px] p-4 sm:flex-row sm:items-start sm:p-5"
+            >
+              <button
+                type="button"
+                onClick={() => openPaper(paper.id)}
+                className="block w-full shrink-0 text-left sm:w-auto"
+                aria-label={paper.title}
+              >
+                <PaperVisualCard paper={paper} variant="compact" lang={lang} />
+              </button>
+
+              <div className="min-w-0 flex-1 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
@@ -898,6 +1147,11 @@ export function PapersView({
                   >
                     {paper.isPreprint ? (isBn ? 'প্রি-প্রিন্ট' : 'Preprint') : isBn ? 'পিয়ার-রিভিউড' : 'Peer-reviewed'}
                   </span>
+                  {paper.isNature && (
+                    <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-2 py-0.5 font-medium text-[var(--ink-primary)]">
+                      Nature
+                    </span>
+                  )}
                   {paper.journal && <span className="text-[var(--ink-secondary)]">{paper.journal}</span>}
                   {paper.publishedAt && (
                     <span className="text-[var(--ink-muted)]">{paper.publishedAt.slice(0, 10)}</span>
@@ -948,6 +1202,18 @@ export function PapersView({
                   <span className="inline-flex items-center gap-1">
                     <MessageSquare className="h-3 w-3" /> {paper.counts?.comments ?? 0}
                   </span>
+                  <a
+                    href={
+                      paper.scholarUrl ||
+                      `https://scholar.google.com/scholar?q=${encodeURIComponent(paper.doi || paper.title)}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Scholar</span>
+                    <ExternalLink className="h-3 w-3 opacity-70" />
+                  </a>
                   <button
                     type="button"
                     onClick={() => openPaper(paper.id)}
@@ -957,6 +1223,7 @@ export function PapersView({
                     <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
+              </div>
               </div>
             </article>
           ))}

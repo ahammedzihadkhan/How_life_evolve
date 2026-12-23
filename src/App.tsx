@@ -2,10 +2,11 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { type ProofSectionTab } from './components/EvolutionProofView';
 import { type TreeRoomTab } from './components/TreeRoomView';
 import { type GossipTopicId } from './data/evolutionGossipStories';
+import { getEvo101Units } from './content/loader';
 import { HomePage } from './components/HomePage';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { OneZoomExplorer } from './components/OneZoomExplorer';
-import { SidebarToc } from './components/SidebarToc';
+import { SidebarToc, type TocChapter } from './components/SidebarToc';
+import { DnaLoader } from './components/DnaLoader';
 import { SiteFooter } from './components/SiteFooter';
 import { TopBar } from './components/TopBar';
 import { AuthContext, GUEST_ACTOR, type ActiveActor } from './context/AuthContext';
@@ -13,9 +14,10 @@ import { LanguageContext } from './context/LanguageContext';
 import { BLOG_POSTS, type BlogPost } from './data/blogPosts';
 import {
   apiAddComment,
+  apiDecideAdminBlog,
   apiDeleteBlog,
   apiFetchBlogs,
-  apiFetchCurriculum,
+  apiFetchChapterOverrides,
   apiFetchEngagements,
   apiFetchNotifications,
   apiHealth,
@@ -24,39 +26,25 @@ import {
   apiLogin,
   apiLogout,
   apiMe,
+  apiPublishBlog,
   apiRegister,
   apiSaveProgress,
   apiSaveReadingTime,
   apiSwitchDemoAccount,
   apiToggleReaction,
-  apiUpdateBlogStatus,
   apiUpdateChapter,
   apiUpdateMyProfile,
-  apiUpsertBlog,
+  applyChapterOverride,
+  setApiToken,
   type ChapterCmsPatch,
+  type ChapterOverride,
 } from './db/apiClient';
 import {
-  dbAddComment,
-  dbDeleteBlogPost,
-  dbFetchBlogPosts,
-  dbFetchEngagements,
-  dbGetSessionProfile,
-  dbListProfiles,
-  dbLoadReadingStats,
-  dbLoadUserProgress,
-  dbSaveReadingSeconds,
-  dbSaveUserProgress,
-  dbSignIn,
-  dbSignInWithGoogle,
-  dbSignOut,
-  dbSignUp,
-  dbToggleReaction,
-  dbUpdateBlogPostStatus,
-  dbUpdateProfile,
-  dbUpsertBlogPost,
-  isUuid,
-} from './db/repository';
-import { dbMode, isSupabaseConfigured, supabase } from './db/supabaseClient';
+  supabase,
+  supabaseSignIn,
+  supabaseSignInWithGoogle,
+  supabaseSignUp,
+} from './db/supabaseClient';
 import { useCinematicScroll } from './hooks/useCinematicScroll';
 import { ALL_CHAPTERS } from './data/chapters';
 import { TRACKS } from './data/tracks';
@@ -175,6 +163,22 @@ import {
 } from './utils/authStorage';
 import { loadProgress, saveProgress } from './utils/storage';
 
+function actorToAccount(signed: ActiveActor): UserAccount {
+  return {
+    ...signed,
+    role: signed.role === 'visitor' ? 'member' : signed.role,
+    createdAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+const EMPTY_ENGAGEMENT: PostEngagement = {
+  likes: 0,
+  stars: 0,
+  likedByUserIds: [],
+  starredByUserIds: [],
+  comments: [],
+};
+
 export function App() {
   const [accounts, setAccounts] = useState<UserAccount[]>(() => loadAccounts());
   const [activeUserId, setActiveUserId] = useState<string | null>(() => loadActiveUserId());
@@ -253,13 +257,16 @@ export function App() {
   const [gossipTopicId, setGossipTopicId] = useState<GossipTopicId>(
     () => initialRoute?.gossipTopicId ?? 'genetic-drift'
   );
-  const [showOneZoomModal, setShowOneZoomModal] = useState(false);
   const [bnBundle, setBnBundle] = useState<BnLocalizationBundle | null>(null);
-  const [liveDbMode, setLiveDbMode] = useState<'api' | 'supabase' | 'local'>(dbMode);
+  const [liveDbMode, setLiveDbMode] = useState<'api' | 'local'>('local');
+  const [syncNotice, setSyncNotice] = useState('');
+  const supabaseUserRef = useRef<string | null>(null);
+  /** The editor keeps its temporary post id after the server assigns a slug. */
+  const blogSlugRef = useRef<Record<string, string>>({});
   const [isRefreshingPosts, setIsRefreshingPosts] = useState(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState(() => Date.now());
-  const [dynamicTracks, setDynamicTracks] = useState<TrackMeta[] | null>(null);
-  const [dynamicChapters, setDynamicChapters] = useState<ChapterData[] | null>(null);
+
+  const [chapterOverrides, setChapterOverrides] = useState<ChapterOverride[]>([]);
   const skipHashPushRef = useRef(false);
 
   const lang: Language = progress.language === 'bn' ? 'bn' : 'en';
@@ -279,10 +286,7 @@ export function App() {
   const refreshPosts = useCallback(async () => {
     setIsRefreshingPosts(true);
     try {
-      const remotePosts =
-        liveDbMode === 'api'
-          ? await apiFetchBlogs()
-          : await dbFetchBlogPosts();
+      const remotePosts = liveDbMode === 'api' ? await apiFetchBlogs() : [];
       if (remotePosts.length > 0) {
         setCustomPosts((prev) => {
           const seen = new Set(remotePosts.map((r) => r.id));
@@ -315,8 +319,6 @@ export function App() {
         saveReadingStats(actor.id, next);
         if (liveDbMode === 'api' && actor.role !== 'visitor' && next.totalSeconds % 15 === 0) {
           void apiSaveReadingTime(itemKey, next.byItemSeconds[itemKey]);
-        } else if (isSupabaseConfigured && isUuid(actor.id) && next.totalSeconds % 15 === 0) {
-          void dbSaveReadingSeconds(actor.id, itemKey, next.byItemSeconds[itemKey]);
         }
         return next;
       });
@@ -486,7 +488,9 @@ export function App() {
       root.classList.remove('dark');
     }
     root.lang = lang;
-    root.style.fontSize = `${progress.fontSize}px`;
+    root.style.removeProperty('font-size');
+    root.style.setProperty('--content-text-scale', (progress.fontSize / 12).toFixed(4));
+    root.style.setProperty('--content-font-size', `${progress.fontSize}px`);
     root.style.setProperty('--graphics-scale', String(progress.graphicsScale ?? 0.85));
     document.title = 'How Life Evolves';
     if (actor.role === 'visitor') {
@@ -496,76 +500,60 @@ export function App() {
     }
   }, [progress, lang, actor.id, actor.role, viewMode, activeBlogId, allPosts]);
 
-  // Connect to dynamic Node + SQLite API if running (dev proxy / production server)
+  const notifySyncError = useCallback(
+    (reason?: string) => {
+      const base = lang === 'bn' ? 'সংরক্ষণ করা যায়নি।' : 'That was not saved.';
+      setSyncNotice(reason ? `${base} ${reason}` : base);
+    },
+    [lang]
+  );
+
+  useEffect(() => {
+    if (!syncNotice) return;
+    const timer = window.setTimeout(() => setSyncNotice(''), 7000);
+    return () => window.clearTimeout(timer);
+  }, [syncNotice]);
+
+  /** Undo an optimistic change and tell the user when the server rejects it. */
+  const saveRemote = (request: Promise<{ ok: boolean; error?: string }>, undo?: () => void) => {
+    void request.then((res) => {
+      if (res.ok) return;
+      undo?.();
+      notifySyncError(res.error);
+    });
+  };
+
+  const mergeRemotePosts = (remote: BlogPost[]) => {
+    if (remote.length === 0) return;
+    const ids = new Set(remote.map((r) => r.id));
+    setCustomPosts((prev) => [...remote, ...prev.filter((p) => !ids.has(p.id))]);
+  };
+
+  const signInActor = (signed: ActiveActor) => {
+    setAccounts((prev) => [actorToAccount(signed), ...prev.filter((a) => a.id !== signed.id)]);
+    switchActorSession(signed.id, true);
+  };
+
+  // Use the API when it is reachable; otherwise the site runs from this browser's storage.
   useEffect(() => {
     let cancelled = false;
-    apiHealth().then(async (alive) => {
+    void apiHealth().then(async (alive) => {
       if (cancelled || !alive) return;
       setLiveDbMode('api');
-      const [meActor, profiles, blogs, remoteEng, curriculum] = await Promise.all([
+      const [meActor, profiles, blogs, remoteEng] = await Promise.all([
         apiMe(),
         apiListProfiles(),
         apiFetchBlogs(),
         apiFetchEngagements(),
-        apiFetchCurriculum(lang),
       ]);
       if (cancelled) return;
 
       if (profiles.length > 0) setAccounts(profiles);
-      if (blogs.length > 0) setCustomPosts(blogs);
-      if (Object.keys(remoteEng).length > 0) {
-        setEngagements((prev) => ({ ...prev, ...remoteEng }));
-      }
-      if (curriculum) {
-        setDynamicTracks(curriculum.tracks);
-        setDynamicChapters(curriculum.chapters);
-      }
+      mergeRemotePosts(blogs);
+      setEngagements((prev) => ({ ...prev, ...remoteEng }));
       if (meActor) {
-        setAccounts((prev) => {
-          const exists = prev.some((a) => a.id === meActor.id);
-          if (exists) return prev;
-          return [
-            {
-              id: meActor.id,
-              name: meActor.name,
-              handle: meActor.handle,
-              bio: meActor.bio,
-              avatarColor: meActor.avatarColor,
-              avatarUrl: meActor.avatarUrl ?? null,
-              coverUrl: meActor.coverUrl ?? null,
-              isVerifiedResearcher: Boolean(meActor.isVerifiedResearcher),
-              professionKind: meActor.professionKind ?? null,
-              professionTitle: meActor.professionTitle ?? null,
-              institution: meActor.institution ?? null,
-              field: meActor.field ?? null,
-              orcid: meActor.orcid ?? null,
-              scholarUrl: meActor.scholarUrl ?? null,
-              website: meActor.website ?? null,
-              learnerLevel: meActor.learnerLevel ?? null,
-              interests: meActor.interests ?? [],
-              preferredLang: meActor.preferredLang,
-              email: meActor.email,
-              password: '',
-              role: meActor.role === 'visitor' ? 'member' : meActor.role,
-              createdAt: new Date().toISOString().slice(0, 10),
-            },
-            ...prev,
-          ];
-        });
-        setActiveUserId(meActor.id);
-        saveActiveUserId(meActor.id);
-        if (!normalizeCleanHandle(meActor.handle)) {
-          setViewMode('onboarding');
-        }
-        const loaded = await apiLoadProgress();
-        if (!cancelled && loaded) {
-          setProgress((cur) => ({
-            ...loaded.progress,
-            language: cur.language,
-            theme: cur.theme,
-          }));
-          setReadingStats(loaded.readingStats);
-        }
+        signInActor(meActor);
+        if (!normalizeCleanHandle(meActor.handle)) setViewMode('onboarding');
       }
     });
     return () => {
@@ -573,22 +561,41 @@ export function App() {
     };
   }, []);
 
-  // Re-fetch dynamic tracks/chapters from SQLite when switching language
+  // Supabase only proves who the user is; its token is then used for every API call.
+  useEffect(() => {
+    if (!supabase || liveDbMode !== 'api') return;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        supabaseUserRef.current = null;
+        switchActorSession(null);
+        return;
+      }
+      if (!session) return;
+      setApiToken(session.access_token);
+      if (supabaseUserRef.current === session.user.id) return;
+      supabaseUserRef.current = session.user.id;
+      void apiMe().then((signed) => {
+        if (!signed) return;
+        signInActor(signed);
+        if (!normalizeCleanHandle(signed.handle)) setViewMode('onboarding');
+      });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [liveDbMode]);
+
+  // Admin chapter edits for the current language
   useEffect(() => {
     if (liveDbMode !== 'api') return;
     let cancelled = false;
-    apiFetchCurriculum(lang).then((curriculum) => {
-      if (!cancelled && curriculum) {
-        setDynamicTracks(curriculum.tracks);
-        setDynamicChapters(curriculum.chapters);
-      }
+    void apiFetchChapterOverrides(lang).then((overrides) => {
+      if (!cancelled) setChapterOverrides(overrides);
     });
     return () => {
       cancelled = true;
     };
   }, [liveDbMode, lang]);
 
-  // Debounced SQLite API progress sync for signed-in users
+  // Debounced progress sync for signed-in users
   useEffect(() => {
     if (liveDbMode !== 'api' || actor.role === 'visitor') return;
     const timer = window.setTimeout(() => {
@@ -597,136 +604,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [liveDbMode, actor.id, actor.role, progress]);
 
-  // Hydrate cloud PostgreSQL state on mount & auth updates when Supabase is configured (and API server is absent)
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase || liveDbMode === 'api') return;
-    let cancelled = false;
-
-    const hydrateFromDb = async () => {
-      const [sessionActor, profiles, remotePosts, remoteEng] = await Promise.all([
-        dbGetSessionProfile(),
-        dbListProfiles(),
-        dbFetchBlogPosts(),
-        dbFetchEngagements(),
-      ]);
-      if (cancelled) return;
-
-      if (profiles.length > 0 || sessionActor) {
-        setAccounts((prev) => {
-          const map = new globalThis.Map<string, UserAccount>();
-          for (const a of prev) map.set(a.id, a);
-          for (const p of profiles) map.set(p.id, p);
-          if (sessionActor && !map.has(sessionActor.id)) {
-            map.set(sessionActor.id, {
-              id: sessionActor.id,
-              name: sessionActor.name,
-              handle: sessionActor.handle,
-              bio: sessionActor.bio,
-              avatarColor: sessionActor.avatarColor,
-              email: sessionActor.email,
-              password: '',
-              role: sessionActor.role === 'visitor' ? 'member' : sessionActor.role,
-              createdAt: new Date().toISOString().slice(0, 10),
-            });
-          }
-          return Array.from(map.values());
-        });
-      }
-
-      if (remotePosts.length > 0) {
-        setCustomPosts((prev) => {
-          const seen = new Set(remotePosts.map((r) => r.id));
-          return [...remotePosts, ...prev.filter((p) => !seen.has(p.id))];
-        });
-      }
-
-      if (Object.keys(remoteEng).length > 0) {
-        setEngagements((prev) => ({ ...prev, ...remoteEng }));
-      }
-
-      if (sessionActor && isUuid(sessionActor.id)) {
-        setActiveUserId(sessionActor.id);
-        saveActiveUserId(sessionActor.id);
-        const [remoteProg, remoteReading] = await Promise.all([
-          dbLoadUserProgress(sessionActor.id),
-          dbLoadReadingStats(sessionActor.id),
-        ]);
-        if (cancelled) return;
-        if (remoteProg) {
-          setProgress((cur) => ({
-            ...remoteProg,
-            language: cur.language,
-            theme: cur.theme,
-          }));
-        }
-        if (remoteReading) setReadingStats(remoteReading);
-      }
-    };
-
-    void hydrateFromDb();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') {
-        setActiveUserId(null);
-        saveActiveUserId(null);
-      } else if (event === 'SIGNED_IN') {
-        void dbGetSessionProfile().then((signedActor) => {
-          if (cancelled || !signedActor) return;
-          setAccounts((prev) => {
-            const rest = prev.filter((a) => a.id !== signedActor.id);
-            return [
-              {
-                id: signedActor.id,
-                name: signedActor.name,
-                handle: signedActor.handle,
-                bio: signedActor.bio,
-                avatarColor: signedActor.avatarColor,
-                avatarUrl: signedActor.avatarUrl ?? null,
-                coverUrl: signedActor.coverUrl ?? null,
-                isVerifiedResearcher: Boolean(signedActor.isVerifiedResearcher),
-                professionKind: signedActor.professionKind ?? null,
-                professionTitle: signedActor.professionTitle ?? null,
-                institution: signedActor.institution ?? null,
-                field: signedActor.field ?? null,
-                orcid: signedActor.orcid ?? null,
-                scholarUrl: signedActor.scholarUrl ?? null,
-                website: signedActor.website ?? null,
-                learnerLevel: signedActor.learnerLevel ?? null,
-                interests: signedActor.interests ?? [],
-                preferredLang: signedActor.preferredLang,
-                email: signedActor.email,
-                password: '',
-                role: signedActor.role === 'visitor' ? 'member' : signedActor.role,
-                createdAt: new Date().toISOString().slice(0, 10),
-              },
-              ...rest,
-            ];
-          });
-          setActiveUserId(signedActor.id);
-          saveActiveUserId(signedActor.id);
-          if (!normalizeCleanHandle(signedActor.handle)) {
-            setViewMode('onboarding');
-          }
-        });
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      sub.subscription.unsubscribe();
-    };
-  }, []);
-
-  // Debounced cloud sync for user preferences, completed chapters & quiz scores
-  useEffect(() => {
-    if (liveDbMode !== 'supabase' || !isSupabaseConfigured || !isUuid(actor.id)) return;
-    const timer = window.setTimeout(() => {
-      void dbSaveUserProgress(actor.id, progress);
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [liveDbMode, actor.id, progress]);
-
-  const switchActorSession = (nextUserId: string | null) => {
+  const switchActorSession = (nextUserId: string | null, fromApi = liveDbMode === 'api') => {
     setActiveUserId(nextUserId);
     saveActiveUserId(nextUserId);
     setProgress((prev) => {
@@ -734,8 +612,8 @@ export function App() {
       return { ...loaded, language: prev.language, theme: prev.theme };
     });
     setReadingStats(loadReadingStats(nextUserId ?? 'visitor'));
-    if (liveDbMode === 'api' && nextUserId) {
-      void Promise.all([apiLoadProgress(), apiFetchBlogs()]).then(([loaded, blogs]) => {
+    if (fromApi && nextUserId) {
+      void Promise.all([apiLoadProgress(), apiFetchEngagements()]).then(([loaded, remoteEng]) => {
         if (loaded) {
           setProgress((prev) => ({
             ...loaded.progress,
@@ -744,29 +622,12 @@ export function App() {
           }));
           setReadingStats(loaded.readingStats);
         }
-        if (blogs.length > 0) setCustomPosts(blogs);
+        setEngagements((prev) => ({ ...prev, ...remoteEng }));
       });
-    } else if (isSupabaseConfigured && isUuid(nextUserId)) {
-      void Promise.all([dbLoadUserProgress(nextUserId), dbLoadReadingStats(nextUserId)]).then(
-        ([remoteProg, remoteReading]) => {
-          if (remoteProg) {
-            setProgress((prev) => ({
-              ...remoteProg,
-              language: prev.language,
-              theme: prev.theme,
-            }));
-          }
-          if (remoteReading) setReadingStats(remoteReading);
-        }
-      );
     }
   };
 
-  const loginWithGoogle = async () => {
-    const redirectTo =
-      typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
-    return dbSignInWithGoogle(redirectTo);
-  };
+  const loginWithGoogle = supabaseSignInWithGoogle;
 
   const updateMyProfile = async (
     patch: ProfilePatchPayload
@@ -816,14 +677,6 @@ export function App() {
       return res;
     }
 
-    if (isSupabaseConfigured && isUuid(actor.id)) {
-      const res = await dbUpdateProfile(actor.id, patch);
-      if (res.ok) {
-        applyLocalPatch(res.profile);
-      }
-      return res;
-    }
-
     // Local mode fallback
     const cleanHandle = normalizeCleanHandle(patch.handle ?? actor.handle);
     const localProfile: ProfileData = {
@@ -848,69 +701,39 @@ export function App() {
       preferred_lang: patch.preferred_lang ?? actor.preferredLang ?? lang,
       followers_count: 0,
       following_count: 0,
-      completed_chapters_count: progress.completedChapters.length,
+      completed_chapters_count: progress.completedChapters.filter((id) => !id.startsWith('evo101:')).length,
     };
     applyLocalPatch(localProfile);
     return { ok: true, profile: localProfile };
   };
 
+  /** Turn a Supabase session into a signed-in API user. */
+  const adoptSupabaseSession = async (session: {
+    token?: string;
+    userId?: string;
+    error?: string;
+  }): Promise<{ ok: boolean; actor?: ActiveActor; error?: string }> => {
+    if (!session.token) return { ok: false, error: session.error };
+    supabaseUserRef.current = session.userId ?? null;
+    setApiToken(session.token);
+    const signed = await apiMe();
+    return signed ? { ok: true, actor: signed } : { ok: false, error: 'Profile not found.' };
+  };
+
   const loginWithCredentials = async (email: string, password: string) => {
     if (liveDbMode === 'api') {
-      const remote = await apiLogin(email, password);
-      if (remote.ok && remote.actor) {
-        const signed = remote.actor;
-        setAccounts((prev) => {
-          const rest = prev.filter((a) => a.id !== signed.id);
-          return [
-            {
-              id: signed.id,
-              name: signed.name,
-              handle: signed.handle,
-              bio: signed.bio,
-              avatarColor: signed.avatarColor,
-              email: signed.email,
-              password: '',
-              role: signed.role === 'visitor' ? 'member' : signed.role,
-              createdAt: new Date().toISOString().slice(0, 10),
-            },
-            ...rest,
-          ];
-        });
-        switchActorSession(signed.id);
-        return { ok: true, needsOnboarding: !normalizeCleanHandle(signed.handle) };
+      const remote = supabase
+        ? await adoptSupabaseSession(await supabaseSignIn(email, password))
+        : await apiLogin(email, password);
+      if (!remote.ok || !remote.actor) {
+        return { ok: false, error: remote.error ?? 'Invalid email or password.' };
       }
-      return { ok: false, error: remote.error ?? 'Invalid email or password.' };
+      signInActor(remote.actor);
+      return { ok: true, needsOnboarding: !normalizeCleanHandle(remote.actor.handle) };
     }
-    if (isSupabaseConfigured) {
-      const remote = await dbSignIn(email, password);
-      if (remote.ok && remote.actor) {
-        const signed = remote.actor;
-        setAccounts((prev) => {
-          const rest = prev.filter((a) => a.id !== signed.id);
-          return [
-            {
-              id: signed.id,
-              name: signed.name,
-              handle: signed.handle,
-              bio: signed.bio,
-              avatarColor: signed.avatarColor,
-              email: signed.email,
-              password: '',
-              role: signed.role === 'visitor' ? 'member' : signed.role,
-              createdAt: new Date().toISOString().slice(0, 10),
-            },
-            ...rest,
-          ];
-        });
-        switchActorSession(signed.id);
-        return { ok: true, needsOnboarding: !normalizeCleanHandle(signed.handle) };
-      }
-      return { ok: false, error: remote.error ?? 'Invalid email or password.' };
-    }
-    const found = accounts.find(
-      (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
-    );
-    if (!found) return { ok: false, error: 'Invalid email or password.' };
+    // Without a server a profile is only a label in this browser, so there is no password to check.
+    const found = accounts.find((a) => a.email.toLowerCase() === email.trim().toLowerCase());
+    if (!found) return { ok: false, error: 'No profile with this email in this browser.' };
     switchActorSession(found.id);
     return { ok: true, needsOnboarding: !normalizeCleanHandle(found.handle) };
   };
@@ -921,65 +744,29 @@ export function App() {
     password: string,
     role: 'member' | 'blogger' = 'member',
     handle?: string,
-    bio?: string
+    bio?: string,
+    professionKind?: ProfessionKind
   ) => {
     if (liveDbMode === 'api') {
-      const remote = await apiRegister({ name, email, password, role, handle, bio });
-      if (remote.ok && remote.actor) {
-        const createdActor = remote.actor;
-        setAccounts((prev) => [
-          remote.account ?? {
-            id: createdActor.id,
-            name: createdActor.name,
-            handle: createdActor.handle,
-            bio: createdActor.bio,
-            avatarColor: createdActor.avatarColor,
-            email: createdActor.email,
-            password: '',
-            role: createdActor.role === 'visitor' ? role : createdActor.role,
-            createdAt: new Date().toISOString().slice(0, 10),
-          },
-          ...prev.filter((a) => a.id !== createdActor.id),
-        ]);
-        switchActorSession(createdActor.id);
-        return { ok: true, needsOnboarding: !normalizeCleanHandle(createdActor.handle) };
+      const remote = supabase
+        ? await adoptSupabaseSession(await supabaseSignUp({ name, email, password }))
+        : await apiRegister({ name, email, password, role, handle, bio });
+      if (!remote.ok || !remote.actor) {
+        return { ok: false, error: remote.error ?? 'Could not register account.' };
       }
-      return { ok: false, error: remote.error ?? 'Could not register account.' };
-    }
-    if (isSupabaseConfigured) {
-      const remote = await dbSignUp({ name, email, password, role, handle, bio });
-      if (remote.needsConfirmation) {
-        return { ok: false, error: remote.error };
+      let signedIn = remote.actor;
+      // The new session token is set by now; a failed save is fine, onboarding asks again.
+      if (professionKind) {
+        const saved = await apiUpdateMyProfile({ profession_kind: professionKind });
+        if (saved.ok) signedIn = { ...signedIn, professionKind };
       }
-      if (remote.ok && remote.actor) {
-        const createdActor = remote.actor;
-        setAccounts((prev) => [
-          {
-            id: createdActor.id,
-            name: createdActor.name,
-            handle: createdActor.handle,
-            bio: createdActor.bio,
-            avatarColor: createdActor.avatarColor,
-            email: createdActor.email,
-            password: '',
-            role: createdActor.role === 'visitor' ? role : createdActor.role,
-            createdAt: new Date().toISOString().slice(0, 10),
-          },
-          ...prev.filter((a) => a.id !== createdActor.id),
-        ]);
-        switchActorSession(createdActor.id);
-        return { ok: true, needsOnboarding: !normalizeCleanHandle(createdActor.handle) };
-      }
-      return { ok: false, error: remote.error ?? 'Could not register account.' };
+      signInActor(signedIn);
+      return { ok: true, needsOnboarding: !normalizeCleanHandle(signedIn.handle) };
     }
 
-    const exists = accounts.some(
-      (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-    );
+    const exists = accounts.some((a) => a.email.toLowerCase() === email.trim().toLowerCase());
     if (exists) return { ok: false, error: 'An account with this email already exists.' };
-    const cleanHandle = handle?.trim()
-      ? `@${handle.trim().replace(/^@+/, '')}`
-      : '';
+    const cleanHandle = handle?.trim() ? `@${handle.trim().replace(/^@+/, '')}` : '';
     const palette = ['#0f766e', '#0284c7', '#d97706', '#e11d48', '#4f46e5'];
     const created: UserAccount = {
       id: `user-${Date.now()}`,
@@ -988,8 +775,8 @@ export function App() {
       bio: bio?.trim() || '',
       avatarColor: palette[accounts.length % palette.length],
       email: email.trim().toLowerCase(),
-      password,
       role,
+      professionKind: professionKind ?? null,
       createdAt: new Date().toISOString().slice(0, 10),
     };
     const nextAccounts = [...accounts, created];
@@ -999,17 +786,20 @@ export function App() {
     return { ok: true, needsOnboarding: !normalizeCleanHandle(cleanHandle) };
   };
 
+  const switchDemoAccount = (opts: { role?: UserRole; userId?: string }) => {
+    void apiSwitchDemoAccount(opts).then((res) => {
+      if (res.ok && res.actor) signInActor(res.actor);
+      else notifySyncError(lang === 'bn' ? 'ডেমো সাইন-ইন বন্ধ আছে।' : 'Demo sign-in is turned off.');
+    });
+  };
+
   const quickSwitchRole = (role: UserRole) => {
     if (role === 'visitor') {
-      if (liveDbMode === 'api') void apiLogout();
-      else if (isSupabaseConfigured) void dbSignOut();
-      switchActorSession(null);
+      logout();
       return;
     }
     if (liveDbMode === 'api') {
-      void apiSwitchDemoAccount({ role }).then((res) => {
-        if (res.ok && res.actor) switchActorSession(res.actor.id);
-      });
+      switchDemoAccount({ role });
       return;
     }
     const target = accounts.find((a) => a.role === role);
@@ -1017,33 +807,38 @@ export function App() {
   };
 
   const switchAccountById = (userId: string) => {
-    if (liveDbMode === 'api') {
-      void apiSwitchDemoAccount({ userId }).then((res) => {
-        if (res.ok && res.actor) switchActorSession(res.actor.id);
-        else switchActorSession(userId);
-      });
-      return;
-    }
-    switchActorSession(userId);
+    if (liveDbMode === 'api') switchDemoAccount({ userId });
+    else switchActorSession(userId);
   };
 
   const logout = () => {
+    if (supabase) void supabase.auth.signOut();
     if (liveDbMode === 'api') void apiLogout();
-    else if (isSupabaseConfigured) void dbSignOut();
+    supabaseUserRef.current = null;
     switchActorSession(null);
   };
 
-  const saveCustomPost = (post: BlogPost) => {
+  const updateCustomPosts = (change: (prev: BlogPost[]) => BlogPost[]) => {
     setCustomPosts((prev) => {
-      const filtered = prev.filter((p) => p.id !== post.id);
-      const next = [post, ...filtered];
+      const next = change(prev);
       saveCustomPosts(next);
       return next;
     });
+  };
+
+  const saveCustomPost = (draft: BlogPost) => {
+    const post = { ...draft, id: blogSlugRef.current[draft.id] ?? draft.id };
+    updateCustomPosts((prev) => [post, ...prev.filter((p) => p.id !== post.id)]);
     if (liveDbMode === 'api' && actor.role !== 'visitor') {
-      void apiUpsertBlog(post);
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbUpsertBlogPost(post, actor.id);
+      void apiPublishBlog(post, actor.role === 'admin').then((res) => {
+        if (res.ok && res.post) {
+          const saved = res.post;
+          blogSlugRef.current[draft.id] = saved.id;
+          updateCustomPosts((prev) => prev.map((p) => (p.id === post.id ? saved : p)));
+        } else {
+          notifySyncError(res.error);
+        }
+      });
     }
   };
 
@@ -1052,173 +847,89 @@ export function App() {
     status: 'approved' | 'pending' | 'revision_requested' | 'rejected',
     reviewNote?: string
   ) => {
-    setCustomPosts((prev) => {
-      const next = prev.map((p) =>
-        p.id === postId
-          ? {
-            ...p,
-            status,
-            reviewNote: reviewNote !== undefined ? reviewNote : p.reviewNote,
-          }
-          : p
-      );
-      saveCustomPosts(next);
-      return next;
-    });
-    if (liveDbMode === 'api' && actor.role === 'admin') {
-      void apiUpdateBlogStatus(postId, status, reviewNote);
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbUpdateBlogPostStatus(postId, status, actor.id, reviewNote);
+    const before = customPosts.find((p) => p.id === postId);
+    updateCustomPosts((prev) =>
+      prev.map((p) =>
+        p.id === postId ? { ...p, status, reviewNote: reviewNote ?? p.reviewNote } : p
+      )
+    );
+    if (liveDbMode === 'api' && status !== 'pending') {
+      const action =
+        status === 'approved' ? 'approve' : status === 'rejected' ? 'reject' : 'request_revision';
+      saveRemote(apiDecideAdminBlog(postId, action, reviewNote), () => {
+        if (before) updateCustomPosts((prev) => prev.map((p) => (p.id === postId ? before : p)));
+      });
     }
   };
 
   const deleteCustomPost = (postId: string) => {
-    setCustomPosts((prev) => {
-      const next = prev.filter((p) => p.id !== postId);
-      saveCustomPosts(next);
-      return next;
-    });
+    const before = customPosts.find((p) => p.id === postId);
+    updateCustomPosts((prev) => prev.filter((p) => p.id !== postId));
     if (liveDbMode === 'api' && actor.role !== 'visitor') {
-      void apiDeleteBlog(postId);
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbDeleteBlogPost(postId);
+      saveRemote(apiDeleteBlog(postId), () => {
+        if (before) updateCustomPosts((prev) => [before, ...prev]);
+      });
     }
   };
 
-  const resolveReactionTargetType = (postId: string): 'blog' | 'commons' | 'visual' => {
-    if (allPosts.some((p) => p.id === postId)) return 'blog';
-    if (
-      postId.startsWith('post-') ||
-      postId.startsWith('db-') ||
-      postId.startsWith('meme-') ||
-      postId.startsWith('reel-') ||
-      postId.startsWith('thought-') ||
-      postId.startsWith('user-') ||
-      postId.startsWith('reddit-')
-    ) {
-      return 'commons';
-    }
-    return 'visual';
-  };
+  const getEngagement = (postId: string): PostEngagement => engagements[postId] ?? EMPTY_ENGAGEMENT;
 
-  const getEngagement = (postId: string): PostEngagement =>
-    engagements[postId] ?? {
-      likes: 0,
-      stars: 0,
-      likedByUserIds: [],
-      starredByUserIds: [],
-      comments: [],
-    };
-
-  const toggleLikePost = (postId: string) => {
-    const curEng = engagements[postId];
-    const willLike = !(curEng?.likedByUserIds.includes(actor.id) ?? false);
+  const updateEngagement = (postId: string, change: (cur: PostEngagement) => PostEngagement) => {
     setEngagements((prev) => {
-      const cur = prev[postId] ?? {
-        likes: 0,
-        stars: 0,
-        likedByUserIds: [],
-        starredByUserIds: [],
-        comments: [],
-      };
-      const hasLiked = cur.likedByUserIds.includes(actor.id);
-      const nextItem: PostEngagement = {
-        ...cur,
-        likes: Math.max(0, cur.likes + (hasLiked ? -1 : 1)),
-        likedByUserIds: hasLiked
-          ? cur.likedByUserIds.filter((id) => id !== actor.id)
-          : [...cur.likedByUserIds, actor.id],
-      };
-      const next = { ...prev, [postId]: nextItem };
+      const next = { ...prev, [postId]: change(prev[postId] ?? EMPTY_ENGAGEMENT) };
       saveEngagements(next);
       return next;
     });
+  };
+
+  const toggleReaction = (postId: string, kind: 'like' | 'star') => {
+    const [countKey, idsKey] =
+      kind === 'like'
+        ? (['likes', 'likedByUserIds'] as const)
+        : (['stars', 'starredByUserIds'] as const);
+    const flip = () =>
+      updateEngagement(postId, (cur) => {
+        const active = cur[idsKey].includes(actor.id);
+        return {
+          ...cur,
+          [countKey]: Math.max(0, cur[countKey] + (active ? -1 : 1)),
+          [idsKey]: active
+            ? cur[idsKey].filter((id) => id !== actor.id)
+            : [...cur[idsKey], actor.id],
+        };
+      });
+    flip();
     if (liveDbMode === 'api' && actor.role !== 'visitor') {
-      void apiToggleReaction(resolveReactionTargetType(postId), postId, 'like');
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbToggleReaction(
-        actor.id,
-        resolveReactionTargetType(postId),
-        postId,
-        'like',
-        willLike
-      );
+      saveRemote(apiToggleReaction(postId, kind), flip);
     }
   };
 
-  const toggleStarPost = (postId: string) => {
-    const curEng = engagements[postId];
-    const willStar = !(curEng?.starredByUserIds.includes(actor.id) ?? false);
-    setEngagements((prev) => {
-      const cur = prev[postId] ?? {
-        likes: 0,
-        stars: 0,
-        likedByUserIds: [],
-        starredByUserIds: [],
-        comments: [],
-      };
-      const hasStarred = cur.starredByUserIds.includes(actor.id);
-      const nextItem: PostEngagement = {
-        ...cur,
-        stars: Math.max(0, cur.stars + (hasStarred ? -1 : 1)),
-        starredByUserIds: hasStarred
-          ? cur.starredByUserIds.filter((id) => id !== actor.id)
-          : [...cur.starredByUserIds, actor.id],
-      };
-      const next = { ...prev, [postId]: nextItem };
-      saveEngagements(next);
-      return next;
-    });
-    if (liveDbMode === 'api' && actor.role !== 'visitor') {
-      void apiToggleReaction(resolveReactionTargetType(postId), postId, 'star');
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbToggleReaction(
-        actor.id,
-        resolveReactionTargetType(postId),
-        postId,
-        'star',
-        willStar
-      );
-    }
-  };
+  const toggleLikePost = (postId: string) => toggleReaction(postId, 'like');
+  const toggleStarPost = (postId: string) => toggleReaction(postId, 'star');
 
   const addCommentToPost = (postId: string, text: string) => {
-    if (!text.trim()) return;
-    setEngagements((prev) => {
-      const cur = prev[postId] ?? {
-        likes: 0,
-        stars: 0,
-        likedByUserIds: [],
-        starredByUserIds: [],
-        comments: [],
-      };
-      const nextItem: PostEngagement = {
-        ...cur,
-        comments: [
-          {
-            id: `cmt-${Date.now()}`,
-            authorName: actor.name,
-            authorRole: actor.role,
-            text: text.trim(),
-            createdAt: new Date().toISOString().slice(0, 10),
-          },
-          ...cur.comments,
-        ],
-      };
-      const next = { ...prev, [postId]: nextItem };
-      saveEngagements(next);
-      return next;
-    });
+    const body = text.trim();
+    if (!body) return;
+    const id = `cmt-${Date.now()}`;
+    updateEngagement(postId, (cur) => ({
+      ...cur,
+      comments: [
+        {
+          id,
+          authorName: actor.name,
+          authorRole: actor.role,
+          text: body,
+          createdAt: new Date().toISOString().slice(0, 10),
+        },
+        ...cur.comments,
+      ],
+    }));
     if (liveDbMode === 'api' && actor.role !== 'visitor') {
-      void apiAddComment(resolveReactionTargetType(postId), postId, text.trim());
-    } else if (isSupabaseConfigured && isUuid(actor.id)) {
-      void dbAddComment(
-        actor.id,
-        actor.name,
-        actor.role,
-        resolveReactionTargetType(postId),
-        postId,
-        text.trim()
+      saveRemote(apiAddComment(postId, body), () =>
+        updateEngagement(postId, (cur) => ({
+          ...cur,
+          comments: cur.comments.filter((c) => c.id !== id),
+        }))
       );
     }
   };
@@ -1229,16 +940,18 @@ export function App() {
     patch: ChapterCmsPatch
   ): Promise<{ ok: boolean; error?: string }> => {
     if (liveDbMode !== 'api') {
-      return { ok: false, error: 'Start the dynamic API server (`npm run server`) to save chapters to SQLite.' };
+      return { ok: false, error: 'Start the API server to save chapter edits.' };
     }
     const res = await apiUpdateChapter(chapterId, targetLang, patch);
-    if (!res.ok || !res.chapter) {
+    if (!res.ok || !res.override) {
       return { ok: false, error: res.error ?? 'Could not update chapter.' };
     }
+    const saved = res.override;
     if (targetLang === lang) {
-      setDynamicChapters((prev) =>
-        (prev ?? localizedChapters).map((c) => (c.id === chapterId ? res.chapter! : c))
-      );
+      setChapterOverrides((prev) => [
+        ...prev.filter((o) => o.chapterId !== saved.chapterId),
+        saved,
+      ]);
     }
     return { ok: true };
   };
@@ -1256,23 +969,21 @@ export function App() {
 
   const localizedTracks = useMemo(
     () =>
-      liveDbMode === 'api' && dynamicTracks && dynamicTracks.length > 0
-        ? dynamicTracks
-        : lang === 'bn' && bnBundle
-          ? TRACKS.map((t) => bnBundle.getLocalizedTrack(t, lang))
-          : TRACKS,
-    [liveDbMode, dynamicTracks, lang, bnBundle]
+      lang === 'bn' && bnBundle
+        ? TRACKS.map((t) => bnBundle.getLocalizedTrack(t, lang))
+        : TRACKS,
+    [lang, bnBundle]
   );
 
-  const localizedChapters = useMemo(
-    () =>
-      liveDbMode === 'api' && dynamicChapters && dynamicChapters.length > 0
-        ? dynamicChapters
-        : lang === 'bn' && bnBundle
-          ? ALL_CHAPTERS.map((c) => bnBundle.getLocalizedChapter(c, lang))
-          : ALL_CHAPTERS,
-    [liveDbMode, dynamicChapters, lang, bnBundle]
-  );
+  const localizedChapters = useMemo(() => {
+    const edits = new globalThis.Map(chapterOverrides.map((o) => [o.chapterId, o]));
+    return ALL_CHAPTERS.map((c) =>
+      applyChapterOverride(
+        lang === 'bn' && bnBundle ? bnBundle.getLocalizedChapter(c, lang) : c,
+        edits.get(c.id)
+      )
+    );
+  }, [chapterOverrides, lang, bnBundle]);
 
   const activeTrackMeta = useMemo(
     () =>
@@ -1367,14 +1078,14 @@ export function App() {
   function handleChangeFontSize(delta: number) {
     setProgress((prev) => ({
       ...prev,
-      fontSize: Math.max(12, Math.min(22, prev.fontSize + delta)),
+      fontSize: Math.max(11, Math.min(22, prev.fontSize + delta)),
     }));
   }
 
   function handleSetFontSize(next: number) {
     setProgress((prev) => ({
       ...prev,
-      fontSize: Math.max(12, Math.min(22, Math.round(next))),
+      fontSize: Math.max(11, Math.min(22, Math.round(next))),
     }));
   }
 
@@ -1398,6 +1109,65 @@ export function App() {
     setViewMode('proof');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  const isReading = viewMode === 'chapter' || viewMode === 'evo101';
+
+  // Reading reminder: after 5 min of reels/memes (commons, feed) with no reading, the collapsed book tree blinks.
+  const [nudgeBook, setNudgeBook] = useState(false);
+  const scrollTimeRef = useRef(0);
+  useEffect(() => {
+    if (isReading) {
+      scrollTimeRef.current = 0;
+      setNudgeBook(false);
+      return;
+    }
+    if (viewMode !== 'commons' && viewMode !== 'feed') return;
+    const TICK_MS = 5000;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      scrollTimeRef.current += TICK_MS;
+      if (scrollTimeRef.current >= 5 * 60 * 1000) setNudgeBook(true);
+    }, TICK_MS);
+    return () => window.clearInterval(id);
+  }, [viewMode, isReading]);
+  const clearBookNudge = () => {
+    scrollTimeRef.current = 0;
+    setNudgeBook(false);
+  };
+  /** Evolution 101 shown to the shared sidebar as if it were one more book. */
+  const evo101Book = useMemo(() => {
+    const isBn = lang === 'bn';
+    return {
+      meta: {
+        id: 'evo101',
+        volumeLabel: '101',
+        title: isBn ? 'বিবর্তন ১০১' : 'Evolution 101',
+        englishTitle: 'Evolution 101',
+        description: '',
+        badge: isBn ? 'শুরুর কোর্স' : 'Beginner course',
+      },
+      chapters: getEvo101Units(lang).map((u): TocChapter => ({
+        id: `evo101:${u.id}`,
+        trackId: 'evo101',
+        level: u.level,
+        number: Number(u.number),
+        shortTitle: u.shortTitle,
+        toc: [
+          ...u.sections.map((s, i) => ({
+            id: s.id,
+            anchorId: s.id,
+            tag: `${Number(u.number)}.${i + 1}`,
+            label: s.title,
+            kind: s.visual ? ('lab' as const) : ('section' as const),
+          })),
+          { id: 'evo101-words', anchorId: 'evo101-words', tag: 'Key', label: isBn ? 'মনে রাখার মতো' : 'Worth remembering', kind: 'concept' },
+          { id: 'evo101-check', anchorId: 'evo101-check', tag: 'Quiz', label: isBn ? 'নিজেকে যাচাই করো' : 'Check yourself', kind: 'quiz' },
+        ],
+      })),
+    };
+  }, [lang]);
+  /** Book counters must not include Evolution 101 lessons. */
+  const completedBookChapters = progress.completedChapters.filter((id) => !id.startsWith('evo101:'));
 
   function handleOpenEvo101(unitId = 'intro') {
     setEvo101Unit(unitId);
@@ -1514,9 +1284,18 @@ export function App() {
         toggleStarPost,
         addCommentToPost,
         getEngagement,
+        notifySyncError,
       }}
     >
       <LanguageContext.Provider value={{ lang, setLang, toggleLang }}>
+        {syncNotice && (
+          <div
+            role="alert"
+            className="fixed inset-x-4 bottom-20 z-[90] mx-auto max-w-md rounded-[10px] bg-[var(--inv-bg)] px-4 py-3 text-sm text-[var(--inv-ink)] shadow-lg"
+          >
+            {syncNotice}
+          </div>
+        )}
         <div
           className="min-h-screen flex flex-col"
           style={{
@@ -1567,8 +1346,6 @@ export function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             showProof={viewMode === 'proof'}
-            showOneZoom={showOneZoomModal}
-            onToggleOneZoom={() => setShowOneZoomModal((v) => !v)}
             depthMode={progress.depthMode ?? 'student'}
             onSetDepthMode={handleSetDepthMode}
             onOpenAccount={() => {
@@ -1588,26 +1365,35 @@ export function App() {
 
           <div className="flex min-w-0 flex-1">
             <SidebarToc
-              mode={viewMode === 'chapter' ? 'docked' : 'floating'}
-              activeTrackMeta={activeTrackMeta}
-              chapters={localizedChapters}
-              activeChapterId={activeChapter.id}
+              mode={isReading ? 'docked' : 'floating'}
+              activeTrackMeta={viewMode === 'evo101' ? evo101Book.meta : activeTrackMeta}
+              chapters={viewMode === 'evo101' ? evo101Book.chapters : localizedChapters}
+              activeChapterId={viewMode === 'evo101' ? `evo101:${evo101Unit}` : activeChapter.id}
+              onChapterPage={isReading}
+              remindToRead={nudgeBook}
               onSelectChapter={(chapterId) => {
                 setIsFloatingSidebarOpen(false);
+                if (chapterId.startsWith('evo101:')) {
+                  handleOpenEvo101(chapterId.slice('evo101:'.length));
+                  return;
+                }
                 handleSelectChapter(chapterId);
               }}
               completedChapters={progress.completedChapters}
               bookmarks={progress.bookmarks}
               quizScores={progress.quizScores}
-              isOpenDesktop={viewMode === 'chapter' ? isDesktopSidebarOpen : isFloatingSidebarOpen}
+              isOpenDesktop={isReading ? isDesktopSidebarOpen : isFloatingSidebarOpen}
               isOpenMobile={isMobileSidebarOpen}
-              onToggleMobile={() => setIsMobileSidebarOpen((o) => !o)}
+              onToggleMobile={() => {
+                clearBookNudge();
+                setIsMobileSidebarOpen((o) => !o);
+              }}
               onCloseMobile={() => setIsMobileSidebarOpen(false)}
-              onToggleDesktop={() =>
-                viewMode === 'chapter'
-                  ? setIsDesktopSidebarOpen((o) => !o)
-                  : setIsFloatingSidebarOpen((o) => !o)
-              }
+              onToggleDesktop={() => {
+                clearBookNudge();
+                if (isReading) setIsDesktopSidebarOpen((o) => !o);
+                else setIsFloatingSidebarOpen((o) => !o);
+              }}
               onGoHome={() => {
                 setIsFloatingSidebarOpen(false);
                 setViewMode('home');
@@ -1626,7 +1412,7 @@ export function App() {
                   tracks={localizedTracks}
                   chapters={localizedChapters}
                   activeChapter={activeChapter}
-                  completedChapters={progress.completedChapters}
+                  completedChapters={completedBookChapters}
                   onSelectChapter={handleSelectChapter}
                   onSelectTrack={handleSelectTrack}
                   onOpenBooks={() => {
@@ -1643,7 +1429,7 @@ export function App() {
                   onOpenProof={handleOpenProof}
                   onOpenEvo101={handleOpenEvo101}
                   onOpenTreeRoom={handleOpenTreeRoom}
-                  onOpenOneZoom={() => setShowOneZoomModal(true)}
+                  onOpenOneZoom={() => handleOpenTreeRoom('onezoom')}
                   onOpenCommons={handleOpenCommons}
                   onOpenGossip={handleOpenGossip}
                   onOpenBlogger={() => {
@@ -1654,15 +1440,15 @@ export function App() {
               ) : (
                 <Suspense
                   fallback={
-                    <div className="mx-auto max-w-[960px] px-6 py-12 text-center text-xs text-[var(--ink-muted)]">
-                      {lang === 'bn' ? 'অংশটি লোড হচ্ছে...' : 'Loading section...'}
-                    </div>
+                    <DnaLoader label={lang === 'bn' ? 'অংশটি লোড হচ্ছে...' : 'Loading section...'} />
                   }
                 >
                   {viewMode === 'evo101' ? (
                     <Evolution101View
-                      initialUnitId={evo101Unit}
-                      onSelectUnit={(id) => setEvo101Unit(id)}
+                      unitId={evo101Unit}
+                      onSelectUnit={handleOpenEvo101}
+                      completedChapters={progress.completedChapters}
+                      onToggleComplete={handleToggleComplete}
                       chapters={localizedChapters}
                       onGoHome={() => {
                         setViewMode('home');
@@ -1671,8 +1457,11 @@ export function App() {
                       onSelectChapter={handleSelectChapter}
                       onOpenTreeRoom={handleOpenTreeRoom}
                       onOpenProof={handleOpenProof}
-                      onOpenOneZoom={() => setShowOneZoomModal(true)}
-                      onOpenTeachLearn={handleOpenTeachLearn}
+                      onOpenOneZoom={() => handleOpenTreeRoom('onezoom')}
+                      onOpenBooks={() => {
+                        setViewMode('books');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                     />
                   ) : viewMode === 'treeroom' ? (
                     <TreeRoomView
@@ -1689,7 +1478,7 @@ export function App() {
                     <TeachLearnView
                       tracks={localizedTracks}
                       chapters={localizedChapters}
-                      completedChapters={progress.completedChapters}
+                      completedChapters={completedBookChapters}
                       onGoHome={() => {
                         setViewMode('home');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1731,6 +1520,7 @@ export function App() {
                       }}
                       onSelectTrack={handleSelectTrack}
                       onSelectChapter={handleSelectChapter}
+                      onOpenEvo101={handleOpenEvo101}
                     />
                   ) : viewMode === 'proof' ? (
                     <EvolutionProofView
@@ -1762,7 +1552,7 @@ export function App() {
                     <AuthPage
                       tracks={localizedTracks}
                       chapters={localizedChapters}
-                      completedChapters={progress.completedChapters}
+                      completedChapters={completedBookChapters}
                       onGoHome={() => {
                         setViewMode('home');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1874,7 +1664,7 @@ export function App() {
                       handle={activeProfileHandle || normalizeCleanHandle(actor.handle)}
                       tracks={localizedTracks}
                       chapters={localizedChapters}
-                      completedChapters={progress.completedChapters}
+                      completedChapters={completedBookChapters}
                       bookmarkedChapters={progress.bookmarks}
                       quizScores={progress.quizScores}
                       onGoHome={() => {
@@ -1946,7 +1736,7 @@ export function App() {
                       tracks={localizedTracks}
                       chapters={localizedChapters}
                       activeChapterId={activeChapter.id}
-                      completedChapters={progress.completedChapters}
+                      completedChapters={completedBookChapters}
                       onSelectChapter={handleSelectChapter}
                       onClose={() => setViewMode('chapter')}
                       onOpenProof={() => handleOpenProof('stage0')}
@@ -1995,7 +1785,7 @@ export function App() {
               setViewMode('blog');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            onOpenOneZoom={() => setShowOneZoomModal(true)}
+            onOpenOneZoom={() => handleOpenTreeRoom('onezoom')}
           />
           <MobileBottomNav
             tracks={localizedTracks}
@@ -2031,8 +1821,6 @@ export function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             showProof={viewMode === 'proof'}
-            showOneZoom={showOneZoomModal}
-            onToggleOneZoom={() => setShowOneZoomModal((v) => !v)}
             onOpenBlogger={() => {
               setViewMode('blogger');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2042,12 +1830,6 @@ export function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
-          {showOneZoomModal && (
-            <OneZoomExplorer
-              variant="modal"
-              onClose={() => setShowOneZoomModal(false)}
-            />
-          )}
         </div>
       </LanguageContext.Provider>
     </AuthContext.Provider>

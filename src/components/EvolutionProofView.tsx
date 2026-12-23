@@ -7,15 +7,14 @@ import {
   Dna,
   ExternalLink,
   FlaskConical,
-  HelpCircle,
   Search,
-  ShieldAlert,
   ShieldCheck,
   Shuffle,
 } from 'lucide-react';
 import { getEvolutionProof, getGlossary, getStage0Lessons } from '../content/loader';
 import { useLanguage } from '../context/LanguageContext';
 import { CollapsibleDropdown } from './CollapsibleDropdown';
+import { MythBuster } from './MythBuster';
 import { SimulationSelect, SimulationSegmentedMenu } from './labs/SimulationTemplate';
 import { YouTubeEmbed } from './YouTubeEmbed';
 import { AntibioticResistanceLab } from './labs/evolution/AntibioticResistanceLab';
@@ -586,189 +585,7 @@ export function EvolutionProofView({
       {/* ============================================================
           TAB 4: TOP 10 MYTHS DEBUNKED
          ============================================================ */}
-      {tab === 'myths' && (
-        <section className="space-y-4">
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border p-4"
-            style={{
-              backgroundColor: 'var(--accent-amber-soft)',
-              borderColor: 'rgba(217, 119, 6, 0.35)',
-            }}
-          >
-            <div className="flex items-start gap-2.5">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-amber)]" strokeWidth={1.8} />
-              <div className="space-y-0.5">
-                <div className="font-display text-sm sm:text-base font-medium text-[var(--ink-primary)]">
-                  {isBn ? 'বিবর্তন মিথ বাস্টার (১০টি প্রচলিত ভুল ধারণা)' : 'Evolution Myth Busters (10 Common Misconceptions)'}
-                </div>
-                <p className="text-xs text-[var(--ink-secondary)]">
-                  {isBn
-                    ? 'প্রতিটি প্রচলিত মিথের বিপরীতে সরাসরি বৈজ্ঞানিক প্রমাণ ও পরীক্ষা নিচে দেওয়া হলো।'
-                    : 'Each misconception is paired directly with peer-reviewed evidence and interactive simulations.'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {myths.map((item, idx) => (
-            <article
-              key={item.id}
-              className="surface-card rounded-[16px] border border-[var(--accent-amber)]/35 p-5 space-y-3"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1 rounded border border-[var(--semantic-neg)]/30 bg-[var(--semantic-neg)]/10 px-2 py-0.5 font-code text-[10.5px] font-medium text-[var(--semantic-neg)]">
-                    <HelpCircle className="h-3 w-3" />
-                    {isBn ? `ভুল ধারণা #${idx + 1}` : `Common Myth #${idx + 1}`}
-                  </span>
-                  <h2 className="font-display text-lg text-[var(--ink-primary)]">
-                    &ldquo;{item.myth}&rdquo;
-                  </h2>
-                </div>
-              </div>
-
-              <div className="rounded-[10px] border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 text-xs font-medium leading-relaxed text-[var(--accent-ink)]">
-                <strong className="mr-1">
-                  {isBn ? 'বৈজ্ঞানিক বাস্তবতা:' : 'Reality:'}
-                </strong>
-                {item.shortAnswer}
-              </div>
-
-              <p className="prose-reading text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {item.evidenceStory}
-              </p>
-
-              {item.photo && (
-                <figure className="rounded-[12px] border border-[var(--hairline)] overflow-hidden bg-[var(--bg-raised)]">
-                  <img
-                    src={item.photo.src}
-                    alt={item.photo.alt}
-                    loading="lazy"
-                    className="w-full max-h-[300px] object-cover"
-                  />
-                  <figcaption className="p-3 space-y-1 border-t border-[var(--hairline)]">
-                    <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {item.photo.caption}
-                    </p>
-                    <p className="text-[11px] text-[var(--ink-muted)]">
-                      {item.photo.credit}
-                    </p>
-                  </figcaption>
-                </figure>
-              )}
-
-              {item.realLifeExamples && item.realLifeExamples.length > 0 && (
-                <div className="space-y-2 pt-1">
-                  <div className="font-display text-sm font-medium text-[var(--ink-primary)]">
-                    {isBn ? 'দৈনন্দিন জীবনে বিবর্তনের ৪টি বাস্তব উদাহরণ' : 'Four Real-Life Examples'}
-                  </div>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {item.realLifeExamples.map((ex) => (
-                      <div
-                        key={ex.title}
-                        className="surface-tonal rounded-[10px] border border-[var(--hairline)] p-3 space-y-1.5"
-                      >
-                        <div className="font-code text-[10.5px] font-medium text-[var(--accent-ink)]">
-                          {ex.domain}
-                        </div>
-                        <div className="font-display text-sm font-medium text-[var(--ink-primary)]">
-                          {ex.title}
-                        </div>
-                        <p className="prose-reading text-xs leading-relaxed text-[var(--ink-secondary)]">
-                          {ex.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {item.id === 'monkeys-still-here' && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setTab('experiments')}
-                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                  >
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    <span>
-                      {isBn
-                        ? 'প্রাইমেট বিবর্তন বৃক্ষ সিমুলেশন চালাও'
-                        : 'Run Interactive Primate Family Tree Simulation'}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {item.id === 'never-observed' && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setTab('experiments')}
-                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                  >
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    <span>
-                      {isBn
-                        ? '৭৫,০০০ প্রজন্মের LTEE পরীক্ষা চালাও'
-                        : 'Run 75,000-Generation LTEE Lab'}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {item.id === 'does-not-affect-daily-life' && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setTab('experiments')}
-                    className="btn-transition inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                  >
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    <span>
-                      {isBn
-                        ? 'অ্যান্টিবায়োটিক প্রতিরোধ সিমুলেশন চালাও'
-                        : 'Run Antibiotic Resistance Simulation'}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-[var(--hairline)]">
-                <CollapsibleDropdown
-                  compact
-                  label="References"
-                  countLabel={String(item.citations.length)}
-                >
-                  <div className="space-y-1.5">
-                    {item.citations.map((cit) => (
-                      <div key={cit.num} className="text-[11px] text-[var(--ink-secondary)]">
-                        <span className="font-code font-medium text-[var(--accent-ink)] mr-1.5">
-                          [{cit.num}]
-                        </span>
-                        <a
-                          href={cit.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[var(--accent-ink)] underline"
-                        >
-                          {cit.text}
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                </CollapsibleDropdown>
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
+      {tab === 'myths' && <MythBuster myths={myths} onOpenLab={() => setTab('experiments')} />}
 
       {/* ============================================================
           TAB 5: ZERO-JARGON BILINGUAL GLOSSARY

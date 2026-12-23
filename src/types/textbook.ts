@@ -200,7 +200,6 @@ export interface UserAccount {
   interests?: string[];
   preferredLang?: Language;
   email: string;
-  password: string;
   role: 'member' | 'blogger' | 'admin';
   createdAt: string;
 }

@@ -10,13 +10,15 @@ import lteeEn from '../../content/en/ltee-experiment.json';
 import lteeBn from '../../content/bn/ltee-experiment.json';
 import berkeleyEn from '../../content/en/berkeley-structure.json';
 import berkeleyBn from '../../content/bn/berkeley-structure.json';
+import evo101En from '../../content/en/evo101-course.json';
+import evo101Bn from '../../content/bn/evo101-course.json';
 import socialFeedEn from '../../content/en/social-feed.json';
 import socialFeedBn from '../../content/bn/social-feed.json';
 import memeCommonsEn from '../../content/en/meme-commons.json';
 import memeCommonsBn from '../../content/bn/meme-commons.json';
 import neanderthal3dEn from '../../content/en/neanderthal-3d.json';
 import neanderthal3dBn from '../../content/bn/neanderthal-3d.json';
-import type { Language } from '../types/textbook';
+import type { ChapterData, Language } from '../types/textbook';
 
 export interface CitationRef {
   num: number;
@@ -60,6 +62,10 @@ export interface MythRealLifeExample {
 export interface EvolutionMyth {
   id: string;
   myth: string;
+  /** Diagram id from src/components/diagrams. */
+  visual: string;
+  tryIt: string;
+  check: Evo101Check;
   shortAnswer: string;
   evidenceStory: string;
   photo?: MythPhoto;
@@ -147,19 +153,44 @@ export interface LteeExperimentData {
   citations: CitationRef[];
 }
 
-export interface Evo101Topic {
+export interface OpenPhoto {
+  src: string;
+  alt: string;
+  caption: string;
+  author: string;
+  license: string;
+  url: string;
+}
+
+export interface Evo101Section {
+  id: string;
   title: string;
-  detail: string;
+  body: string[];
+  /** Diagram id from src/components/diagrams. */
+  visual?: string;
+}
+
+export interface Evo101Check {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
 }
 
 export interface Evo101Unit {
   id: string;
   number: string;
+  level: ChapterData['level'];
+  minutes: number;
+  shortTitle: string;
   title: string;
   subtitle: string;
   summary: string;
   keyIdea: string;
-  topics: Evo101Topic[];
+  sections: Evo101Section[];
+  keyWords: Array<{ term: string; meaning: string }>;
+  check: Evo101Check[];
+  photo?: OpenPhoto;
   chapterIds: string[];
   labTarget: 'home' | 'primate' | 'ltee' | 'antibiotic' | 'typo' | 'onezoom' | 'bioinfo';
   citations: CitationRef[];
@@ -211,7 +242,6 @@ export interface DiggingDataActivity {
 }
 
 export interface BerkeleyStructureData {
-  evo101Units: Evo101Unit[];
   treeRoom: {
     primerSteps: TreePrimerStep[];
     misinterpretations: TreeMisinterpretation[];
@@ -340,12 +370,12 @@ export function getEvolutionProof(lang: Language): {
         ...item,
         citations: citByPillar.get(item.id) ?? [],
       })),
-      myths: (proofBn.myths as Array<Omit<EvolutionMyth, 'citations'>>).map((item) => {
-        const enItem = enMythById.get(item.id);
+      myths: (proofBn.myths as Array<Omit<EvolutionMyth, 'citations' | 'visual' | 'check'> & { check: Omit<Evo101Check, 'answer'> }>).map((item) => {
+        const enItem = enMythById.get(item.id)!;
         return {
+          ...enItem,
           ...item,
-          photo: item.photo ?? enItem?.photo,
-          citations: enItem?.citations ?? [],
+          check: { ...enItem.check, ...item.check },
         };
       }),
     };
@@ -398,19 +428,26 @@ export function getLteeData(lang: Language): LteeExperimentData {
   };
 }
 
-export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
-  // Always keep academic citations in original English from content/en/berkeley-structure.json.
-  const citationsByUnit = new globalThis.Map(
-    berkeleyEn.evo101Units.map((u) => [u.id, u.citations as CitationRef[]])
-  );
+const EVO101_EN = evo101En.units as Evo101Unit[];
+/** The Bangla file holds text only. Ids, diagrams, answers and citations come from the English one. */
+const EVO101_BN: Evo101Unit[] = EVO101_EN.map((unit, i) => {
+  const bn = evo101Bn.units[i];
+  return {
+    ...unit,
+    ...bn,
+    sections: unit.sections.map((s, k) => ({ ...s, ...bn.sections[k] })),
+    check: unit.check.map((c, k) => ({ ...c, ...bn.check[k] })),
+    photo: unit.photo && { ...unit.photo, ...('photo' in bn ? bn.photo : {}) },
+  };
+});
 
+export function getEvo101Units(lang: Language): Evo101Unit[] {
+  return lang === 'bn' ? EVO101_BN : EVO101_EN;
+}
+
+export function getBerkeleyStructure(lang: Language): BerkeleyStructureData {
   if (lang === 'bn') {
     return {
-      evo101Units: berkeleyBn.evo101Units.map((u) => ({
-        ...u,
-        labTarget: u.labTarget as Evo101Unit['labTarget'],
-        citations: citationsByUnit.get(u.id) ?? [],
-      })),
       treeRoom: berkeleyBn.treeRoom as BerkeleyStructureData['treeRoom'],
       teachLearn: berkeleyBn.teachLearn as BerkeleyStructureData['teachLearn'],
     };

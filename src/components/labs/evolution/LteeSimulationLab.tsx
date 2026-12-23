@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useInViewport } from '../../../hooks/useInViewport';
 import {
   Calendar,
   ChevronRight,
@@ -52,6 +53,7 @@ const REPLAY_WELL_RESULTS: Record<string, Array<'cit+' | 'cit-' | 'coexist'>> = 
 export function LteeSimulationLab() {
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const data = getLteeData(lang);
 
   const [gen, setGen] = useState<number>(31500);
@@ -65,7 +67,7 @@ export function LteeSimulationLab() {
   const [showDeepMechanism, setShowDeepMechanism] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const id = window.setInterval(() => {
       setAnimTick((t) => (t + 1) % 360);
       setGen((prev) => {
@@ -77,7 +79,7 @@ export function LteeSimulationLab() {
       });
     }, 95);
     return () => window.clearInterval(id);
-  }, [isPlaying, speedMult]);
+  }, [isPlaying, isInView, speedMult]);
 
   const meanFitness = computeMeanFitness(gen);
   const cellScale = computeCellScale(gen);
@@ -132,6 +134,7 @@ export function LteeSimulationLab() {
   const dropPhase = (animTick % 24) / 24;
 
   return (
+    <div ref={viewRef}>
     <SimulationWindow
       bare
       eyebrow={
@@ -1188,5 +1191,6 @@ export function LteeSimulationLab() {
         </div>
       </div>
     </SimulationWindow>
+    </div>
   );
 }

@@ -12,7 +12,7 @@ from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
-from app.config import settings
+from app.config import DEV_JWT_SECRET, settings
 from app.core.supabase_auth import decode_supabase_jwt, validate_security_settings
 from app.db.postgres import Base, create_pg_engine, create_session_factory
 from app.main import create_app
@@ -28,7 +28,6 @@ from app.models.pg_models import (
 )
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT = BACKEND_DIR.parent
 MIGRATION_FILE = BACKEND_DIR / "alembic" / "versions" / "0001_phase1_foundation.py"
 
 
@@ -175,12 +174,6 @@ def test_migration_sql_contains_phase1_schema_triggers_and_rls(capsys) -> None:
     assert "CREATE POLICY blog_posts_author_edit_draft_or_revision ON public.blog_posts" in sql
     assert "AND status IN ('draft', 'pending', 'revision_requested')" in sql
     assert "CREATE POLICY blog_posts_reviewer_admin_update ON public.blog_posts" in sql
-
-
-def test_legacy_files_not_deleted_prematurely() -> None:
-    """Legacy MongoDB and server/ files must remain until Phase 6 cutover."""
-    assert (BACKEND_DIR / "app" / "db" / "mongo.py").is_file()
-    assert (REPO_ROOT / "server").is_dir()
 
 
 def test_profile_onboarding_crud_and_duplicate_handle(pg_env) -> None:
@@ -499,8 +492,6 @@ def test_chapter_overrides_admin_only(pg_env) -> None:
 
 
 def test_production_guardrails_cors_and_demo(monkeypatch: pytest.MonkeyPatch) -> None:
-    import mongomock
-
     monkeypatch.setattr(settings, "app_env", "production")
     monkeypatch.setattr(settings, "cors_origins", "*")
     with pytest.raises(ValueError, match="CORS_ORIGINS"):
@@ -508,9 +499,30 @@ def test_production_guardrails_cors_and_demo(monkeypatch: pytest.MonkeyPatch) ->
 
     # With explicit CORS origin, /api/auth/demo is still disabled in production
     monkeypatch.setattr(settings, "cors_origins", "https://howlifeevolves.org")
+    for weak in (DEV_JWT_SECRET, "short"):
+        monkeypatch.setattr(settings, "jwt_secret", weak)
+        with pytest.raises(ValueError, match="JWT_SECRET"):
+            validate_security_settings()
+    monkeypatch.setattr(settings, "jwt_secret", "a-private-test-secret-that-is-long-enough")
     validate_security_settings()
-    mock_db = mongomock.MongoClient()["test_prod_guard"]
-    app = create_app(db_override=mock_db, seed_on_startup=False)
+    app = create_app(seed_on_startup=False)
     with TestClient(app) as client:
         res = client.post("/api/auth/demo", json={"role": "admin"})
         assert res.status_code == 403
+
+
+def test_static_site_page_addresses(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images" / "a.txt").write_text("a")
+    (tmp_path / "index.html").write_text("app")
+    (tmp_path / "404.html").write_text("github pages redirect")
+    monkeypatch.setattr(settings, "serve_static_dist", True)
+    monkeypatch.setattr(settings, "static_dist_dir", str(tmp_path))
+    with TestClient(create_app(seed_on_startup=False)) as client:
+        assert client.get("/").text == "app"
+        res = client.get("/u/some.reader", follow_redirects=False)
+        assert (res.status_code, res.headers["location"]) == (302, "/?route=u%2Fsome.reader")
+        assert client.get("/u/some.reader").text == "app"
+        assert client.get("/images/a.txt").text == "a"
+        for missing in ("/images/none.jpg", "/books/none.webp", "/api/none"):
+            assert client.get(missing).status_code == 404, missing

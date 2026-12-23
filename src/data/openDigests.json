@@ -1,0 +1,430 @@
+[
+  {
+    "id": "elife-digest-73767",
+    "date": "2026-12-21",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-73767.jpg",
+    "coverCaptionEn": "How the frequency of a genetic variation that allowed humans to eat dairy geographically varies based on the newly developed model by Muktupavela et al. Image credit: Rasa Muktupavela (CC BY 4.0) Resized.",
+    "coverCaptionBn": "নতুন মডেল অনুযায়ী দুধ হজমের জিনরূপ কোথায় কত ছিল। Image credit: Rasa Muktupavela (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "Evolving through time and space",
+    "titleBn": "দুধ হজমের জিন কোথা থেকে ছড়াল",
+    "excerpt": "Many adults can drink milk thanks to one spreading gene variant. Ancient DNA shows where it may have started.",
+    "excerptBn": "একটা জিনরূপের কারণে অনেক বড় মানুষ দুধ হজম করতে পারেন। প্রাচীন ডিএনএ দেখাচ্ছে সেটা কোথা থেকে শুরু হয়ে থাকতে পারে।",
+    "paragraphs": [
+      "Analyzing the genomes of our ancient ancestors can reveal how certain traits spread through the human population over the course of evolution. Mutations that make individuals better equipped to survive their environment are more likely to be passed on to the next generation and become more common. For example, a genetic variant that enables adult people to digest sugars in dairy products has become more common in humans over time. Yet evolution does not only happen across time: it transverses space as well.",
+      "Modeling the geographic spread of such genetic mutations is challenging using existing methods. To overcome this, Muktupavela et al. developed a new computational method that uses modern and ancient human genomes to study the evolution of specific genetic variants across space and time. The tool can determine where certain variants first emerged, how quickly they spread across geographic areas, and how rapidly they became prevalent in human populations.",
+      "Muktupavela et al. applied their new method, which was based on a previously published framework, to track the spread of two common genetic variations that have previously been reported to be subject to natural selection: one that allows adult humans to digest dairy products, and another associated with skin pigmentation. They found that the mutation that enabled dairy consumption originated around what is now southwestern Russia or eastern Ukraine. The variation then spread westward, becoming increasingly more common over the course of the Holocene.",
+      "The mutation related to skin pigmentation emerged further south than the dairy-related variation, and then also spread westward. Massive human migrations during the Neolithic and Bronze Age eras may have helped disperse both variants.",
+      "The model developed by Muktupavela et al. could help scientists track the geographic spread of other genetic variants in human populations, as well as provide new insights into how humans adapt to changing environmental conditions. Incorporating major events into the model, like mass migrations or glacial retreats, may lead to even more insights."
+    ],
+    "paragraphsBn": [
+      "প্রাচীন মানুষের জিনোম পড়ে জানা যায়, সময়ের সঙ্গে কোন বৈশিষ্ট্য কীভাবে ছড়িয়েছে। যেমন, বড় বয়সেও দুধের চিনি হজম করার জিনরূপটা মানুষের মধ্যে ক্রমে বেড়েছে। কিন্তু বিবর্তন শুধু সময়ে ঘটে না, জায়গা জুড়েও ঘটে।",
+      "মুক্তুপাভেলা ও তাঁর সহকর্মীরা একটা নতুন গাণিতিক পদ্ধতি বানিয়েছেন। আধুনিক আর প্রাচীন মানুষের জিনোম মিলিয়ে এটা হিসাব করে, একটা জিনরূপ প্রথম কোথায় দেখা দিয়েছিল, কত দ্রুত ছড়িয়েছে আর কত তাড়াতাড়ি সাধারণ হয়ে উঠেছে।",
+      "দুধ হজমের জিনরূপটার শুরু তাঁরা পেয়েছেন আজকের দক্ষিণ-পশ্চিম রাশিয়া বা পূর্ব ইউক্রেনের আশপাশে। সেখান থেকে তা পশ্চিমে ছড়ায়। গায়ের রঙের সঙ্গে যুক্ত আরেকটা জিনরূপ শুরু হয় আরও দক্ষিণে, পরে সেটাও পশ্চিমে যায়। নব্যপ্রস্তর ও ব্রোঞ্জ যুগের বড় বড় অভিবাসন হয়তো দুটোকেই ছড়াতে সাহায্য করেছে।",
+      "এই মডেল দিয়ে অন্য জিনরূপের যাত্রাপথও খোঁজা যাবে। গণ-অভিবাসন বা হিমবাহ সরে যাওয়ার মতো ঘটনা যোগ করলে ছবিটা আরও পরিষ্কার হতে পারে।"
+    ],
+    "references": [
+      "Rasa A Muktupavela, Martin Petr ... Fernando Racimo (2022). Modeling the spatiotemporal spread of beneficial alleles using ancient genomes. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.73767"
+    ],
+    "relatedChapterId": "evo-ch1",
+    "relatedLabel": "How gene variants spread",
+    "relatedLabelBn": "জিনরূপ কীভাবে ছড়ায়",
+    "tags": [
+      "Ancient DNA",
+      "Human evolution"
+    ],
+    "tagsBn": [
+      "প্রাচীন ডিএনএ",
+      "মানব বিবর্তন"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/73767",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Muktupavela et al."
+    }
+  },
+  {
+    "id": "elife-digest-76911",
+    "date": "2026-12-20",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-76911.jpg",
+    "coverCaptionEn": "Mammals that independently lost their hair, clockwise from top left: orca, African elephant, white rhinoceros, naked mole rat. Image credit: Amanda Kowalczyk, with images by Magda Ehlers, Jacqueline Schmid, Casey Allen and Trisha Shears (CC BY 4.0) Resized.",
+    "coverCaptionBn": "আলাদাভাবে লোম হারানো স্তন্যপায়ী: ওরকা, আফ্রিকান হাতি, সাদা গন্ডার ও নেকেড মোল র‍্যাট। Image credit: Amanda Kowalczyk, with images by Magda Ehlers, Jacqueline Schmid, Casey Allen and Trisha Shears (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "A genetic hair loss formula",
+    "titleBn": "লোম হারানোর জিনগত সূত্র",
+    "excerpt": "Whales, elephants, naked mole-rats and humans lost their hair separately. Did the same genes change each time?",
+    "excerptBn": "তিমি, হাতি, নেকেড মোল র‍্যাট আর মানুষ আলাদা আলাদাভাবে লোম হারিয়েছে। প্রতিবার কি একই জিন বদলেছে?",
+    "paragraphs": [
+      "Whales, elephants, humans, and naked mole-rats all share a somewhat rare trait for mammals: their bodies are covered with little to no hair. The common ancestors of each of these species are considerably hairier which must mean that hairlessness evolved multiple times independently. When distantly related species evolve similar traits, it can be interpreted as a certain aspect of their evolution repeating itself. This process is called ‘convergent evolution’ and may provide insights about how different species were able to arrive at the same outcome. One possibility is that they have undergone similar genetic changes such as turning on or off key genes that play a role in the trait’s development.",
+      "Kowalczyk et al. set out to identify what genetic changes may have contributed to the convergent evolution of hairlessness in unrelated species of mammals. By looking at the genomes of 62 mammalian species, they hoped to link specific genomic elements to the origins of the hairless trait. The genetic sequences under investigation included nearly 20,000 genes that encode information about how to make proteins, as well as 350,000 regulatory sequences composed of non-coding DNA, which specify when and how genes are activated. This marks the first time genetic mechanisms behind various hair traits have been studied in such a diverse group of mammals.",
+      "Using a computational approach, Kowalczyk et al. identified parts of the genome that have evolved similarly in mammalian species that have lost their hair. They found that genes and regulatory sequences, that had been previously associated with hair growth, accumulated mutations at significantly different rates in hairless versus hairy mammals. This indicates that these regions associated hair growth are also related to evolution of hairlessness. This includes several genes that encode keratin proteins, the main material that makes up hair. The team also reported an increased rate of evolution in genes and regulatory sequences that were not previously known to be involved in hair growth or hairlessness in mammals. Together these results suggest that a specific set of genetic changes have occurred several times in different mammalian lineages to drive the evolution of hairlessness in unrelated species.",
+      "Kowalczyk et al. describe the parts of the genome that may be involved in controlling hair growth. Once their findings are validated, they could be used to develop treatments for hair loss in humans. Additionally, their computational approach could be applied to other examples of convergent evolution where genomic data is available, allowing scientists to better understand how the same traits evolve in different species."
+    ],
+    "paragraphsBn": [
+      "তিমি, হাতি, মানুষ আর নেকেড মোল র‍্যাটের মধ্যে একটা মিল আছে, যা স্তন্যপায়ীদের মধ্যে বিরল: গায়ে লোম নেই বললেই চলে। অথচ তাদের পূর্বপুরুষেরা ছিল অনেক লোমশ। মানে লোম হারানোর ঘটনা আলাদা আলাদাভাবে কয়েকবার ঘটেছে। দূরের আত্মীয়দের মধ্যে এভাবে একই বৈশিষ্ট্য এলে তাকে বলে অভিসারী বিবর্তন।",
+      "কোওয়ালচিক ও তাঁর সহকর্মীরা জানতে চেয়েছিলেন, এই লোমহীনতার পেছনে কোন জিনগত বদল আছে। তাঁরা ৬২টা স্তন্যপায়ী প্রজাতির জিনোম মেলান। এর মধ্যে ছিল প্রায় ২০,০০০ প্রোটিন তৈরির জিন, আর ৩,৫০,০০০ নিয়ন্ত্রক অংশ, যেগুলো ঠিক করে জিন কখন কীভাবে চালু হবে।",
+      "দেখা গেল, লোম গজানোর সঙ্গে যুক্ত জিন ও নিয়ন্ত্রক অংশে লোমশ আর লোমহীন প্রাণীর মিউটেশনের হার আলাদা। এর মধ্যে কেরাটিন তৈরির কয়েকটা জিনও আছে, যা দিয়ে লোম তৈরি। এমন কিছু জিনেও বদলের হার বেশি পাওয়া গেছে, যেগুলোর সঙ্গে লোমের সম্পর্ক আগে জানা ছিল না। গবেষকদের মতে, নানা শাখায় একই ধরনের জিনগত বদল বারবার ঘটেছে।",
+      "ফল আরও যাচাই হলে এ থেকে মানুষের চুল পড়ার চিকিৎসার পথ মিলতে পারে। একই পদ্ধতি অন্য অভিসারী বৈশিষ্ট্যের বেলাতেও কাজে লাগানো যাবে।"
+    ],
+    "references": [
+      "Amanda Kowalczyk, Maria Chikina, Nathan Clark (2022). Complementary evolution of coding and noncoding sequence underlies mammalian hairlessness. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.76911"
+    ],
+    "relatedChapterId": "bioinfo-ch7",
+    "relatedLabel": "Phylogenetic trees",
+    "relatedLabelBn": "ফাইলোজেনেটিক ট্রি",
+    "tags": [
+      "Convergent evolution",
+      "Mammals"
+    ],
+    "tagsBn": [
+      "অভিসারী বিবর্তন",
+      "স্তন্যপায়ী"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/76911",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Kowalczyk et al."
+    }
+  },
+  {
+    "id": "elife-digest-81405",
+    "date": "2026-12-19",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-81405.jpg",
+    "coverCaptionEn": "Galapagos ghost hagfish. Image credit: Timothy Winegard (CC BY 4.0) Resized.",
+    "coverCaptionBn": "গালাপাগোসের ঘোস্ট হ্যাগফিশ। Image credit: Timothy Winegard (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "How hagfish slime evolved",
+    "titleBn": "হ্যাগফিশের পিচ্ছিল অস্ত্র এল কোথা থেকে",
+    "excerpt": "Hagfish choke attackers with slime. New work suggests the trick began in ordinary injured skin.",
+    "excerptBn": "হ্যাগফিশ আঠালো স্লাইম দিয়ে শিকারির দম আটকে দেয়। নতুন গবেষণা বলছে, কৌশলটার শুরু সাধারণ আহত চামড়ায়।",
+    "paragraphs": [
+      "Hagfishes are deep-sea animals, and they represent one of the oldest living relatives of animals with backbones. To defend themselves against predators, they produce a remarkable slime that is reinforced with fibers and can clog a predator’s gills, thwarting the attack. The slime deploys in less than half a second, exuding from specialized glands on the hagfish’s body and expanding up to 10,000 times its ejected volume. The defensive slime is highly dilute, consisting mostly of sea water, with low concentrations of mucus and strong, silk-like threads that are approximately 20 centimeters long. Where and how hagfish slime evolved remains a mystery.",
+      "Zeng et al. set out to answer where on the hagfish’s body the slime glands originated, and how they may have evolved. First, Zeng et al. examined hagfishes and found that cells in the surface layer of their skin (the epidermis) produce threads roughly two millimeters in length that are released when the hagfish’s skin is damaged. These threads mix with the mucus that is produced by ruptured skin cells to form a slime that likely adheres to predators’ mouths. This slime could be a precursor of the slime produced by the specialized glands. To test this hypothesis, Zeng et al. analyzed which genes are turned on and off both in the hagfishes’ skin and in their slime glands. The patterns they found are consistent with the slime glands originating from the epidermis.",
+      "Based on these results, Zeng et al. propose that ancient hagfishes first evolved the ability to produce slime with anti-predator effects when their skin was damaged in attacks. Over time, hagfishes that could produce and store more slime and eject it actively into a predator’s mouth likely had a better chance of surviving. This advantage may have led to the appearance of increasingly specialized glands that could carry out these functions.",
+      "The findings of Zeng et al. will be of interest to evolutionary biologists, marine biologists, and those studying the ecology of predator-prey interactions. Because of its unique material properties, hagfish slime is also of interest to biophysicists, bioengineers and those engaged in biomimetic research. The origin of hagfish slime glands is an interesting example of how a new trait evolved, and may provide insight into the evolution of other adaptive traits."
+    ],
+    "paragraphsBn": [
+      "হ্যাগফিশ গভীর সাগরের প্রাণী, মেরুদণ্ডী প্রাণীদের সবচেয়ে পুরোনো জীবিত আত্মীয়দের একজন। শিকারি কামড় দিলে সে আধা সেকেন্ডেরও কম সময়ে আঁশ মেশানো স্লাইম ছাড়ে, যা ফুলে ১০,০০০ গুণ পর্যন্ত হয় আর শিকারির ফুলকা আটকে দেয়। এতে বেশির ভাগই সাগরের পানি, সঙ্গে সামান্য মিউকাস আর প্রায় ২০ সেন্টিমিটার লম্বা রেশমের মতো শক্ত সুতা।",
+      "জেং ও তাঁর সহকর্মীরা খুঁজেছেন, স্লাইম গ্রন্থির শুরু কোথায়। তাঁরা দেখেন, হ্যাগফিশের চামড়ার ওপরের স্তরের কোষও প্রায় দুই মিলিমিটার লম্বা সুতা বানায়, আর চামড়া কাটলে সেগুলো বেরিয়ে আসে। ফাটা কোষের মিউকাসের সঙ্গে মিশে সেটা এক ধরনের স্লাইম হয়, যা সম্ভবত শিকারির মুখে লেগে থাকে। চামড়া আর স্লাইম গ্রন্থিতে কোন জিন চালু, তা মিলিয়েও ইঙ্গিত মেলে যে গ্রন্থির উৎপত্তি চামড়া থেকেই।",
+      "গবেষকদের ধারণা, প্রাচীন হ্যাগফিশ প্রথমে আহত চামড়া থেকে এমন স্লাইম ছাড়তে শুরু করে। যারা বেশি স্লাইম জমাতে আর শিকারির মুখে ছুড়তে পারত, তাদের বাঁচার সম্ভাবনা বেশি ছিল। এভাবেই ধীরে ধীরে বিশেষ গ্রন্থি তৈরি হয়ে থাকতে পারে।",
+      "নতুন বৈশিষ্ট্য কীভাবে আসে, তার একটা চমৎকার উদাহরণ এটা। অদ্ভুত গুণের কারণে এই স্লাইম নিয়ে প্রকৌশলীদেরও আগ্রহ আছে।"
+    ],
+    "references": [
+      "Yu Zeng, David C Plachetzki ... Douglas Fudge (2023). Epidermal threads reveal the origin of hagfish slime. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.81405"
+    ],
+    "relatedChapterId": "evo-ch5",
+    "relatedLabel": "Primate & human evolution",
+    "relatedLabelBn": "প্রাইমেট ও মানব বিবর্তন",
+    "tags": [
+      "New traits",
+      "Deep sea"
+    ],
+    "tagsBn": [
+      "নতুন বৈশিষ্ট্য",
+      "গভীর সাগর"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/81405",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Zeng et al."
+    }
+  },
+  {
+    "id": "elife-digest-83761",
+    "date": "2026-12-18",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-83761.jpg",
+    "coverCaptionEn": "An orb-weaver spider from India. Image credit: Dr Kartik Sunagar (CC BY 4.0) Resized.",
+    "coverCaptionBn": "ভারতের একটা জালবোনা মাকড়সা। Image credit: Dr Kartik Sunagar (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "Where did spiders get their venom?",
+    "titleBn": "মাকড়সা বিষ পেল কোথা থেকে",
+    "excerpt": "Almost all spider toxins trace back to a single ancestral molecule about 375 million years old.",
+    "excerptBn": "মাকড়সার প্রায় সব বিষের শুরু একটামাত্র অণু থেকে, প্রায় ৩৭.৫ কোটি বছর আগে।",
+    "paragraphs": [
+      "The majority of spiders rely on their venom to defend themselves, to hunt, or both. Armed with this formidable weapon, they have managed to conquer every continent besides Antarctica since they first emerged about 495 million years ago.",
+      "A closer look at spider venoms hints at an intriguing evolutionary history which has been rarely examined so far. The venom of other animals, such as snakes or scorpions, is usually formed of a wide range of unrelated toxins; in contrast, spiders rely on a single class of proteins, known as disulfide-rich peptides, to create their deadly venom cocktail. This family of molecules is impressively diverse, with each peptide having a distinct structure and mode of action. Its origins, however, have remained elusive.",
+      "To fill this knowledge gap, Shaikh and Sunagar scanned the sequences of all disulfide-rich peptides generated to date, bringing together a dataset that includes 60% of all modern-day spiders. The analyses allowed the identification of 78 new superfamilies of spider toxins. They also revealed that all existing peptides originate from a single molecule, which Shaikh and Sunagar named after the powerful Hindu goddess Adi Shakti. This ancestral toxin was present 375 million years ago in the last common ancestor of modern-day spiders.",
+      "The work also highlighted that disulfide-rich peptides evolved under different pressures in various groups of spiders; this may be because some species primarily use their venom for hunting, and others for defence. While the ‘hunters’ may need to constantly acquire toxins with new roles and structures to keep their edge over their prey, those that rely on venom to protect themselves may instead benefit from relying on tried-and-tested toxins useful against a range of infrequent predators. Finally, the analyses revealed that the disulphide-rich peptides of Mygalomorphae tarantulas, which form one of the three major groups of spiders, are much more diverse than the related toxins in other spiders. The underlying reason for this difference is still unclear.",
+      "Several life-saving drugs currently on the market are based on toxins first identified in the venoms of snakes, cone sails or lizards. Similar discoveries could be unlocked by better understanding the range of deadly molecules used by spiders, and how these came to be."
+    ],
+    "paragraphsBn": [
+      "বেশির ভাগ মাকড়সা শিকার বা আত্মরক্ষায় বিষ ব্যবহার করে। প্রায় ৪৯.৫ কোটি বছর আগে দেখা দেওয়ার পর থেকে তারা অ্যান্টার্কটিকা ছাড়া সব মহাদেশে ছড়িয়েছে।",
+      "সাপ বা বিছার বিষে সাধারণত নানা রকম সম্পর্কহীন উপাদান থাকে। মাকড়সা ভরসা করে এক ধরনের প্রোটিনের ওপর, যার নাম ডাইসালফাইড-সমৃদ্ধ পেপটাইড। এই পরিবারে বৈচিত্র্য বিশাল, কিন্তু এর শুরু কোথায়, তা অজানা ছিল।",
+      "শেখ ও সুনাগর এ ধরনের জানা সব পেপটাইডের ক্রম মিলিয়ে দেখেন। আজকের মাকড়সাদের ৬০ শতাংশ এই তথ্যভান্ডারে আছে। তাঁরা মাকড়সার বিষের ৭৮টা নতুন সুপারফ্যামিলি চিহ্নিত করেন। আরও দেখেন, সবগুলোর উৎস একটাই অণু, যা ৩৭.৫ কোটি বছর আগে আজকের সব মাকড়সার শেষ সাধারণ পূর্বপুরুষের শরীরে ছিল। হিন্দু দেবী আদি শক্তির নামে তাঁরা এর নাম রেখেছেন।",
+      "সব মাকড়সায় বিষের বিবর্তন একভাবে চলেনি। যারা শিকারে বিষ ব্যবহার করে, শিকারের সঙ্গে তাল মেলাতে তাদের বারবার নতুন বিষ লাগতে পারে। যারা আত্মরক্ষায় ব্যবহার করে, তাদের হয়তো পুরোনো পরীক্ষিত বিষেই চলে।",
+      "সাপ, শঙ্কু শামুক আর টিকটিকিজাতীয় প্রাণীর বিষ থেকে জীবন বাঁচানো কয়েকটা ওষুধ এসেছে। মাকড়সার বিষ বুঝলে এমন আরও কিছু মিলতে পারে।"
+    ],
+    "references": [
+      "Naeem Yusuf Shaikh, Kartik Sunagar (2023). The deep-rooted origin of disulfide-rich spider venom toxins. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.83761"
+    ],
+    "relatedChapterId": "bioinfo-ch7",
+    "relatedLabel": "Phylogenetic trees",
+    "relatedLabelBn": "ফাইলোজেনেটিক ট্রি",
+    "tags": [
+      "Venom",
+      "Protein evolution"
+    ],
+    "tagsBn": [
+      "বিষ",
+      "প্রোটিন বিবর্তন"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/83761",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Shaikh and Sunagar"
+    }
+  },
+  {
+    "id": "elife-digest-85414",
+    "date": "2026-12-17",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-85414.jpg",
+    "coverCaptionEn": "Steller’s sea cow skeleton. Image credit: Public domain (CC0) Resized.",
+    "coverCaptionBn": "স্টেলার্স সি কাউয়ের কঙ্কাল। Image credit: Public domain (CC0) ছবির মাপ ছোট করা।",
+    "title": "How sea cows survived in the Arctic",
+    "titleBn": "বরফ সাগরে সামুদ্রিক গরু টিকল কীভাবে",
+    "excerpt": "One changed building block in haemoglobin helped the giant, extinct Steller's sea cow live in cold water.",
+    "excerptBn": "হিমোগ্লোবিনের একটামাত্র টুকরো বদলে বিশাল স্টেলার্স সি কাউ ঠান্ডা পানিতে টিকে ছিল।",
+    "paragraphs": [
+      "In 1741, shipwrecked naturalist Georg Wilhelm Steller made detailed observations of large marine mammals grazing on seaweed in the shallow waters surrounding a remote island in the North Pacific Ocean. Within thirty years, these ‘Steller’s sea cows’ had been hunted to extinction. Unlike their remaining tropical relatives – dugongs and manatees – Steller’s sea cows were specialized to cold, sub-Arctic environments. Measuring up to 10 meters long, they were much larger than other sea cow species. This, along with having very thick skin, helped them to reduce heat loss.",
+      "Previous work showed that the hemoglobin protein – which binds to and carries oxygen around mammalian bodies – of Steller’s sea cows had a decreased affinity for oxygen, resulting in greater delivery of oxygen to organs and tissues. It was thought that this could be an adaptation to fuel heightened metabolic heat production in cold conditions. Studies of ancient DNA also identified the substitution of a single building block in the Steller’s sea cow hemoglobin protein that is not present in other mammals and was suspected to underlie this modification.",
+      "To determine how this unique substitution affects Steller’s sea cow hemoglobin function – and whether it contributed to their ability to live in cold environments – Signore et al. generated hemoglobin proteins of Steller’s sea cows, dugongs and Florida manatees. Testing their biochemical properties showed that this single exchange profoundly alters multiple aspects of how the Steller’s sea cow hemoglobin works.",
+      "Alongside reducing hemoglobin’s oxygen affinity, the Steller’s sea cow substitution also makes the protein more soluble, potentially increasing the level of hemoglobin within red blood cells. Additionally, it eliminates hemoglobin sensitivity to a molecule involved in oxygen binding – known as DPG – saving energy by no longer requiring production of this molecule. Furthermore, the same substitution makes hemoglobin less sensitive to changes in temperature, which would have helped to safeguard the delivery of oxygen to cool limbs and other extremities, reducing costly heat loss. Together, these changes in hemoglobin would have helped the Steller’s sea cow to more efficiently transport oxygen around the body. Importantly, generating and testing Steller’s sea cow pre-natal hemoglobins suggested this substitution may have also helped to enhance the fetal growth rate of these immense marine mammals by improving gas exchange between the mother and fetus.",
+      "Signore et al. have revealed how a mutated form of hemoglobin allowed an extinct mammal to adapt to an extreme environment. Similar methods could be used to understand the physiological attributes of other extinct animals. In the future, this increased understanding of hemoglobin mutations could aid the development of human hemoglobin substitutes for therapeutic uses."
+    ],
+    "paragraphsBn": [
+      "১৭৪১ সালে জাহাজডুবির পর প্রকৃতিবিদ গেয়র্গ ভিলহেল্ম স্টেলার উত্তর প্রশান্ত মহাসাগরের এক দূর দ্বীপে আটকা পড়েন। সেখানে অগভীর পানিতে বিশাল এক সামুদ্রিক স্তন্যপায়ীকে শৈবাল খেতে দেখে তিনি খুঁটিয়ে লিখে রাখেন। তিরিশ বছরের মধ্যেই শিকারে তারা বিলুপ্ত হয়ে যায়। আজকের ডুগং ও মানাটি গরম পানির প্রাণী। স্টেলার্স সি কাউ থাকত ঠান্ডা সাগরে, লম্বায় হতো ১০ মিটার পর্যন্ত, চামড়াও ছিল খুব পুরু।",
+      "আগের গবেষণায় জানা গিয়েছিল, এদের হিমোগ্লোবিন অক্সিজেন একটু আলগা করে ধরে, তাই শরীরের কোষে অক্সিজেন বেশি পৌঁছায়। প্রাচীন ডিএনএতে এমন একটা অ্যামিনো অ্যাসিড বদলও পাওয়া গিয়েছিল, যা অন্য কোনো স্তন্যপায়ীর নেই।",
+      "সিগনোর ও তাঁর সহকর্মীরা পরীক্ষাগারে স্টেলার্স সি কাউ, ডুগং আর ফ্লোরিডা মানাটির হিমোগ্লোবিন বানিয়ে মেলান। দেখা যায়, ওই একটা বদলই অনেক কিছু পাল্টে দেয়। হিমোগ্লোবিন বেশি দ্রবণীয় হয়, তাই রক্তকণিকায় বেশি ধরতে পারে। ডিপিজি নামের একটা অণুর ওপর আর নির্ভর করতে হয় না, এতে শক্তি বাঁচে। তাপমাত্রা কমলেও কাজের তেমন হেরফের হয় না, তাই ঠান্ডা হাত-পায়েও অক্সিজেন পৌঁছায়।",
+      "এভাবে বিলুপ্ত প্রাণীর শরীর কীভাবে চলত, তা জানা সম্ভব। হিমোগ্লোবিনের এমন বদল বোঝা গেলে একদিন মানুষের চিকিৎসার জন্য কৃত্রিম হিমোগ্লোবিন বানাতেও কাজে লাগতে পারে।"
+    ],
+    "references": [
+      "Anthony V Signore, Phillip R Morrison ... Kevin L Campbell (2023). Evolution of an extreme hemoglobin phenotype contributed to the sub-Arctic specialization of extinct Steller’s sea cows. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.85414"
+    ],
+    "relatedChapterId": "molbio-ch1",
+    "relatedLabel": "Mutation chemistry",
+    "relatedLabelBn": "মিউটেশনের রসায়ন",
+    "tags": [
+      "Adaptation",
+      "Extinct animals"
+    ],
+    "tagsBn": [
+      "অভিযোজন",
+      "বিলুপ্ত প্রাণী"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/85414",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Signore et al."
+    }
+  },
+  {
+    "id": "elife-digest-90908",
+    "date": "2026-12-16",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-90908.jpg",
+    "coverCaptionEn": "3D reconstruction of Platybelodon, showcasing how these animals could use their flexible trunk to grasp plants before cutting them with their lower tusks. Image credit: Yu Wang (CC BY 4.0) Resized.",
+    "coverCaptionBn": "প্লাটিবেলোডনের ত্রিমাত্রিক পুনর্নির্মাণ: নমনীয় শুঁড়ে গাছ ধরে নিচের দাঁত দিয়ে কাটছে। Image credit: Yu Wang (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "Blades of grass and long faces",
+    "titleBn": "লম্বা মুখ, ঘাসের ডগা আর হাতির শুঁড়",
+    "excerpt": "Early elephant relatives had jaws like shovels. Fossils from northern China suggest grazing helped shape the trunk.",
+    "excerptBn": "হাতির আদি আত্মীয়দের চোয়াল ছিল কোদালের মতো। উত্তর চীনের জীবাশ্ম বলছে, ঘাস খাওয়াই শুঁড় গড়তে সাহায্য করেছে।",
+    "paragraphs": [
+      "The elephant’s trunk is one of the most efficient food-gathering organs in the animal kingdom. From large branches to thin blades of grass, it can coil around and bring many types of vegetation to the animals’ strong, short mandibles. This versatility allows elephants to thrive in a range of environments, including grasslands.",
+      "Trunks are not the only spectacular feature to emerge in Proboscideans, the family of which elephants are the only surviving group. During the early and middle Miocene (between 23 to 11.6 million years ago), many of these species had dramatically elongated lower jaws; how and why this trait emerged then disappeared is poorly understood. The role that lengthened mandibles and trunks played during feeding also remains unclear.",
+      "To address these questions, Li et al. focused on Platybelodon, Choerolophodon and Gomphotherium, which belong to three Proboscidean families that roamed Northern China between 17 and 15 million years ago. Each had elongated lower jaws, but with strikingly distinct lengths and morphologies.",
+      "Chemical analyses on enamel samples helped determine which habitat the families occupied, while mathematical modelling revealed how their mandibles tackled different types of plants. Trunk shape was assessed via analyses of the nasal region.",
+      "The results suggest that Choerolophodon had mandibles better suited for processing branches and a short, ‘primitive’ trunk. Gomphotherium sported a versatile jaw that could handle both grass and trees, as well as a rather ‘elephant-like’ trunk. The jaw of Platybelodon seemed well-adapted to cut grass, and remarkable bone structures point towards a long, strong and flexible trunk. While modern elephants fully depend on their trunks to eat, morphological constraints suggest that, in these species, the appendage only served to assist feeding (e.g., by pressing down on branches).",
+      "All families shared an environment that included grasslands and forests, but analyses suggest that, for a period, Choerolophodon favored relatively closed habitats while Platybelodon spread into grasslands and Gomphotherium navigated both landscapes. This suggests that the evolution of long, strong and flexible trunks is tightly associated with grazing.",
+      "About 14 million years ago, a global cooling event led to grasslands expanding worldwide. The fossil record shows the mandibles of Proboscideans starting to shorten after this period, including in the descendants of Gomphotherium that would give rise to modern elephants. The work by Li et al. sheds light onto these evolutionary processes, and the environmental pressures which helped shape the trunk."
+    ],
+    "paragraphsBn": [
+      "খাবার জোগাড়ে হাতির শুঁড়ের জুড়ি কম। মোটা ডাল থেকে ঘাসের সরু ডগা, সবই পেঁচিয়ে মুখে তোলা যায়।",
+      "হাতির বংশে শুঁড়ই একমাত্র অদ্ভুত জিনিস ছিল না। প্রায় ২ কোটি ৩০ লাখ থেকে ১ কোটি ১৬ লাখ বছর আগে এদের অনেক আত্মীয়ের নিচের চোয়াল ছিল ভীষণ লম্বা। কেন এমন চোয়াল এল, আবার কেনই বা হারিয়ে গেল, তা ভালো জানা ছিল না।",
+      "লি ও তাঁর সহকর্মীরা উত্তর চীনের তিনটা প্রাণী নিয়ে কাজ করেন: প্লাটিবেলোডন, কোয়েরোলোফোডন ও গম্ফোথেরিয়াম। এরা থাকত ১ কোটি ৭০ লাখ থেকে ১ কোটি ৫০ লাখ বছর আগে। দাঁতের এনামেলের রাসায়নিক পরীক্ষায় জানা যায় কে কোথায় চরত, আর গাণিতিক মডেলে দেখা হয় কার চোয়াল কী কাটতে পারত।",
+      "ফলে দেখা যায়, কোয়েরোলোফোডনের চোয়াল ডালপালার জন্য ভালো, শুঁড় ছোট ও আদিম। গম্ফোথেরিয়াম ঘাস আর গাছ দুটোই সামলাত, শুঁড় অনেকটা হাতির মতো। প্লাটিবেলোডনের চোয়াল ঘাস কাটার উপযোগী, আর হাড়ের গড়ন বলছে শুঁড় ছিল লম্বা, শক্ত ও নমনীয়। খোলা ঘাসজমিতেও ছড়িয়েছিল এই প্রাণীই। তাই ধারণা করা হচ্ছে, লম্বা নমনীয় শুঁড়ের বিবর্তনের সঙ্গে ঘাস খাওয়ার গভীর সম্পর্ক আছে।",
+      "প্রায় ১ কোটি ৪০ লাখ বছর আগে পৃথিবী ঠান্ডা হয়ে ঘাসজমি বাড়তে থাকে। জীবাশ্মে দেখা যায়, এর পর থেকে এই বংশের চোয়াল ছোট হতে শুরু করে। আজকের হাতিদের পূর্বপুরুষেরাও এর মধ্যে আছে।"
+    ],
+    "references": [
+      "Chunxiao Li, Tao Deng ... Shiqi Wang (2024). The trunk replaces the longer mandible as the main feeding organ in elephant evolution. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.90908"
+    ],
+    "relatedChapterId": "evo-ch5",
+    "relatedLabel": "Primate & human evolution",
+    "relatedLabelBn": "প্রাইমেট ও মানব বিবর্তন",
+    "tags": [
+      "Fossils",
+      "Elephants"
+    ],
+    "tagsBn": [
+      "জীবাশ্ম",
+      "হাতি"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/90908",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Li et al."
+    }
+  },
+  {
+    "id": "elife-digest-97216",
+    "date": "2026-12-15",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-97216.jpg",
+    "coverCaptionEn": "Image credit: Sangharsh Lohakare (CC0) Resized.",
+    "coverCaptionBn": "ডিএনএর শিল্পিত ছবি। Image credit: Sangharsh Lohakare (CC0) ছবির মাপ ছোট করা।",
+    "title": "The value of gene duplication",
+    "titleBn": "বাড়তি জিন কি সত্যিই বিবর্তনকে দ্রুত করে?",
+    "excerpt": "A famous idea from 1970 says spare genes speed up evolution. Glowing bacteria put it to the test.",
+    "excerptBn": "১৯৭০ সালের বিখ্যাত একটা ধারণা বলে, বাড়তি জিন বিবর্তনকে দ্রুত করে। জ্বলজ্বলে ব্যাকটেরিয়া দিয়ে তা যাচাই হলো।",
+    "paragraphs": [
+      "Inside all living things, genes carry instructions to make and maintain the body. Individuals carefully maintain their set of genes, known as the genome, to pass their appearance and other traits on to the next generation. Sometimes a particular gene may be duplicated so that cells end up with an extra copy in their genome.",
+      "Typically, around 50% of genes are duplicated in genomes and these duplicates may then accumulate changes (or “mutations”) that enable them to adopt new roles in the body. Some mutations may be harmful to the body and lead to the mutated gene being inactivated.",
+      "In 1970, the researcher Susumu Ohno proposed that when two copies of the same gene are present, they can accumulate more mutations than a single copy would while maintaining function. As a result, duplicated genes may thus evolve new properties and roles in the body more rapidly than single-copy genes. However, it has been difficult to design experiments to test this hypothesis.",
+      "A protein known as GFP emits green light when it absorbs certain colors of light, a phenomenon known as fluorescence. To test Ohno’s hypothesis, Mihajlovic et al. developed an experimental system to place one or two copies of the gene that encodes GFP into bacteria known as Escherichia coli. The team then introduced mutations into these genes and simulated evolution by selecting bacteria on their ability to emit green, blue or both lights.",
+      "The experiments found that part of Ohno’s hypothesis is correct. Bacteria with two gene copies were more likely to retain their ability to emit green light after mutations than bacteria with one copy. However, gene duplication did not accelerate the evolution of more fluorescent GFPs or of new functions of the protein, such as emitting blue light. Instead, one copy of the gene often became inactivated by harmful mutations. This suggests that there may be other reasons beyond those proposed by Ohno to explain why gene duplications are so common in nature – for instance, by enhancing protein production.",
+      "The experimental system developed in this work serves as a platform for further investigations into Ohno’s hypothesis, which may help us better understand the origins of genetic diversity in bacteria and other forms of life."
+    ],
+    "paragraphsBn": [
+      "জিন শরীর গড়ার আর চালানোর নির্দেশ বহন করে। কখনো কখনো একটা জিন দুবার কপি হয়ে যায়, ফলে জিনোমে একটা বাড়তি কপি থাকে। সাধারণত জিনোমের প্রায় অর্ধেক জিনেরই এমন জোড়া আছে। এসব কপিতে মিউটেশন জমে নতুন কাজ আসতে পারে, আবার কপিটা নষ্টও হতে পারে।",
+      "১৯৭০ সালে সুসুমু ওহনো বলেন, দুটো কপি থাকলে একটা কাজ চালায়, অন্যটা নির্ভয়ে বদলাতে পারে। তাই জোড়া জিন একলা জিনের চেয়ে দ্রুত নতুন গুণ পাবে। ধারণাটা যাচাই করার মতো পরীক্ষা সাজানো কঠিন ছিল।",
+      "মিহাইলোভিচ ও তাঁর সহকর্মীরা ব্যবহার করেন জিএফপি, যে প্রোটিন নির্দিষ্ট আলো পেলে সবুজ জ্বলে। তাঁরা ই. কোলাই ব্যাকটেরিয়ায় এর একটা বা দুটো জিন বসান, মিউটেশন ঘটান, তারপর সবুজ, নীল বা দুই রঙের আলো দেখে ব্যাকটেরিয়া বাছাই করেন।",
+      "ওহনোর কথার একটা অংশ মিলেছে। দুই কপিওয়ালা ব্যাকটেরিয়া মিউটেশনের পরেও সবুজ জ্বলার ক্ষমতা বেশি ধরে রাখতে পেরেছে। কিন্তু আরও উজ্জ্বল প্রোটিন বা নীল আলোর মতো নতুন গুণ দ্রুত আসেনি। বরং প্রায়ই একটা কপি ক্ষতিকর মিউটেশনে অচল হয়ে গেছে।",
+      "তাহলে প্রকৃতিতে জোড়া জিন এত বেশি কেন? হয়তো অন্য কারণ আছে, যেমন দুটো কপি থাকলে প্রোটিন বেশি তৈরি হয়। এই পরীক্ষাপদ্ধতি দিয়ে সেসবও দেখা যাবে।"
+    ],
+    "references": [
+      "Ljiljana Mihajlovic, Bharat Ravi Iyengar ... Yolanda Schaerli (2025). A direct experimental test of Ohno’s hypothesis. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.97216"
+    ],
+    "relatedChapterId": "molbio-ch1",
+    "relatedLabel": "Mutation chemistry",
+    "relatedLabelBn": "মিউটেশনের রসায়ন",
+    "tags": [
+      "Gene duplication",
+      "Experiments"
+    ],
+    "tagsBn": [
+      "জিন দ্বিগুণ হওয়া",
+      "পরীক্ষা"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/97216",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Mihajlovic et al."
+    }
+  },
+  {
+    "id": "elife-digest-106288",
+    "date": "2026-12-13",
+    "readMinutes": 2,
+    "category": "evolution",
+    "series": "paper-breakdowns",
+    "status": "approved",
+    "authorName": "eLife Digest",
+    "coverImage": "./images/open/elife-106288.jpg",
+    "coverCaptionEn": "The spider mite Tetranychus urticae sitting on a leaf. Image credit: Cao et al. (CC BY 4.0) Resized.",
+    "coverCaptionBn": "পাতার ওপর টু-স্পটেড স্পাইডার মাইট। Image credit: Cao et al. (CC BY 4.0) ছবির মাপ ছোট করা।",
+    "title": "Tracking pesticide resistance",
+    "titleBn": "তিন বছরেই হার মানল নতুন কীটনাশক",
+    "excerpt": "A new pesticide met resistant spider mites across China within three years. Here is how it happened.",
+    "excerptBn": "নতুন এক কীটনাশকের বিরুদ্ধে তিন বছরের মধ্যেই চীনজুড়ে মাকড়ের প্রতিরোধ দেখা দেয়। কীভাবে হলো, দেখা যাক।",
+    "paragraphs": [
+      "Chemical pesticides have been widely used for over a century to manage crop pests and disease vectors. However, pests can rapidly evolve resistance to these chemicals, enabling them to survive exposures that would otherwise be lethal.",
+      "Since the first documented case of pesticide resistance in 1914, instances of insecticide resistance have grown rapidly, posing serious threats to agriculture, human health and the environment. Despite a lengthy history of resistance and related research, most studies have been carried out only after resistance became widespread. Consequently, our understanding of how resistance develops under field conditions remains limited.",
+      "Cao et al. studied the two-spotted spider mite, Tetranychus urticae, to understand how pesticide resistance can emerge. T. urticae is considered the most resistant invertebrate pest worldwide due to its ability to develop resistance to a wide range of pesticides. The researchers investigated how resistance to the new pesticide cyetpyrafen emerges in field populations by comparing samples collected before and after cyetpyrafen use. To test the mites’ susceptibility to pesticides, they conducted bioassays on 46 mite population samples collected from various regions in China between 2020 and 2024 and compared the results to previously reported data of earlier collections between 2017 and 2018 during the early release stage of cyetpyrafen.",
+      "The experiments revealed that high levels of resistance to cyetpyrafen emerged and spread across geographically distant populations within just three years of its introduction. Genomic analysis identified 15 distinct mutations in the target protein of cyetpyrafen, which consisted of an unprecedented number of amino acid changes associated with resistance to a single pesticide in a single species. Mutations arising after the release of cyetpyrafen were absent in samples collected before cyetpyrafen use, suggesting they arose only following the pesticide's introduction. Identical mutations appeared independently in multiple populations, indicating that resistance can evolve repeatedly and rapidly. Even a single mutation was sufficient to lead to high levels of resistance.",
+      "Cao et al. provide a rare longitudinal view of resistance development in field populations of an invertebrate pest by demonstrating that resistance in T. urticae can arise through multiple genetic pathways rather than solely through the spread of a single rare mutation. These findings underscore the challenges of managing pesticide resistance and highlight the urgent need for alternative pest control strategies and more considered pesticide use."
+    ],
+    "paragraphsBn": [
+      "এক শতাব্দীর বেশি সময় ধরে ফসলের পোকা দমনে রাসায়নিক কীটনাশক চলছে। কিন্তু পোকারা দ্রুত প্রতিরোধী হয়ে ওঠে, তখন মারণ মাত্রাতেও মরে না। কীটনাশক প্রতিরোধের প্রথম নথিভুক্ত ঘটনা ১৯১৪ সালের। বেশির ভাগ গবেষণা হয় প্রতিরোধ ছড়িয়ে পড়ার পরে, তাই শুরুটা কীভাবে হয় তা কমই জানা।",
+      "চাও ও তাঁর সহকর্মীরা টু-স্পটেড স্পাইডার মাইট নামের খুদে মাকড় নিয়ে কাজ করেন। সবচেয়ে বেশি কীটনাশকে প্রতিরোধী অমেরুদণ্ডী বালাই ধরা হয় একেই। সাইয়েটপাইরাফেন নামের নতুন কীটনাশক ব্যবহারের আগের ও পরের মাকড় তাঁরা মিলিয়ে দেখেন। চীনের নানা অঞ্চল থেকে ২০২০ থেকে ২০২৪ সালে নেওয়া ৪৬টা দলের নমুনা পরীক্ষা করা হয়।",
+      "কীটনাশকটা আসার তিন বছরের মধ্যেই দূর দূর এলাকায় উঁচু মাত্রার প্রতিরোধ দেখা দেয়। যে প্রোটিনে কীটনাশকটা কাজ করে, সেখানে ১৫টা আলাদা মিউটেশন পাওয়া যায়। আগের নমুনায় এগুলো ছিল না। একই মিউটেশন একাধিক দলে আলাদাভাবে এসেছে, আর একটামাত্র মিউটেশনই উঁচু মাত্রার প্রতিরোধের জন্য যথেষ্ট।",
+      "মানে প্রতিরোধ একটা পথে আসে না, অনেক পথে আসতে পারে, খুব দ্রুত। তাই বালাই দমনে বিকল্প উপায় দরকার, আর কীটনাশক ব্যবহার করতে হবে ভেবেচিন্তে।"
+    ],
+    "references": [
+      "Li-Jun Cao, Jin-Cui Chen ... Shu-Jun Wei (2025). Recurrent mutations drive the rapid evolution of pesticide resistance in the two-spotted spider mite Tetranychus urticae. eLife. (research article)"
+    ],
+    "referenceUrls": [
+      "https://doi.org/10.7554/eLife.106288"
+    ],
+    "relatedChapterId": "evo-ch3",
+    "relatedLabel": "Finding selection in DNA",
+    "relatedLabelBn": "ডিএনএতে নির্বাচনের চিহ্ন",
+    "tags": [
+      "Resistance",
+      "Farming"
+    ],
+    "tagsBn": [
+      "প্রতিরোধ",
+      "কৃষি"
+    ],
+    "credit": {
+      "source": "eLife",
+      "url": "https://elifesciences.org/digests/106288",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "eLife Digest, based on Cao, Chen, Thia et al."
+    }
+  }
+]

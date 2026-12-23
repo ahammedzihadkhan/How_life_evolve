@@ -200,7 +200,7 @@ export function TeachLearnView({
                 <div className="text-xs font-medium text-[var(--ink-primary)] leading-snug">
                   {item.title}
                 </div>
-                <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                <p className="break-words text-[11px] leading-relaxed text-[var(--ink-secondary)]">
                   {item.detail}
                 </p>
               </div>

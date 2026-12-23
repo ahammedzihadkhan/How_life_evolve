@@ -8,15 +8,7 @@ const ENV = (typeof import.meta !== 'undefined'
   ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env
   : undefined) ?? {};
 
-// Compute service base URL: VITE_COMPUTE_BASE_URL, then VITE_API_BASE_URL, then same origin.
-const COMPUTE_BASE: string = ENV.VITE_COMPUTE_BASE_URL || ENV.VITE_API_BASE_URL || '';
-
-const JOB_POLL_INTERVAL_MS = 800;
-const JOB_POLL_MAX_ATTEMPTS = 75;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const COMPUTE_BASE: string = ENV.VITE_API_BASE_URL || '';
 
 type FallbackKind = 'wright-fisher' | 'align';
 
@@ -61,28 +53,6 @@ function runFallback<TRes>(kind: FallbackKind, payload: unknown): Promise<TRes> 
   });
 }
 
-async function pollComputeJob<TRes>(jobId: string): Promise<ComputeResult<TRes>> {
-  for (let attempt = 0; attempt < JOB_POLL_MAX_ATTEMPTS; attempt += 1) {
-    await sleep(JOB_POLL_INTERVAL_MS);
-    const res = await fetch(`${COMPUTE_BASE}/api/compute/jobs/${encodeURIComponent(jobId)}`, {
-      credentials: 'include',
-    });
-    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!res.ok) {
-      return { ok: false, error: typeof json.error === 'string' ? json.error : `HTTP ${res.status}` };
-    }
-    const status = String(json.status ?? '');
-    if (status === 'completed' || status === 'done' || status === 'finished') {
-      const result = (json.result ?? json.data ?? json) as TRes;
-      return { ok: true, data: result };
-    }
-    if (status === 'failed' || status === 'error') {
-      return { ok: false, error: typeof json.error === 'string' ? json.error : 'Compute job failed' };
-    }
-  }
-  return { ok: false, error: 'Compute job timed out' };
-}
-
 async function postCompute<TReq, TRes>(
   path: string,
   payload: TReq,
@@ -100,12 +70,6 @@ async function postCompute<TReq, TRes>(
     });
     const text = await res.text();
     const json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-
-    // Async queued job: 202 or { status: 'queued', jobId }
-    const jobId = (json.jobId ?? json.job_id) as string | undefined;
-    if ((res.status === 202 || json.status === 'queued') && jobId) {
-      return await pollComputeJob<TRes>(jobId);
-    }
 
     if (!res.ok || json.ok === false) {
       throw new Error(typeof json.error === 'string' ? json.error : `HTTP ${res.status}`);

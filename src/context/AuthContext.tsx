@@ -37,7 +37,7 @@ export interface AuthContextValue {
   refreshPosts: () => Promise<void>;
   engagements: Record<string, PostEngagement>;
   readingStats: ReadingStats;
-  dbMode: 'api' | 'supabase' | 'local';
+  dbMode: 'api' | 'local';
   loginWithCredentials: (
     email: string,
     password: string
@@ -49,7 +49,8 @@ export interface AuthContextValue {
     password: string,
     role?: 'member' | 'blogger',
     handle?: string,
-    bio?: string
+    bio?: string,
+    professionKind?: ProfessionKind
   ) => Promise<{ ok: boolean; error?: string; needsOnboarding?: boolean }>;
   updateMyProfile: (
     patch: ProfilePatchPayload
@@ -73,6 +74,8 @@ export interface AuthContextValue {
   toggleStarPost: (postId: string) => void;
   addCommentToPost: (postId: string, text: string) => void;
   getEngagement: (postId: string) => PostEngagement;
+  /** Tell the user that something they did was not saved on the server. */
+  notifySyncError: (reason?: string) => void;
 }
 
 export const GUEST_ACTOR: ActiveActor = {
@@ -108,6 +111,7 @@ export const AuthContext = createContext<AuthContextValue>({
   toggleLikePost: () => {},
   toggleStarPost: () => {},
   addCommentToPost: () => {},
+  notifySyncError: () => {},
   getEngagement: () => ({
     likes: 0,
     stars: 0,

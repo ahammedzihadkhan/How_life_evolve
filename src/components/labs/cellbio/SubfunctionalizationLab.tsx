@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 const TISSUES = ['Brain enhancer', 'Gut enhancer', 'Muscle enhancer'];
 const WALK_STEPS: Array<{ a: boolean[]; b: boolean[] }> = [
@@ -10,6 +11,7 @@ const WALK_STEPS: Array<{ a: boolean[]; b: boolean[] }> = [
 ];
 
 export function SubfunctionalizationLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [copyA, setCopyA] = useState([true, false, true]);
   const [copyB, setCopyB] = useState([false, true, true]);
   const [codingA, setCodingA] = useState(true);
@@ -17,7 +19,7 @@ export function SubfunctionalizationLab() {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isInView) return;
     let stepIdx = 0;
     setCodingA(true);
     setCodingB(true);
@@ -33,7 +35,7 @@ export function SubfunctionalizationLab() {
       setCopyB(WALK_STEPS[stepIdx].b);
     }, 850);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, isInView]);
 
   const status = useMemo(() => {
     const anyDead = !codingA || !codingB || !copyA.some(Boolean) || !copyB.some(Boolean);
@@ -69,7 +71,7 @@ export function SubfunctionalizationLab() {
   }, [copyA, copyB, codingA, codingB]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-[var(--ink-secondary)]">
           Click regulatory motifs below to simulate neutral degenerative knockout mutations

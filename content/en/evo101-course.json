@@ -1,0 +1,1093 @@
+{
+  "units": [
+    {
+      "id": "intro",
+      "number": "01",
+      "level": "beginner",
+      "minutes": 7,
+      "shortTitle": "What evolution is",
+      "title": "What evolution is",
+      "subtitle": "Start here. No biology needed.",
+      "summary": "Look at your family photos. You resemble your parents, but nobody would mistake you for a copy. Stretch that small difference over thousands of generations and you have evolution.",
+      "keyIdea": "Evolution is change in the inherited traits of a population from one generation to the next.",
+      "sections": [
+        {
+          "title": "Children are never exact copies",
+          "body": [
+            "A cat has five kittens. One is darker, one has longer legs, one is a bit slower than the rest. Some of those differences come from food or luck. Others are written in DNA, and the kittens can hand them on to kittens of their own.",
+            "Those inherited differences are what evolution works with. A scar can't be passed on. Neither can a haircut or strong arms from the gym. Fur colour can."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Populations evolve, individuals don't",
+          "visual": "selection",
+          "body": [
+            "A single beetle keeps its colour for life. But suppose ten beetles out of a hundred are brown this year, and forty are brown a few generations later. The group has changed even though no beetle did.",
+            "Try it below. Birds eat the beetles they can see. Press the button a few times and watch the colours shift, then change the ground and see which way it goes."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "A bush, with no top",
+          "visual": "bush",
+          "body": [
+            "You have probably seen the poster: a crouching ape, a slouching one, then an upright man. It's famous and it's misleading. It makes life look like a queue with us at the front.",
+            "Real family history branches. Your cousins are not earlier versions of you. In the same way, chimpanzees are not unfinished humans. They are living relatives, and they have been evolving for just as long as we have since our lines split."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "What evolution does not explain",
+          "body": [
+            "Evolution describes how living things change once life exists. How the first life began is a separate question, studied by chemists and geologists as well as biologists, and it is still open.",
+            "Evolution also doesn't tell us how to behave. Knowing that parasites are successful is no reason to act like one."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Population",
+          "meaning": "All the members of one species living and breeding in the same place."
+        },
+        {
+          "term": "Trait",
+          "meaning": "Any feature you can describe, such as fur colour, height or blood type."
+        },
+        {
+          "term": "Inherited",
+          "meaning": "Passed from parent to child through DNA."
+        }
+      ],
+      "check": [
+        {
+          "q": "A man lifts weights for ten years. Will his baby be born with bigger muscles because of it?",
+          "options": [
+            "Yes, the muscle is passed on",
+            "No, training doesn't change the DNA he passes on in that way",
+            "Only if the baby is a boy"
+          ],
+          "answer": 1,
+          "why": "Muscles built by exercise belong to him alone. The baby gets his genes, and lifting didn't rewrite them."
+        },
+        {
+          "q": "Which of these is an example of evolution?",
+          "options": [
+            "A dog learning a trick",
+            "Brown beetles becoming more common over many generations",
+            "A caterpillar turning into a butterfly"
+          ],
+          "answer": 1,
+          "why": "The first two happen to one animal during its life. Evolution is a change in a population across generations."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch1",
+        "futuyma-ch1"
+      ],
+      "labTarget": "home",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Darwin, C. (1859). On the Origin of Species by Means of Natural Selection. John Murray, London.",
+          "url": "https://darwin-online.org.uk/"
+        },
+        {
+          "num": 2,
+          "text": "Chimpanzee Sequencing and Analysis Consortium (2005). Initial sequence of the chimpanzee genome and comparison with the human genome. Nature, 437, 69-87.",
+          "url": "https://doi.org/10.1038/nature04072"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "number": "02",
+      "level": "beginner",
+      "minutes": 7,
+      "shortTitle": "How we worked it out",
+      "title": "How we worked it out",
+      "subtitle": "A seasick naturalist, a feverish collector and a monk with pea plants",
+      "summary": "Nobody woke up one morning with the whole theory. It took about 150 years, several wrong turns and a lot of patient counting.",
+      "keyIdea": "Darwin and Wallace found the process. Mendel and later geneticists found out how traits are passed on.",
+      "sections": [
+        {
+          "title": "Before Darwin",
+          "body": [
+            "By 1800, people digging canals and mines kept finding shells and bones of animals nobody had ever seen alive. The deeper the rock, the stranger the animals. Something had clearly changed over time.",
+            "In 1809 the French naturalist Jean-Baptiste Lamarck offered an explanation. He thought animals changed through use: a giraffe stretches its neck, and its young are born with slightly longer necks. He was right that species change. He was wrong about how."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Two men, one idea",
+          "visual": "timeline",
+          "body": [
+            "Charles Darwin left England on HMS Beagle in December 1831. He was 22 and seasick for much of the trip. Over nearly five years he collected fossils, birds, beetles and rocks, and came home with more questions than he left with.",
+            "He worked out natural selection in the late 1830s, then sat on it for two decades. In June 1858 a letter arrived from Alfred Russel Wallace, a collector working in what is now Indonesia. Wallace had reached the same idea while ill with a fever. Their papers were read together in London that July, and Darwin's book came out the next year."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "The missing piece was in a garden",
+          "body": [
+            "Darwin had a problem he never solved. If a child is a blend of its parents, like mixing paint, any useful new trait should be diluted away in a few generations.",
+            "Gregor Mendel, a monk in Brno, had the answer. He crossed thousands of pea plants and counted the results. Traits did not blend. They were passed on in whole units, which we now call genes. He published in 1866, and hardly anyone noticed until 1900."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "From peas to DNA",
+          "body": [
+            "In the 1920s and 1930s, Ronald Fisher, J. B. S. Haldane and Sewall Wright did the maths that joined Darwin's idea to Mendel's. In 1953 the structure of DNA showed how genes could be copied, and how a copy could go wrong.",
+            "Today a student with a laptop can compare the DNA of a whale and a hippo in an afternoon. Darwin would have loved it."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Gene",
+          "meaning": "A stretch of DNA that is passed on as a unit and affects a trait."
+        },
+        {
+          "term": "Fossil",
+          "meaning": "The preserved remains or traces of something that lived long ago."
+        },
+        {
+          "term": "Naturalist",
+          "meaning": "An older word for someone who studies plants and animals."
+        }
+      ],
+      "check": [
+        {
+          "q": "What did Lamarck get right?",
+          "options": [
+            "Genes are made of DNA",
+            "Species change over time",
+            "Stretching your neck gives your children long necks"
+          ],
+          "answer": 1,
+          "why": "He argued for change decades before Darwin. His explanation of how it happened didn't hold up."
+        },
+        {
+          "q": "Why did Mendel's peas help Darwin's idea?",
+          "options": [
+            "They showed plants evolve faster than animals",
+            "They showed traits pass on in whole units, so a useful one isn't blended away",
+            "They proved the Earth is old"
+          ],
+          "answer": 1,
+          "why": "Blending would wash out every new trait. Whole units can stay intact for many generations."
+        }
+      ],
+      "chapterIds": [
+        "futuyma-ch1",
+        "bioinfo-ch1"
+      ],
+      "labTarget": "home",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Darwin, C., & Wallace, A. (1858). On the Tendency of Species to form Varieties; and on the Perpetuation of Varieties and Species by Natural Means of Selection. Journal of the Proceedings of the Linnean Society of London. Zoology, 3(9), 45-62.",
+          "url": "https://doi.org/10.1111/j.1096-3642.1858.tb02500.x"
+        },
+        {
+          "num": 2,
+          "text": "Watson, J. D., & Crick, F. H. C. (1953). Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid. Nature, 171, 737-738.",
+          "url": "https://doi.org/10.1038/171737a0"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/darwin.jpg",
+        "alt": "Charles Darwin, seated, in later life.",
+        "caption": "Charles Darwin, long after the voyage.",
+        "author": "Henry Maull and John Fox",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_seated_crop.jpg"
+      }
+    },
+    {
+      "id": "variation",
+      "number": "03",
+      "level": "beginner",
+      "minutes": 7,
+      "shortTitle": "Where differences come from",
+      "title": "Where differences come from",
+      "subtitle": "Typing errors and shuffled cards",
+      "summary": "Without differences there is nothing for evolution to act on. DNA supplies them in two ways: it makes small copying mistakes, and it gets shuffled every time two parents have a child.",
+      "keyIdea": "Mutation makes new versions of genes. Sex shuffles them into new combinations.",
+      "sections": [
+        {
+          "title": "DNA is a long recipe",
+          "body": [
+            "DNA is a very long string made of four chemical letters: A, T, G and C. Your cells read it three letters at a time. Each group of three says which building block to add next to a protein, and proteins do most of the work in your body.",
+            "You carry about three billion letters from each parent. Before a cell divides, it has to copy all of them."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Copying mistakes",
+          "visual": "mutation",
+          "body": [
+            "The copying machinery is astonishingly good, but it isn't perfect. A changed letter is called a mutation. You were born with roughly 60 to 70 that neither of your parents has in their own body cells.",
+            "Most do nothing you would ever notice. Some cause harm. Once in a while one helps. Copy the strand below a few times and see which kind you get."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "Mutations don't come on request",
+          "body": [
+            "This trips up nearly everyone. A mouse living on dark rock doesn't grow dark fur because it needs dark fur. The mutation turns up by accident, in a mouse on dark rock or on pale sand, and it has no idea which.",
+            "What happens next does depend on the place. On dark rock, that accident keeps the mouse hidden from owls."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Shuffling the pack",
+          "visual": "shuffle",
+          "body": [
+            "You have two sets of chromosomes, one from your mother and one from your father. When your body makes an egg or sperm cell, it deals out one mixed set. The other parent does the same.",
+            "That's why brothers and sisters differ. With 23 pairs, dealing alone gives over eight million possible sets from each parent, and pieces are swapped between pairs too."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "DNA",
+          "meaning": "The molecule that stores inherited instructions, written in four letters."
+        },
+        {
+          "term": "Mutation",
+          "meaning": "A change in the DNA sequence."
+        },
+        {
+          "term": "Chromosome",
+          "meaning": "One long, packed piece of DNA. Humans have 23 pairs."
+        }
+      ],
+      "check": [
+        {
+          "q": "Bacteria are exposed to an antibiotic. Where do the resistant ones come from?",
+          "options": [
+            "Some already carried a resistance mutation or gene by chance",
+            "They try hard to survive",
+            "The drug teaches them to resist"
+          ],
+          "answer": 0,
+          "why": "The change comes first, by accident. The drug then removes everyone who doesn't have it."
+        },
+        {
+          "q": "Are all mutations harmful?",
+          "options": [
+            "No, most are helpful",
+            "Yes",
+            "No, most have little or no effect"
+          ],
+          "answer": 2,
+          "why": "Much of the genome can change without any visible result. Harmful ones exist, and helpful ones are rare."
+        }
+      ],
+      "chapterIds": [
+        "molbio-ch1",
+        "bioinfo-ch1"
+      ],
+      "labTarget": "typo",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Jonsson, H., et al. (2017). Parental influence on human germline de novo mutations in 1,548 trios from Iceland. Nature, 549, 519-522.",
+          "url": "https://doi.org/10.1038/nature24018"
+        },
+        {
+          "num": 2,
+          "text": "Nachman, M. W., Hoekstra, H. E., & D'Agostino, S. L. (2003). The genetic basis of adaptive melanism in pocket mice. PNAS, 100(9), 5268-5273.",
+          "url": "https://doi.org/10.1073/pnas.0431157100"
+        }
+      ]
+    },
+    {
+      "id": "mechanisms",
+      "number": "04",
+      "level": "beginner",
+      "minutes": 9,
+      "shortTitle": "What makes it happen",
+      "title": "What makes evolution happen",
+      "subtitle": "Selection, luck and moving house",
+      "summary": "Mutation puts new versions of genes into a population. Three things then decide how common each version becomes: natural selection, plain luck, and migration.",
+      "keyIdea": "Natural selection follows the environment. Drift follows chance. Gene flow mixes neighbours together.",
+      "sections": [
+        {
+          "title": "Natural selection in three steps",
+          "visual": "selection",
+          "body": [
+            "First, individuals differ. Second, some of those differences are inherited. Third, some of them affect how many young an individual leaves behind.",
+            "If all three are true, the population changes. Nobody has to plan it. In the beetle patch, birds aren't trying to improve beetles. They're having lunch."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Fit means it suits the place",
+          "body": [
+            "In everyday speech, fit means strong. In biology it means leaving more surviving offspring than your neighbours. A slow, well hidden animal can beat a fast one that everybody can see.",
+            "Fitness also depends on where you are. White fur is a gift in snow and a disaster in a forest. Change the place and the winner changes too."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "Drift: the part played by luck",
+          "visual": "drift",
+          "body": [
+            "Imagine an island with ten birds, two of them blue. A storm kills five, and both blue ones happen to be among them. Blue is gone. It wasn't worse. It was unlucky.",
+            "That is genetic drift, and it hits small groups hardest. Run the graph with 10 animals, then with 500. Northern elephant seals went through this for real: hunters cut them down to a few dozen or so by the 1890s, and today's hundreds of thousands still have very little genetic variety."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Gene flow: moving in and mixing",
+          "visual": "geneflow",
+          "body": [
+            "When animals, seeds or pollen travel, genes travel with them. Two populations that keep swapping members stay alike.",
+            "Cut the link and they start to go their own ways. Remember that. It is how new species usually begin, and we'll come back to it in lesson 7."
+          ],
+          "id": "evo101-s4"
+        },
+        {
+          "title": "Choosy partners",
+          "body": [
+            "A peacock's tail is heavy, bright and easy for a tiger to spot. It looks like a mistake until you remember that peahens are watching.",
+            "Darwin called this sexual selection. A trait can spread because it wins mates, even when it makes daily life a bit more dangerous."
+          ],
+          "id": "evo101-s5"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Natural selection",
+          "meaning": "Some inherited traits help their owners leave more young, so those traits become more common."
+        },
+        {
+          "term": "Fitness",
+          "meaning": "How many surviving offspring an individual leaves, compared with others."
+        },
+        {
+          "term": "Genetic drift",
+          "meaning": "Random change in how common a gene version is. Strongest in small groups."
+        },
+        {
+          "term": "Gene flow",
+          "meaning": "Genes moving between populations when individuals or pollen move."
+        }
+      ],
+      "check": [
+        {
+          "q": "A flood kills most of a frog population at random. The survivors happen to be mostly spotted. What is this?",
+          "options": [
+            "Natural selection",
+            "Genetic drift",
+            "Mutation"
+          ],
+          "answer": 1,
+          "why": "Spots didn't help anyone survive. Chance decided it, so it is drift."
+        },
+        {
+          "q": "Which animal is fittest, in the biological sense?",
+          "options": [
+            "A shy mouse that raises 12 young that survive",
+            "A fast cheetah with one cub",
+            "A lion that wins every fight and has no cubs"
+          ],
+          "answer": 0,
+          "why": "Fitness counts surviving offspring. Strength only counts when it leads to them."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch1",
+        "evo-ch3"
+      ],
+      "labTarget": "antibiotic",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Hoelzel, A. R., et al. (1993). Elephant Seal Genetic Variation and the Use of Simulation Models to Investigate Historical Population Bottlenecks. Journal of Heredity, 84(6), 443-449.",
+          "url": "https://doi.org/10.1093/oxfordjournals.jhered.a111370"
+        },
+        {
+          "num": 2,
+          "text": "Kimura, M. (1968). Evolutionary Rate at the Molecular Level. Nature, 217, 624-626.",
+          "url": "https://doi.org/10.1038/217624a0"
+        }
+      ]
+    },
+    {
+      "id": "microevolution",
+      "number": "05",
+      "level": "intermediate",
+      "minutes": 7,
+      "shortTitle": "Evolution you can watch",
+      "title": "Evolution you can watch",
+      "subtitle": "Finches, elephants and twelve flasks in a lab",
+      "summary": "People often assume evolution is always too slow to see. For some species it is. For others, a researcher with a notebook can catch it within a few years.",
+      "keyIdea": "Small changes inside a species can be measured in years, and sometimes in weeks.",
+      "sections": [
+        {
+          "title": "The drought on Daphne Major",
+          "visual": "finch",
+          "body": [
+            "Peter and Rosemary Grant began studying finches on Daphne Major, a tiny island in the Galapagos, in 1973. They caught the birds, put rings on their legs and measured their beaks. Year after year.",
+            "In 1977 the rain failed. Small soft seeds ran out, leaving big tough ones that only deep beaks could crack. Most of the medium ground finches died. The survivors had deeper beaks on average, and so did their chicks."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Elephants without tusks",
+          "body": [
+            "During Mozambique's civil war, from 1977 to 1992, hunters killed most of the elephants in Gorongosa for ivory. A female with no tusks was not worth a bullet.",
+            "Before the war, about 18 in 100 females there were tuskless. Afterwards it was about 51 in 100, and many daughters inherited the trait. Hunters had become the environment."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "Twelve flasks since 1988",
+          "visual": "flasks",
+          "body": [
+            "Richard Lenski put the same strain of E. coli into 12 flasks in February 1988. Every day, a little from each flask goes into fresh food. The bacteria go through six or seven generations before the next move. Samples are frozen along the way, so old generations can be thawed and raced against new ones.",
+            "All 12 populations grew faster over time. In one of them, after about 31,500 generations, the bacteria started eating citrate, a chemical that had been sitting in the flasks unused all along."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Small steps add up",
+          "body": [
+            "Change inside a species is called microevolution. Bigger patterns, such as new groups of animals, are called macroevolution. The split is for our convenience. The same processes are at work in both, with much more time in the second."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Microevolution",
+          "meaning": "Changes in inherited traits within a species, often over a short time."
+        },
+        {
+          "term": "Generation",
+          "meaning": "The time from birth to having young. Minutes for bacteria, decades for elephants."
+        }
+      ],
+      "check": [
+        {
+          "q": "In the drought, why did average beak depth go up?",
+          "options": [
+            "Hungry birds have larger beaks",
+            "Birds grew deeper beaks by cracking hard seeds",
+            "Birds with shallow beaks died more often, so deeper-beaked parents had more of the chicks"
+          ],
+          "answer": 2,
+          "why": "No bird's beak changed. The mix of birds that were left to breed did."
+        },
+        {
+          "q": "Why use bacteria to study evolution?",
+          "options": [
+            "They have no DNA",
+            "They reproduce fast and can be frozen for later",
+            "They never mutate"
+          ],
+          "answer": 1,
+          "why": "Several generations a day means decades of work can cover tens of thousands of generations."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch1",
+        "evo-ch3"
+      ],
+      "labTarget": "ltee",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Boag, P. T., & Grant, P. R. (1981). Intense Natural Selection in a Population of Darwin's Finches (Geospizinae) in the Galapagos. Science, 214(4516), 82-85.",
+          "url": "https://doi.org/10.1126/science.214.4516.82"
+        },
+        {
+          "num": 2,
+          "text": "Campbell-Staton, S. C., et al. (2021). Ivory poaching and the rapid evolution of tusklessness in African elephants. Science, 374(6566), 483-487.",
+          "url": "https://doi.org/10.1126/science.abe7389"
+        },
+        {
+          "num": 3,
+          "text": "Blount, Z. D., Borland, C. Z., & Lenski, R. E. (2008). Historical contingency and the evolution of a key innovation in an experimental population of Escherichia coli. PNAS, 105(23), 7899-7906.",
+          "url": "https://doi.org/10.1073/pnas.0803151105"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/daphne-major.jpg",
+        "alt": "A small dry volcanic island with a crater, seen from the sea.",
+        "caption": "Daphne Major, where the Grants measured finches for decades.",
+        "author": "Sam L.",
+        "license": "CC BY-SA 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Daphne_Major_-_L.jpg"
+      }
+    },
+    {
+      "id": "trees",
+      "number": "06",
+      "level": "intermediate",
+      "minutes": 7,
+      "shortTitle": "Reading a family tree",
+      "title": "How to read a family tree of life",
+      "subtitle": "Follow the forks and ignore the order of the names",
+      "summary": "Biologists draw relationships as trees. They look simple, and almost everyone misreads them at first. A few minutes here will save you a lot of confusion later.",
+      "keyIdea": "Two species are closely related if they share a recent common ancestor. Nothing else about the drawing counts.",
+      "sections": [
+        {
+          "title": "The parts of a tree",
+          "body": [
+            "The tips are species, usually ones alive today. Each fork is a common ancestor, a population that split in two. Time runs from the root to the tips.",
+            "To compare two species, put a finger on each tip and trace back until your fingers meet. The more recent the meeting point, the closer the relatives."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Find the common ancestor",
+          "visual": "tree",
+          "body": [
+            "Pick any two animals below. The tree lights up the path and shows where they meet. The dates are rounded estimates from fossils and DNA.",
+            "Then press Spin a fork. The names change places, but every fork is still the same. Nothing about the relationships has changed."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "Three easy mistakes",
+          "body": [
+            "Reading along the tips. Neighbours in the drawing may be distant relatives. Only the forks tell you.",
+            "Thinking the last name on the list is the most advanced. Every living tip has been evolving for the same length of time.",
+            "Looking for a living ancestor. Fish today are our cousins. The ancestor we share with them was a fish too, but it lived over 400 million years ago and it is long gone."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Where trees come from",
+          "body": [
+            "Older trees were built from bones, teeth and body shape. Now most use DNA. Count the differences between matching genes, and species that split recently have fewer of them.",
+            "DNA has given us surprises. Whales sit right beside hippos, inside the group of animals with an even number of toes."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Common ancestor",
+          "meaning": "A past population from which two or more later species descend."
+        },
+        {
+          "term": "Clade",
+          "meaning": "One ancestor and everything descended from it."
+        },
+        {
+          "term": "Phylogeny",
+          "meaning": "The technical word for an evolutionary family tree."
+        }
+      ],
+      "check": [
+        {
+          "q": "Three apes: chimpanzee, gorilla, human. Which two are the closest relatives?",
+          "options": [
+            "Chimp and human are closest",
+            "All three are equally close",
+            "Chimp and gorilla are closest"
+          ],
+          "answer": 0,
+          "why": "The human and chimp lines meet about 6 to 7 million years ago. The gorilla line joins further back."
+        },
+        {
+          "q": "You spin a fork so that the frog is listed next to the mouse. What changed?",
+          "options": [
+            "The frog became more advanced",
+            "Frogs are now closer to mice",
+            "Nothing about the relationships"
+          ],
+          "answer": 2,
+          "why": "A fork can be turned like a mobile hanging from a ceiling. What joins to what stays the same."
+        }
+      ],
+      "chapterIds": [
+        "bioinfo-ch7",
+        "evo-ch2",
+        "evo-ch5"
+      ],
+      "labTarget": "primate",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Baum, D. A., Smith, S. D., & Donovan, S. S. S. (2005). The Tree-Thinking Challenge. Science, 310(5750), 979-980.",
+          "url": "https://doi.org/10.1126/science.1117727"
+        },
+        {
+          "num": 2,
+          "text": "Kumar, S., et al. (2022). TimeTree 5: An Expanded Resource for Species Divergence Times. Molecular Biology and Evolution, 39(8), msac174.",
+          "url": "https://doi.org/10.1093/molbev/msac174"
+        }
+      ]
+    },
+    {
+      "id": "speciation",
+      "number": "07",
+      "level": "intermediate",
+      "minutes": 7,
+      "shortTitle": "One species becomes two",
+      "title": "How one species becomes two",
+      "subtitle": "Separate, change, stop mixing",
+      "summary": "Take one population, split it, and wait. If the two halves stay apart long enough, they may no longer be able to breed when they meet again.",
+      "keyIdea": "New species usually form when populations stop exchanging genes and drift apart.",
+      "sections": [
+        {
+          "title": "So what is a species?",
+          "body": [
+            "A common answer is this: a species is a group whose members can breed together and have healthy, fertile young. Horses and donkeys can have a foal, a mule, but mules are almost always sterile. So we call them two species.",
+            "The rule is handy and it leaks. It can't be used on fossils or on bacteria that never mate, and some separate species do still cross now and then. Nature doesn't draw the neat lines we'd like."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "The usual recipe",
+          "visual": "split",
+          "body": [
+            "Something cuts a population in two. A river changes course, a glacier advances, a few lizards float to an island on a log.",
+            "Now each side has its own mutations, its own luck and its own conditions. Move the slider to let time pass and watch what happens when the barrier goes."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "It can happen without a wall",
+          "body": [
+            "In North America, Rhagoletis flies used to lay their eggs only on hawthorn fruit. In the mid-1800s some switched to apple trees, which farmers had brought in. Apples ripen earlier, so apple flies and hawthorn flies now mostly mate at different times. They look the same and they're on their way apart.",
+            "Plants have a shortcut. Sometimes a plant ends up with a doubled set of chromosomes and can't breed with its parents any more. A new goatsbeard, Tragopogon miscellus, appeared this way in the north-western United States within the last hundred years or so."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "How long does it take?",
+          "body": [
+            "It varies wildly. Lake Victoria in East Africa holds around 500 species of cichlid fish, and most of them seem to have arisen in roughly the last 15,000 years. Other lines hardly split at all for millions of years."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Speciation",
+          "meaning": "The process that turns one species into two or more."
+        },
+        {
+          "term": "Reproductive isolation",
+          "meaning": "Anything that keeps two groups from breeding successfully, from mountains to mating songs."
+        },
+        {
+          "term": "Hybrid",
+          "meaning": "The offspring of two different species. A mule is one."
+        }
+      ],
+      "check": [
+        {
+          "q": "What is the first step in most cases of speciation?",
+          "options": [
+            "One animal gives birth to a new species",
+            "Gene flow between two groups drops or stops",
+            "All members change at once"
+          ],
+          "answer": 1,
+          "why": "As long as the groups keep mixing, differences get shared out. Separation lets them build up."
+        },
+        {
+          "q": "Did a parent ever give birth to a baby of a different species?",
+          "options": [
+            "Almost never: change builds up across a population, though doubled-chromosome plants come close",
+            "Yes, that is how evolution works",
+            "Yes, once per species"
+          ],
+          "answer": 0,
+          "why": "Every baby belongs to the same species as its parents. You only see the difference when you compare ends of a long line."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch2",
+        "evo-ch5"
+      ],
+      "labTarget": "typo",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Feder, J. L., Chilcote, C. A., & Bush, G. L. (1988). Genetic differentiation between sympatric host races of the apple maggot fly Rhagoletis pomonella. Nature, 336, 61-64.",
+          "url": "https://doi.org/10.1038/336061a0"
+        },
+        {
+          "num": 2,
+          "text": "Soltis, D. E., et al. (2004). Recent and recurrent polyploidy in Tragopogon (Asteraceae): cytogenetic, genomic and genetic comparisons. Biological Journal of the Linnean Society, 82(4), 485-501.",
+          "url": "https://doi.org/10.1111/j.1095-8312.2004.00335.x"
+        },
+        {
+          "num": 3,
+          "text": "McGee, M. D., et al. (2020). The ecological and genomic basis of explosive adaptive radiation. Nature, 586, 75-79.",
+          "url": "https://doi.org/10.1038/s41586-020-2652-7"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/cichlid.jpg",
+        "alt": "A colourful cichlid fish in an aquarium.",
+        "caption": "A cichlid from Lake Malawi, another East African lake where these fish split into hundreds of species.",
+        "author": "Mike Peel (www.mikepeel.net)",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Sea_Life_Centre,_Blackpool_2016_009_-_Malawi_Cichlid.jpg"
+      }
+    },
+    {
+      "id": "evidence",
+      "number": "08",
+      "level": "intermediate",
+      "minutes": 8,
+      "shortTitle": "How do we know?",
+      "title": "How do we know?",
+      "subtitle": "Rocks, bones, DNA and a map",
+      "summary": "You don't have to take anyone's word for it. Several kinds of evidence were gathered by people who never worked together, and they tell the same story.",
+      "keyIdea": "Fossils, anatomy, DNA and geography each point to common ancestry on their own.",
+      "sections": [
+        {
+          "title": "Layers of rock",
+          "visual": "layers",
+          "body": [
+            "Mud settles, hardens, and more mud settles on top. In rock that hasn't been overturned, lower means older. Tap the layers to see who turns up where.",
+            "The order is consistent all over the world. Nobody has found a rabbit in the same layer as the first fish, and people have been digging for more than two hundred years."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "A fossil found by prediction",
+          "body": [
+            "Fish with fleshy fins lived about 385 million years ago. Four-legged animals with wrists show up by about 365 million. So a creature in between should lie in rocks of about 375 million years, laid down in shallow streams.",
+            "Neil Shubin, Ted Daeschler and their team picked rocks like that in the Canadian Arctic and searched for years. In 2004 they found Tiktaalik: scales and fins like a fish, plus a neck and the beginnings of a wrist."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "The same bones, put to different work",
+          "visual": "limbs",
+          "body": [
+            "Feel your arm. One bone above the elbow, two below, a cluster in the wrist, then five fingers. A bat's wing, a whale's flipper and a cat's leg have the same parts in the same order.",
+            "An engineer starting fresh would hardly design a wing, a paddle and a hand from one plan. Inheriting the plan from a shared ancestor explains it."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Shared typing errors",
+          "body": [
+            "Most mammals make their own vitamin C. We can't, because the gene for the last step is broken. Chimpanzees, gorillas and monkeys carry the same broken gene in the same place.",
+            "Think of a teacher with two essays that contain the same odd spelling mistake. Copying from a common source is the likely answer."
+          ],
+          "id": "evo101-s4"
+        },
+        {
+          "title": "Life on islands",
+          "body": [
+            "Hawaii is about 3,700 kilometres from the nearest continent. When people first arrived, it had no native frogs, no land snakes and no land mammals except bats. It did have many birds and insects found nowhere else.",
+            "That makes sense if island life descends from the few travellers able to cross the ocean, and then changes on the spot."
+          ],
+          "id": "evo101-s5"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Homology",
+          "meaning": "Similarity that comes from a shared ancestor, like the bones in a hand and a wing."
+        },
+        {
+          "term": "Transitional fossil",
+          "meaning": "A fossil with some features of an older group and some of a newer one."
+        },
+        {
+          "term": "Biogeography",
+          "meaning": "The study of where species live and why."
+        }
+      ],
+      "check": [
+        {
+          "q": "What would seriously shake the theory?",
+          "options": [
+            "A species with no fossils",
+            "Finding another early fish",
+            "Many well-dated mammal fossils in rocks older than the first fish"
+          ],
+          "answer": 2,
+          "why": "Evolution makes risky predictions about order in time. Out-of-place fossils like that would break them, and none have turned up."
+        },
+        {
+          "q": "Bat wings and butterfly wings both fly. Do they share the same inner bones?",
+          "options": [
+            "Yes",
+            "No. Butterfly wings have no bones, so they evolved separately",
+            "Only in big butterflies"
+          ],
+          "answer": 1,
+          "why": "Similar jobs can produce similar shapes. Homology shows in the underlying parts."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch5",
+        "bioinfo-ch7",
+        "futuyma-ch1"
+      ],
+      "labTarget": "primate",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Daeschler, E. B., Shubin, N. H., & Jenkins, F. A. (2006). A Devonian tetrapod-like fish and the evolution of the tetrapod body plan. Nature, 440, 757-763.",
+          "url": "https://doi.org/10.1038/nature04639"
+        },
+        {
+          "num": 2,
+          "text": "Drouin, G., Godin, J.-R., & Page, B. (2011). The Genetics of Vitamin C Loss in Vertebrates. Current Genomics, 12(5), 371-378.",
+          "url": "https://doi.org/10.2174/138920211796429736"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/tiktaalik.jpg",
+        "alt": "Tiktaalik fossil on display, with a flat head and scaly body.",
+        "caption": "Tiktaalik on display in Chicago.",
+        "author": "Eduard Solà",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tiktaalik_Chicago.JPG"
+      }
+    },
+    {
+      "id": "macroevolution",
+      "number": "09",
+      "level": "advanced",
+      "minutes": 7,
+      "shortTitle": "The very long view",
+      "title": "The very long view",
+      "subtitle": "4.5 billion years in one calendar",
+      "summary": "Step back far enough and you stop seeing single species. You see whole groups rise, spread and vanish, and a few very bad days.",
+      "keyIdea": "Over deep time, splitting, adapting and dying out have shaped the whole tree of life.",
+      "sections": [
+        {
+          "title": "Squeeze it into a year",
+          "visual": "calendar",
+          "body": [
+            "A billion is hard to feel. So pretend Earth formed on 1 January and today is midnight on 31 December. One day is then about 12 million years.",
+            "Press play. Notice how long life stays microscopic, and how late the animals arrive."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Old parts, new jobs",
+          "visual": "whale",
+          "body": [
+            "Evolution can't order new parts. It changes what is already there. Feathers were around on dinosaurs that couldn't fly, probably for warmth or display, before some were used for flight.",
+            "Whales are a lovely case. Their ancestors walked on land around 50 million years ago. Slide through the stages: legs shrink, the nostrils move back, the tail takes over."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "Bursts",
+          "body": [
+            "When a group gets a fresh start, on an empty island or after rivals die out, it can branch quickly into many forms. This is called adaptive radiation. Darwin's finches did it on a small scale. Mammals did it on a large one after the big dinosaurs were gone."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "The five worst times",
+          "visual": "extinctions",
+          "body": [
+            "More than 99 percent of all species that ever lived are thought to be extinct. Most went one at a time. But at least five times, a huge share disappeared in a geologically short period.",
+            "The last one, 66 million years ago, followed an asteroid strike in what is now Mexico. One branch of dinosaurs came through. You can hear them outside your window in the morning."
+          ],
+          "id": "evo101-s4"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Macroevolution",
+          "meaning": "Evolution above the species level, seen over long periods."
+        },
+        {
+          "term": "Adaptive radiation",
+          "meaning": "One lineage branching quickly into many species with different ways of life."
+        },
+        {
+          "term": "Mass extinction",
+          "meaning": "A period when an unusually large share of species dies out."
+        }
+      ],
+      "check": [
+        {
+          "q": "On the one-year calendar, when does our own species appear?",
+          "options": [
+            "In early December",
+            "Within the last hour of 31 December",
+            "In June"
+          ],
+          "answer": 1,
+          "why": "Homo sapiens is about 300,000 years old. That is roughly the final 35 minutes of the year."
+        },
+        {
+          "q": "Are birds dinosaurs?",
+          "options": [
+            "Only ostriches",
+            "No, they only look alike",
+            "Yes, birds descend from one branch of dinosaurs"
+          ],
+          "answer": 2,
+          "why": "A group includes its descendants. Birds sit inside the dinosaur part of the tree."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch5",
+        "bioinfo-ch7"
+      ],
+      "labTarget": "onezoom",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Barnosky, A. D., et al. (2011). Has the Earth's sixth mass extinction already arrived? Nature, 471, 51-57.",
+          "url": "https://doi.org/10.1038/nature09678"
+        },
+        {
+          "num": 2,
+          "text": "Thewissen, J. G. M., et al. (2009). From Land to Water: the Origin of Whales, Dolphins, and Porpoises. Evolution: Education and Outreach, 2, 272-288.",
+          "url": "https://doi.org/10.1007/s12052-009-0135-2"
+        },
+        {
+          "num": 3,
+          "text": "Hublin, J.-J., et al. (2017). New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens. Nature, 546, 289-292.",
+          "url": "https://doi.org/10.1038/nature22336"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/ambulocetus.jpg",
+        "alt": "Skeleton cast of Ambulocetus, a four-legged early whale.",
+        "caption": "Ambulocetus, a whale relative with legs. Its name means walking whale.",
+        "author": "Notafly",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:AmbulocetusNatansPisa.JPG"
+      }
+    },
+    {
+      "id": "big-issues",
+      "number": "10",
+      "level": "advanced",
+      "minutes": 7,
+      "shortTitle": "Evolution in your life",
+      "title": "Evolution in your life",
+      "subtitle": "Medicine, dinner and saving panthers",
+      "summary": "This is not only about finches and fossils. Evolution is going on in hospitals, on farms and inside your own body this week.",
+      "keyIdea": "Anything that reproduces and varies will evolve around whatever we throw at it, so it pays to plan for that.",
+      "sections": [
+        {
+          "title": "Why antibiotics stop working",
+          "visual": "resistance",
+          "body": [
+            "Antibiotics kill the bacteria that can't cope with them. If a few in the crowd can cope, those few have all the food to themselves the next day.",
+            "In 2019, resistant infections directly caused an estimated 1.27 million deaths worldwide. That's why doctors ask you to use antibiotics only when they are prescribed, to follow the prescription, and never to take them for a cold, which is caused by a virus."
+          ],
+          "id": "evo101-s1"
+        },
+        {
+          "title": "Why there is a new flu vaccine",
+          "body": [
+            "Flu viruses copy themselves carelessly, so they change all the time. A small change on the surface can be enough for your immune system to miss them.",
+            "Twice a year, experts called together by the World Health Organization compare the virus family tree and choose which strains the next vaccine should cover. That is evolutionary biology with a deadline."
+          ],
+          "id": "evo101-s2"
+        },
+        {
+          "title": "What's on your plate",
+          "body": [
+            "Cabbage, cauliflower, broccoli and kale are all one species, Brassica oleracea. Farmers kept seed from the plants they liked, one picking for big leaves and another for fat flower heads. That's selection with a human doing the choosing.",
+            "It can go wrong. Nearly every banana sold for export is a copy of the same plant, the Cavendish. A fungus that can kill one can kill them all, and one that does is spreading now."
+          ],
+          "id": "evo101-s3"
+        },
+        {
+          "title": "Rescuing small populations",
+          "body": [
+            "By the early 1990s only 20 to 30 Florida panthers were left, and inbreeding had given them kinked tails and weak hearts. In 1995 eight female pumas were brought in from Texas.",
+            "Genetic variety went up, health improved, and the population grew about threefold. Gene flow, the dull-sounding idea from lesson 4, saved a big cat."
+          ],
+          "id": "evo101-s4"
+        },
+        {
+          "title": "What to do next",
+          "body": [
+            "You now know enough to follow most news stories about evolution and to spot the bad ones. Go to the Myth Buster and test yourself. If you want more depth, open chapter 1 of the Evolution & Genetics book."
+          ],
+          "id": "evo101-s5"
+        }
+      ],
+      "keyWords": [
+        {
+          "term": "Antibiotic resistance",
+          "meaning": "When bacteria survive a drug that used to kill them."
+        },
+        {
+          "term": "Artificial selection",
+          "meaning": "People choosing which plants or animals get to breed."
+        },
+        {
+          "term": "Inbreeding",
+          "meaning": "Breeding between close relatives, which makes hidden harmful genes show up more often."
+        }
+      ],
+      "check": [
+        {
+          "q": "Should you take leftover antibiotics for a cold?",
+          "options": [
+            "Yes, just in case",
+            "No. Colds are viral, and it gives resistant bacteria an advantage",
+            "Only half a dose"
+          ],
+          "answer": 1,
+          "why": "Antibiotics do nothing to viruses. They do clear away the harmless sensitive bacteria in your body."
+        },
+        {
+          "q": "Why is a field of identical plants risky?",
+          "options": [
+            "One disease that beats one plant can beat them all",
+            "They evolve too quickly",
+            "They use more water"
+          ],
+          "answer": 0,
+          "why": "With no variation there is nothing for selection to work with. Nobody in the field has a different defence."
+        }
+      ],
+      "chapterIds": [
+        "evo-ch3",
+        "bioinfo-ch4"
+      ],
+      "labTarget": "antibiotic",
+      "citations": [
+        {
+          "num": 1,
+          "text": "Antimicrobial Resistance Collaborators (2022). Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis. The Lancet, 399(10325), 629-655.",
+          "url": "https://doi.org/10.1016/S0140-6736(21)02724-0"
+        },
+        {
+          "num": 2,
+          "text": "Johnson, W. E., et al. (2010). Genetic Restoration of the Florida Panther. Science, 329(5999), 1641-1645.",
+          "url": "https://doi.org/10.1126/science.1192891"
+        },
+        {
+          "num": 3,
+          "text": "Ordonez, N., et al. (2015). Worse Comes to Worst: Bananas and Panama Disease. PLOS Pathogens, 11(11), e1005197.",
+          "url": "https://doi.org/10.1371/journal.ppat.1005197"
+        }
+      ],
+      "photo": {
+        "src": "./images/open/florida-panther.jpg",
+        "alt": "A Florida panther standing in grass.",
+        "caption": "A Florida panther in Everglades National Park.",
+        "author": "National Park Service, Rodney Cammauf",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Everglades_National_Park_Florida_Panther.jpg"
+      }
+    }
+  ]
+}

@@ -305,7 +305,7 @@ export function OnboardingView({
                     <Icon className="h-4 w-4" strokeWidth={1.7} />
                   )}
                 </div>
-                <span className="text-[11px] font-medium">
+                <span className="sr-only text-[11px] font-medium sm:not-sr-only">
                   {isBn ? item.bn : item.en}
                 </span>
               </button>

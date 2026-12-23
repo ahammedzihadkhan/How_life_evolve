@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 export function ChromatinSplicingLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [tab, setTab] = useState<'chromatin' | 'splicing'>('splicing');
   const [acetylation, setAcetylation] = useState(72);
   const [enhancerLoop, setEnhancerLoop] = useState(true);
@@ -13,7 +15,7 @@ export function ChromatinSplicingLab() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const id = window.setInterval(() => {
       setSpliceStep((s) => {
         if (s >= 2) {
@@ -24,7 +26,7 @@ export function ChromatinSplicingLab() {
       });
     }, 950);
     return () => window.clearInterval(id);
-  }, [isPlaying]);
+  }, [isPlaying, isInView]);
 
   const chromatinRate = useMemo(() => {
     const access = Math.max(0, (acetylation - 20) / 80);
@@ -64,7 +66,7 @@ export function ChromatinSplicingLab() {
   }, [donorIntact, skipExon2, includeExon3Alt]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           <button

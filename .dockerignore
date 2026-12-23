@@ -1,0 +1,18 @@
+.git
+**/node_modules
+**/__pycache__
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv
+dist
+dist-ssr
+books
+# Textbook scans and text are copyrighted. Remove this line only if you have permission to publish them.
+public/books
+server
+report
+backend/bin
+backend/data
+backend/uploads
+backend/tests

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, ShieldCheck, StepForward } from 'lucide-react';
+import { useInViewport } from '../../../hooks/useInViewport';
 
 type DamageKind = 'deamination' | 'tautomer' | 'uv_dimer' | 'slippage';
 
@@ -94,6 +95,7 @@ const STAGES = [
 ];
 
 export function MutationRepairLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [selected, setSelected] = useState<DamageKind>('deamination');
   const [proofreadingOn, setProofreadingOn] = useState(true);
   const [excisionMmrOn, setExcisionMmrOn] = useState(true);
@@ -124,7 +126,7 @@ export function MutationRepairLab() {
 
   // Continuous 60fps phase playback loop in browser only (SSR-safe)
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -138,7 +140,7 @@ export function MutationRepairLab() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isPlaying, speed]);
+  }, [isPlaying, isInView, speed]);
 
   const clampedPhase = Math.min(4, phase);
   const activeStage =
@@ -484,7 +486,7 @@ export function MutationRepairLab() {
   }, [clampedPhase, spec, lesionRescued, proofreadingOn]);
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {DAMAGES.map((d) => (
@@ -497,8 +499,8 @@ export function MutationRepairLab() {
                 setIsPlaying(true);
               }}
               className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${selected === d.id
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-                  : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'surface-card text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
                 }`}
             >
               {d.label}
@@ -561,8 +563,8 @@ export function MutationRepairLab() {
                   setPhase(st.targetPhase);
                 }}
                 className={`btn-transition rounded-[6px] px-2.5 py-1 font-code text-xs ${activeStage === idx
-                    ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-ink)]'
-                    : 'surface-tonal text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-ink)]'
+                  : 'surface-tonal text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
               >
                 {st.label}
@@ -611,8 +613,8 @@ export function MutationRepairLab() {
               setIsPlaying(true);
             }}
             className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${proofreadingOn
-                ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'surface-card text-[var(--ink-muted)]'
+              ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'surface-card text-[var(--ink-muted)]'
               }`}
           >
             3′→5′ Pol Proofreading: {proofreadingOn ? 'Active' : 'Disabled'}
@@ -625,8 +627,8 @@ export function MutationRepairLab() {
               setIsPlaying(true);
             }}
             className={`btn-transition min-h-9 rounded-[8px] border px-3 py-1.5 text-xs font-medium ${excisionMmrOn
-                ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'surface-card text-[var(--ink-muted)]'
+              ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'surface-card text-[var(--ink-muted)]'
               }`}
           >
             BER / NER / MMR Scrubber: {excisionMmrOn ? 'Active' : 'Disabled'}

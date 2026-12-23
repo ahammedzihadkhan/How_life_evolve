@@ -626,11 +626,11 @@ export function AdminPanelView({
               <p className="text-xs text-[var(--ink-muted)]">
                 {dbMode === 'api'
                   ? isBn
-                    ? 'সব পরিবর্তন সরাসরি SQLite ডেটাবেজে সংরক্ষিত হবে।'
-                    : 'Changes save directly into the SQLite database and update all textbook views live.'
+                    ? 'সব পরিবর্তন সরাসরি ডেটাবেজে সংরক্ষিত হবে।'
+                    : 'Changes save directly into the database and update all textbook views live.'
                   : isBn
-                    ? 'সেভ করতে ডাইনামিক সার্ভার (`npm run server`) চালু রাখুন।'
-                    : 'Start the API server (`npm run server`) to save live database edits.'}
+                    ? 'সেভ করতে API সার্ভার চালু রাখুন।'
+                    : 'Start the API server to save live database edits.'}
               </p>
             </div>
             <select
@@ -774,7 +774,7 @@ export function AdminPanelView({
                   res.ok
                     ? isBn
                       ? 'ডেটাবেজে সফলভাবে সংরক্ষিত হয়েছে।'
-                      : 'Saved directly to SQLite database.'
+                      : 'Saved directly to the database.'
                     : res.error ?? 'Save failed.'
                 );
               }}
@@ -1494,7 +1494,7 @@ export function AdminPanelView({
                     </div>
                     <div className="text-right font-code text-xs tabular-nums">
                       <div className="text-[var(--ink-primary)]">
-                        {prog.completedChapters.length}/{chapters.length}{' '}
+                        {prog.completedChapters.filter((id) => !id.startsWith('evo101:')).length}/{chapters.length}{' '}
                         {isBn ? 'অধ্যায়' : 'ch.'}
                       </div>
                       <div className="inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">

@@ -53,8 +53,7 @@ interface RoadmapViewProps {
   onOpenClassicMap?: () => void;
 }
 
-const NODE_WIDTH = 210;
-const NODE_HEIGHT = 86;
+const toBnDigits = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
 const KIND_META: Record<
   RoadmapNodeKind,
@@ -181,35 +180,35 @@ export function RoadmapView({
     );
   }, [detail]);
 
-  // Normalize DAG coordinates to a clean SVG canvas
-  const layout = useMemo(() => {
-    if (!detail || detail.nodes.length === 0) {
-      return { width: 820, height: 340, nodeMap: new Map<string, { x: number; y: number }>() };
+  // Group steps into stages by prerequisite depth, so the path reads top to bottom.
+  const { stages, titleById } = useMemo(() => {
+    const nodes = detail?.nodes ?? [];
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const depth = new Map<string, number>();
+    const visit = (id: string, trail: Set<string>): number => {
+      const known = depth.get(id);
+      if (known !== undefined) return known;
+      if (trail.has(id)) return 0; // cycle guard for bad data
+      trail.add(id);
+      const prereqs = (byId.get(id)?.prerequisites ?? []).filter((p) => byId.has(p));
+      const d = Math.max(-1, ...prereqs.map((p) => visit(p, trail))) + 1;
+      depth.set(id, d);
+      return d;
+    };
+    const grouped: RoadmapNodeWithStatus[][] = [];
+    for (const node of nodes) (grouped[visit(node.id, new Set())] ??= []).push(node);
+    return {
+      stages: grouped.filter(Boolean),
+      titleById: new Map(nodes.map((n) => [n.id, resolveBilingual(n.title, isBn)])),
+    };
+  }, [detail, isBn]);
+
+  // On narrow screens the detail panel sits below the list, so bring it into view.
+  useEffect(() => {
+    if (selectedNodeId && window.innerWidth < 1024) {
+      document.getElementById('roadmap-step-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    const xs = detail.nodes.map((n) => n.position.x);
-    const ys = detail.nodes.map((n) => n.position.y);
-    const minX = Math.min(...xs);
-    const minY = Math.min(...ys);
-    const maxX = Math.max(...xs);
-    const maxY = Math.max(...ys);
-
-    const padX = 28;
-    const padY = 28;
-    const scaleX = maxX - minX < 350 ? 1.65 : 1;
-    const scaleY = maxY - minY < 160 ? 1.35 : 1;
-
-    const nodeMap = new Map<string, { x: number; y: number }>();
-    for (const node of detail.nodes) {
-      nodeMap.set(node.id, {
-        x: padX + (node.position.x - minX) * scaleX,
-        y: padY + (node.position.y - minY) * scaleY,
-      });
-    }
-
-    const width = Math.max(760, padX * 2 + (maxX - minX) * scaleX + NODE_WIDTH);
-    const height = Math.max(300, padY * 2 + (maxY - minY) * scaleY + NODE_HEIGHT);
-    return { width, height, nodeMap };
-  }, [detail]);
+  }, [selectedNodeId]);
 
   const handleSetNodeState = async (
     node: RoadmapNodeWithStatus,
@@ -352,7 +351,7 @@ export function RoadmapView({
           <p className="max-w-2xl text-xs sm:text-sm text-[var(--ink-secondary)]">
             {isBn
               ? 'তিনটি ধাপে সাজানো পথ থেকে নিজের স্তর বেছে নিন। প্রতিটি ধাপ শেষ করলে পরের ধাপ খুলে যাবে।'
-              : 'Follow a structured DAG path from your first myth-buster through bioinformatics pipelines and research skills.'}
+              : 'Pick the path that fits your level. Finishing a step unlocks the ones after it.'}
           </p>
         </div>
 
@@ -485,9 +484,9 @@ export function RoadmapView({
         </div>
       )}
 
-      {/* Interactive DAG Graph + Side Drawer */}
+      {/* Staged path + side drawer */}
       <div className={`grid gap-4 ${selectedNode ? 'lg:grid-cols-[1fr_340px]' : ''}`}>
-        <div className="surface-card rounded-[16px] p-4 space-y-3 min-w-0">
+        <div className="surface-card rounded-[16px] p-4 sm:p-5 space-y-4 min-w-0">
           {detail && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-3">
               <div>
@@ -528,158 +527,118 @@ export function RoadmapView({
               {isBn ? 'রোডম্যাপটি পাওয়া যায়নি।' : 'Roadmap not found.'}
             </div>
           ) : (
-            <div className="overflow-x-auto pb-2">
-              <div
-                className="relative"
-                style={{ width: layout.width, height: layout.height }}
-              >
-                {/* SVG Directed Edges */}
-                <svg
-                  aria-hidden="true"
-                  width={layout.width}
-                  height={layout.height}
-                  className="pointer-events-none absolute inset-0"
-                >
-                  <defs>
-                    <marker
-                      id="roadmap-arrow"
-                      viewBox="0 0 10 10"
-                      refX="8"
-                      refY="5"
-                      markerWidth="6"
-                      markerHeight="6"
-                      orient="auto-start-reverse"
+            <ol className="pt-1">
+              {stages.map((stage, i) => {
+                const done = stage.filter((n) => n.state === 'completed').length;
+                const minutes = stage.reduce((sum, n) => sum + (n.estimated_minutes ?? 0), 0);
+                const allDone = done === stage.length;
+                const reachable = stage.some((n) => n.unlocked);
+                return (
+                  <li key={i} className="relative grid grid-cols-[28px_minmax(0,1fr)] gap-3 pb-6 last:pb-0 sm:gap-4">
+                    {i < stages.length - 1 && (
+                      <span aria-hidden="true" className="absolute bottom-0 left-[13.5px] top-8 w-px bg-[var(--hairline-strong)]" />
+                    )}
+                    <span
+                      className="relative flex h-7 w-7 items-center justify-center rounded-full border text-xs font-medium tabular-nums"
+                      style={
+                        allDone
+                          ? { backgroundColor: 'var(--semantic-pos)', borderColor: 'var(--semantic-pos)', color: 'var(--on-accent)' }
+                          : reachable
+                            ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--on-accent)' }
+                            : { backgroundColor: 'var(--bg-card)', borderColor: 'var(--hairline-strong)', color: 'var(--ink-muted)' }
+                      }
                     >
-                      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--hairline-strong)" />
-                    </marker>
-                    <marker
-                      id="roadmap-arrow-active"
-                      viewBox="0 0 10 10"
-                      refX="8"
-                      refY="5"
-                      markerWidth="6"
-                      markerHeight="6"
-                      orient="auto-start-reverse"
-                    >
-                      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
-                    </marker>
-                  </defs>
-                  {detail.edges.map((edge, idx) => {
-                    const from = layout.nodeMap.get(edge.from_node);
-                    const to = layout.nodeMap.get(edge.to_node);
-                    if (!from || !to) return null;
-                    const fromNode = detail.nodes.find((n) => n.id === edge.from_node);
-                    const isActiveEdge = fromNode?.state === 'completed';
-
-                    const x1 = from.x + NODE_WIDTH;
-                    const y1 = from.y + NODE_HEIGHT / 2;
-                    const x2 = to.x;
-                    const y2 = to.y + NODE_HEIGHT / 2;
-                    const sameColumn = Math.abs(x2 - x1) < 20;
-
-                    const pathD = sameColumn
-                      ? `M ${from.x + NODE_WIDTH / 2} ${from.y + NODE_HEIGHT} L ${to.x + NODE_WIDTH / 2} ${to.y}`
-                      : x2 >= x1
-                        ? `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`
-                        : `M ${from.x + NODE_WIDTH / 2} ${from.y + NODE_HEIGHT} C ${from.x + NODE_WIDTH / 2} ${Math.max(y1, y2) + 52}, ${to.x + NODE_WIDTH / 2} ${Math.max(y1, y2) + 52}, ${to.x + NODE_WIDTH / 2} ${to.y + NODE_HEIGHT}`;
-
-                    return (
-                      <path
-                        key={`${edge.from_node}-${edge.to_node}-${idx}`}
-                        d={pathD}
-                        fill="none"
-                        stroke={isActiveEdge ? 'var(--accent)' : 'var(--hairline-strong)'}
-                        strokeWidth={isActiveEdge ? 2.4 : 1.7}
-                        markerEnd={
-                          isActiveEdge
-                            ? 'url(#roadmap-arrow-active)'
-                            : 'url(#roadmap-arrow)'
-                        }
-                      />
-                    );
-                  })}
-                </svg>
-
-                {/* DAG Node Cards */}
-                {detail.nodes.map((node) => {
-                  const pos = layout.nodeMap.get(node.id);
-                  if (!pos) return null;
-                  const meta = KIND_META[node.kind] ?? KIND_META.chapter;
-                  const Icon = meta.icon;
-                  const isSelected = selectedNodeId === node.id;
-
-                  const borderColor = isSelected
-                    ? 'var(--accent)'
-                    : node.state === 'completed'
-                      ? 'var(--semantic-pos)'
-                      : node.state === 'started'
-                        ? 'var(--accent-amber)'
-                        : node.unlocked
-                          ? 'var(--hairline-strong)'
-                          : 'var(--hairline)';
-
-                  const bgColor =
-                    node.state === 'completed'
-                      ? 'var(--accent-soft)'
-                      : node.state === 'started'
-                        ? 'var(--accent-amber-soft)'
-                        : node.unlocked
-                          ? 'var(--bg-card)'
-                          : 'var(--bg-raised)';
-
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedNodeId(node.id);
-                        setNewlyUnlocked([]);
-                      }}
-                      style={{
-                        left: pos.x,
-                        top: pos.y,
-                        width: NODE_WIDTH,
-                        height: NODE_HEIGHT,
-                        borderColor,
-                        backgroundColor: bgColor,
-                        opacity: node.unlocked ? 1 : 0.72,
-                        boxShadow: isSelected ? 'var(--shadow-hover)' : 'var(--shadow-sm)',
-                      }}
-                      className="btn-transition absolute flex flex-col justify-between rounded-[12px] border p-3 text-left hover:border-[var(--accent)]"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--ink-muted)]">
-                        <span className="inline-flex items-center gap-1 font-medium">
-                          <Icon className="h-3 w-3 text-[var(--accent)]" strokeWidth={1.8} />
-                          <span>{isBn ? meta.bn : meta.en}</span>
+                      {allDone ? <CheckCircle2 className="h-4 w-4" strokeWidth={2} /> : isBn ? toBnDigits(i + 1) : i + 1}
+                    </span>
+                    <div className="min-w-0 space-y-2.5">
+                      <div className="flex flex-wrap items-baseline gap-x-2 pt-1">
+                        <span className="text-sm font-medium text-[var(--ink-primary)]">
+                          {isBn ? `পর্ব ${toBnDigits(i + 1)}` : `Stage ${i + 1}`}
                         </span>
-                        {node.state === 'completed' ? (
-                          <CheckCircle2
-                            className="h-4 w-4 text-[var(--semantic-pos)] shrink-0"
-                            strokeWidth={2.2}
-                          />
-                        ) : node.state === 'started' ? (
-                          <Play
-                            className="h-3.5 w-3.5 text-[var(--accent-amber)] shrink-0"
-                            strokeWidth={2.2}
-                          />
-                        ) : !node.unlocked ? (
-                          <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-                        ) : null}
+                        <span className="text-xs tabular-nums text-[var(--ink-muted)]">
+                          {isBn
+                            ? `${toBnDigits(done)}/${toBnDigits(stage.length)} সম্পন্ন · ${toBnDigits(minutes)} মিনিট`
+                            : `${done}/${stage.length} done · ${minutes} min`}
+                        </span>
                       </div>
-                      <div className="line-clamp-2 text-xs font-medium leading-snug text-[var(--ink-primary)]">
-                        {resolveBilingual(node.title, isBn)}
+                      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                        {stage.map((node) => {
+                          const meta = KIND_META[node.kind] ?? KIND_META.chapter;
+                          const Icon = meta.icon;
+                          const isSelected = selectedNodeId === node.id;
+                          const borderColor = isSelected
+                            ? 'var(--accent)'
+                            : node.state === 'completed'
+                              ? 'var(--semantic-pos)'
+                              : node.state === 'started'
+                                ? 'var(--accent-amber)'
+                                : 'var(--hairline)';
+                          const bgColor =
+                            node.state === 'completed'
+                              ? 'var(--accent-soft)'
+                              : node.state === 'started'
+                                ? 'var(--accent-amber-soft)'
+                                : node.unlocked
+                                  ? 'var(--bg-card)'
+                                  : 'var(--bg-raised)';
+                          const waitingOn = node.prerequisites
+                            .map((p) => titleById.get(p))
+                            .filter(Boolean)
+                            .join(', ');
+                          return (
+                            <button
+                              key={node.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setSelectedNodeId(node.id);
+                                setNewlyUnlocked([]);
+                              }}
+                              style={{ borderColor, backgroundColor: bgColor }}
+                              className="btn-transition flex min-h-[76px] flex-col gap-1.5 rounded-[12px] border p-3 text-left hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                            >
+                              <span className="flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Icon className="h-3.5 w-3.5" strokeWidth={1.7} />
+                                  {isBn ? meta.bn : meta.en}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                  {node.estimated_minutes ? (isBn ? `${toBnDigits(node.estimated_minutes)} মি.` : `${node.estimated_minutes} min`) : null}
+                                  {node.state === 'completed' ? (
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--semantic-pos)]" strokeWidth={2} />
+                                  ) : node.state === 'started' ? (
+                                    <Play className="h-3.5 w-3.5 text-[var(--accent-amber)]" strokeWidth={2} />
+                                  ) : !node.unlocked ? (
+                                    <Lock className="h-3.5 w-3.5" strokeWidth={1.7} />
+                                  ) : null}
+                                </span>
+                              </span>
+                              <span className={`line-clamp-2 text-xs font-medium leading-snug ${node.unlocked ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]'}`}>
+                                {resolveBilingual(node.title, isBn)}
+                              </span>
+                              {!node.unlocked && waitingOn && (
+                                <span className="line-clamp-1 text-[11px] text-[var(--ink-muted)]">
+                                  {isBn ? `আগে: ${waitingOn}` : `After: ${waitingOn}`}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           )}
         </div>
 
         {/* Node Detail Drawer */}
         {selectedNode && (
-          <aside className="surface-card rounded-[16px] p-4 sm:p-5 space-y-4 h-fit">
+          <aside
+            id="roadmap-step-detail"
+            className="surface-card h-fit scroll-mt-20 space-y-4 rounded-[16px] p-4 sm:p-5 lg:sticky lg:top-20"
+          >
             <div className="flex items-start justify-between gap-2 border-b border-[var(--hairline)] pb-3">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-raised)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--ink-muted)] border border-[var(--hairline)]">

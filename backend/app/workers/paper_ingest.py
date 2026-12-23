@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
@@ -36,6 +37,7 @@ _OPEN_LICENSE_PATTERNS = (
     "pmc-oa",
     "biorxiv",
     "medrxiv",
+    "nature-rss",
 )
 _CLOSED_LICENSE_PATTERNS = (
     "all-rights-reserved",
@@ -159,6 +161,213 @@ TOPIC_TO_PREREQUISITES: dict[str, tuple[str, ...]] = {
     "antibiotic-resistance": ("ez-applied-medicine", "ez-evidence-ltee"),
 }
 
+EXTRA_RELATED_KEYWORDS: tuple[str, ...] = (
+    "hominin",
+    "hominid",
+    "speciation",
+    "natural selection",
+    "metagenom",
+    "transcriptom",
+    "crispr",
+    "microbiome",
+    "bioinformatics",
+    "population genetics",
+    "molecular evolution",
+    "evolutionary",
+    "phylogen",
+    "fossil",
+    "palaeogenom",
+    "paleogenom",
+    "neanderthal",
+    "denisovan",
+    "single-cell rna",
+    "alphafold",
+    "protein structure prediction",
+    "sequence alignment",
+    "genome assembly",
+)
+
+NATURE_RSS_FEEDS: tuple[tuple[str, str], ...] = (
+    ("Nature Ecology & Evolution", "https://www.nature.com/natecolevol.rss"),
+    ("Nature Genetics", "https://www.nature.com/ng.rss"),
+    ("Nature Methods", "https://www.nature.com/nmeth.rss"),
+    ("Nature", "https://www.nature.com/nature.rss"),
+)
+
+_NATURE_ARTICLE_DOI_RE = re.compile(r"nature\.com/articles/([A-Za-z0-9._-]+)", re.IGNORECASE)
+_RSS_DATE_FORMATS = (
+    "%a, %d %b %Y %H:%M:%S %z",
+    "%a, %d %b %Y %H:%M:%S %Z",
+    "%Y-%m-%dT%H:%M:%S%z",
+    "%Y-%m-%dT%H:%M:%SZ",
+    "%Y-%m-%d",
+)
+
+
+_STRICT_RELATED_RE = re.compile(
+    r"\b("
+    r"evolution|evolutionary|evolved|evolving|speciation|natural selection|"
+    r"phylogen\w*|cladogram\w*|cladistics|common ancestor|tree of life|outgroup|branch length|"
+    r"population genetics|genetic drift|allele frequency|coalescent|tajima|neutral theory|fixation|"
+    r"molecular evolution|molecular clock|dn/ds|synonymous|nonsynonymous|substitution rate|"
+    r"bioinformatics|computational biology|sequence alignment|needleman-wunsch|smith-waterman|"
+    r"blosum|blast\b|de bruijn|genome assembly|biopython|multiple sequence|hidden markov|"
+    r"genom\w*|palaeogenom\w*|paleogenom\w*|metagenom\w*|transcriptom\w*|epigenom\w*|"
+    r"palaeoanthropolog\w*|paleoanthropolog\w*|hominin\w*|hominid\w*|neanderthal\w*|denisovan\w*|"
+    r"fossil\w*|dinosaur\w*|dinosauromorph\w*|vertebrate\w*|eumetazoan\w*|adaptation\w*|"
+    r"antibiotic\w*|antimicrobial\w*|mrsa|carbapenem-resistant|drug-resistant|"
+    r"crispr|microbiom\w*|ribozym\w*|single-cell rna|long-read rna|polygenic risk|"
+    r"cis-genetic|enhancer variant\w*|mutational signature|structural variant\w*|somatic structural|"
+    r"gene expression|mrna capture|prophage\w*|e\. coli|escherichia coli|ltee|alphafold|"
+    r"hox-dna|protein binder\w*|dna repair|dnazyme|saccharomyces|drosophila|arabidopsis"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_NON_BIO_TITLE_RE = re.compile(
+    r"\b("
+    r"polyethylene|zeolite\w*|methanol amination|graphene|superconduct\w*|"
+    r"photovoltaic\w*|battery|batteries|semiconductor\w*|quantum hall|trapped ion\w*|"
+    r"thermal conductivity|nanoengineering|lithium-ion|perovskite|electrocataly\w*"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_site_related_paper(
+    title: str | None,
+    abstract: str | None = None,
+    journal: str | None = None,
+) -> bool:
+    """Return True only if the paper clearly relates to evolution, genomics, or bioinformatics."""
+    clean_title = (title or "").strip()
+    if not clean_title:
+        return False
+    if clean_title.lower().startswith("daily briefing:"):
+        return False
+    if _NON_BIO_TITLE_RE.search(clean_title):
+        return False
+    if _STRICT_RELATED_RE.search(clean_title):
+        return True
+    # Only fall back to abstract when journal is explicitly an evolution/genetics/methods venue
+    j_low = (journal or "").lower()
+    if abstract and any(v in j_low for v in ("evolution", "genetics", "genomics", "bioinformatics", "methods", "biorxiv", "medrxiv")):
+        return bool(_STRICT_RELATED_RE.search(abstract))
+    return False
+
+
+def _parse_rss_date(raw: str | None) -> date | None:
+    if not raw:
+        return None
+    val = str(raw).strip()
+    parsed = _parse_date(val)
+    if parsed is not None:
+        return parsed
+    for fmt in _RSS_DATE_FORMATS:
+        try:
+            return datetime.strptime(val, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def parse_nature_rss_payload(
+    xml_text: str, *, journal_name: str = "Nature", limit: int = 20
+) -> list[dict[str, Any]]:
+    """Pure parser for Nature Portfolio RSS/RDF/Atom XML feeds, strictly filtered to site topics."""
+    if not xml_text or not xml_text.strip():
+        return []
+    root = ET.fromstring(xml_text)
+    entries = [el for el in root.iter() if _local_tag(el.tag) in ("item", "entry")]
+    results: list[dict[str, Any]] = []
+
+    for el in entries:
+        title: str | None = None
+        link: str | None = None
+        summary: str | None = None
+        doi_raw: str | None = None
+        pub_raw: str | None = None
+        authors: list[dict[str, Any]] = []
+
+        for child in el:
+            lt = _local_tag(child.tag)
+            text = _clean_text("".join(child.itertext())) if child is not None else None
+            if lt == "title" and not title:
+                title = text
+            elif lt == "link":
+                href = child.attrib.get("href") or text
+                if href and not link:
+                    link = href.strip()
+            elif lt in ("description", "encoded", "summary", "content") and text:
+                if not summary or len(text) > len(summary):
+                    summary = text
+            elif lt == "doi" and text and not doi_raw:
+                doi_raw = text
+            elif lt == "identifier" and text and "doi" in text.lower() and not doi_raw:
+                doi_raw = text
+            elif lt in ("pubdate", "date", "publicationdate", "published", "updated") and text and not pub_raw:
+                pub_raw = text
+            elif lt in ("creator", "author"):
+                if lt == "author":
+                    sub_name = None
+                    for sub in child:
+                        if _local_tag(sub.tag) == "name":
+                            sub_name = _clean_text("".join(sub.itertext()))
+                            break
+                    name_val = sub_name or text
+                else:
+                    name_val = text
+                if name_val:
+                    for part in re.split(r"\s*;\s*|\s*,\s*(?=[A-Z][a-z]+ [A-Z])", name_val):
+                        clean_name = part.strip()
+                        if clean_name:
+                            authors.append({"name": clean_name, "orcid": None})
+
+        if not title:
+            continue
+
+        doi = normalize_doi(doi_raw)
+        if not doi and link:
+            m = _NATURE_ARTICLE_DOI_RE.search(link)
+            if m:
+                slug = m.group(1).strip().rstrip("/")
+                doi = normalize_doi(f"10.1038/{slug}")
+
+        if not is_site_related_paper(title, summary, journal_name):
+            continue
+
+        url = f"https://doi.org/{doi}" if doi else (link or "https://www.nature.com/")
+        topics, prereqs = classify_topics_and_prerequisites(title, summary)
+        record = _enforce_abstract_license(
+            {
+                "doi": doi,
+                "pmid": None,
+                "preprint_id": None,
+                "title": title,
+                "authors": authors,
+                "journal": journal_name,
+                "published_at": _parse_rss_date(pub_raw),
+                "is_preprint": False,
+                "abstract": summary[:1200] if summary else None,
+                "abstract_license": "nature-rss",
+                "url": url,
+                "topics": topics,
+                "prerequisite_node_ids": prereqs,
+                "citation_count": None,
+                # Keep value within ck_papers_source CHECK constraint; Nature status is derived from journal/DOI
+                "source": "openalex",
+            }
+        )
+        results.append(record)
+        if len(results) >= limit:
+            break
+
+    return results
+
 
 def normalize_doi(raw: str | None) -> str | None:
     if not raw:
@@ -181,7 +390,7 @@ def normalize_orcid(raw: str | None) -> str | None:
 def _clean_text(raw: str | None) -> str | None:
     if not raw:
         return None
-    cleaned = _WS_RE.sub(" ", _TAG_RE.sub(" ", str(raw))).strip()
+    cleaned = _WS_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", str(raw)))).strip()
     return cleaned or None
 
 
@@ -634,14 +843,16 @@ def fetch_biorxiv_recent(
     cache_key = f"biorxiv:{server}:{interval}"
     cached = _redis_cache_get(cache_key)
     if cached is not None:
-        return parse_biorxiv_payload(cached, server=server)
+        parsed = parse_biorxiv_payload(cached, server=server)
+        return [r for r in parsed if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))]
     url = f"https://api.biorxiv.org/details/{server}/{interval}"
     with httpx.Client(timeout=timeout) as client:
         resp = client.get(url)
         resp.raise_for_status()
         payload = resp.json()
     _redis_cache_set(cache_key, payload, ttl=1800)
-    return parse_biorxiv_payload(payload, server=server)
+    parsed = parse_biorxiv_payload(payload, server=server)
+    return [r for r in parsed if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))]
 
 
 def fetch_europepmc_recent(
@@ -650,7 +861,8 @@ def fetch_europepmc_recent(
     cache_key = f"epmc:{query}:{page_size}"
     cached = _redis_cache_get(cache_key)
     if cached is not None:
-        return parse_europepmc_payload(cached)
+        parsed = parse_europepmc_payload(cached)
+        return [r for r in parsed if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))]
     with httpx.Client(timeout=timeout) as client:
         resp = client.get(
             "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
@@ -659,7 +871,8 @@ def fetch_europepmc_recent(
         resp.raise_for_status()
         payload = resp.json()
     _redis_cache_set(cache_key, payload, ttl=1800)
-    return parse_europepmc_payload(payload)
+    parsed = parse_europepmc_payload(payload)
+    return [r for r in parsed if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))]
 
 
 def fetch_pubmed_recent(
@@ -685,7 +898,138 @@ def fetch_pubmed_recent(
             fetch_params["email"] = email
         efetch = client.get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi", params=fetch_params)
         efetch.raise_for_status()
-    return parse_pubmed_payload(efetch.text)
+    parsed = parse_pubmed_payload(efetch.text)
+    return [r for r in parsed if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))]
+
+
+def fetch_nature_recent(
+    *, limit_per_feed: int = 12, timeout: float = 15.0
+) -> list[dict[str, Any]]:
+    """Fetch recent evolution & bioinformatics papers from Nature Portfolio RSS feeds and OpenAlex."""
+    mailto = os.getenv("OPENALEX_MAILTO", "").strip()
+    headers = {
+        "User-Agent": f"HowLifeEvolves/2.0 ({mailto or 'research@howlifeevolves.org'})",
+        "Accept": "application/rss+xml, application/xml, application/json, text/xml;q=0.9, */*;q=0.8",
+    }
+    collected: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def _add(rec: dict[str, Any]) -> None:
+        doi = normalize_doi(rec.get("doi"))
+        title_key = str(rec.get("title") or "").strip().lower()
+        key = f"doi:{doi}" if doi else f"title:{title_key}"
+        if not title_key or key in seen_keys:
+            return
+        if not is_site_related_paper(rec.get("title"), rec.get("abstract"), rec.get("journal")):
+            return
+        seen_keys.add(key)
+        collected.append(rec)
+
+    with httpx.Client(timeout=timeout, headers=headers, follow_redirects=True) as client:
+        for journal_name, feed_url in NATURE_RSS_FEEDS:
+            cache_key = f"nature:rss:{journal_name}:{limit_per_feed}"
+            cached_xml = _redis_cache_get(cache_key)
+            xml_text: str | None = cached_xml if isinstance(cached_xml, str) else None
+            if xml_text is None:
+                try:
+                    resp = client.get(feed_url)
+                    if resp.status_code == 200 and resp.text:
+                        xml_text = resp.text
+                        _redis_cache_set(cache_key, xml_text, ttl=1800)
+                except Exception:
+                    xml_text = None
+            if xml_text:
+                try:
+                    for rec in parse_nature_rss_payload(
+                        xml_text, journal_name=journal_name, limit=limit_per_feed
+                    ):
+                        _add(rec)
+                except Exception:
+                    pass
+
+        oa_cache_key = "nature:openalex:recent20"
+        oa_payload = _redis_cache_get(oa_cache_key)
+        if not isinstance(oa_payload, dict):
+            params: dict[str, Any] = {
+                "filter": (
+                    "primary_location.source.issn:1476-4687|2397-334X|1546-1718|2041-1723|1548-7105,"
+                    "default.search:evolution OR bioinformatics OR phylogenetics OR genomics"
+                ),
+                "sort": "publication_date:desc",
+                "per-page": "20",
+            }
+            if mailto:
+                params["mailto"] = mailto
+            try:
+                oa_resp = client.get("https://api.openalex.org/works", params=params)
+                if oa_resp.status_code == 200:
+                    oa_payload = oa_resp.json()
+                    _redis_cache_set(oa_cache_key, oa_payload, ttl=1800)
+            except Exception:
+                oa_payload = None
+
+        if isinstance(oa_payload, dict):
+            for work in oa_payload.get("results") or []:
+                if not isinstance(work, dict):
+                    continue
+                try:
+                    rec = parse_openalex_work(work)
+                    rec["source"] = "openalex"
+                    _add(rec)
+                except Exception:
+                    continue
+
+    return collected
+
+
+def refresh_related_papers(
+    session: Session,
+    *,
+    include_biorxiv: bool = True,
+    include_europepmc: bool = True,
+) -> dict[str, Any]:
+    """Fetch, filter, and idempotently upsert related papers from Nature, bioRxiv, and Europe PMC."""
+    collected: list[dict[str, Any]] = []
+    active_sources: list[str] = []
+
+    try:
+        nature_items = fetch_nature_recent()
+        if nature_items:
+            collected.extend(nature_items)
+            active_sources.append("nature")
+    except Exception:
+        pass
+
+    if include_biorxiv:
+        try:
+            bx_items = fetch_biorxiv_recent()
+            if bx_items:
+                collected.extend(bx_items[:20])
+                active_sources.append("biorxiv")
+        except Exception:
+            pass
+
+    if include_europepmc:
+        try:
+            ep_items = fetch_europepmc_recent(page_size=20)
+            if ep_items:
+                collected.extend(ep_items)
+                active_sources.append("europepmc")
+        except Exception:
+            pass
+
+    filtered = [
+        r for r in collected if is_site_related_paper(r.get("title"), r.get("abstract"), r.get("journal"))
+    ]
+    counts = upsert_papers(session, filtered) if filtered else {"created": 0, "updated": 0}
+    return {
+        "ok": True,
+        "created": counts["created"],
+        "updated": counts["updated"],
+        "fetched": len(filtered),
+        "sources": active_sources,
+        "refreshedAt": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 def lookup_paper_by_doi(doi: str, *, timeout: float = 12.0) -> dict[str, Any]:
@@ -719,12 +1063,28 @@ def upsert_papers(session: Session, items: list[dict[str, Any]]) -> dict[str, in
     created = 0
     updated = 0
     now = datetime.now(timezone.utc)
+    seen_dois: set[str] = set()
+    seen_pmids: set[str] = set()
+    seen_preprints: set[str] = set()
 
     for raw in items:
         rec = _enforce_abstract_license(raw)
         doi = normalize_doi(rec.get("doi"))
         pmid = str(rec.get("pmid") or "").strip() or None
         preprint_id = str(rec.get("preprint_id") or "").strip() or None
+
+        if (
+            (doi and doi in seen_dois)
+            or (pmid and pmid in seen_pmids)
+            or (preprint_id and preprint_id in seen_preprints)
+        ):
+            continue
+        if doi:
+            seen_dois.add(doi)
+        if pmid:
+            seen_pmids.add(pmid)
+        if preprint_id:
+            seen_preprints.add(preprint_id)
 
         match_clauses = []
         if doi:
@@ -919,6 +1279,7 @@ def seed_curated_papers(session: Session) -> dict[str, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest evolutionary biology & bioinformatics papers.")
     parser.add_argument("--seed-curated", action="store_true", help="Seed 6 curated open-access papers.")
+    parser.add_argument("--nature", action="store_true", help="Fetch recent Nature Portfolio papers.")
     parser.add_argument("--biorxiv", action="store_true", help="Fetch recent bioRxiv preprints.")
     parser.add_argument("--europepmc", action="store_true", help="Fetch recent Europe PMC papers.")
     parser.add_argument("--pubmed", action="store_true", help="Fetch recent PubMed papers.")
@@ -926,9 +1287,12 @@ def main() -> None:
 
     sf = get_pg_session_factory()
     with sf() as session:
-        if args.seed_curated or not (args.biorxiv or args.europepmc or args.pubmed):
+        if args.seed_curated or not (args.nature or args.biorxiv or args.europepmc or args.pubmed):
             res = seed_curated_papers(session)
             print(f"Curated seed: {res}")
+        if args.nature:
+            res = upsert_papers(session, fetch_nature_recent())
+            print(f"Nature ingest: {res}")
         if args.biorxiv:
             res = upsert_papers(session, fetch_biorxiv_recent())
             print(f"bioRxiv ingest: {res}")

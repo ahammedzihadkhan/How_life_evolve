@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useInViewport } from '../../../hooks/useInViewport';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 
 interface CodonInfo {
@@ -102,6 +103,7 @@ function propStyle(prop: CodonInfo['prop']) {
 }
 
 export function CentralDogmaLab() {
+  const { ref: viewRef, isInView } = useInViewport<HTMLDivElement>();
   const [baselineSeq, setBaselineSeq] = useState(PRESETS[0].seq);
   const [codingDna, setCodingDna] = useState(PRESETS[0].seq);
   const [ribosomeStep, setRibosomeStep] = useState(0);
@@ -152,7 +154,7 @@ export function CentralDogmaLab() {
   }, [baselineSeq, codingDna]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const timer = window.setInterval(() => {
       setRibosomeStep((prev) => {
         const curCodon = codons[prev];
@@ -164,7 +166,7 @@ export function CentralDogmaLab() {
       });
     }, 850);
     return () => window.clearInterval(timer);
-  }, [isPlaying, codons]);
+  }, [isPlaying, isInView, codons]);
 
   function cycleBase(index: number) {
     const cur = codingDna[index];
@@ -176,7 +178,7 @@ export function CentralDogmaLab() {
   const effectiveVisibleMax = stopIdx >= 0 ? Math.min(ribosomeStep, stopIdx) : ribosomeStep;
 
   return (
-    <div className="space-y-4">
+    <div ref={viewRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
